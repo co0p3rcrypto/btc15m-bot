@@ -1,14 +1,15 @@
 {
   "name": "btc15m-cloud-bot",
-  "version": "1.0.0",
-  "description": "24/7 headless BTC 15m Predictor runner with Telegram alerts and journal export",
+  "version": "2.0.0",
+  "description": "24/7 headless BTC 15m Predictor runner with Telegram alerts, Kalshi settlement and journal sync",
   "main": "bot.mjs",
   "type": "module",
   "scripts": {
-    "start": "node bot.mjs"
+    "start": "node bot.mjs",
+    "check": "node --check bot.mjs"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=18.17.0"
   },
   "dependencies": {
     "ws": "^8.18.0"

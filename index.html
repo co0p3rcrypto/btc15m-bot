@@ -604,8 +604,8 @@
           </h2>
           <div class="flex items-center gap-1.5 flex-wrap">
             <select id="entry-timing-select" aria-label="Entry timing mode" class="bg-[#121316] border border-[#2b2d33] text-zinc-200 text-[11px] rounded-lg px-2 py-1 cursor-pointer" title="Entry window timing">
-              <option value="turbo" selected>2m Turbo (Early · Agro)</option>
-              <option value="hyper">3m Hyper (~81% · Max)</option>
+              <option value="turbo">2m Turbo (Early · Agro)</option>
+              <option value="hyper" selected>3m Hyper (~81% · Max)</option>
               <option value="aggro">5m Aggro (~88%)</option>
               <option value="early">5m Early (~91%)</option>
               <option value="late">10m Late (~99%)</option>
@@ -3316,7 +3316,7 @@
       brierScore: null,
       skillVsBaseline: 4.2,
       cacheCount: 0,
-      entryTiming: 'turbo',
+      entryTiming: 'hyper',
       calConfig: { up: { p: 0.53, margin: 1, ema: 'any', ptbZ: 0.14 }, dn: { p: 0.53, margin: 1, ema: 'any', ptbZ: 0.14 } },
       archStats: {},
       coinbaseSpot: 0,
@@ -6201,7 +6201,8 @@
           gbdt: state.gbdt || null
         }));
         localStorage.setItem('pm_btc_learnStats', JSON.stringify(state.learnStats));
-        localStorage.setItem('pm_btc_winHistory', JSON.stringify(state.windowHistory.slice(0, 40)));
+        localStorage.setItem('pm_btc_winHistory', JSON.stringify(state.windowHistory.slice(0, 100)));
+        localStorage.setItem('pm_btc_entryTiming', state.entryTiming || 'hyper');
         if (state.calConfig) localStorage.setItem('pm_btc_calConfig', JSON.stringify(state.calConfig));
         if (state.archStats) localStorage.setItem('pm_btc_archStats', JSON.stringify(state.archStats));
         if (state.calibration) localStorage.setItem('pm_btc_calibration', JSON.stringify(state.calibration));
@@ -6237,6 +6238,12 @@
         const acw = JSON.parse(localStorage.getItem('pm_btc_anchorContWeights') || 'null');
         const fs = JSON.parse(localStorage.getItem('pm_btc_featStats') || 'null');
         const st = JSON.parse(localStorage.getItem('pm_btc_learnStats') || 'null');
+        const savedTiming = localStorage.getItem('pm_btc_entryTiming');
+        if (savedTiming && ['turbo', 'hyper', 'aggro', 'early', 'late'].includes(savedTiming)) {
+          state.entryTiming = savedTiming;
+          const sel = getEl('entry-timing-select');
+          if (sel) sel.value = savedTiming;
+        }
         if (Array.isArray(w) && w.length === 15) state.weights = w;
         if (Array.isArray(aw) && aw.length === 15) state.anchorWeights = aw;
         if (Array.isArray(cw) && cw.length >= 14) state.contWeights = cw;
@@ -7188,6 +7195,34 @@
       showToast('Exported call log backup.');
     });
 
+    // Cloud bot auth: BOT_API_TOKEN is captured once from the URL hash
+    // (open https://<your-bot>/#token=YOUR_TOKEN), kept in localStorage and
+    // sent as the x-bot-token header. The hash is stripped from the address bar.
+    function cloudBotHeaders(extra) {
+      const h = Object.assign({}, extra || {});
+      let tok = '';
+      try {
+        const m = /(?:^#|[#&])token=([^&]+)/.exec(window.location.hash || '');
+        if (m) {
+          tok = decodeURIComponent(m[1]);
+          localStorage.setItem('pm_bot_token', tok);
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        } else {
+          tok = localStorage.getItem('pm_bot_token') || '';
+        }
+      } catch (_) {}
+      if (tok) h['x-bot-token'] = tok;
+      return h;
+    }
+    cloudBotHeaders();
+    function cloudAuthToast(res) {
+      if (res && res.status === 401) {
+        showToast('Cloud bot needs your BOT_API_TOKEN: open this page once as /#token=YOUR_TOKEN.');
+        return true;
+      }
+      return false;
+    }
+
     async function pushLogToCloud(silent = false) {
       if (!window.location.protocol.startsWith('http')) {
         if (!silent) showToast('Open this page from your Railway URL to sync with the cloud bot.');
@@ -7198,7 +7233,7 @@
         try { journalRows = await MemoryDB.loadJournal(120); } catch (_) {}
         const res = await fetch('/api/import', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: cloudBotHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify({
             windowHistory: state.windowHistory,
             lossAutopsies: state.lossAutopsies,
@@ -7206,6 +7241,7 @@
             journalRows
           })
         });
+        if (cloudAuthToast(res)) return;
         const j = await res.json();
         if (res.ok && j.ok) showToast('Synced ' + j.total + ' calls (' + j.record + ') to Cloud Bot.');
         else if (!silent) showToast('Cloud sync failed.');
@@ -7216,7 +7252,8 @@
     if (getEl('btn-cloud-push')) getEl('btn-cloud-push').addEventListener('click', () => pushLogToCloud(false));
     if (getEl('btn-cloud-pull')) getEl('btn-cloud-pull').addEventListener('click', async () => {
       try {
-        const res = await fetch('/export');
+        const res = await fetch('/export', { headers: cloudBotHeaders() });
+        if (cloudAuthToast(res)) return;
         if (!res.ok) throw new Error('bad status');
         const data = await res.json();
         if (Array.isArray(data.windowHistory)) {
@@ -7232,10 +7269,11 @@
     if (getEl('btn-cloud-train')) getEl('btn-cloud-train').addEventListener('click', async () => {
       showToast('Triggering Cloud Bot Deep-Train...');
       try {
-        const res = await fetch('/api/train', { method: 'POST' });
+        const res = await fetch('/api/train', { method: 'POST', headers: cloudBotHeaders() });
+        if (cloudAuthToast(res)) return;
         const j = await res.json();
-        if (j.ok) showToast('Cloud Bot trained · OOS ' + j.oosWinPct.toFixed(1) + '%');
-        else showToast('Cloud train failed.');
+        if (j.ok) showToast('Cloud Bot trained · OOS ' + Number(j.oosWinPct || 0).toFixed(1) + '%');
+        else showToast('Cloud train failed' + (j.error ? ': ' + j.error : '.'));
       } catch (_) { showToast('Cloud bot not reachable.'); }
     });
 
@@ -7590,6 +7628,7 @@
 
     getEl('entry-timing-select').addEventListener('change', (e) => {
       state.entryTiming = e.target.value;
+      saveLearnerState();
       scheduleFastRender(true);
       showToast(`Entry timing set to ${state.entryTiming === 'turbo' ? '2m Turbo (Early · Agro)' : state.entryTiming === 'late' ? '10m Late (~99%)' : state.entryTiming === 'hyper' ? '3m Hyper (Max Calls)' : state.entryTiming === 'aggro' ? '5m Aggro (~88%)' : '5m Early (~91%)'}. Click Deep-Train 2026 to calibrate.`);
     });
@@ -7714,6 +7753,21 @@
       } catch (_) {}
       loadLearnerState();
       renderLearnStats();
+      if (window.location.protocol.startsWith('http')) {
+        fetch('/export', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
+          if (!data || !Array.isArray(data.windowHistory) || !data.windowHistory.length) return;
+          const cur = Array.isArray(state.windowHistory) ? state.windowHistory : [];
+          const keyOf = (x) => Number.isFinite(x.ts) ? ('ts:' + x.ts) : ('lbl:' + (x.label || '') + '|' + (x.call || '') + '|' + (x.actual || ''));
+          const map = new Map();
+          for (const item of data.windowHistory) if (item) map.set(keyOf(item), item);
+          for (const item of cur) if (item && !map.has(keyOf(item))) map.set(keyOf(item), item);
+          state.windowHistory = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
+          if (Array.isArray(data.lossAutopsies) && data.lossAutopsies.length) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
+          if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
+          saveLearnerState();
+          renderLearnStats();
+        }).catch(() => {});
+      }
       MemoryDB.loadJournal(80).then((rows) => {
         rows = Array.isArray(rows) ? rows : [];
         const existingLive = (state.windowHistory || []).filter(h => h && (h.live || Number.isFinite(h.ts)));
