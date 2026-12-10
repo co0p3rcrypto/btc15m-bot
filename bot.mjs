@@ -827,11 +827,38 @@ async function tick1s() {
 }
 
 // =========================================================================
-// HTTP SERVER (/health, /export)
+// HTTP SERVER (/, /health, /export, /api/import, /api/train)
 // =========================================================================
+const INDEX_HTML_PATH = path.resolve(process.cwd(), 'index.html');
+
+function readBodyJson(req) {
+  return new Promise((resolve, reject) => {
+    let raw = '';
+    req.on('data', chunk => {
+      raw += chunk;
+      if (raw.length > 5 * 1024 * 1024) reject(new Error('Body too large'));
+    });
+    req.on('end', () => {
+      try { resolve(raw ? JSON.parse(raw) : {}); }
+      catch (e) { reject(e); }
+    });
+    req.on('error', reject);
+  });
+}
+
 function startHttpServer() {
-  const server = http.createServer((req, res) => {
-    if (req.url === '/export') {
+  const server = http.createServer(async (req, res) => {
+    const urlPath = (req.url || '/').split('?')[0];
+
+    if (req.method === 'GET' && (urlPath === '/' || urlPath === '/index.html')) {
+      if (fs.existsSync(INDEX_HTML_PATH)) {
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+        fs.createReadStream(INDEX_HTML_PATH).pipe(res);
+        return;
+      }
+    }
+
+    if (req.method === 'GET' && urlPath === '/export') {
       const payload = {
         v: 1,
         exportedAt: new Date().toISOString(),
@@ -846,6 +873,54 @@ function startHttpServer() {
       res.end(JSON.stringify(payload, null, 2));
       return;
     }
+
+    if (req.method === 'POST' && urlPath === '/api/import') {
+      try {
+        const data = await readBodyJson(req);
+        if (Array.isArray(data.windowHistory)) {
+          state.windowHistory = data.windowHistory.slice(0, 100);
+          state.learnStats.windows = state.windowHistory.length;
+          state.learnStats.wins = state.windowHistory.filter(x => x.win).length;
+          const aRows = state.windowHistory.filter(x => x.grade === 'A');
+          state.learnStats.aTotal = aRows.length;
+          state.learnStats.aWins = aRows.filter(x => x.win).length;
+          const upRows = state.windowHistory.filter(x => x.call === 'UP');
+          state.learnStats.upTotal = upRows.length;
+          state.learnStats.upWins = upRows.filter(x => x.win).length;
+          const dnRows = state.windowHistory.filter(x => x.call === 'DOWN');
+          state.learnStats.dnTotal = dnRows.length;
+          state.learnStats.dnWins = dnRows.filter(x => x.win).length;
+        }
+        if (Array.isArray(data.lossAutopsies)) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
+        if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
+        if (Array.isArray(data.journalRows) && data.journalRows.length) {
+          writeJsonSafe(JOURNAL_FILE, data.journalRows.slice(0, 500));
+          applyJournalReplay(data.journalRows, true);
+        }
+        savePersistedState();
+        const rec = getRecordSummary();
+        await sendTelegram(`📥 <b>Synced Log from Web UI:</b> ${rec.w}W-${rec.l}L (${rec.wr}%)`);
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: true, total: rec.total, record: `${rec.w}W-${rec.l}L` }));
+      } catch (e) {
+        res.writeHead(400, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ ok: false, error: e.message }));
+      }
+      return;
+    }
+
+    if (req.method === 'POST' && urlPath === '/api/train') {
+      const ok = await runDeepTrainAndReplay('web');
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({
+        ok,
+        oosWinPct: state.oosWinPct,
+        oosBreakEven: state.oosBreakEven,
+        oosEv: state.oosEv,
+      }));
+      return;
+    }
+
     const rec = getRecordSummary();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
@@ -864,7 +939,7 @@ function startHttpServer() {
       } : null,
     }, null, 2));
   });
-  server.listen(CONFIG.port, () => console.log(`[http] listening on :${CONFIG.port} (/health, /export)`));
+  server.listen(CONFIG.port, () => console.log(`[http] listening on :${CONFIG.port} (/, /health, /export, /api/import, /api/train)`));
 }
 
 // =========================================================================
