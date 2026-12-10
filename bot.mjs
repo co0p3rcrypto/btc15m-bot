@@ -130,6 +130,25 @@ function loadPersistedState() {
       if (saved[k] !== undefined) state[k] = saved[k];
     }
     if (Array.isArray(saved.learnedTs)) state.learnedTs = new Set(saved.learnedTs);
+  } else {
+    const seed = readJsonSafe(path.resolve(process.cwd(), 'seed_log.json'), null);
+    if (seed && Array.isArray(seed.windowHistory)) {
+      state.windowHistory = seed.windowHistory.slice(0, 100);
+      if (Array.isArray(seed.lossAutopsies)) state.lossAutopsies = seed.lossAutopsies.slice(0, 20);
+      if (seed.regimeLossAdj) state.regimeLossAdj = seed.regimeLossAdj;
+      state.learnStats.windows = state.windowHistory.length;
+      state.learnStats.wins = state.windowHistory.filter(x => x.win).length;
+      const aRows = state.windowHistory.filter(x => x.grade === 'A');
+      state.learnStats.aTotal = aRows.length;
+      state.learnStats.aWins = aRows.filter(x => x.win).length;
+      const upRows = state.windowHistory.filter(x => x.call === 'UP');
+      state.learnStats.upTotal = upRows.length;
+      state.learnStats.upWins = upRows.filter(x => x.win).length;
+      const dnRows = state.windowHistory.filter(x => x.call === 'DOWN');
+      state.learnStats.dnTotal = dnRows.length;
+      state.learnStats.dnWins = dnRows.filter(x => x.win).length;
+      console.log(`[seed] loaded ${state.windowHistory.length} calls from seed_log.json`);
+    }
   }
   const journal = readJsonSafe(JOURNAL_FILE, []);
   return Array.isArray(journal) ? journal : [];
