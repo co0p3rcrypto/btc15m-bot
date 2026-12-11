@@ -107,6 +107,7 @@ const CONFIG = {
   trainTimeoutMs: envNum('TRAIN_TIMEOUT_MIN', 10, 2, 60) * 60000,
   trainHeapMb: Math.round(envNum('TRAIN_HEAP_MB', 320, 128, 4096)),
   kalshiSettleWaitMs: envNum('KALSHI_SETTLE_WAIT_SEC', 180, 0, 900) * 1000,
+  minRemMins: envNum('MIN_REM_MINS', 5, 1, 13),
   // Endpoint overrides (testing / self-hosted relays). Defaults are the real APIs.
   tgApiBase: (process.env.TG_API_BASE || 'https://api.telegram.org').replace(/\/+$/, ''),
   kalshiBase: (process.env.KALSHI_API_BASE || 'https://api.elections.kalshi.com/trade-api/v2').replace(/\/+$/, ''),
@@ -1545,8 +1546,12 @@ function evaluateSignal(nowMs, nowSec) {
   state.lastPred = { grade: a.grade, gateArmed: a.gateArmed, blockReason: a.blockReason, regime: a.regime, direction: a.direction, modelUpProb: a.modelUpProb, ptbZ: a.feat.ptbZ, remMins: a.remMins, close: a.last.close };
 
   if (!alreadyArmed) {
+    const tooLate = a.remMins < CONFIG.minRemMins;
+    if (tooLate) {
+      state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Late window (<${CONFIG.minRemMins}m left)` };
+    }
     const qualifiesForLog = state.minGrade === 'A' ? a.grade === 'A' : (state.minGrade === 'B' ? a.grade !== 'C' : true);
-    const gateOk = a.gateArmed !== false;
+    const gateOk = a.gateArmed !== false && !tooLate;
     if (qualifiesForLog && gateOk && (!state.biasAlignment || a.biasAligned)) {
       if (!state.pendingSignalHold || state.pendingSignalHold.windowId !== state.currentWindowId || state.pendingSignalHold.direction !== a.direction) {
         state.pendingSignalHold = { windowId: state.currentWindowId, direction: a.direction, firstSeenMs: nowMs };
