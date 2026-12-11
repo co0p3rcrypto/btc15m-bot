@@ -7258,6 +7258,21 @@
       return false;
     }
 
+    function windowBucketKey(x) {
+      if (!x) return '';
+      if (Number.isFinite(x.ts) && x.ts > 0) return 'w:' + Math.floor((x.ts + 120000) / 900000);
+      return 'l:' + (x.label || '') + '|' + (x.call || '');
+    }
+    function dedupeWindowHistory(list, limit = 100) {
+      const map = new Map();
+      for (const item of (Array.isArray(list) ? list : [])) {
+        if (!item) continue;
+        const k = windowBucketKey(item);
+        if (!map.has(k)) map.set(k, item);
+      }
+      return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, limit);
+    }
+
     function applyCloudModelState(ms) {
       if (!ms || !ms.modelTrained || !Array.isArray(ms.weights) || ms.weights.length !== 15) return false;
       const keys = ['weights', 'anchorWeights', 'contWeights', 'anchorContWeights', 'featMean', 'featStd',
@@ -7310,6 +7325,13 @@
         } else {
           leftTxt += 'Online';
           pill.classList.add('text-zinc-300', 'bg-[#121316]');
+        }
+        const curWinId = Math.floor(syncedNowMs() / 900000);
+        if (s.windowId === curWinId && Number.isFinite(s.ptb) && s.ptb > 0 && !state.ptbUserEdited) {
+          if (Math.abs((state.priceToBeat || 0) - s.ptb) > 0.5) {
+            state.priceToBeat = s.ptb;
+            if (getEl('ptb-top-input')) getEl('ptb-top-input').value = s.ptb.toFixed(2);
+          }
         }
         const prevKey = state.cloudStatus ? JSON.stringify([state.cloudStatus.windowId, state.cloudStatus.activeCall?.direction, state.cloudStatus.pendingHold?.holdSecs]) : '';
         state.cloudStatus = s;
@@ -7851,18 +7873,14 @@
         __chartRO.observe(getEl('chart-box'));
       } catch (_) {}
       loadLearnerState();
+      if (Array.isArray(state.windowHistory) && state.windowHistory.length) { state.windowHistory = dedupeWindowHistory(state.windowHistory, 100); }
       renderLearnStats();
       if (window.location.protocol.startsWith('http')) {
         fetch('/export?model=1', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
           if (!data) return;
           if (data.modelState) applyCloudModelState(data.modelState);
           if (Array.isArray(data.windowHistory) && data.windowHistory.length) {
-            const cur = Array.isArray(state.windowHistory) ? state.windowHistory : [];
-            const keyOf = (x) => Number.isFinite(x.ts) ? ('ts:' + x.ts) : ('lbl:' + (x.label || '') + '|' + (x.call || '') + '|' + (x.actual || ''));
-            const map = new Map();
-            for (const item of data.windowHistory) if (item) map.set(keyOf(item), item);
-            for (const item of cur) if (item && !map.has(keyOf(item))) map.set(keyOf(item), item);
-            state.windowHistory = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
+            state.windowHistory = dedupeWindowHistory([...data.windowHistory, ...(state.windowHistory || [])], 100);
             if (Array.isArray(data.lossAutopsies) && data.lossAutopsies.length) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
             if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
             saveLearnerState();
@@ -7875,10 +7893,12 @@
       MemoryDB.loadJournal(80).then((rows) => {
         rows = Array.isArray(rows) ? rows : [];
         const existingLive = (state.windowHistory || []).filter(h => h && (h.live || Number.isFinite(h.ts)));
-        const seen = new Set(existingLive.map(h => h.ts));
+        const seen = new Set(existingLive.map(h => windowBucketKey(h)));
         const recovered = [];
         for (const r of rows) {
-          if (seen.has(r.ts) || r.grade === 'C') continue;
+          const rk = windowBucketKey(r);
+          if (seen.has(rk) || r.grade === 'C') continue;
+          seen.add(rk);
           recovered.push({
             live: true,
             ts: r.ts,
