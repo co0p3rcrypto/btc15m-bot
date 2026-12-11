@@ -7265,10 +7265,14 @@
     }
     function dedupeWindowHistory(list, limit = 100) {
       const map = new Map();
+      const seenDayLbl = new Set();
       for (const item of (Array.isArray(list) ? list : [])) {
         if (!item) continue;
         const k = windowBucketKey(item);
-        if (!map.has(k)) map.set(k, item);
+        const dl = (item.label && Number.isFinite(item.ts)) ? (Math.floor(item.ts / 86400000) + ':' + item.label + ':' + (item.live !== false)) : '';
+        if (map.has(k) || (dl && seenDayLbl.has(dl))) continue;
+        map.set(k, item);
+        if (dl) seenDayLbl.add(dl);
       }
       return Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, limit);
     }
@@ -7378,7 +7382,7 @@
         const data = await res.json();
         const syncedModel = data.modelState ? applyCloudModelState(data.modelState) : false;
         if (Array.isArray(data.windowHistory)) {
-          state.windowHistory = data.windowHistory.slice(0, 100);
+          state.windowHistory = dedupeWindowHistory(data.windowHistory.filter(h => h && h.live !== false), 100);
           if (Array.isArray(data.lossAutopsies)) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
           if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
           saveLearnerState();
