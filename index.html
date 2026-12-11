@@ -5952,7 +5952,38 @@
         setClass('take-call-verdict', 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap');
       }
 
-      if (!meetsGrade || !meetsBias) {
+      const curWinId = Math.floor(syncedNowMs() / 900000);
+      const cloudArmed = state.cloudStatus && state.cloudStatus.windowId === curWinId ? state.cloudStatus.activeCall : null;
+      const cloudHold = state.cloudStatus && state.cloudStatus.windowId === curWinId ? state.cloudStatus.pendingHold : null;
+
+      if (cloudArmed) {
+        const cDir = cloudArmed.direction;
+        const cProb = cDir === 'LONG' ? cloudArmed.prob : (100 - cloudArmed.prob);
+        setText('take-call-verdict', `CLOUD + TELE ARMED · ${cProb}%`);
+        setClass('take-call-verdict', cDir === 'LONG'
+          ? 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap'
+          : 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap');
+        if (cDir === 'LONG') {
+          setClass('action-callout-card', 'rounded-xl p-4 border bg-gradient-to-br from-emerald-500/12 via-[#18191c] to-[#18191c] border-emerald-500/50 transition-colors flex flex-col justify-between gap-3');
+          setClass('action-callout-word', 'text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-emerald-400 mt-1 tabular-nums');
+          setText('action-callout-word', 'UP (LONG)');
+          setText('signal-grade-badge', `${cloudArmed.grade}-GRADE ARMED`);
+          setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40');
+          setText('action-callout-reason', `Cloud Bot locked UP (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime}) · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
+        } else {
+          setClass('action-callout-card', 'rounded-xl p-4 border bg-gradient-to-br from-rose-500/12 via-[#18191c] to-[#18191c] border-rose-500/50 transition-colors flex flex-col justify-between gap-3');
+          setClass('action-callout-word', 'text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-rose-400 mt-1 tabular-nums');
+          setText('action-callout-word', 'DOWN (SHORT)');
+          setText('signal-grade-badge', `${cloudArmed.grade}-GRADE ARMED`);
+          setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40');
+          setText('action-callout-reason', `Cloud Bot locked DOWN (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime}) · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
+        }
+      } else if (!meetsGrade || !meetsBias) {
+        if (cloudHold) {
+          const hDir = cloudHold.direction === 'LONG' ? 'UP' : 'DOWN';
+          setText('take-call-verdict', `CLOUD CONFIRMING ${hDir} ${cloudHold.holdSecs}/${cloudHold.holdReq}s`);
+          setClass('take-call-verdict', 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap');
+        }
         setClass('action-callout-card', 'rounded-xl p-4 border bg-[#18191c] border-amber-500/40 transition-colors flex flex-col justify-between gap-3');
         setClass('action-callout-word', 'text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-amber-300 mt-1 tabular-nums');
         setText('action-callout-word', 'WAIT');
@@ -7277,9 +7308,13 @@
           leftTxt += 'Online';
           pill.classList.add('text-zinc-300', 'bg-[#121316]');
         }
+        const prevKey = state.cloudStatus ? JSON.stringify([state.cloudStatus.windowId, state.cloudStatus.activeCall?.direction, state.cloudStatus.pendingHold?.holdSecs]) : '';
+        state.cloudStatus = s;
+        const nextKey = JSON.stringify([s.windowId, s.activeCall?.direction, s.pendingHold?.holdSecs]);
         const ptbTxt = s.ptb ? `PTB $${Math.round(s.ptb).toLocaleString()}` : '';
         const recTxt = s.record || '';
         pill.innerHTML = `<span class="truncate">${leftTxt}</span><span class="shrink-0 text-zinc-400">${[ptbTxt, recTxt].filter(Boolean).join(' · ')}</span>`;
+        if (prevKey !== nextKey) { try { evaluateCurrentSignal(); } catch (_) {} }
       } catch (_) {}
     }
 
