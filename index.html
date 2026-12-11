@@ -504,6 +504,7 @@
           </div>
         </div>
 
+        <div id="cloud-live-pill" class="hidden rounded-lg px-2.5 py-1.5 text-[11px] font-mono border border-[#2b2d33] bg-[#121316] text-zinc-300 flex items-center justify-between gap-2"></div>
         <p id="action-callout-reason" class="text-xs text-zinc-300 leading-relaxed">Syncing market data and evaluating 15 directional confluences...</p>
         <div id="key-drivers" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-400"></div>
         <div id="confluence-dot-strip" class="flex items-center gap-1" title="15 Confluences (Green = Long, Red = Short, Gray = Flat)"></div>
@@ -7223,6 +7224,65 @@
       return false;
     }
 
+    function applyCloudModelState(ms) {
+      if (!ms || !ms.modelTrained || !Array.isArray(ms.weights) || ms.weights.length !== 15) return false;
+      const keys = ['weights', 'anchorWeights', 'contWeights', 'anchorContWeights', 'featMean', 'featStd',
+        'bias', 'anchorBias', 'plattA', 'plattB', 'plattChop', 'gbdt', 'blendAlpha', 'calConfig',
+        'oosWinPct', 'baseWinPct', 'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore'];
+      for (const k of keys) if (ms[k] !== undefined) state[k] = ms[k];
+      state.modelTrained = true;
+      if (ms.lastTrainMs) state.lastTrainMs = ms.lastTrainMs;
+      saveLearnerState();
+      try { updateLearnerUI(); } catch (_) {}
+      try { evaluateCurrentSignal(); } catch (_) {}
+      return true;
+    }
+
+    let __cloudLastModelTrainMs = 0;
+    async function pollCloudBotStatus() {
+      if (!window.location.protocol.startsWith('http')) return;
+      const pill = getEl('cloud-live-pill');
+      try {
+        const res = await fetch('/api/status', { headers: cloudBotHeaders() });
+        if (!res.ok) return;
+        const s = await res.json();
+        if (!s || !s.ok) return;
+        if (s.model && s.model.trained && s.model.lastTrainMs && s.model.lastTrainMs > __cloudLastModelTrainMs) {
+          __cloudLastModelTrainMs = s.model.lastTrainMs;
+          if (!state.lastTrainMs || s.model.lastTrainMs > state.lastTrainMs) {
+            fetch('/export?model=1', { headers: cloudBotHeaders() })
+              .then(r => r.ok ? r.json() : null)
+              .then(d => { if (d && d.modelState) applyCloudModelState(d.modelState); })
+              .catch(() => {});
+          }
+        }
+        if (!pill) return;
+        pill.classList.remove('hidden', 'text-emerald-300', 'text-rose-300', 'text-amber-300', 'text-zinc-300', 'bg-emerald-500/10', 'bg-rose-500/10', 'bg-amber-500/10', 'bg-[#121316]');
+        let leftTxt = 'Cloud Bot: ';
+        if (s.activeCall) {
+          const dir = s.activeCall.direction === 'LONG' ? 'UP' : 'DOWN';
+          const wp = s.activeCall.direction === 'LONG' ? s.activeCall.prob : (100 - s.activeCall.prob);
+          leftTxt += `${dir === 'UP' ? '🟢' : '🔴'} ${dir} (${s.activeCall.grade}) ARMED · ${wp}%`;
+          pill.classList.add(dir === 'UP' ? 'text-emerald-300' : 'text-rose-300', dir === 'UP' ? 'bg-emerald-500/10' : 'bg-rose-500/10');
+        } else if (s.pendingHold) {
+          const dir = s.pendingHold.direction === 'LONG' ? 'UP' : 'DOWN';
+          leftTxt += `⏳ CONFIRMING ${dir} ${s.pendingHold.holdSecs}/${s.pendingHold.holdReq}s`;
+          pill.classList.add('text-amber-300', 'bg-amber-500/10');
+        } else if (s.lastPred) {
+          const g = s.lastPred.grade ? `${s.lastPred.grade}-tier` : 'WAIT';
+          const rsn = s.lastPred.blockReason || 'Scanning';
+          leftTxt += `${g} · ${rsn}`;
+          pill.classList.add('text-zinc-300', 'bg-[#121316]');
+        } else {
+          leftTxt += 'Online';
+          pill.classList.add('text-zinc-300', 'bg-[#121316]');
+        }
+        const ptbTxt = s.ptb ? `PTB $${Math.round(s.ptb).toLocaleString()}` : '';
+        const recTxt = s.record || '';
+        pill.innerHTML = `<span class="truncate">${leftTxt}</span><span class="shrink-0 text-zinc-400">${[ptbTxt, recTxt].filter(Boolean).join(' · ')}</span>`;
+      } catch (_) {}
+    }
+
     async function pushLogToCloud(silent = false) {
       if (!window.location.protocol.startsWith('http')) {
         if (!silent) showToast('Open this page from your Railway URL to sync with the cloud bot.');
@@ -7252,18 +7312,19 @@
     if (getEl('btn-cloud-push')) getEl('btn-cloud-push').addEventListener('click', () => pushLogToCloud(false));
     if (getEl('btn-cloud-pull')) getEl('btn-cloud-pull').addEventListener('click', async () => {
       try {
-        const res = await fetch('/export', { headers: cloudBotHeaders() });
+        const res = await fetch('/export?model=1', { headers: cloudBotHeaders() });
         if (cloudAuthToast(res)) return;
         if (!res.ok) throw new Error('bad status');
         const data = await res.json();
+        const syncedModel = data.modelState ? applyCloudModelState(data.modelState) : false;
         if (Array.isArray(data.windowHistory)) {
           state.windowHistory = data.windowHistory.slice(0, 100);
           if (Array.isArray(data.lossAutopsies)) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
           if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
           saveLearnerState();
           renderLearnStats();
-          showToast('Pulled ' + state.windowHistory.length + ' calls from Cloud Bot.');
         }
+        showToast('Pulled ' + (state.windowHistory ? state.windowHistory.length : 0) + ' calls' + (syncedModel ? ' + Cloud model' : '') + ' from Cloud Bot.');
       } catch (_) { showToast('Could not pull from Cloud Bot.'); }
     });
     if (getEl('btn-cloud-train')) getEl('btn-cloud-train').addEventListener('click', async () => {
@@ -7754,19 +7815,24 @@
       loadLearnerState();
       renderLearnStats();
       if (window.location.protocol.startsWith('http')) {
-        fetch('/export', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
-          if (!data || !Array.isArray(data.windowHistory) || !data.windowHistory.length) return;
-          const cur = Array.isArray(state.windowHistory) ? state.windowHistory : [];
-          const keyOf = (x) => Number.isFinite(x.ts) ? ('ts:' + x.ts) : ('lbl:' + (x.label || '') + '|' + (x.call || '') + '|' + (x.actual || ''));
-          const map = new Map();
-          for (const item of data.windowHistory) if (item) map.set(keyOf(item), item);
-          for (const item of cur) if (item && !map.has(keyOf(item))) map.set(keyOf(item), item);
-          state.windowHistory = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
-          if (Array.isArray(data.lossAutopsies) && data.lossAutopsies.length) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
-          if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
-          saveLearnerState();
-          renderLearnStats();
+        fetch('/export?model=1', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
+          if (!data) return;
+          if (data.modelState) applyCloudModelState(data.modelState);
+          if (Array.isArray(data.windowHistory) && data.windowHistory.length) {
+            const cur = Array.isArray(state.windowHistory) ? state.windowHistory : [];
+            const keyOf = (x) => Number.isFinite(x.ts) ? ('ts:' + x.ts) : ('lbl:' + (x.label || '') + '|' + (x.call || '') + '|' + (x.actual || ''));
+            const map = new Map();
+            for (const item of data.windowHistory) if (item) map.set(keyOf(item), item);
+            for (const item of cur) if (item && !map.has(keyOf(item))) map.set(keyOf(item), item);
+            state.windowHistory = Array.from(map.values()).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 100);
+            if (Array.isArray(data.lossAutopsies) && data.lossAutopsies.length) state.lossAutopsies = data.lossAutopsies.slice(0, 20);
+            if (data.regimeLossAdj) state.regimeLossAdj = data.regimeLossAdj;
+            saveLearnerState();
+            renderLearnStats();
+          }
         }).catch(() => {});
+        pollCloudBotStatus();
+        setInterval(pollCloudBotStatus, 2500);
       }
       MemoryDB.loadJournal(80).then((rows) => {
         rows = Array.isArray(rows) ? rows : [];

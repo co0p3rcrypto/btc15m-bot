@@ -1863,9 +1863,17 @@ function readBodyJson(req, res, limit = 5 * 1024 * 1024) {
 
 function statusPayload() {
   const rec = getRecordSummary();
-  const ac = state.activeWindowCall;
+  const ac = state.activeWindowCall && state.activeWindowCall.windowId === state.currentWindowId ? state.activeWindowCall : null;
+  const ph = state.pendingSignalHold && state.pendingSignalHold.windowId === state.currentWindowId
+    ? {
+        direction: state.pendingSignalHold.direction,
+        holdSecs: Math.max(0, Math.floor((Date.now() - state.pendingSignalHold.firstSeenMs) / 1000)),
+        holdReq: holdRequirement(),
+      }
+    : null;
   return {
     ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()),
+    windowId: state.currentWindowId,
     isStale: state.isStale, btc: lastClose() || getCompositeUsdSpot() || null,
     ptb: state.priceToBeat || null, ptbSource: state.ptbSource || null,
     kalshiTicker: kalshiByWin.get(state.currentWindowId)?.ticker || null,
@@ -1874,7 +1882,8 @@ function statusPayload() {
     feeds: { bars1m: state.bars1m.length, wsTrades: state.wsTrades.length, cbAgeSec: state.cbSpotMs ? Math.round((Date.now() - state.cbSpotMs) / 1000) : null, krakenAgeSec: state.krakenSpotMs ? Math.round((Date.now() - state.krakenSpotMs) / 1000) : null, kalshiAgeSec: state.kalshiOkMs ? Math.round((Date.now() - state.kalshiOkMs) / 1000) : null },
     pendingSettles: state.pendingSettles.map(j => j.winId),
     backup: backupEnabled() ? { lastOkMs: backup.lastOkMs || null, lastError: backup.lastErr || null, messageId: state.backupMsgId || null } : null,
-    activeCall: ac ? { direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
+    activeCall: ac ? { windowId: ac.windowId, armMs: ac.armMs, direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
+    pendingHold: ph,
     lastPred: state.lastPred,
     memMb: Math.round(process.memoryUsage().rss / 1e6),
   };
@@ -1927,6 +1936,16 @@ function startHttpServer() {
           windowHistory: state.windowHistory, lossAutopsies: state.lossAutopsies, regimeLossAdj: state.regimeLossAdj,
         };
         if (url.searchParams.get('journal') === '1') payload.journalRows = journal;
+        if (url.searchParams.get('model') === '1' && state.modelTrained) {
+          const ms = {
+            modelTrained: true, lastTrainMs: state.lastTrainMs || 0,
+            oosWinPct: state.oosWinPct || 0, baseWinPct: state.baseWinPct || 0,
+            oosBreakEven: state.oosBreakEven || 0, oosEv: state.oosEv || 0,
+            skillVsBaseline: state.skillVsBaseline || 0, brierScore: state.brierScore ?? null,
+          };
+          for (const k of MODEL_KEYS) ms[k] = state[k];
+          payload.modelState = ms;
+        }
         sendJson(res, 200, payload, { 'Content-Disposition': `attachment; filename="btc15m_call_log_${new Date().toISOString().slice(0, 10)}.json"` });
         return;
       }
