@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Spotter · BTC 15m Quant Terminal</title>
-  <meta name="description" content="Institutional-grade 15-minute BTC directional terminal: L2 logistic IRLS + Platt calibration, Kaufman ER regime filter, 3m ORB & liquidity-sweep detection, real-time CVD divergence and absorption, regime-adaptive entry gating, and an MAE/MFE setup scorecard." />
-  <meta property="og:title" content="BTC 15m Predictor" />
-  <meta property="og:description" content="Institutional-grade 15-minute BTC directional terminal: L2 logistic IRLS + Platt calibration, Kaufman ER regime filter, 3m ORB & liquidity-sweep detection, real-time CVD divergence and absorption, regime-adaptive entry gating, and an MAE/MFE setup scorecard." />
-  <meta property="og:type" content="website" />
+  <title>Spotter — Dark Fluid Terminal (KXBTC15M)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0..1,0" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script>
@@ -15,828 +15,831 @@
       darkMode: 'class',
       theme: {
         extend: {
+          colors: {
+            surface: '#0D1015',
+            'surface-container-low': '#141820',
+            'surface-container': '#1A202B',
+            'surface-container-high': '#232B38',
+            'on-surface': '#F4F6F8',
+            'on-surface-variant': '#8D99A8',
+            outline: '#475569',
+            'outline-variant': '#252E3D',
+            primary: '#2DD4BF',
+            'primary-container': '#5EEAD4',
+            'on-primary': '#06201E',
+            'primary-dim': '#112D2B',
+            secondary: '#FB7185',
+            'on-secondary': '#3B0A14',
+            'secondary-dim': '#33151E',
+          },
           fontFamily: {
-            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+            display: ['"Plus Jakarta Sans"', 'sans-serif'],
+            headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+            body: ['"Plus Jakarta Sans"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          borderRadius: {
+            '3xl': '26px',
           }
         }
       }
     };
   </script>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      background-color: #111214;
-      color: #e4e4e7;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  <style id="stitch-theme-overrides">
+    :root {
+      color-scheme: dark;
     }
-    .font-mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace; }
-    .tabular-nums { font-variant-numeric: tabular-nums; }
-    .glass-card {
-      background: #18191c;
-      border: 1px solid #2b2d33;
+    *, *::before, *::after {
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
+      border-color: transparent;
     }
-    .sub-card {
-      background: #202226;
-      border: 1px solid #2e3138;
+    html, body {
+      background-color: #090B0F !important;
+      color: #F4F6F8 !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+    .font-mono, .tabular-nums {
+      font-variant-numeric: tabular-nums !important;
+      letter-spacing: -0.01em;
     }
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.25); border-radius: 9999px; }
-    ::-webkit-scrollbar-thumb:hover { background: rgba(161, 161, 170, 0.45); }
-    /* --- Chart interactivity: stretch grip, fullscreen, cursor states --- */
-    #price-canvas { touch-action: none; cursor: crosshair; }
-    #price-canvas.chart-panning { cursor: grabbing; }
-    #chart-resize-grip {
-      position: absolute; right: 0; bottom: 0; width: 30px; height: 20px;
-      cursor: ns-resize; display: flex; align-items: center; justify-content: center;
-      opacity: 0.4; transition: opacity 0.15s ease; z-index: 5; touch-action: none;
-    }
-    #chart-resize-grip:hover, #chart-resize-grip.grip-active { opacity: 1; }
-    #chart-resize-grip svg { pointer-events: none; }
-    #chart-card.chart-fullscreen {
-      position: fixed; top: 10px; right: 10px; bottom: 10px; left: 10px;
-      z-index: 60; box-shadow: 0 24px 90px rgba(0, 0, 0, 0.7); max-width: none;
-    }
-    #chart-card.chart-fullscreen #chart-box { flex: 1 1 auto; min-height: 0; height: auto !important; }
-    #chart-card.chart-fullscreen #chart-resize-grip { display: none; }
-    /* --- v8 declutter: collapsible folds & toolbar menus --- */
-    details.fold > summary.fold-sum { list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: #a1a1aa; user-select: none; }
-    details.fold > summary.fold-sum::-webkit-details-marker { display: none; }
-    details.fold > summary.fold-sum::after { content: '▾'; color: #71717a; transition: transform 0.15s ease; }
-    details.fold[open] > summary.fold-sum::after { transform: rotate(180deg); }
-    details.fold > summary.fold-sum:hover { color: #f4f4f5; }
-    details.menu > summary { list-style: none; }
-    details.menu > summary::-webkit-details-marker { display: none; }
-    .menu-btn { cursor: pointer; padding: 3px 9px; border-radius: 8px; font-size: 11px; font-weight: 500; color: #d4d4d8; background: #202226; border: 1px solid #2e3138; white-space: nowrap; }
-    .menu-btn:hover { background: #3f3f46; color: #fff; }
-    details.menu[open] > .menu-btn { background: #3f3f46; color: #fff; }
-    .menu-pop { position: absolute; right: 0; top: calc(100% + 6px); z-index: 40; background: #18191c; border: 1px solid #2e3138; border-radius: 10px; padding: 6px; box-shadow: 0 18px 50px rgba(0,0,0,0.55); }
-    #chart-box { background: #0f1012; }
-  </style>
-  <style id="v10-polish">
-    /* =====================================================================
-       v10 VISUAL POLISH — matte charcoal, quieter borders, one teal accent,
-       tighter type. Pure presentation: no element ids or logic touched.
-       ===================================================================== */
-    :root {
-      --bg: #0d0e10; --panel: #15161a; --panel-2: #1a1b1f; --panel-3: #1f2126;
-      --line: rgba(255, 255, 255, 0.055); --line-2: rgba(255, 255, 255, 0.09);
-      --text: #e8e8eb; --muted: #8b8f98; --accent: #2dd4bf; --accent-ink: #052e29;
-    }
-    body {
-      background:
-        radial-gradient(900px 420px at 12% -8%, rgba(45, 212, 191, 0.045), transparent 60%),
-        radial-gradient(700px 380px at 100% 0%, rgba(245, 185, 66, 0.025), transparent 60%),
-        var(--bg) !important;
-      background-attachment: fixed !important;
-      color: var(--text);
-      letter-spacing: -0.003em;
-    }
-    .font-mono { letter-spacing: -0.01em; }
-    /* Header: frosted bar, chips as one family */
-    body > header { background: rgba(13, 14, 16, 0.78) !important; backdrop-filter: blur(12px) saturate(140%); -webkit-backdrop-filter: blur(12px) saturate(140%); border-bottom-color: var(--line) !important; }
-    body > header h1 { font-size: 15px; letter-spacing: -0.02em; }
-    body > header .bg-\[\#1e2024\], body > header .bg-\[\#202226\] { background: var(--panel) !important; border-color: var(--line-2) !important; border-radius: 10px !important; }
-    body > header button { border-radius: 10px !important; transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease; }
-    body > header button:hover { border-color: rgba(255, 255, 255, 0.16) !important; }
-    body > header button:active { transform: translateY(1px); }
-    #btn-fetch-live { background: var(--text) !important; color: #0d0e10 !important; border-color: transparent !important; }
-    #btn-fetch-live:hover { background: #ffffff !important; }
-    #window-progress-bar { background: linear-gradient(90deg, #26a69a, var(--accent)) !important; }
-    #ptb-top-input, #ptb-input { background: #0f1012 !important; border-color: rgba(245, 185, 66, 0.28) !important; border-radius: 7px !important; }
-    /* Cards */
-    .glass-card {
-      background: linear-gradient(180deg, #17181c 0%, var(--panel) 100%) !important;
-      border: 1px solid var(--line) !important;
-      border-radius: 16px !important;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03), 0 12px 32px -18px rgba(0, 0, 0, 0.75);
-    }
-    .sub-card { background: var(--panel-2) !important; border-color: var(--line) !important; border-radius: 11px !important; }
-    .glass-card h2, .glass-card h3 { letter-spacing: -0.015em; }
-    #chart-card h2 { font-size: 13px; font-weight: 700; }
-    /* Signal card */
-    #action-callout-card { border-radius: 16px !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035), 0 16px 40px -22px rgba(0, 0, 0, 0.8); padding: 18px !important; }
-    #action-callout-word { font-size: 2.15rem !important; line-height: 1.04 !important; letter-spacing: -0.035em !important; margin-top: 6px !important; }
-    #action-callout-card > div:first-child { flex-wrap: wrap; row-gap: 8px; }
-    #action-callout-card > div:first-child > div:last-child { text-align: left; }
-    #signal-grade-badge { border-radius: 8px !important; letter-spacing: 0.02em; }
-    #regime-badge, #take-call-verdict { border-radius: 6px !important; }
-    #confluence-dot-strip > * { border-radius: 9999px; }
-    /* Section labels & folds */
-    details.fold > summary.fold-sum { text-transform: uppercase; letter-spacing: 0.085em; font-size: 10.5px; font-weight: 650; color: var(--muted); padding: 2px 0; }
-    details.fold > summary.fold-sum:hover { color: var(--text); }
-    #btn-toggle-scorecard, #btn-toggle-confluences, #btn-toggle-calibration { text-transform: uppercase; letter-spacing: 0.085em; font-size: 10.5px !important; font-weight: 650 !important; color: var(--muted) !important; }
-    #btn-toggle-scorecard:hover, #btn-toggle-confluences:hover, #btn-toggle-calibration:hover { color: var(--text) !important; }
-    #internals-fold { padding: 14px 16px !important; }
-    #internals-fold > summary.fold-sum { font-size: 11px; color: #a7abb3; }
-    .border-\[\#2b2d33\] { border-color: var(--line) !important; }
-    /* Controls */
-    select { background-color: #0f1012 !important; border-color: var(--line-2) !important; border-radius: 9px !important; padding-top: 4px !important; padding-bottom: 4px !important; }
-    select:focus, input:focus { outline: none; box-shadow: 0 0 0 2px rgba(45, 212, 191, 0.25); }
-    input[type="range"] { accent-color: var(--accent); }
-    #tf-buttons { background: #0f1012 !important; border-color: var(--line) !important; border-radius: 10px !important; padding: 3px !important; gap: 2px; }
-    #tf-buttons .tf-btn { border-radius: 7px !important; padding: 3px 9px !important; }
-    #tf-buttons .tf-btn.bg-zinc-600 { background: var(--panel-3) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
-    #chart-card .bg-\[\#121316\] { background: #0f1012 !important; border-color: var(--line) !important; border-radius: 10px !important; }
-    #btn-chart-expand, .menu-btn { border-radius: 10px !important; background: var(--panel-2) !important; border-color: var(--line-2) !important; }
-    .menu-pop { background: rgba(22, 23, 27, 0.96) !important; backdrop-filter: blur(10px); border-color: var(--line-2) !important; border-radius: 12px !important; }
-    #chart-box { border-color: var(--line) !important; border-radius: 12px !important; }
-    /* Quant engine buttons: one clear primary */
-    #btn-train-2026 { background: linear-gradient(180deg, #34e0cb, #14b8a6) !important; color: var(--accent-ink) !important; font-weight: 750 !important; border-radius: 10px !important; box-shadow: 0 6px 18px -8px rgba(45, 212, 191, 0.55); }
-    #btn-train-2026:hover { filter: brightness(1.06); }
-    #btn-copy-diag, #btn-reset-weights { border-radius: 10px !important; background: var(--panel-2) !important; border-color: var(--line-2) !important; }
-    #memory-health-bar { background: #111215 !important; border-color: var(--line) !important; border-radius: 10px !important; }
-    /* Call log rows */
-    #window-history-log > div, #autopsy-log > div { background: #121316 !important; border-color: var(--line) !important; border-radius: 9px !important; }
-    #toast { border-radius: 12px !important; background: rgba(24, 25, 29, 0.96) !important; backdrop-filter: blur(10px); border-color: var(--line-2) !important; }
-    footer { border-top-color: var(--line) !important; color: #575b63 !important; }
-    ::-webkit-scrollbar-thumb { background: rgba(161, 161, 170, 0.18); }
-  </style>
-  <style id="v12-clean">
-    /* =====================================================================
-       v12 CLEAN: a quieter, more deliberate skin over v10-polish.
-       - One sans family (Inter) with tabular figures for every number.
-       - Green/red mean direction only and match the chart candles;
-         gold means Price to Beat; blue is the single interactive accent.
-       - Flat surfaces, hairline borders, no glows, gradients or neon pills.
-       Pure presentation: no element ids, layout or logic touched.
-       ===================================================================== */
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-    :root {
-      --bg: #0e0f11; --panel: #141518; --panel-2: #181a1d; --panel-3: #1e2024;
-      --line: rgba(255, 255, 255, 0.06); --line-2: rgba(255, 255, 255, 0.1);
-      --text: #e6e7ea; --text-2: #b4b8c0; --muted: #80858f; --faint: #5b6069;
-      --up: #26a69a; --down: #ef5350; --up-t: #3dbfa9; --down-t: #f2706d;
-      --gold: #d9b463; --info: #7fa6f5;
-      --accent: #4a7cf0; --accent-h: #5b8af5;
-      --up-bg: rgba(38, 166, 154, 0.13); --down-bg: rgba(239, 83, 80, 0.13); --gold-bg: rgba(217, 180, 99, 0.1);
-      --ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-    }
-    html, body { font-family: var(--ui) !important; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
-    body { background: var(--bg) !important; color: var(--text); letter-spacing: -0.006em; font-feature-settings: 'cv11', 'ss01'; }
-    /* One family: numbers stay aligned via tabular figures instead of a code font */
-    .font-mono, .font-mono * { font-family: var(--ui) !important; letter-spacing: -0.004em !important; }
-    .tabular-nums, #btc-spot-price, #window-timer, #model-up-prob, #market-up-prob, #edge-ev-val { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum', 'cv11'; }
-    .italic { font-style: normal !important; }
-    .font-extrabold { font-weight: 650 !important; }
-    .font-bold { font-weight: 600 !important; }
+    ::-webkit-scrollbar-thumb { background: #1F2633; border-radius: 9999px; }
 
-    /* ---------- Palette: direction / PTB / info only ---------- */
-    .text-emerald-300, .text-emerald-400 { color: var(--up-t) !important; }
-    .text-rose-300, .text-rose-400 { color: var(--down-t) !important; }
-    .text-amber-300, .text-amber-400 { color: var(--gold) !important; }
-    .text-sky-300, .text-cyan-300 { color: var(--info) !important; }
-    .bg-emerald-500\/5, .bg-emerald-500\/10, .bg-emerald-500\/15, .bg-emerald-500\/20 { background-color: var(--up-bg) !important; }
-    .bg-rose-500\/5, .bg-rose-500\/10, .bg-rose-500\/15, .bg-rose-500\/20 { background-color: var(--down-bg) !important; }
-    .bg-amber-500\/10, .bg-amber-500\/15 { background-color: var(--gold-bg) !important; }
-    .bg-sky-500\/15, .bg-sky-500\/20, .bg-cyan-500\/15 { background-color: rgba(127, 166, 245, 0.1) !important; }
-    .bg-emerald-400, .bg-emerald-500 { background-color: var(--up) !important; }
-    .bg-rose-400, .bg-rose-500 { background-color: var(--down) !important; }
-    [class*="border-emerald-"], [class*="border-rose-"], [class*="border-amber-"], [class*="border-sky-"], [class*="border-cyan-"] { border-color: transparent !important; }
-
-    /* ---------- Header: one quiet bar, chips without boxes-in-boxes ---------- */
-    body > header { background: rgba(14, 15, 17, 0.88) !important; border-bottom: 1px solid var(--line) !important; }
-    body > header h1 { font-size: 14px !important; font-weight: 600 !important; letter-spacing: -0.015em; color: var(--text) !important; }
-    body > header .w-8.h-8 { background: var(--panel-3) !important; border-color: transparent !important; border-radius: 8px !important; }
-    body > header .bg-\[\#1e2024\], body > header .bg-\[\#202226\] { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; }
-    #feed-badge, #autosync-pill { background: transparent !important; border: 1px solid var(--line) !important; color: var(--muted) !important; font-size: 11px !important; font-weight: 500 !important; border-radius: 999px !important; padding: 2px 9px !important; }
-    #window-range-label { color: var(--muted) !important; }
-    #window-timer { font-size: 13px !important; font-weight: 600 !important; color: var(--text) !important; }
-    #window-progress-bar { background: var(--accent) !important; }
-    #btc-spot-price { font-size: 14px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; }
-    #btc-delta-badge { background: transparent !important; border: 0 !important; padding: 0 !important; font-weight: 500 !important; }
-    #mkt-odds-src { color: var(--faint) !important; font-weight: 500 !important; }
-    #ptb-top-input, #ptb-input { background: transparent !important; border: 1px solid var(--line-2) !important; border-radius: 6px !important; color: var(--gold) !important; font-weight: 600 !important; }
-    label[for="ptb-top-input"] { color: var(--gold) !important; font-weight: 500 !important; }
-    #btn-toggle-autosync, #btn-toggle-sound, #btn-fetch-live { color: var(--text-2) !important; background: var(--panel) !important; border: 1px solid var(--line) !important; font-weight: 500 !important; border-radius: 8px !important; }
-    #btn-toggle-autosync:hover, #btn-toggle-sound:hover, #btn-fetch-live:hover { background: var(--panel-3) !important; color: var(--text) !important; }
-    #btn-fetch-live:active { transform: translateY(1px); }
-
-    /* ---------- Cards: flat, hairline, smaller radius ---------- */
-    .glass-card { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; }
-    .sub-card { background: var(--panel-2) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; }
-    .glass-card h2, .glass-card h3 { font-size: 13px !important; font-weight: 600 !important; letter-spacing: -0.01em !important; color: var(--text) !important; }
-    .text-\[10px\] { letter-spacing: 0 !important; }
-    .text-zinc-400 { color: var(--muted) !important; }
-    .text-zinc-500 { color: var(--faint) !important; }
-    .text-zinc-300 { color: var(--text-2) !important; }
-    .border-\[\#2b2d33\], .border-\[\#2e3138\] { border-color: var(--line) !important; }
-
-    /* ---------- Signal card: the word carries the call, the card stays calm ---------- */
-    #action-callout-card { background: var(--panel) !important; border: 1px solid var(--line) !important; border-radius: 12px !important; box-shadow: none !important; padding: 18px !important; }
-    #action-callout-card[class*="border-emerald"] { box-shadow: inset 0 2px 0 var(--up) !important; }
-    #action-callout-card[class*="border-rose"] { box-shadow: inset 0 2px 0 var(--down) !important; }
-    #action-callout-card[class*="border-amber"] { box-shadow: inset 0 2px 0 rgba(217, 180, 99, 0.55) !important; }
-    #action-callout-word { font-size: 2rem !important; font-weight: 650 !important; letter-spacing: -0.03em !important; line-height: 1.05 !important; margin-top: 8px !important; }
-    #action-callout-card > div:first-child span.text-\[11px\] { color: var(--muted) !important; font-weight: 500 !important; }
-    #regime-badge, #take-call-verdict, #signal-grade-badge, #ptb-strip, #invalidation-strip {
-      font-size: 11px !important; font-weight: 500 !important; letter-spacing: 0 !important;
-      border: 0 !important; border-radius: 5px !important; padding: 2px 7px !important;
+    @keyframes spotPulse {
+      0%, 100% { transform: scale(1); opacity: 0.45; }
+      50% { transform: scale(2); opacity: 0; }
     }
-    #regime-badge, #take-call-verdict, #ptb-strip, #invalidation-strip { background: rgba(255, 255, 255, 0.05) !important; }
-    #regime-badge { color: var(--text-2) !important; }
-    #signal-grade-badge { font-weight: 600 !important; padding: 3px 8px !important; }
-    #signal-grade-badge.bg-\[\#202226\] { background: rgba(255, 255, 255, 0.05) !important; }
-    #confluence-count { color: var(--muted) !important; font-size: 12px !important; margin-top: 6px !important; }
-    #ptb-strip, #invalidation-strip { margin-top: 6px !important; margin-right: 4px; }
-    #action-callout-reason { color: var(--text-2) !important; font-size: 12.5px !important; line-height: 1.55 !important; }
-    #key-drivers { gap: 6px !important; }
-    #key-drivers > span { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 999px !important; padding: 2px 9px !important; font-size: 11px !important; color: var(--text-2) !important; }
-    #key-drivers > span:last-child { border-style: dashed !important; color: var(--faint) !important; }
-    #confluence-dot-strip { gap: 3px !important; }
-    #confluence-dot-strip > span { height: 4px !important; border-radius: 2px !important; }
-    #confluence-dot-strip > .bg-zinc-700 { background: #2a2d33 !important; }
-    #model-up-prob, #market-up-prob, #edge-ev-val { font-size: 15px !important; font-weight: 600 !important; }
-    #ai1-reason, #ai2-reason { color: var(--muted) !important; }
-
-    /* ---------- Section labels & folds: sentence case, not shouty caps ---------- */
-    details.fold > summary.fold-sum,
-    #btn-toggle-scorecard, #btn-toggle-confluences, #btn-toggle-calibration {
-      text-transform: none !important; letter-spacing: -0.005em !important; font-size: 12px !important; font-weight: 600 !important; color: var(--text-2) !important;
+    .spot-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spotPulse 2.4s cubic-bezier(0.2, 0, 0, 1) infinite;
     }
-    details.fold > summary.fold-sum:hover, #btn-toggle-scorecard:hover, #btn-toggle-confluences:hover, #btn-toggle-calibration:hover { color: var(--text) !important; }
-    details.fold > summary.fold-sum::after { color: var(--faint); font-size: 10px; }
-    #internals-fold > summary.fold-sum { font-size: 12.5px !important; color: var(--text-2) !important; }
 
-    /* ---------- Controls ---------- */
-    select { background-color: var(--panel-2) !important; border: 1px solid var(--line) !important; border-radius: 7px !important; color: var(--text-2) !important; }
-    select:focus, input:focus { outline: none !important; box-shadow: 0 0 0 2px rgba(74, 124, 240, 0.35) !important; }
-    input[type="range"], input[type="checkbox"] { accent-color: var(--accent); }
-    #tf-buttons { background: var(--panel-2) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; }
-    #tf-buttons .tf-btn { border-radius: 6px !important; font-weight: 500 !important; color: var(--muted) !important; }
-    #tf-buttons .tf-btn:hover { color: var(--text) !important; }
-    #tf-buttons .tf-btn.bg-zinc-600 { background: var(--panel-3) !important; color: var(--text) !important; box-shadow: none !important; }
-    #chart-card .bg-\[\#121316\] { background: var(--panel-2) !important; border-color: var(--line) !important; border-radius: 8px !important; }
-    #btn-chart-expand, .menu-btn { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 8px !important; color: var(--text-2) !important; font-weight: 500 !important; }
-    #btn-chart-expand:hover, .menu-btn:hover, details.menu[open] > .menu-btn { background: var(--panel-3) !important; color: var(--text) !important; }
-    .menu-pop { background: #17181b !important; border: 1px solid var(--line-2) !important; border-radius: 10px !important; box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5) !important; backdrop-filter: none !important; }
-    #chart-box { border-color: var(--line) !important; border-radius: 10px !important; }
+    /* Complete Borderless Tonal Surface System (overrides setClass borders) */
+    header {
+      background: rgba(9, 11, 15, 0.82) !important;
+      border: none !important;
+    }
+    #action-callout-card {
+      position: relative !important;
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      gap: 1.75rem !important;
+      align-items: stretch !important;
+      background: linear-gradient(145deg, #11151E 0%, #0E1219 100%) !important;
+      border: none !important;
+      border-radius: 30px !important;
+      box-shadow: 0 30px 80px -30px rgba(0, 0, 0, 0.85) !important;
+      padding: 1.75rem 2rem !important;
+      overflow: hidden !important;
+    }
+    @media (min-width: 900px) {
+      #action-callout-card {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
+        gap: 2.25rem !important;
+      }
+    }
+    @media (max-width: 640px) {
+      #action-callout-card {
+        padding: 1.25rem !important;
+        border-radius: 24px !important;
+      }
+    }
+    #action-callout-word {
+      font-size: clamp(2rem, 3.6vw, 2.75rem) !important;
+      line-height: 1.08 !important;
+      letter-spacing: -0.035em !important;
+      font-weight: 800 !important;
+      background: transparent !important;
+      border: none !important;
+      padding: 0 !important;
+    }
 
-    /* ---------- Quant engine: one blue primary, quiet secondaries ---------- */
-    #btn-train-2026 { background: var(--accent) !important; color: #fff !important; font-weight: 600 !important; border: 0 !important; border-radius: 8px !important; box-shadow: none !important; filter: none !important; }
-    #btn-train-2026:hover { background: var(--accent-h) !important; }
-    #btn-copy-diag, #btn-reset-weights { background: transparent !important; border: 1px solid var(--line) !important; color: var(--text-2) !important; font-weight: 500 !important; border-radius: 8px !important; }
-    #btn-copy-diag:hover, #btn-reset-weights:hover { background: var(--panel-3) !important; color: var(--text) !important; }
-    #memory-health-bar { background: var(--panel-2) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; color: var(--muted) !important; }
+    /* Strip ALL borders from dynamic setClass pills/badges */
+    #take-call-verdict,
+    #signal-grade-badge,
+    #regime-badge,
+    #armed-call-pill,
+    #feed-badge,
+    #btc-delta-badge,
+    #live-wl-badge,
+    #live-pnl-badge,
+    #ai1-badge,
+    #ai2-badge,
+    #learn-improve-badge,
+    #health-exec,
+    #mkt-odds-src,
+    #invalidation-strip,
+    #edge-ev-val,
+    #learn-pf-val {
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 9999px !important;
+      font-weight: 600 !important;
+    }
+    #take-call-verdict,
+    #signal-grade-badge,
+    #regime-badge,
+    #armed-call-pill,
+    #feed-badge,
+    #btc-delta-badge,
+    #live-wl-badge,
+    #live-pnl-badge,
+    #ai1-badge,
+    #ai2-badge,
+    #learn-improve-badge,
+    #health-exec,
+    #mkt-odds-src {
+      padding: 0.3rem 0.8rem !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 0.35rem !important;
+      line-height: 1.25 !important;
+    }
+    #invalidation-strip {
+      border-radius: 18px !important;
+      background-color: rgba(23, 28, 38, 0.72) !important;
+      padding: 0.65rem 1rem !important;
+    }
+    #btn-toggle-autosync,
+    #btn-toggle-sound,
+    #btn-fetch-live {
+      border: none !important;
+      border-radius: 9999px !important;
+      background-color: #151A24 !important;
+    }
+    #btn-toggle-autosync:hover,
+    #btn-toggle-sound:hover,
+    #btn-fetch-live:hover {
+      background-color: #1D2432 !important;
+    }
 
-    /* ---------- Logs, toast, gauges, footer ---------- */
-    #window-history-log > div, #autopsy-log > div { background: var(--panel-2) !important; border: 1px solid var(--line) !important; border-radius: 7px !important; }
-    #window-history-log > div.text-zinc-500, #autopsy-log > div.text-zinc-500 { background: transparent !important; border: 0 !important; padding-left: 0 !important; color: var(--faint) !important; }
-    #toast { background: #1a1c1f !important; border: 1px solid var(--line-2) !important; border-radius: 10px !important; backdrop-filter: none !important; box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important; }
-    #internals-fold svg path:nth-of-type(1) { stroke-width: 8 !important; stroke: rgba(255, 255, 255, 0.06) !important; }
-    #internals-fold svg path:nth-of-type(2) { stroke-width: 8 !important; opacity: 0.85 !important; }
-    #leanGrad stop:nth-child(1) { stop-color: var(--down); }
-    #leanGrad stop:nth-child(2) { stop-color: #4a4e57; }
-    #leanGrad stop:nth-child(3) { stop-color: var(--up); }
-    #confGrad stop:nth-child(1) { stop-color: #2f3238; }
-    #confGrad stop:nth-child(2) { stop-color: #6b707a; }
-    #confGrad stop:nth-child(3) { stop-color: #c9ccd3; }
-    #internals-fold svg line { stroke-width: 3 !important; }
-    #internals-fold svg circle { r: 5; }
-    footer { border-top-color: var(--line) !important; color: var(--faint) !important; }
-    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); }
-    ::selection { background: rgba(74, 124, 240, 0.35); }
-    #window-history-log > div.text-zinc-500, #autopsy-log > div.text-zinc-500, #learn-top-factors { font-variant-numeric: normal !important; font-feature-settings: 'cv11' !important; }
+    /* Borderless tonal selects & pill buttons */
+    .stitch-select {
+      background-color: #161B25 !important;
+      color: #E2E8F0 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      padding: 0.38rem 0.85rem !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      outline: none !important;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .stitch-select:hover, .stitch-select:focus {
+      background-color: #1E2533 !important;
+    }
+    .stitch-pill-btn {
+      background-color: #161B25 !important;
+      color: #E2E8F0 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .stitch-pill-btn:hover {
+      background-color: #1E2533 !important;
+    }
+
+    /* Signature Conviction & Lean Elevated Stage */
+    #stitch-conviction-stage {
+      background: radial-gradient(circle at 50% 34%, rgba(45, 212, 191, 0.09) 0%, rgba(21, 26, 36, 0.92) 68%) !important;
+      border: none !important;
+      border-radius: 26px !important;
+      padding: 1.35rem 1.4rem !important;
+      transition: background 0.4s ease;
+    }
+    #stitch-conviction-stage.is-bear {
+      background: radial-gradient(circle at 50% 34%, rgba(251, 113, 133, 0.09) 0%, rgba(21, 26, 36, 0.92) 68%) !important;
+    }
+
+    /* Borderless Chart & Secondary Cards */
+    #chart-card, #stitch-secondary-card {
+      background-color: #10141C !important;
+      border: none !important;
+      border-radius: 30px !important;
+      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.75) !important;
+    }
+    #chart-box {
+      background-color: #090B0F !important;
+      border: none !important;
+      border-radius: 20px !important;
+    }
+    .stitch-tab-panel[hidden] {
+      display: none !important;
+    }
+    /* Strip residual borders from Spotter JS injected cards inside key-drivers / scorecard / confluences */
+    #key-drivers > *,
+    #scorecard-grid > *,
+    #confluences-grid > *,
+    #window-history-log > *,
+    #autopsy-log > * {
+      border: none !important;
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-zinc-600/40 selection:text-white">
+<body class="min-h-screen w-full overflow-x-hidden flex flex-col bg-surface text-on-surface selection:bg-primary/25 selection:text-primary-container">
 
-  <!-- Top Navigation & 15m Window Bar -->
-  <header class="md:sticky md:top-0 z-30 border-b border-[#2b2d33] bg-[#141518]/95">
-    <div class="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-lg bg-[#202226] border border-[#2e3138] flex items-center justify-center shrink-0">
-          <i data-lucide="activity" class="w-4 h-4 text-zinc-200"></i>
+  <!-- TOP BAR (AI Studio / Stitch Minimalist Header) -->
+  <header class="w-full pt-4 pb-2 px-4 sm:px-8 sticky top-0 z-30 bg-surface/90 backdrop-blur-md ">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand + Status Pills -->
+      <div class="flex items-center gap-2.5 flex-wrap min-w-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-primary inline-block shrink-0 shadow-[0_0_10px_#2DD4BF]"></span>
+          <span class="font-headline text-[18px] font-bold tracking-tight text-on-surface whitespace-nowrap">Spotter</span>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-sm font-bold tracking-tight text-zinc-100 whitespace-nowrap">Spotter · BTC 15m</h1>
-          <span id="feed-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[#202226] text-zinc-300 border border-[#2e3138] whitespace-nowrap">
-            <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse"></span>
-            <span id="feed-badge-text">CONNECTING...</span>
-          </span>
-          <span id="autosync-pill" class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#202226] text-zinc-400 border border-[#2e3138] tabular-nums whitespace-nowrap">
-            STREAM
-          </span>
-        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-[#10141C] text-on-surface-variant font-mono text-[11px] tabular-nums whitespace-nowrap ">
+          KXBTC15M
+        </span>
+        <span id="feed-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#10141C] text-on-surface-variant text-[11px] font-mono ">
+          <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          <span id="feed-badge-text">Connecting...</span>
+        </span>
+        <span id="autosync-pill" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#10141C] text-on-surface-variant text-[11px] font-mono ">
+          Auto 15s
+        </span>
+        <span id="cloud-live-pill" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-[#10141C] text-on-surface-variant text-[11px] font-mono ">
+          Cloud
+        </span>
       </div>
 
-      <!-- 15m Window, Spot, PTB & Controls -->
-      <div class="flex flex-wrap items-center gap-2">
-        <div class="flex flex-col justify-center bg-[#1e2024] border border-[#2e3138] rounded-lg px-2.5 py-1 min-w-[144px]">
-          <div class="flex items-center justify-between gap-1.5">
-            <span id="window-range-label" class="text-[10px] font-mono text-zinc-400 tabular-nums whitespace-nowrap">15m Window</span>
-            <span id="window-timer" class="font-mono text-xs font-bold text-zinc-100 tabular-nums">00:00</span>
-            <div class="flex items-center gap-0.5 ml-0.5">
-              <button id="btn-clock-minus" type="button" class="px-1 rounded text-[10px] font-mono text-zinc-400 hover:text-white hover:bg-zinc-700 cursor-pointer" title="Nudge clock -10s (Shift: -60s)" aria-label="Nudge clock backward">−</button>
-              <button id="btn-clock-plus" type="button" class="px-1 rounded text-[10px] font-mono text-zinc-400 hover:text-white hover:bg-zinc-700 cursor-pointer" title="Nudge clock +10s (Shift: +60s)" aria-label="Nudge clock forward">+</button>
-            </div>
-          </div>
-          <div class="w-full h-1 bg-zinc-800 rounded-full overflow-hidden mt-1">
-            <div id="window-progress-bar" class="h-full bg-zinc-400 transition-all duration-300" style="width: 50%"></div>
-          </div>
+      <!-- Spot Price, Odds & Controls -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#10141C] ">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">BTC</span>
+          <span id="btc-spot-price" class="font-mono text-[14px] font-semibold text-on-surface tabular-nums">--</span>
+          <span id="btc-delta-badge" class="font-mono text-[11px] px-2 py-0.5 rounded-full bg-[#161B25] text-on-surface-variant tabular-nums">--</span>
         </div>
 
-        <div class="flex items-center gap-2 bg-[#1e2024] border border-[#2e3138] rounded-lg px-2.5 py-1.5">
-          <span class="text-[10px] font-medium text-zinc-400">Spot</span>
-          <span id="btc-spot-price" class="font-mono text-sm font-bold text-white tabular-nums">$--</span>
-          <span id="btc-delta-badge" class="font-mono text-xs font-semibold px-1.5 py-0.5 rounded tabular-nums">--</span>
+        <div id="mkt-odds-chip" class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#10141C]  text-[11px] font-mono">
+          <span id="mkt-odds-src" class="text-on-surface-variant px-1.5 py-0.5 rounded-full bg-[#161B25]">MKT</span>
+          <strong id="mkt-odds-up" class="text-primary">--¢</strong>
+          <span class="text-outline">/</span>
+          <strong id="mkt-odds-dn" class="text-secondary">--¢</strong>
         </div>
 
-        <!-- Live market odds chip: Kalshi KXBTC15M 15m UP/DOWN cents right
-             next to the spot price (Polymarket fallback, model-implied EST) -->
-        <div id="mkt-odds-chip" class="flex items-center gap-2 bg-[#1e2024] border border-[#2e3138] rounded-lg px-2.5 py-1.5" title="Live 15m UP/DOWN market odds — fetching...">
-          <span id="mkt-odds-src" class="text-[10px] font-semibold text-zinc-500 whitespace-nowrap">MKT</span>
-          <span class="font-mono text-xs font-bold tabular-nums whitespace-nowrap">
-            <span class="text-emerald-400" id="mkt-odds-up">UP --¢</span>
-            <span class="text-zinc-500">/</span>
-            <span class="text-rose-400" id="mkt-odds-dn">DN --¢</span>
-          </span>
+        <div class="hidden xl:flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#10141C] ">
+          <span class="text-[11px] text-on-surface-variant font-mono">PTB</span>
+          <input id="ptb-top-input" type="number" step="0.01" placeholder="Strike" class="w-20 bg-transparent text-on-surface font-mono text-[12px] outline-none tabular-nums" />
         </div>
 
-        <div class="flex items-center gap-1.5 bg-[#1e2024] border border-amber-500/35 rounded-lg px-2.5 py-1" title="Price to Beat (Coinbase BTC-USD 15m open; edit to match Bucko/Phantom/Kalshi)">
-          <label for="ptb-top-input" class="text-[10px] text-amber-300 font-semibold">PTB</label>
-          <input id="ptb-top-input" type="number" step="0.01" aria-label="Top Price to Beat" class="w-24 bg-[#121316] border border-zinc-700 rounded px-1.5 py-0.5 font-mono text-xs font-bold text-amber-300 text-right tabular-nums focus:outline-none focus:border-amber-400" />
-        </div>
-
-        <button id="btn-toggle-autosync" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#202226] hover:bg-zinc-700 text-emerald-300 border border-[#2e3138] transition cursor-pointer whitespace-nowrap">
-          <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-          <span id="autosync-btn-text">Auto: ON</span>
+        <button id="btn-toggle-autosync" type="button" class="stitch-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-mono" title="Toggle Auto Sync">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span id="autosync-btn-text">Live</span>
         </button>
-        <button id="btn-fetch-live" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-zinc-700 hover:bg-zinc-600 text-white border border-zinc-600 transition cursor-pointer whitespace-nowrap">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Sync Now</span>
+
+        <button id="btn-fetch-live" type="button" class="stitch-pill-btn inline-flex items-center justify-center w-8 h-8" title="Fetch Live Data">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
-        <button id="btn-toggle-sound" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#202226] hover:bg-zinc-700 text-emerald-300 border border-[#2e3138] transition cursor-pointer whitespace-nowrap" title="Toggle A-grade armed-call chime (Web Audio)" aria-label="Toggle signal chime sound">
-          <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
-          <span id="sound-btn-text">Sound: ON</span>
+
+        <button id="btn-toggle-sound" type="button" class="stitch-pill-btn inline-flex items-center gap-1 px-2.5 py-1.5 text-[12px] font-mono" title="Toggle Sound Alerts">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span id="sound-btn-text" class="hidden sm:inline">Sound</span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Toast Banner -->
-  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[#1e2024] border border-zinc-700 text-zinc-100 px-4 py-3 rounded-xl shadow-2xl text-xs flex items-center gap-2.5" role="status" aria-live="polite">
-    <i data-lucide="info" class="w-4 h-4 text-zinc-300 shrink-0"></i>
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden max-w-sm bg-[#161B25]-high  text-on-surface px-4 py-3 rounded-2xl shadow-2xl text-xs font-mono">
     <span id="toast-msg"></span>
   </div>
 
-  <!-- Main Workspace Grid -->
-  <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 py-3 grid grid-cols-1 lg:grid-cols-12 gap-3 content-start">
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-8 py-5 flex flex-col gap-5">
 
-    <!-- LEFT (8 cols): PRICE CHART -->
-    <section class="lg:col-span-8 flex flex-col gap-3 min-w-0">
-      <!-- Price Chart & Inline Timeframe Controls -->
-      <div id="chart-card" class="glass-card rounded-xl p-2 flex flex-col gap-2">
+    <!-- 1. HERO: MAIN SIGNAL CARD (Always Top, Asymmetric Stitch Dark-Fluid Layout) -->
+    <section id="action-callout-card" aria-labelledby="action-callout-word" class="w-full rounded-3xl bg-[#10141C] p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+      <!-- Left Zone (7 cols): Verdict, Hero Callout, 15m Window Progress, 12s Hold Ring & Kelly CTA -->
+      <div class="flex flex-col gap-5 min-w-0">
+        <!-- Status Pills Row -->
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <h2 class="text-sm font-semibold text-zinc-100 pl-1">BTC/USD</h2>
-            <div id="tf-buttons" class="inline-flex rounded-lg bg-[#121316] p-0.5 border border-[#2b2d33]" role="group" aria-label="Chart timeframe">
-              <button data-tf="1s" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium text-zinc-400 hover:text-white transition cursor-pointer">1s</button>
-              <button data-tf="5s" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium text-zinc-400 hover:text-white transition cursor-pointer">5s</button>
-              <button data-tf="10s" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium text-zinc-400 hover:text-white transition cursor-pointer">10s</button>
-              <button data-tf="1m" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium bg-zinc-600 text-white transition cursor-pointer">1m</button>
-              <button data-tf="5m" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium text-zinc-400 hover:text-white transition cursor-pointer">5m</button>
-              <button data-tf="15m" type="button" class="tf-btn px-2 py-0.5 rounded text-[11px] font-mono font-medium text-zinc-400 hover:text-white transition cursor-pointer">15m</button>
-            </div>
-            <div class="inline-flex items-center gap-1 bg-[#121316] border border-[#2b2d33] rounded-lg px-1.5 py-0.5">
-              <button id="btn-zoom-in" type="button" class="px-1 text-xs font-mono text-zinc-300 hover:text-white cursor-pointer" title="Zoom In (+ key)" aria-label="Zoom in chart">+</button>
-              <span id="zoom-bars-label" class="text-[10px] font-mono text-zinc-300 tabular-nums px-0.5">48b</span>
-              <button id="btn-zoom-out" type="button" class="px-1 text-xs font-mono text-zinc-300 hover:text-white cursor-pointer" title="Zoom Out (- key)" aria-label="Zoom out chart">-</button>
-              <button id="btn-zoom-reset" type="button" class="px-1 text-[10px] font-mono text-zinc-400 hover:text-white border-l border-zinc-800 ml-0.5 pl-1.5 cursor-pointer" title="Reset Zoom (0 key) · double-click chart for full reset">Reset</button>
-            </div>
-            <button id="btn-chart-expand" type="button" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-[#202226] hover:bg-zinc-700 text-zinc-200 border border-[#2e3138] cursor-pointer transition whitespace-nowrap" title="Expand chart fullscreen (F key · Esc to exit)" aria-label="Expand chart fullscreen">
-              <span id="chart-expand-icon"><i data-lucide="maximize-2" class="w-3.5 h-3.5"></i></span>
-              <span id="chart-collapse-icon" class="hidden"><i data-lucide="minimize-2" class="w-3.5 h-3.5"></i></span>
-              <span id="chart-expand-label">Expand</span>
-            </button>
-            <span id="chart-hover-info" class="hidden">Hover for OHLC</span>
+            <span id="take-call-verdict" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#161B25] text-on-surface-variant text-[12px] font-semibold">
+              Scanning...
+            </span>
+            <span id="signal-grade-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#161B25] text-on-surface font-mono text-[12px]">
+              Grade --
+            </span>
+            <span id="regime-badge" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#161B25] text-on-surface-variant font-mono text-[11px]">
+              Regime --
+            </span>
+            <span id="armed-call-pill" class="inline-flex items-center px-2.5 py-1 rounded-full bg-[#161B25] text-on-surface-variant font-mono text-[11px]">
+              Hold: 0s
+            </span>
           </div>
-          <div class="flex items-center gap-1.5">
-            <details class="menu relative">
-              <summary class="menu-btn" title="Show / hide chart layers">Indicators</summary>
-              <div class="menu-pop w-52 text-[11px] text-zinc-300">
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="ema9" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span><span>EMA 9</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="ema21" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-purple-400 inline-block"></span><span>EMA 21</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="ptb" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span><span>Price to Beat</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="vwap" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-zinc-300 inline-block"></span><span>VWAP ±1σ</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="orb" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-sky-400/60 inline-block"></span><span>3m ORB</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="poc" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-zinc-400 inline-block"></span><span>VPVR POC</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="sr" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-emerald-500 inline-block"></span><span>Support / Resistance</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="volume" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-teal-500/60 inline-block"></span><span>Volume</span></label>
-              <label class="flex items-center gap-2 px-2 py-1 rounded hover:bg-[#26282d] cursor-pointer"><input type="checkbox" data-chart-layer="signals" class="accent-zinc-400" /><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span><span>A / B+ markers</span></label>
-                <div class="px-2 pt-1.5 mt-1 border-t border-[#2b2d33] text-[10px] text-zinc-500 leading-relaxed">Drag chart: pan · Wheel/pinch: zoom · Drag price axis: stretch price · Drag time axis: stretch time · Dbl-click axis: auto · A: auto-scale</div>
+
+          <div class="flex items-center gap-1.5 font-mono text-[12px] text-on-surface-variant tabular-nums">
+            <button id="btn-clock-minus" type="button" class="w-6 h-6 rounded-full bg-[#161B25] hover:bg-[#161B25]-high text-on-surface-variant flex items-center justify-center cursor-pointer" title="Adjust clock -1m">-</button>
+            <span id="window-range-label">--:-- – --:--</span>
+            <button id="btn-clock-plus" type="button" class="w-6 h-6 rounded-full bg-[#161B25] hover:bg-[#161B25]-high text-on-surface-variant flex items-center justify-center cursor-pointer" title="Adjust clock +1m">+</button>
+          </div>
+        </div>
+
+        <!-- Hero Typography Callout -->
+        <div class="flex flex-col gap-1.5">
+          <h1 id="action-callout-word" class="font-display text-[26px] sm:text-[34px] font-extrabold tracking-tight text-on-surface tabular-nums">
+            WAIT / SCANNING
+          </h1>
+          <p id="action-callout-reason" class="text-[14px] leading-relaxed text-on-surface-variant">
+            Waiting for live Coinbase &amp; Kalshi feed alignment...
+          </p>
+        </div>
+
+        <!-- Smooth 15-Minute Window Progress Curve/Bar -->
+        <div class="flex flex-col gap-2">
+          <div class="flex flex-wrap items-baseline justify-between gap-2">
+            <span class="text-[12px] font-semibold tracking-wide text-on-surface-variant">15m window remaining</span>
+            <div class="flex items-baseline gap-1.5">
+              <span id="window-timer" class="font-mono text-[20px] font-semibold text-on-surface tabular-nums">--:--</span>
+              <span class="font-mono text-[12px] text-on-surface-variant tabular-nums">/ 15:00</span>
+            </div>
+          </div>
+
+          <div class="relative w-full h-2.5 rounded-full bg-[#161B25]-high overflow-hidden">
+            <div id="window-progress-bar" class="h-full rounded-full bg-gradient-to-r from-primary-dim via-primary to-primary-container transition-[width] duration-300" style="width: 0%"></div>
+            <div class="absolute top-0 bottom-0 w-0.5 bg-on-surface/40 rounded-full" style="left: 66.7%" title="5m gate cutoff"></div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[12px] font-mono text-on-surface-variant">
+            <div id="ptb-strip" class="truncate">Strike / PTB: --</div>
+            <span class="tabular-nums">5m gate cutoff</span>
+          </div>
+        </div>
+
+        <!-- Invalidation & Key Drivers Pill Strip -->
+        <div id="invalidation-strip" class="px-3.5 py-2.5 text-[12px] font-mono text-on-surface-variant flex flex-wrap items-center gap-2">
+          Invalidation: --
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <div id="key-drivers" class="flex flex-wrap gap-1.5 text-[12px]"></div>
+          <div id="confluence-dot-strip" class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-on-surface-variant"></div>
+        </div>
+
+        <!-- Integrated Execution Strip: 12s Hold Ring + Half-Kelly + Model/Market EV -->
+        <div class="pt-4  flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="flex items-center gap-4 min-w-0">
+            <!-- 12s Entry Hold Ring -->
+            <div class="relative w-12 h-12 shrink-0 flex items-center justify-center" title="12s Entry Hold Timer">
+              <svg class="w-12 h-12 -rotate-90" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="19" fill="none" stroke="#232B38" stroke-width="3.5" />
+                <circle id="stitch-hold-ring" cx="24" cy="24" r="19" fill="none" stroke="#2DD4BF" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="119.38" stroke-dashoffset="119.38" class="transition-[stroke-dashoffset] duration-300" />
+              </svg>
+              <span id="stitch-hold-secs" class="absolute font-mono text-[11px] font-semibold text-on-surface tabular-nums">0s</span>
+            </div>
+
+            <!-- Half-Kelly Stake -->
+            <div id="stake-hint" class="flex flex-col min-w-0">
+              <span class="text-[12px] font-semibold text-on-surface-variant">Half-Kelly stake</span>
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span id="stake-hint-val" class="font-mono text-[20px] font-semibold text-on-surface tabular-nums">$0.00</span>
+                <span id="stake-hint-note" class="font-mono text-[11px] text-on-surface-variant truncate">$20 bankroll</span>
               </div>
-            </details>
-            <details class="menu relative">
-              <summary class="menu-btn" title="Simulation mode, backup &amp; screenshot reference">More</summary>
-              <div class="menu-pop w-52 flex flex-col gap-2 text-[11px] text-zinc-300">
-                <div class="flex items-center justify-between gap-1.5 px-1 pt-0.5">
-                  <button id="btn-export-log" type="button" class="flex-1 px-2 py-1 rounded bg-[#202226] hover:bg-zinc-700 text-[11px] text-zinc-200 border border-[#2e3138] cursor-pointer">Export Log</button>
-                  <label class="flex-1 text-center px-2 py-1 rounded bg-[#202226] hover:bg-zinc-700 text-[11px] text-zinc-200 border border-[#2e3138] cursor-pointer">Import<input id="import-log-input" type="file" accept=".json,application/json" class="hidden" /></label>
-                </div>
-                <div class="flex items-center justify-between gap-1.5 px-1">
-                  <button id="btn-cloud-push" type="button" class="flex-1 px-1.5 py-1 rounded bg-sky-950/60 hover:bg-sky-900/70 text-[10px] text-sky-300 border border-sky-800/60 cursor-pointer" title="Send local call log to Spotter Cloud">Push Cloud</button>
-                  <button id="btn-cloud-pull" type="button" class="flex-1 px-1.5 py-1 rounded bg-[#202226] hover:bg-zinc-700 text-[10px] text-zinc-200 border border-[#2e3138] cursor-pointer" title="Load call log from Cloud bot">Pull Cloud</button>
-                  <button id="btn-cloud-train" type="button" class="flex-1 px-1.5 py-1 rounded bg-emerald-950/60 hover:bg-emerald-900/70 text-[10px] text-emerald-300 border border-emerald-800/60 cursor-pointer" title="Run Deep-Train on Cloud bot">Cloud Train</button>
-                </div>
-                <div class="flex items-center justify-between gap-2 px-1"><span class="text-zinc-400">Offline sim</span>
-            <select id="regime-select" aria-label="Simulation Fallback Mode" class="bg-[#121316] border border-[#2b2d33] rounded-lg px-2 py-1 text-[11px] text-zinc-300 focus:outline-none cursor-pointer" title="Simulation Fallback Mode">
-              <option value="chop">Sim: Chop</option>
-              <option value="bull">Sim: Bull</option>
-              <option value="bear">Sim: Bear</option>
-              <option value="sweep">Sim: Sweep</option>
+            </div>
+          </div>
+
+          <!-- Model vs Market + Edge EV Pill Cluster -->
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="px-3.5 py-2 rounded-full bg-[#161B25] flex items-center gap-2 text-[12px] font-mono">
+              <span class="text-on-surface-variant">Model</span>
+              <strong id="model-up-prob" class="text-on-surface tabular-nums">--%</strong>
+              <span class="text-outline">vs</span>
+              <span class="text-on-surface-variant">Mkt</span>
+              <strong id="market-up-prob" class="text-on-surface tabular-nums">--%</strong>
+            </div>
+            <div class="px-3.5 py-2 rounded-full bg-primary-dim/70 flex items-center gap-1.5 text-[12px] font-mono">
+              <span class="text-on-surface-variant">EV</span>
+              <span id="edge-ev-val" class="font-bold text-primary-container tabular-nums">--%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI Dual-Brain Badges + Compact Gate Selectors -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+            <span id="ai1-badge" class="px-2.5 py-1 rounded-full bg-[#161B25] text-on-surface-variant">AI-1 --</span>
+            <span id="ai1-reason" class="text-on-surface-variant hidden"></span>
+            <span id="ai2-badge" class="px-2.5 py-1 rounded-full bg-[#161B25] text-on-surface-variant">AI-2 --</span>
+            <span id="ai2-reason" class="text-on-surface-variant hidden"></span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="entry-timing-select" class="stitch-select" title="Entry Timing">
+              <option value="hyper">3m-Hyper</option>
+              <option value="early">Early (5m)</option>
+              <option value="mid">Mid (7m)</option>
+              <option value="late">Late (10m)</option>
             </select>
-                </div>
-                <div class="flex items-center justify-between gap-2 px-1"><span class="text-zinc-400">Screenshot ref</span>
-            <label for="screenshot-input" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-medium bg-[#202226] hover:bg-zinc-700 text-zinc-200 border border-[#2e3138] cursor-pointer transition" title="Upload Chart Screenshot">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5 text-zinc-300"></i>
-              <span class="sr-only">Upload Chart Screenshot</span>
-              <input id="screenshot-input" type="file" accept="image/*" class="hidden" />
+            <select id="min-grade-select" class="stitch-select" title="Min Grade">
+              <option value="A+">A+ Only</option>
+              <option value="A" selected>A / A+</option>
+              <option value="B">B+</option>
+              <option value="C">All</option>
+            </select>
+            <select id="side-mode-select" class="stitch-select" title="Side Mode">
+              <option value="both">Both</option>
+              <option value="up">UP Only</option>
+              <option value="down">DOWN Only</option>
+            </select>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#161B25] text-[11px] font-mono text-on-surface-variant cursor-pointer">
+              <input id="bias-align-toggle" type="checkbox" class="accent-primary rounded" checked />
+              <span>Align</span>
             </label>
-                </div>
-              </div>
-            </details>
-          </div>
-        </div>
-        <div id="chart-box" class="relative w-full bg-[#0f1012] rounded-lg border border-[#2b2d33] overflow-hidden" style="height: 460px;">
-          <canvas id="price-canvas" tabindex="0" aria-label="BTC price structure chart" title="Drag: pan · Wheel/pinch: zoom · Drag price axis: stretch price · Drag time axis: stretch time · Dbl-click: reset" class="w-full h-full block focus:outline-none"></canvas>
-          <div id="chart-resize-grip" title="Drag to stretch chart height">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M12.5 4.5 L4.5 12.5" stroke="#a1a1aa" stroke-width="1.4" stroke-linecap="round" />
-              <path d="M12.5 9.5 L9.5 12.5" stroke="#a1a1aa" stroke-width="1.4" stroke-linecap="round" />
-            </svg>
           </div>
         </div>
       </div>
 
-      <!-- Optional Screenshot Preview Banner -->
-      <div id="screenshot-preview-box" class="hidden glass-card rounded-xl p-3 flex flex-col sm:flex-row items-start sm:items-center gap-3">
-        <img id="screenshot-img" alt="Uploaded chart preview" class="w-24 h-16 object-cover rounded-lg border border-zinc-700 shrink-0" />
-        <div class="flex-1 min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold text-amber-300">Uploaded Chart Reference</span>
-            <span id="screenshot-name" class="text-[11px] text-zinc-400 truncate"></span>
+      <!-- Right Zone: Signature Conviction & Lean Centerpiece -->
+      <div id="stitch-conviction-stage" class="flex flex-col justify-between gap-5 min-w-0 w-full">
+        <div class="flex flex-col items-center">
+          <div class="w-full flex items-center justify-between mb-1">
+            <span class="text-[12px] font-semibold tracking-wide text-on-surface-variant">Conviction &amp; Lean</span>
+            <span id="confluence-count" class="font-mono text-[12px] text-on-surface-variant tabular-nums">--/-- gates</span>
           </div>
-          <p class="text-xs text-zinc-300 mt-0.5">Live auto-sync remains active.</p>
-        </div>
-        <button id="btn-clear-screenshot" type="button" class="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded border border-zinc-700 cursor-pointer">Clear</button>
-      </div>
-    </section>
 
-    <!-- RIGHT (4 cols): CALL · CALL LOG · QUANT ENGINE -->
-    <section class="lg:col-span-4 flex flex-col gap-3 min-w-0">
-      <div id="action-callout-card" class="rounded-xl p-4 border bg-[#18191c] border-amber-500/40 transition-colors flex flex-col justify-between gap-3">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="text-[11px] font-semibold text-zinc-400">15m Directional Call</span>
-              <span id="regime-badge" class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#202226] text-zinc-300 border border-[#2e3138] whitespace-nowrap" title="Kaufman ER regime classification">REGIME --</span>
-              <span id="take-call-verdict" class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap">SKIP / WAIT</span>
-            </div>
-            <div id="action-callout-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-amber-300 mt-1 tabular-nums">WAIT</div>
-          </div>
-          <div class="text-right min-w-0">
-            <span id="signal-grade-badge" class="inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-[#202226] text-zinc-200 border border-[#2e3138]">C-GRADE</span>
-            <div id="confluence-count" class="font-mono text-xs text-zinc-300 mt-1 tabular-nums">0 / 15 Confluences</div>
-            <div id="ptb-strip" class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 font-mono text-[10px] font-semibold text-amber-300 tabular-nums whitespace-nowrap" title="Price to Beat (15m open)">PTB $--</div>
-            <div id="invalidation-strip" class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded bg-rose-500/10 border border-rose-500/30 font-mono text-[10px] font-semibold text-rose-300 tabular-nums whitespace-nowrap">INV $--</div>
-          </div>
-        </div>
-
-        <div id="cloud-live-pill" class="hidden rounded-lg px-2.5 py-1.5 text-[11px] font-mono border border-[#2b2d33] bg-[#121316] text-zinc-300 flex items-center justify-between gap-2"></div>
-        <p id="action-callout-reason" class="text-xs text-zinc-300 leading-relaxed">Syncing market data and evaluating 15 directional confluences...</p>
-        <div id="key-drivers" class="flex flex-wrap items-center gap-1.5 text-[10px] font-mono text-zinc-400"></div>
-        <div id="confluence-dot-strip" class="flex items-center gap-1" title="15 Confluences (Green = Long, Red = Short, Gray = Flat)"></div>
-
-        <!-- Model Probability vs Market Odds vs Conviction -->
-        <div class="grid grid-cols-3 gap-2 sub-card rounded-lg p-2.5 text-center">
-          <div>
-            <div class="text-[10px] text-zinc-400">Model Up Prob</div>
-            <div id="model-up-prob" class="font-mono text-sm font-bold text-emerald-400 tabular-nums">--%</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-zinc-400">Market Odds</div>
-            <div id="market-up-prob" class="font-mono text-sm font-bold text-zinc-100 tabular-nums">50%</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-zinc-400">Dir. Conviction</div>
-            <div id="edge-ev-val" class="font-mono text-sm font-bold text-zinc-200 tabular-nums">--</div>
-          </div>
-        </div>
-
-        <!-- Suggested stake: half-Kelly sized for a ~$20 manual bankroll. -->
-        <div id="stake-hint" class="sub-card rounded-lg px-2.5 py-2 flex items-start justify-between gap-3" title="Half-Kelly stake sized for a $20 bankroll, priced off the live share ask and the 5c taker fee. Whole contracts only.">
-          <div class="min-w-0">
-            <div class="text-[10px] text-zinc-400">Suggested stake <span class="text-zinc-500">· $20 bankroll</span></div>
-            <div id="stake-hint-note" class="text-[10px] text-zinc-500 font-mono truncate">Waiting for a priced A-call…</div>
-          </div>
-          <div id="stake-hint-val" class="font-mono text-xs font-bold text-zinc-300 tabular-nums whitespace-nowrap text-right">--</div>
-        </div>
-
-        <details class="fold border-t border-[#2b2d33] pt-2" data-fold="ai-reads">
-          <summary class="fold-sum">AI 1 · AI 2 reads</summary>
-        <!-- AI 1 & AI 2 Independent Directional Reads -->
-        <div class="grid grid-cols-1 gap-2 mt-2">
-          <div class="sub-card rounded-lg px-3 py-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-zinc-200">AI 1 · Quant</span>
-              <span id="ai1-badge" class="font-mono text-[11px] font-bold text-amber-300 tabular-nums">WAIT</span>
-            </div>
-            <div id="ai1-reason" class="text-[11px] text-zinc-400 truncate mt-0.5 font-mono tabular-nums">PTB-Z + Momentum + Flow</div>
-          </div>
-          <div class="sub-card rounded-lg px-3 py-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-zinc-200">AI 2 · Structure</span>
-              <span id="ai2-badge" class="font-mono text-[11px] font-bold text-amber-300 tabular-nums">WAIT</span>
-            </div>
-            <div id="ai2-reason" class="text-[11px] text-zinc-400 truncate mt-0.5 font-mono tabular-nums">Regime + VWAP/VPVR + Inv</div>
-          </div>
-        </div>
-
-        </details>
-
-      </div>
-
-      <!-- Compact Signal Filters + Auto-Logged 15m Calls -->
-      <div class="glass-card rounded-xl p-3.5 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#2b2d33]">
-          <label class="inline-flex items-center gap-1.5 text-xs text-zinc-300 cursor-pointer select-none">
-            <input id="bias-align-toggle" type="checkbox" class="rounded bg-zinc-900 border-zinc-700 text-zinc-400 focus:ring-0" />
-            <span>Bias Align</span>
-          </label>
-          <div class="flex items-center gap-1.5 text-[11px]">
-            <select id="side-mode-select" aria-label="Direction Filter" class="bg-[#121316] border border-[#2b2d33] rounded px-1.5 py-0.5 text-xs text-zinc-200 cursor-pointer" title="Direction Filter">
-              <option value="auto" selected>Auto-Edge</option>
-              <option value="both">Both Ways</option>
-              <option value="short">SHORT Only</option>
-            </select>
-            <select id="min-grade-select" aria-label="Minimum Signal Grade" class="bg-[#121316] border border-[#2b2d33] rounded px-1.5 py-0.5 text-xs text-zinc-200 cursor-pointer">
-              <option value="C">A, B &amp; C</option>
-              <option value="B">A &amp; B (5+)</option>
-              <option value="A" selected>A Only (7+)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-zinc-400">
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="font-semibold text-zinc-300">Auto-Logged 15m Calls</span>
-            <span id="live-wl-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-300 tabular-nums">0W-0L</span>
-            <span id="live-pnl-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-400 tabular-nums" title="Realised per-share P&L (1 contract) on logged live calls with a recorded entry share · max drawdown from the running peak">P&L --</span>
-            <button id="btn-reset-wl" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#202226] hover:bg-rose-900/40 text-zinc-400 hover:text-rose-300 border border-[#2e3138] cursor-pointer whitespace-nowrap" title="Start the W/L log fresh at 0W-0L here and on the Cloud Bot">Reset W/L</button>
-          </div>
-          <span id="armed-call-pill" class="font-mono text-[10px] text-zinc-400 tabular-nums basis-full sm:basis-auto text-left sm:text-right">Waiting for A-call...</span>
-        </div>
-        <div id="window-history-log" class="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono tabular-nums">
-          <div class="text-zinc-500 italic">Click Deep-Train 2026 or wait for next 15m close to log call outcomes.</div>
-        </div>
-
-        <details class="fold border-t border-[#2b2d33] pt-2" data-fold="autopsy">
-          <summary class="fold-sum"><span>Loss autopsy &amp; live nudges <span id="autopsy-count" class="font-mono text-zinc-500"></span></span></summary>
-          <div id="autopsy-nudges" class="mt-2 text-[10px] font-mono text-zinc-400 tabular-nums"></div>
-          <div id="autopsy-log" class="mt-1.5 max-h-40 overflow-y-auto space-y-1 text-[10.5px] leading-snug"></div>
-        </details>
-
-        <div class="border-t border-[#2b2d33] pt-2">
-          <button id="btn-toggle-scorecard" type="button" class="w-full flex items-center justify-between text-xs font-medium text-zinc-300 hover:text-white py-0.5 cursor-pointer">
-            <span title="Win% · MFE/MAE by Regime, Window &amp; Direction">Setup scorecard</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="scorecard-chevron"></i>
-          </button>
-          <div id="scorecard-grid" class="hidden mt-2 flex flex-col gap-1 text-[11px] font-mono tabular-nums"></div>
-        </div>
-      </div>
-
-      <!-- Quant Engine & 2026 Deep-Trainer + Collapsible Confluences -->
-      <div class="glass-card rounded-xl p-3.5 flex flex-col gap-2.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
-            <i data-lucide="brain" class="w-3.5 h-3.5 text-zinc-400"></i>
-            <span>Quant Engine &amp; 2026 Trainer</span>
-          </h2>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <select id="entry-timing-select" aria-label="Entry timing mode" class="bg-[#121316] border border-[#2b2d33] text-zinc-200 text-[11px] rounded-lg px-2 py-1 cursor-pointer" title="Entry window timing (locked to 3m Hyper)">
-              <option value="hyper" selected>3m Hyper (~84% · Locked)</option>
-            </select>
-            <button id="btn-train-2026" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-600 hover:bg-zinc-500 text-white transition cursor-pointer whitespace-nowrap">Deep-Train 2026</button>
-            <button id="btn-copy-diag" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#202226] hover:bg-zinc-700 text-zinc-200 border border-[#2e3138] transition cursor-pointer whitespace-nowrap" title="Copy Deep-Train W/L report">Copy Stats</button>
-            <button id="btn-reset-weights" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#202226] hover:bg-zinc-700 text-zinc-300 border border-[#2e3138] transition cursor-pointer whitespace-nowrap">Reset</button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-4 gap-2 sub-card rounded-lg p-2 text-center">
-          <div>
-            <div class="text-[10px] text-zinc-400">Windows</div>
-            <div id="learn-windows-val" class="font-mono text-xs font-bold text-zinc-100 tabular-nums">--</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-zinc-400">Win Rate</div>
-            <div id="learn-winrate-val" class="font-mono text-xs font-bold text-zinc-400 tabular-nums">--</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-zinc-400">A-Grade</div>
-            <div id="learn-agrade-val" class="font-mono text-xs font-bold text-zinc-400 tabular-nums">--</div>
-          </div>
-          <div>
-            <div class="text-[10px] text-zinc-400" title="Simulated profit per $1 contract on gated OOS calls, after fee and spread, priced at the distance-to-PTB baseline (no historical odds exist). Negative = the win rate is already priced in.">EV/trade</div>
-            <div id="learn-pf-val" class="font-mono text-xs font-bold text-zinc-400 tabular-nums">--</div>
-          </div>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] font-mono">
-          <span id="learn-top-factors" class="text-zinc-400 truncate">Weights: Calibrated (IRLS + Platt)</span>
-          <span id="learn-improve-badge" class="text-emerald-400 font-semibold shrink-0 ml-2 tabular-nums">+9.4% gain</span>
-        </div>
-        <div id="memory-health-bar" class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400 bg-[#141518] border border-[#2b2d33] rounded-lg px-2.5 py-1.5 tabular-nums">
-          <span id="health-brier">Brier: --</span>
-          <span id="health-skill">Skill vs Mkt: +4.2%</span>
-          <span id="health-exec">Exec ≤70¢: --</span>
-          <span id="health-cache">IDB Cache: Ready</span>
-        </div>
-
-        <div class="border-t border-[#2b2d33] pt-2">
-          <button id="btn-toggle-confluences" type="button" class="w-full flex items-center justify-between text-xs font-medium text-zinc-300 hover:text-white py-0.5 cursor-pointer">
-            <span>15-confluence breakdown</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="confluence-chevron"></i>
-          </button>
-          <div id="confluences-grid" class="hidden mt-2 grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]"></div>
-        </div>
-
-        <div class="border-t border-[#2b2d33] pt-2">
-          <button id="btn-toggle-calibration" type="button" class="w-full flex items-center justify-between text-xs font-medium text-zinc-300 hover:text-white py-0.5 cursor-pointer">
-            <span>Calibration &amp; reliability (OOS)</span>
-            <i data-lucide="chevron-down" class="w-4 h-4 transition-transform" id="calibration-chevron"></i>
-          </button>
-          <div id="calibration-drawer" class="hidden mt-2 flex flex-col gap-1 text-[11px] font-mono tabular-nums"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ROW 2: MARKET INTERNALS (collapsed by default) — gauges, liquidity
-         depth, orderflow & manual PTB / odds, structure & risk notes -->
-    <details id="internals-fold" class="fold lg:col-span-12 glass-card rounded-xl px-3.5 py-2.5" data-fold="internals">
-      <summary class="fold-sum text-xs font-bold text-zinc-200">Market internals · gauges, liquidity depth, orderflow, manual PTB &amp; odds, structure notes</summary>
-      <!-- Compact Gauges Pair -->
-      <div class="grid grid-cols-2 gap-3 mt-3">
-        <div class="glass-card rounded-xl p-3 flex items-center gap-2.5">
-          <div class="relative w-20 h-12 shrink-0">
-            <svg viewBox="0 0 200 112" class="w-full h-full overflow-visible" aria-hidden="true">
+          <!-- Stitch Semicircular Conviction Arc Gauge -->
+          <div class="relative w-full max-w-[290px]">
+            <svg viewBox="0 0 240 128" class="w-full h-auto overflow-visible" role="img" aria-label="Conviction Arc Gauge">
               <defs>
                 <linearGradient id="leanGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#f43f5e" />
-                  <stop offset="50%" stop-color="#f59e0b" />
-                  <stop offset="100%" stop-color="#10b981" />
+                  <stop offset="0%" stop-color="#FB7185" />
+                  <stop offset="48%" stop-color="#334155" />
+                  <stop offset="52%" stop-color="#334155" />
+                  <stop offset="100%" stop-color="#2DD4BF" />
                 </linearGradient>
-              </defs>
-              <path d="M 20 96 A 80 80 0 0 1 180 96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16" stroke-linecap="round" />
-              <path d="M 20 96 A 80 80 0 0 1 180 96" fill="none" stroke="url(#leanGrad)" stroke-width="10" stroke-linecap="round" opacity="0.9" />
-              <g id="lean-dial-needle" style="transform-origin: 100px 96px; transform: rotate(0deg); transition: transform 0.25s ease-out;">
-                <line x1="100" y1="96" x2="100" y2="26" stroke="#f4f4f5" stroke-width="4" stroke-linecap="round" />
-                <circle cx="100" cy="96" r="7" fill="#f4f4f5" />
-              </g>
-            </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[10px] text-zinc-400">Directional Lean</div>
-            <div id="lean-dial-label" class="text-xs sm:text-sm font-bold font-mono text-amber-300 truncate tabular-nums">NEUTRAL (0%)</div>
-            <p id="lean-dial-sub" class="text-[10px] text-zinc-500 truncate">Flow + Momentum</p>
-          </div>
-        </div>
-
-        <div class="glass-card rounded-xl p-3 flex items-center gap-2.5">
-          <div class="relative w-20 h-12 shrink-0">
-            <svg viewBox="0 0 200 112" class="w-full h-full overflow-visible" aria-hidden="true">
-              <defs>
                 <linearGradient id="confGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#52525b" />
-                  <stop offset="50%" stop-color="#a1a1aa" />
-                  <stop offset="100%" stop-color="#f4f4f5" />
+                  <stop offset="0%" stop-color="#FB7185" />
+                  <stop offset="50%" stop-color="#FBBF24" />
+                  <stop offset="100%" stop-color="#2DD4BF" />
                 </linearGradient>
               </defs>
-              <path d="M 20 96 A 80 80 0 0 1 180 96" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="16" stroke-linecap="round" />
-              <path d="M 20 96 A 80 80 0 0 1 180 96" fill="none" stroke="url(#confGrad)" stroke-width="10" stroke-linecap="round" opacity="0.9" />
-              <g id="conf-dial-needle" style="transform-origin: 100px 96px; transform: rotate(-84deg); transition: transform 0.25s ease-out;">
-                <line x1="100" y1="96" x2="100" y2="26" stroke="#f4f4f5" stroke-width="4" stroke-linecap="round" />
-                <circle cx="100" cy="96" r="7" fill="#f4f4f5" />
+
+              <!-- Radial Tick Marks -->
+              <g stroke="#252E3D" stroke-width="1.5" stroke-linecap="round">
+                <line x1="28" y1="112" x2="36" y2="112" />
+                <line x1="42" y1="67" x2="49" y2="71" />
+                <line x1="75" y1="33" x2="79" y2="40" />
+                <line x1="120" y1="18" x2="120" y2="27" />
+                <line x1="165" y1="33" x2="161" y2="40" />
+                <line x1="198" y1="67" x2="191" y2="71" />
+                <line x1="212" y1="112" x2="204" y2="112" />
               </g>
+
+              <!-- Base & Spectrum Arc -->
+              <path d="M 28 112 A 92 92 0 0 1 212 112" fill="none" stroke="#232B38" stroke-width="10" stroke-linecap="round" />
+              <path d="M 28 112 A 92 92 0 0 1 212 112" fill="none" stroke="url(#leanGrad)" stroke-width="6" stroke-linecap="round" opacity="0.85" />
+
+              <!-- Moving Indicator Dot (synced by JS) -->
+              <circle id="stitch-conviction-dot" cx="120" cy="20" r="7.5" fill="#0D1015" stroke="#2DD4BF" stroke-width="3.5" />
+
+              <!-- Center Readout -->
+              <text id="stitch-conviction-pct" x="120" y="92" text-anchor="middle" fill="#F4F6F8" font-family="Plus Jakarta Sans, sans-serif" font-size="25" font-weight="700">0%</text>
+              <text id="stitch-conviction-sub" x="120" y="111" text-anchor="middle" fill="#2DD4BF" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="700" letter-spacing="0.06em">NEUTRAL</text>
             </svg>
-          </div>
-          <div class="min-w-0">
-            <div class="text-[10px] text-zinc-400">Confidence</div>
-            <div id="conf-dial-label" class="text-xs sm:text-sm font-bold font-mono text-zinc-100 truncate tabular-nums">50%</div>
-            <p id="conf-dial-sub" class="text-[10px] text-zinc-500 truncate">Setup conviction</p>
-          </div>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 mt-3">
-      <div class="md:col-span-4 glass-card rounded-xl p-3.5 flex flex-col gap-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-zinc-200">Liquidity Depth</h3>
-          <span id="liquidity-lean-label" class="text-xs font-mono font-semibold text-zinc-300">Balanced</span>
-        </div>
-        <div class="relative w-full h-36 bg-[#0f1012] rounded-lg border border-[#2b2d33] overflow-hidden">
-          <canvas id="liquidity-canvas" aria-label="Orderbook liquidity depth chart" class="w-full h-full block"></canvas>
-        </div>
-        <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="sub-card rounded-lg p-2">
-            <div class="text-zinc-400 text-[10px]">Bid Wall</div>
-            <div id="bid-wall-val" class="font-mono font-semibold text-emerald-400 tabular-nums text-[11px]">--</div>
-          </div>
-          <div class="sub-card rounded-lg p-2">
-            <div class="text-zinc-400 text-[10px]">Ask Wall</div>
-            <div id="ask-wall-val" class="font-mono font-semibold text-rose-400 tabular-nums text-[11px]">--</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="md:col-span-4 glass-card rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-zinc-200">Orderflow &amp; Manual PTB</h3>
-          <span id="pressure-score-badge" class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-[#202226] text-zinc-200 tabular-nums">50 / 100</span>
-        </div>
-        <div class="flex flex-col gap-1.5">
-          <div class="flex justify-between text-[11px] font-mono tabular-nums">
-            <span class="text-rose-400">SELL <span id="sell-pct" class="font-bold">50%</span></span>
-            <span class="text-emerald-400">BUY <span id="buy-pct" class="font-bold">50%</span></span>
-          </div>
-          <div class="h-2.5 w-full rounded-full bg-[#121316] border border-[#2b2d33] overflow-hidden flex">
-            <div id="sell-bar" class="h-full bg-rose-500 transition-all duration-200" style="width: 50%"></div>
-            <div id="buy-bar" class="h-full bg-emerald-500 transition-all duration-200" style="width: 50%"></div>
-          </div>
-          <div id="pressure-summary" class="text-[11px] text-zinc-400">Balanced order flow.</div>
-        </div>
-        <div class="grid grid-cols-3 gap-2 text-xs">
-          <div class="sub-card rounded-lg p-1.5">
-            <div class="text-zinc-400 text-[10px]">CVD Flow</div>
-            <div id="cvd-val" class="font-mono font-semibold text-zinc-200 tabular-nums text-[11px]">--</div>
-          </div>
-          <div class="sub-card rounded-lg p-1.5">
-            <div class="text-zinc-400 text-[10px]">RSI (14)</div>
-            <div id="rsi-val" class="font-mono font-semibold text-zinc-200 tabular-nums text-[11px]">--</div>
-          </div>
-          <div class="sub-card rounded-lg p-1.5">
-            <div class="text-zinc-400 text-[10px]">VWAP Diff</div>
-            <div id="vwap-val" class="font-mono font-semibold text-zinc-200 tabular-nums text-[11px]">--</div>
-          </div>
-        </div>
-        <div class="border-t border-[#2b2d33] pt-2 flex flex-col gap-1.5">
-          <div class="flex items-center justify-between text-xs gap-2">
-            <label for="ptb-input" class="text-zinc-400 text-[11px]">PTB ($)</label>
-            <div class="flex items-center gap-1.5">
-              <input id="ptb-input" type="number" step="0.01" class="w-24 bg-[#121316] border border-zinc-700 rounded px-2 py-0.5 font-mono text-xs text-amber-300 text-right tabular-nums focus:outline-none focus:border-amber-400" />
-              <button id="btn-reset-ptb" type="button" class="px-2 py-0.5 rounded bg-[#202226] hover:bg-zinc-700 text-[11px] text-zinc-300 border border-[#2e3138] cursor-pointer">Auto</button>
+            <div class="w-full flex items-center justify-between px-1 -mt-1 text-[11px] font-semibold">
+              <span class="text-secondary">Strong DOWN</span>
+              <span class="text-primary">Strong UP</span>
             </div>
           </div>
-          <div class="flex items-center justify-between text-xs gap-2">
-            <label for="up-cents-slider" class="text-zinc-400 text-[11px]">Up Odds (¢)</label>
-            <input id="up-cents-slider" type="range" min="5" max="95" value="50" class="flex-1 accent-zinc-400 cursor-pointer" />
-            <span id="up-cents-label" class="font-mono text-zinc-200 font-semibold w-16 text-right tabular-nums text-[11px]">50¢</span>
+
+          <!-- Spotter Native Lean & Confidence Readouts (preserved cleanly) -->
+          <div class="w-full grid grid-cols-2 gap-2 mt-3">
+            <div class="px-3 py-2 rounded-2xl bg-[#161B25] flex flex-col">
+              <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                <span>Lean</span>
+                <span id="lean-dial-label" class="font-mono text-on-surface">--</span>
+              </div>
+              <span id="lean-dial-sub" class="font-mono text-[10px] text-on-surface-variant truncate">--</span>
+            </div>
+            <div class="px-3 py-2 rounded-2xl bg-[#161B25] flex flex-col">
+              <div class="flex items-center justify-between text-[11px] text-on-surface-variant">
+                <span>Confidence</span>
+                <span id="conf-dial-label" class="font-mono text-on-surface">--</span>
+              </div>
+              <span id="conf-dial-sub" class="font-mono text-[10px] text-on-surface-variant truncate">--</span>
+            </div>
           </div>
+          <!-- Hidden SVG needles preserved for Spotter JS compatibility -->
+          <svg class="hidden" aria-hidden="true">
+            <g id="lean-dial-needle"></g>
+            <g id="conf-dial-needle"></g>
+          </svg>
+        </div>
+
+        <!-- 4 Live Gate Status Pills -->
+        <div class="grid grid-cols-2 gap-2">
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#161B25]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="stitch-gate-time-dot" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+              <span class="text-[12px] text-on-surface-variant truncate">Time &ge;5m</span>
+            </div>
+            <span id="stitch-gate-time-val" class="font-mono text-[12px] text-on-surface tabular-nums shrink-0">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#161B25]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="stitch-gate-price-dot" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+              <span class="text-[12px] text-on-surface-variant truncate">Price &le;70¢</span>
+            </div>
+            <span id="stitch-gate-price-val" class="font-mono text-[12px] text-on-surface tabular-nums shrink-0">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#161B25]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="stitch-gate-grade-dot" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+              <span class="text-[12px] text-on-surface-variant truncate">Grade A+</span>
+            </div>
+            <span id="stitch-gate-grade-val" class="font-mono text-[12px] text-on-surface tabular-nums shrink-0">--</span>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2 rounded-full bg-[#161B25]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="stitch-gate-hold-dot" class="w-1.5 h-1.5 rounded-full bg-outline shrink-0"></span>
+              <span class="text-[12px] text-on-surface-variant truncate">12s Hold</span>
+            </div>
+            <span id="stitch-gate-hold-val" class="font-mono text-[12px] text-on-surface tabular-nums shrink-0">0s</span>
+          </div>
+        </div>
+
+        <!-- Live W/L & Session PnL Pill Row -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <div class="flex items-center gap-2">
+            <span id="live-wl-badge" class="px-3 py-1 rounded-full bg-[#161B25] text-on-surface font-mono text-[12px]">0W-0L</span>
+            <span id="live-pnl-badge" class="px-3 py-1 rounded-full bg-[#161B25] text-on-surface font-mono text-[12px]">$0.00</span>
+          </div>
+          <button id="btn-reset-wl" type="button" class="stitch-pill-btn px-3 py-1 text-[11px] font-mono text-on-surface-variant hover:text-secondary">
+            Reset W/L
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BTC TRAJECTORY CHART CARD (Matching BtcTrajectoryChart.tsx) -->
+    <section id="chart-card" aria-labelledby="trajectory-heading" class="w-full rounded-3xl bg-[#10141C] p-5 sm:p-7 flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-baseline gap-3">
+          <h2 id="trajectory-heading" class="font-headline text-[17px] font-bold tracking-tight text-on-surface">BTC Trajectory</h2>
+          <span id="chart-hover-info" class="font-mono text-[12px] text-on-surface-variant tabular-nums">Hover chart to inspect ticks</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div id="tf-buttons" class="inline-flex items-center gap-1 p-1 rounded-full bg-surface ">
+            <button type="button" data-tf="1m" class="px-2.5 py-1 rounded-full text-[11px] font-mono text-on-surface-variant hover:text-on-surface cursor-pointer">1m</button>
+            <button type="button" data-tf="5m" class="px-2.5 py-1 rounded-full text-[11px] font-mono bg-[#161B25]-high text-on-surface cursor-pointer">5m</button>
+            <button type="button" data-tf="15m" class="px-2.5 py-1 rounded-full text-[11px] font-mono text-on-surface-variant hover:text-on-surface cursor-pointer">15m</button>
+          </div>
+
+          <div class="inline-flex items-center gap-1 p-1 rounded-full bg-surface  font-mono text-[11px]">
+            <button id="btn-zoom-in" type="button" class="w-6 h-6 rounded-full hover:bg-[#161B25]-high text-on-surface-variant hover:text-on-surface cursor-pointer" title="Zoom In">+</button>
+            <span id="zoom-bars-label" class="px-1.5 text-on-surface-variant tabular-nums">--</span>
+            <button id="btn-zoom-out" type="button" class="w-6 h-6 rounded-full hover:bg-[#161B25]-high text-on-surface-variant hover:text-on-surface cursor-pointer" title="Zoom Out">-</button>
+            <button id="btn-zoom-reset" type="button" class="px-2 py-0.5 rounded-full hover:bg-[#161B25]-high text-on-surface-variant hover:text-on-surface cursor-pointer">Reset</button>
+          </div>
+
+          <select id="regime-select" class="stitch-select" title="Market Regime Override">
+            <option value="auto">Regime: Auto</option>
+            <option value="trend">Trend</option>
+            <option value="range">Range</option>
+            <option value="chop">Chop</option>
+          </select>
+
+          <button id="btn-chart-expand" type="button" class="stitch-pill-btn inline-flex items-center gap-1 px-3 py-1 text-[11px] font-mono">
+            <svg id="chart-expand-icon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+            <svg id="chart-collapse-icon" class="w-3.5 h-3.5 shrink-0 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+            <span id="chart-expand-label">Expand</span>
+          </button>
         </div>
       </div>
 
-      <div class="md:col-span-4 glass-card rounded-xl p-3.5 flex flex-col justify-between gap-2">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-bold text-zinc-200">Structure &amp; Risk Notes</h3>
-          <span id="analysis-mode-tag" class="text-[10px] font-mono text-zinc-500">Auto-Updating</span>
-        </div>
-        <div class="sub-card rounded-lg p-2.5">
-          <p id="out-trend" class="text-[11px] text-zinc-300 leading-relaxed">Syncing trend &amp; structure...</p>
-        </div>
-        <div class="sub-card rounded-lg p-2.5 space-y-1.5 text-[11px]">
-          <p id="out-levels" class="text-zinc-300 leading-relaxed font-mono tabular-nums"></p>
-          <div class="grid grid-cols-2 gap-1.5">
-            <div class="rounded bg-emerald-500/10 border border-emerald-500/25 p-1.5">
-              <span class="font-semibold text-emerald-300 block text-[10px]">UP Scenario</span>
-              <span id="out-bull-scenario" class="text-zinc-300 text-[10px]">--</span>
-            </div>
-            <div class="rounded bg-rose-500/10 border border-rose-500/25 p-1.5">
-              <span class="font-semibold text-rose-300 block text-[10px]">DOWN Scenario</span>
-              <span id="out-bear-scenario" class="text-zinc-300 text-[10px]">--</span>
-            </div>
+      <!-- Canvas Chart Container -->
+      <div id="chart-box" class="relative w-full h-[260px] sm:h-[310px] overflow-hidden">
+        <canvas id="price-canvas" class="w-full h-full block"></canvas>
+        <div id="chart-resize-grip" class="absolute bottom-0 inset-x-0 h-2 cursor-ns-resize hover:bg-primary/20 transition-colors" title="Drag to resize chart"></div>
+      </div>
+
+      <!-- Chart Footer: Screenshot Upload + Cloud Sync Actions -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="stitch-pill-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] font-mono cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            <span>Attach Chart</span>
+            <input id="screenshot-input" type="file" accept="image/*" class="hidden" />
+          </label>
+          <div id="screenshot-preview-box" class="hidden items-center gap-2 px-3 py-1 rounded-full bg-[#161B25] text-[11px] font-mono">
+            <img id="screenshot-img" src="" alt="Attached chart" class="w-5 h-5 rounded-full object-cover" />
+            <span id="screenshot-name" class="max-w-[120px] truncate text-on-surface"></span>
+            <button id="btn-clear-screenshot" type="button" class="text-secondary hover:underline cursor-pointer">Clear</button>
           </div>
         </div>
-        <div class="sub-card rounded-lg p-2.5 border-amber-500/25">
-          <p id="out-risk" class="text-[11px] text-zinc-300 leading-relaxed">Define invalidation level before entering.</p>
+
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-mono">
+          <button id="btn-cloud-pull" type="button" class="stitch-pill-btn px-3 py-1.5">Cloud Pull</button>
+          <button id="btn-cloud-push" type="button" class="stitch-pill-btn px-3 py-1.5">Cloud Push</button>
+          <button id="btn-cloud-train" type="button" class="stitch-pill-btn px-3 py-1.5 text-primary">Cloud Train</button>
+          <button id="btn-export-log" type="button" class="stitch-pill-btn px-3 py-1.5">Export JSON</button>
+          <label class="stitch-pill-btn px-3 py-1.5 cursor-pointer">
+            <span>Import JSON</span>
+            <input id="import-log-input" type="file" accept="application/json,.json" class="hidden" />
+          </label>
         </div>
       </div>
-      </div>
-    </details>
+    </section>
 
+    <!-- 3. SECONDARY TELEMETRY & QUANT WORKSPACE (Matching SecondaryTelemetry.tsx) -->
+    <section id="stitch-secondary-card" aria-label="Secondary telemetry views" class="w-full rounded-3xl bg-[#10141C] p-5 sm:p-7 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Pill Tablist -->
+        <div role="tablist" aria-label="Secondary views" class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-surface ">
+          <button role="tab" type="button" data-stitch-tab="calls" aria-selected="true" class="stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold bg-[#161B25]-high text-on-surface transition-colors cursor-pointer whitespace-nowrap">
+            Recent Calls &amp; Autopsy
+          </button>
+          <button role="tab" type="button" data-stitch-tab="edge" aria-selected="false" class="stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer whitespace-nowrap">
+            Out-of-Sample Edge
+          </button>
+          <button role="tab" type="button" data-stitch-tab="orderbook" aria-selected="false" class="stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer whitespace-nowrap">
+            Orderbook &amp; Internals
+          </button>
+          <button role="tab" type="button" data-stitch-tab="playbook" aria-selected="false" class="stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer whitespace-nowrap">
+            Playbook &amp; Inputs
+          </button>
+        </div>
+
+        <span class="font-mono text-[12px] text-on-surface-variant tabular-nums">
+          PF <strong id="learn-pf-val" class="text-on-surface">--</strong> · WR <strong id="learn-winrate-val" class="text-primary">--</strong> · <strong id="learn-windows-val" class="text-on-surface">--</strong> windows
+        </span>
+      </div>
+
+      <!-- TAB 1: Recent Calls & Autopsy -->
+      <div id="stitch-panel-calls" class="stitch-tab-panel flex flex-col gap-5">
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[13px] font-semibold text-on-surface">15m Window Call Tape</h3>
+            <span class="font-mono text-[11px] text-on-surface-variant">Live &amp; Settled</span>
+          </div>
+          <div id="window-history-log" class="flex flex-col divide-y divide-outline-variant/40 text-[12px] font-mono"></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-[13px] font-semibold text-on-surface">Autopsy &amp; Self-Calibration Nudges</h3>
+            <span id="autopsy-count" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-[#161B25]-high text-on-surface-variant">0 logged</span>
+          </div>
+          <div id="autopsy-nudges" class="text-[12px] font-mono text-on-surface-variant"></div>
+          <div id="autopsy-log" class="flex flex-col gap-1.5 text-[12px] font-mono max-h-60 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Out-of-Sample Edge & Learning -->
+      <div id="stitch-panel-edge" class="stitch-tab-panel flex flex-col gap-5" hidden>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-5 rounded-2xl bg-[#161B25] flex flex-col gap-1">
+            <span class="text-[12px] font-semibold text-on-surface-variant">A-Grade Win Rate</span>
+            <span id="learn-agrade-val" class="font-mono text-[22px] font-bold text-primary tabular-nums">--</span>
+            <span class="text-[12px] text-on-surface-variant">High-conviction calls</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#161B25] flex flex-col gap-1">
+            <span class="text-[12px] font-semibold text-on-surface-variant">Learning Health</span>
+            <span id="learn-improve-badge" class="inline-block w-fit px-2.5 py-0.5 rounded-full bg-[#161B25]-high font-mono text-[12px] text-on-surface">--</span>
+            <span id="learn-top-factors" class="text-[12px] font-mono text-on-surface-variant mt-1">--</span>
+          </div>
+          <div class="p-5 rounded-2xl bg-[#161B25] flex flex-col gap-1">
+            <span class="text-[12px] font-semibold text-on-surface-variant">Brier / Skill / Exec</span>
+            <div class="flex flex-wrap items-center gap-1.5 text-[12px] font-mono mt-1">
+              <span id="health-brier" class="px-2 py-0.5 rounded-full bg-[#161B25]-high">--</span>
+              <span id="health-skill" class="px-2 py-0.5 rounded-full bg-[#161B25]-high">--</span>
+              <span id="health-exec" class="px-2 py-0.5 rounded-full bg-[#161B25]-high">--</span>
+              <span id="health-cache" class="px-2 py-0.5 rounded-full bg-[#161B25]-high">--</span>
+            </div>
+            <div id="memory-health-bar" class="w-full h-1.5 rounded-full bg-[#161B25]-high mt-2 overflow-hidden"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-train-2026" type="button" class="px-4 py-2 rounded-full bg-primary text-on-primary font-semibold text-[12px] hover:bg-primary-container transition-colors cursor-pointer">
+            Deep Train (2026 Worker)
+          </button>
+          <button id="btn-copy-diag" type="button" class="stitch-pill-btn px-4 py-2 text-[12px] font-mono">Copy Diagnostics</button>
+          <button id="btn-reset-weights" type="button" class="stitch-pill-btn px-4 py-2 text-[12px] font-mono text-secondary">Reset Weights</button>
+        </div>
+
+        <!-- Scorecard & Calibration Drawers -->
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+          <button id="btn-toggle-scorecard" type="button" class="flex items-center justify-between w-full text-left text-[13px] font-semibold text-on-surface cursor-pointer">
+            <span>Factor Scorecard</span>
+            <svg id="scorecard-chevron" class="w-4 h-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="scorecard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[12px] font-mono"></div>
+        </div>
+
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+          <button id="btn-toggle-calibration" type="button" class="flex items-center justify-between w-full text-left text-[13px] font-semibold text-on-surface cursor-pointer">
+            <span>Platt &amp; Execution Calibration</span>
+            <svg id="calibration-chevron" class="w-4 h-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="calibration-drawer" class="text-[12px] font-mono text-on-surface-variant"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Orderbook & Internals -->
+      <div id="stitch-panel-orderbook" class="stitch-tab-panel flex flex-col gap-5" hidden>
+        <details id="internals-fold" open class="flex flex-col gap-4">
+          <summary class="text-[13px] font-semibold text-on-surface cursor-pointer select-none">Orderbook Depth &amp; Microstructure</summary>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mt-3">
+            <!-- Liquidity Canvas -->
+            <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface">Liquidity Depth</span>
+                <span id="liquidity-lean-label" class="px-2.5 py-0.5 rounded-full bg-[#161B25]-high font-mono text-[11px]">--</span>
+              </div>
+              <canvas id="liquidity-canvas" class="w-full h-40 rounded-xl bg-surface block"></canvas>
+              <div class="flex items-center justify-between text-[12px] font-mono">
+                <span class="text-primary">Bid Wall: <strong id="bid-wall-val">--</strong></span>
+                <span class="text-secondary">Ask Wall: <strong id="ask-wall-val">--</strong></span>
+              </div>
+            </div>
+
+            <!-- Pressure & Indicators -->
+            <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[13px] font-semibold text-on-surface">Orderflow Pressure</span>
+                <span id="pressure-score-badge" class="px-2.5 py-0.5 rounded-full bg-[#161B25]-high font-mono text-[11px]">--</span>
+              </div>
+              <div class="flex items-center justify-between text-[12px] font-mono">
+                <span class="text-secondary">Sell <strong id="sell-pct">--%</strong></span>
+                <span class="text-primary">Buy <strong id="buy-pct">--%</strong></span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#161B25]-high overflow-hidden flex">
+                <div id="sell-bar" class="bg-secondary h-full transition-all" style="width: 50%"></div>
+                <div id="buy-bar" class="bg-primary h-full transition-all" style="width: 50%"></div>
+              </div>
+              <div id="pressure-summary" class="text-[12px] font-mono text-on-surface-variant">--</div>
+              <div class="grid grid-cols-3 gap-2 pt-2  text-[12px] font-mono">
+                <div class="p-2 rounded-xl bg-surface">CVD <div id="cvd-val" class="text-on-surface font-semibold">--</div></div>
+                <div class="p-2 rounded-xl bg-surface">RSI <div id="rsi-val" class="text-on-surface font-semibold">--</div></div>
+                <div class="p-2 rounded-xl bg-surface">VWAP <div id="vwap-val" class="text-on-surface font-semibold">--</div></div>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+          <button id="btn-toggle-confluences" type="button" class="flex items-center justify-between w-full text-left text-[13px] font-semibold text-on-surface cursor-pointer">
+            <span>All Confluence Signals</span>
+            <svg id="confluence-chevron" class="w-4 h-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="confluences-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[12px] font-mono"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Playbook & Manual Inputs -->
+      <div id="stitch-panel-playbook" class="stitch-tab-panel flex flex-col gap-5" hidden>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+            <label class="text-[12px] font-semibold text-on-surface-variant">Price-to-Beat (Strike)</label>
+            <div class="flex items-center gap-2">
+              <input id="ptb-input" type="number" step="0.01" class="flex-1 px-3.5 py-2 rounded-full bg-surface  font-mono text-[13px] text-on-surface outline-none focus:border-primary" />
+              <button id="btn-reset-ptb" type="button" class="stitch-pill-btn px-3.5 py-2 text-[12px] font-mono">Auto</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <label for="up-cents-slider" class="text-[12px] font-semibold text-on-surface-variant">Market UP Share Price</label>
+              <span id="up-cents-label" class="font-mono text-[13px] font-semibold text-primary">50¢</span>
+            </div>
+            <input id="up-cents-slider" type="range" min="5" max="95" value="50" class="w-full accent-primary cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="rounded-2xl bg-[#161B25] p-4 flex flex-col gap-3 text-[13px]">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-on-surface">Execution Playbook</h3>
+            <span id="analysis-mode-tag" class="px-2.5 py-0.5 rounded-full bg-[#161B25]-high font-mono text-[11px] text-on-surface-variant">Live</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]">
+            <div class="p-3 rounded-xl bg-surface"><span class="text-on-surface-variant block mb-1">Trend</span><span id="out-trend" class="text-on-surface">--</span></div>
+            <div class="p-3 rounded-xl bg-surface"><span class="text-on-surface-variant block mb-1">Key Levels</span><span id="out-levels" class="text-on-surface font-mono">--</span></div>
+            <div class="p-3 rounded-xl bg-surface"><span class="text-primary block mb-1">Bull Scenario</span><span id="out-bull-scenario" class="text-on-surface">--</span></div>
+            <div class="p-3 rounded-xl bg-surface"><span class="text-secondary block mb-1">Bear Scenario</span><span id="out-bear-scenario" class="text-on-surface">--</span></div>
+          </div>
+          <div class="p-3 rounded-xl bg-surface text-[12px]"><span class="text-amber-400 font-semibold">Risk: </span><span id="out-risk" class="text-on-surface-variant">--</span></div>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <footer class="border-t border-[#2b2d33] py-3 px-4 text-center text-[11px] text-zinc-500">
-    Analytical decision-support tool only. Not financial advice.
+  <footer class="py-4 px-6 text-center text-[11px] font-mono text-on-surface-variant/70">
+    Spotter · Dark Fluid Terminal · KXBTC15M
   </footer>
 
-  <!-- =========================================================================
-       QUANT CORE — single-source pure math / TA / ML functions.
-       This exact text is evaluated once on the main thread (via new Function)
-       AND reused verbatim as the inline Blob Web Worker source for
-       Deep-Train 2026, so training and live inference can never drift apart.
-       HARD RULE: zero window / document / state / localStorage references.
-       ========================================================================= -->
+  <!-- PURE QUANT CORE (BYTE-IDENTICAL TO quant-core.cjs) -->
   <script id="quant-core-src" type="text/plain">
     // --- NZ (Pacific/Auckland) time formatting --------------------------------
     const nzFmtHM = new Intl.DateTimeFormat('en-NZ', { timeZone: 'Pacific/Auckland', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -3462,6 +3465,7 @@
       return out;
     }</script>
 
+  <!-- SPOTTER MAIN ENGINE (VERBATIM) -->
   <script>
     // =========================================================================
     // STATE
@@ -8379,6 +8383,138 @@
     } else {
       initApp();
     }
+  </script>
+
+  <!-- STITCH DARK FLUID VISUAL SYNC BRIDGE (Additive, Read-Only Observer) -->
+  <script>
+    (function () {
+      // 1. Tab switcher for Secondary Telemetry
+      const tabBtns = document.querySelectorAll('.stitch-tab-btn');
+      const tabPanels = document.querySelectorAll('.stitch-tab-panel');
+      function activateTab(key) {
+        tabBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-stitch-tab') === key;
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+          btn.className = active
+            ? 'stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold bg-[#161B25]-high text-on-surface transition-colors cursor-pointer whitespace-nowrap'
+            : 'stitch-tab-btn px-4 py-1.5 rounded-full text-[13px] font-semibold text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer whitespace-nowrap';
+        });
+        tabPanels.forEach((panel) => {
+          const match = panel.id === 'stitch-panel-' + key;
+          if (match) panel.removeAttribute('hidden');
+          else panel.setAttribute('hidden', '');
+        });
+        if (key === 'orderbook') {
+          window.dispatchEvent(new Event('resize'));
+        }
+      }
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => activateTab(btn.getAttribute('data-stitch-tab')));
+      });
+
+      // 2. Sync Stitch Semicircular Gauge, 12s Hold Ring, and 4 Gate Pills from live Spotter DOM
+      function syncStitchVisuals() {
+        const leanText = (document.getElementById('lean-dial-label')?.textContent || '').trim();
+        const confText = (document.getElementById('conf-dial-label')?.textContent || '').trim();
+        const wordText = (document.getElementById('action-callout-word')?.textContent || '').trim();
+        const timerText = (document.getElementById('window-timer')?.textContent || '--:--').trim();
+        const gradeText = (document.getElementById('signal-grade-badge')?.textContent || '--').trim();
+        const armedText = (document.getElementById('armed-call-pill')?.textContent || '0s').trim();
+        const mktUpText = (document.getElementById('mkt-odds-up')?.textContent || '--').trim();
+        const mktDnText = (document.getElementById('mkt-odds-dn')?.textContent || '--').trim();
+
+        // Parse conviction % (-100 to +100) from leanText or confText
+        let pct = 0;
+        const m = leanText.match(/([+-]?\d+(?:\.\d+)?)%/);
+        if (m) {
+          pct = parseFloat(m[1]);
+        } else {
+          const cm = confText.match(/(\d+(?:\.\d+)?)%/);
+          if (cm) {
+            const raw = parseFloat(cm[1]);
+            pct = /DOWN|NO|BEAR/i.test(wordText + ' ' + leanText) ? -raw : raw;
+          }
+        }
+        pct = Math.max(-100, Math.min(100, pct));
+
+        const dot = document.getElementById('stitch-conviction-dot');
+        const pctEl = document.getElementById('stitch-conviction-pct');
+        const subEl = document.getElementById('stitch-conviction-sub');
+        if (dot && pctEl && subEl) {
+          const norm = (pct + 100) / 200; // 0 = left (-100%), 1 = right (+100%)
+          const angle = Math.PI * (1 - norm);
+          const cx = 120 + 92 * Math.cos(angle);
+          const cy = 112 - 92 * Math.sin(angle);
+          const isUp = pct >= 0;
+          dot.setAttribute('cx', cx.toFixed(1));
+          dot.setAttribute('cy', cy.toFixed(1));
+          dot.setAttribute('stroke', isUp ? '#2DD4BF' : '#FB7185');
+          pctEl.textContent = (pct >= 0 ? '+' : '') + Math.round(pct) + '%';
+          subEl.textContent = Math.abs(pct) < 12 ? 'NEUTRAL' : (isUp ? 'BULLISH LEAN' : 'BEARISH LEAN');
+          subEl.setAttribute('fill', Math.abs(pct) < 12 ? '#8D99A8' : (isUp ? '#2DD4BF' : '#FB7185'));
+          const stage = document.getElementById('stitch-conviction-stage');
+          if (stage) stage.classList.toggle('is-bear', !isUp && Math.abs(pct) >= 12);
+        }
+
+        // Sync 12s Hold Ring
+        const holdMatch = armedText.match(/(\d+(?:\.\d+)?)\s*s/i);
+        const holdSecs = holdMatch ? parseFloat(holdMatch[1]) : 0;
+        const ring = document.getElementById('stitch-hold-ring');
+        const holdLabel = document.getElementById('stitch-hold-secs');
+        if (ring && holdLabel) {
+          const prog = Math.min(1, Math.max(0, holdSecs / 12));
+          ring.style.strokeDashoffset = (119.38 * (1 - prog)).toFixed(2);
+          holdLabel.textContent = Math.round(holdSecs) + 's';
+          const isDown = /DOWN|NO/i.test(wordText);
+          ring.setAttribute('stroke', isDown ? '#FB7185' : '#2DD4BF');
+        }
+
+        // Sync 4 Gate Pills
+        const tm = timerText.match(/(\d+):(\d+)/);
+        const remSecs = tm ? parseInt(tm[1], 10) * 60 + parseInt(tm[2], 10) : 0;
+        const timePass = remSecs >= 300;
+        const tDot = document.getElementById('stitch-gate-time-dot');
+        const tVal = document.getElementById('stitch-gate-time-val');
+        if (tDot && tVal) {
+          tDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (timePass ? 'bg-primary' : 'bg-secondary');
+          tVal.textContent = timerText;
+        }
+
+        const isDownCall = /DOWN|NO/i.test(wordText);
+        const sideCentsStr = isDownCall ? mktDnText : mktUpText;
+        const sideCents = parseFloat(sideCentsStr) || 0;
+        const pricePass = sideCents > 0 && sideCents <= 70;
+        const pDot = document.getElementById('stitch-gate-price-dot');
+        const pVal = document.getElementById('stitch-gate-price-val');
+        if (pDot && pVal) {
+          pDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (pricePass ? 'bg-primary' : 'bg-secondary');
+          pVal.textContent = sideCentsStr;
+        }
+
+        const gradePass = /A\+?|A\b/i.test(gradeText);
+        const gDot = document.getElementById('stitch-gate-grade-dot');
+        const gVal = document.getElementById('stitch-gate-grade-val');
+        if (gDot && gVal) {
+          gDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (gradePass ? 'bg-primary' : 'bg-secondary');
+          gVal.textContent = gradeText.replace(/Grade\s*/i, '') || '--';
+        }
+
+        const holdPass = holdSecs >= 12;
+        const hDot = document.getElementById('stitch-gate-hold-dot');
+        const hVal = document.getElementById('stitch-gate-hold-val');
+        if (hDot && hVal) {
+          hDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (holdPass ? 'bg-primary' : 'bg-secondary');
+          hVal.textContent = Math.round(holdSecs) + 's';
+        }
+      }
+
+      setInterval(syncStitchVisuals, 500);
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', syncStitchVisuals);
+      } else {
+        syncStitchVisuals();
+      }
+    })();
   </script>
 </body>
 </html>
