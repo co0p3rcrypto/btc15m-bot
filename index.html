@@ -6064,7 +6064,10 @@
 
       const remTimeSec = 900 - (Math.floor(syncedNowMs() / 1000) % 900);
       const tooLateLocal = remTimeSec < 300;
-      if (!meetsGrade || !meetsBias || tooLateLocal) {
+      const maxShareCap = (state.cloudStatus && Number.isFinite(state.cloudStatus.maxShareCents)) ? state.cloudStatus.maxShareCents : 70;
+      const localShareCents = liveEntryShare(a.direction, a.ptbZ).cents;
+      const tooExpensiveLocal = localShareCents > maxShareCap;
+      if (!meetsGrade || !meetsBias || tooLateLocal || tooExpensiveLocal) {
         setText('take-call-verdict', bothAgree ? 'BOTH AGREE · WAIT GRADE' : 'SKIP / WAIT');
         setClass('take-call-verdict', 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap');
       } else if (bothAgree && a.grade === 'A' && confPct >= 68) {
@@ -6105,7 +6108,7 @@
           setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40');
           setText('action-callout-reason', `Cloud Bot locked DOWN (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime})` + cloudEntryTxt + ` · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
         }
-      } else if (!meetsGrade || !meetsBias || tooLateLocal) {
+      } else if (!meetsGrade || !meetsBias || tooLateLocal || tooExpensiveLocal) {
         if (cloudHold) {
           const hDir = cloudHold.direction === 'LONG' ? 'UP' : 'DOWN';
           setText('take-call-verdict', `CLOUD CONFIRMING ${hDir} ${cloudHold.holdSecs}/${cloudHold.holdReq}s`);
@@ -6118,6 +6121,8 @@
         setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-[#202226] text-amber-300 border border-amber-500/30');
         setText('action-callout-reason', tooLateLocal
           ? `Under 5m left in window — skipping late entry so you don't chase decided odds.`
+          : tooExpensiveLocal
+          ? `Share price (${localShareCents}¢) is above your ${maxShareCap}¢ cap — skipping expensive entry.`
           : (!meetsGrade
             ? `${a.dominantHits}/${a.confN} confluences hit (${a.grade}-Grade)${a.blockReason ? ' · Blocked: ' + a.blockReason : ''}. Waiting for ${state.minGrade}-Grade+ setup.`
             : `Signal (${a.direction}) conflicts with EMA trend bias (${a.trendBias}). Waiting for alignment.`));
@@ -6214,7 +6219,7 @@
       // alignment are required before the call can arm at all; the exact
       // blocking reason is surfaced in the armed-call pill below.
       const qualifiesForLog = state.minGrade === 'A' ? a.grade === 'A' : (state.minGrade === 'B' ? a.grade !== 'C' : true);
-      const gateOk = a.gateArmed !== false;
+      const gateOk = a.gateArmed !== false && !tooLateLocal && !tooExpensiveLocal;
       const alreadyArmed = state.activeWindowCall && state.activeWindowCall.windowId === state.currentWindowId;
       let holdSecs = 0;
       if (!alreadyArmed) {

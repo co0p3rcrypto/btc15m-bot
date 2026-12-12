@@ -107,6 +107,7 @@ const CONFIG = {
   trainHeapMb: Math.round(envNum('TRAIN_HEAP_MB', 320, 128, 4096)),
   kalshiSettleWaitMs: envNum('KALSHI_SETTLE_WAIT_SEC', 180, 0, 900) * 1000,
   minRemMins: envNum('MIN_REM_MINS', 5, 1, 13),
+  maxShareCents: envNum('MAX_SHARE_CENTS', 70, 50, 99),
   // Endpoint overrides (testing / self-hosted relays). Defaults are the real APIs.
   kalshiBase: (process.env.KALSHI_API_BASE || 'https://api.elections.kalshi.com/trade-api/v2').replace(/\/+$/, ''),
   coinbaseRest: (process.env.COINBASE_REST_BASE || 'https://api.exchange.coinbase.com').replace(/\/+$/, ''),
@@ -1255,11 +1256,15 @@ function evaluateSignal(nowMs, nowSec) {
 
   if (!alreadyArmed) {
     const tooLate = a.remMins < CONFIG.minRemMins;
+    const liveShare = entryShareQuote(a.direction, state.currentWindowId, a.feat.ptbZ, nowMs);
+    const tooExpensive = liveShare.cents > CONFIG.maxShareCents;
     if (tooLate) {
       state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Late window (<${CONFIG.minRemMins}m left)` };
+    } else if (tooExpensive) {
+      state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Share >${CONFIG.maxShareCents}¢ (${liveShare.cents}¢)` };
     }
     const qualifiesForLog = state.minGrade === 'A' ? a.grade === 'A' : (state.minGrade === 'B' ? a.grade !== 'C' : true);
-    const gateOk = a.gateArmed !== false && !tooLate;
+    const gateOk = a.gateArmed !== false && !tooLate && !tooExpensive;
     if (qualifiesForLog && gateOk && (!state.biasAlignment || a.biasAligned)) {
       if (!state.pendingSignalHold || state.pendingSignalHold.windowId !== state.currentWindowId || state.pendingSignalHold.direction !== a.direction) {
         state.pendingSignalHold = { windowId: state.currentWindowId, direction: a.direction, firstSeenMs: nowMs };
@@ -1307,7 +1312,7 @@ function armCall(a, nowMs, nowSec) {
   const share = entryShareQuote(a.direction, state.currentWindowId, a.feat.ptbZ, nowMs);
   const armTimeStr = fmtNZ(nowMs, true);
   state.activeWindowCall = {
-    windowId: state.currentWindowId,
+    windowId: state.currentWindowId, maxShareCents: CONFIG.maxShareCents,
     armMs: nowMs,
     armTimeStr,
     entryShareCents: share.cents,
