@@ -1,5 +1,5 @@
 // =============================================================================
-// BTC 15m Predictor — 24/7 cloud runner + Telegram alerts (v4)
+// Spotter — 24/7 BTC 15m Cloud Quant Runner (3m-Hyper, Web-Only)
 //
 // v4 on top of the audited v2 base: market-surprise-weighted loss learning
 // (marketSurpriseScale), entry time + share price capture and display, and a
@@ -93,15 +93,10 @@ function envNum(name, def, min, max) {
 }
 
 const CONFIG = {
-  tgToken: (process.env.TELEGRAM_BOT_TOKEN || '').trim(),
-  tgChatId: (process.env.TELEGRAM_CHAT_ID || '').trim(),
-  entryTiming: envChoice('ENTRY_TIMING', 'hyper', ['turbo', 'hyper', 'aggro', 'early', 'late']),
+  entryTiming: 'hyper',
   minGrade: envChoice('MIN_GRADE', 'A', ['A', 'B', 'C'], true),
   sideMode: envChoice('SIDE_MODE', 'both', ['auto', 'both', 'short']),
   biasAlignment: envBool('BIAS_ALIGN', false),
-  notifyPreAlert: envBool('NOTIFY_PRE_ALERT', false),
-  tgCommands: envBool('TELEGRAM_COMMANDS', true),
-  tgBackup: envBool('TG_BACKUP', true),
   requireTrained: envBool('REQUIRE_TRAINED', true),
   apiToken: (process.env.BOT_API_TOKEN || '').trim(),
   port: Math.round(envNum('PORT', 3000, 1, 65535)),
@@ -113,7 +108,6 @@ const CONFIG = {
   kalshiSettleWaitMs: envNum('KALSHI_SETTLE_WAIT_SEC', 180, 0, 900) * 1000,
   minRemMins: envNum('MIN_REM_MINS', 5, 1, 13),
   // Endpoint overrides (testing / self-hosted relays). Defaults are the real APIs.
-  tgApiBase: (process.env.TG_API_BASE || 'https://api.telegram.org').replace(/\/+$/, ''),
   kalshiBase: (process.env.KALSHI_API_BASE || 'https://api.elections.kalshi.com/trade-api/v2').replace(/\/+$/, ''),
   coinbaseRest: (process.env.COINBASE_REST_BASE || 'https://api.exchange.coinbase.com').replace(/\/+$/, ''),
   coinbaseWs: process.env.COINBASE_WS_URL || 'wss://ws-feed.exchange.coinbase.com',
@@ -134,8 +128,6 @@ const LEARNED_TS_CAP = 500;
 const CLEAN_REPLAY_ROWS = 40;        // index.html learnFromJournal (deep-train)
 const STARTUP_REPLAY_ROWS = 80;      // index.html loadJournal(80)
 const USD_SAMPLE_KEEP_MS = 25 * 60000;
-const BACKUP_KIND = 'btc15m-bot-backup';
-const BACKUP_FILE_NAME = 'btc15m-bot-state.json.gz';
 const UA = `btc15m-cloud-bot/${BOT_VERSION}`;
 const DEFAULT_WEIGHTS = [0.75, 0.65, 0.45, 0.80, 0.85, 0.70, 1.15, 0.60, 0.55, 0.70, 0.60, 0.80, 0.70, 0.75, 0.55];
 const DEFAULT_CONT = [0.85, 0.45, 0.22, 0.18, 0.12, 0.24, 0.16, 0.20, 0.26, 0.18, 0.30, 0.28, 0.24, 0.16, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -219,7 +211,7 @@ function defaultModel() {
 const MODEL_KEYS = Object.keys(defaultModel());
 const META_KEYS = ['modelTrained', 'lastTrainMs', 'trainBarsUsed', 'trainSource', 'oosWinPct', 'baseWinPct',
   'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'learnStats', 'regimeLossAdj',
-  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'backupMsgId', 'tgOffset', 'tgOffsetBot', 'resetAtMs'];
+  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'resetAtMs'];
 
 const state = {
   ...defaultModel(),
@@ -230,7 +222,7 @@ const state = {
   regimeLossAdj: null, lossAutopsies: [], windowHistory: [],
   learnedTs: new Set(), learnedFloorTs: 0,
   settledWins: new Set(), pendingSettles: [],
-  backupMsgId: 0, tgOffset: 0, tgOffsetBot: '', resetAtMs: 0,
+  resetAtMs: 0,
   // settings (index names)
   entryTiming: CONFIG.entryTiming, minGrade: CONFIG.minGrade, sideMode: CONFIG.sideMode, biasAlignment: CONFIG.biasAlignment,
   // live market
@@ -574,320 +566,6 @@ function learnFromJournal(reason) {
   }
   markDirty();
   return res;
-}
-
-// -----------------------------------------------------------------------------
-// TELEGRAM: queued sender (timeouts, 429 retry_after, HTML-safe fallback)
-// -----------------------------------------------------------------------------
-const tgEnabled = () => !!(CONFIG.tgToken && CONFIG.tgChatId);
-const tgUrl = (method) => `${CONFIG.tgApiBase}/bot${CONFIG.tgToken}/${method}`;
-const tgq = { items: [], sending: false, lastSendMs: 0 };
-let tgBotUsername = '';
-
-async function tgApi(method, params, timeoutMs = 10000) {
-  const res = await fetch(tgUrl(method), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(params || {}),
-    signal: AbortSignal.timeout(timeoutMs),
-  });
-  const j = await res.json().catch(() => null);
-  return j || { ok: false, error_code: res.status, description: `HTTP ${res.status}` };
-}
-async function tgMultipart(method, fields, fileField, buf, fileName, timeoutMs = 30000) {
-  const fd = new FormData();
-  for (const [k, v] of Object.entries(fields)) fd.append(k, typeof v === 'string' ? v : JSON.stringify(v));
-  fd.append(fileField, new Blob([buf], { type: 'application/gzip' }), fileName);
-  const res = await fetch(tgUrl(method), { method: 'POST', body: fd, signal: AbortSignal.timeout(timeoutMs) });
-  const j = await res.json().catch(() => null);
-  return j || { ok: false, error_code: res.status, description: `HTTP ${res.status}` };
-}
-
-// Never awaited from the tick: returns a promise that resolves true/false.
-function sendTelegram(html) {
-  if (!tgEnabled()) {
-    console.log('[tg-dry]', stripHtml(html).replace(/\n/g, ' | '));
-    return Promise.resolve(false);
-  }
-  return new Promise((resolve) => {
-    tgq.items.push({ html: String(html), resolve });
-    while (tgq.items.length > 40) tgq.items.shift().resolve(false);   // bounded
-    drainTelegram();
-  });
-}
-async function drainTelegram() {
-  if (tgq.sending) return;
-  tgq.sending = true;
-  try {
-    while (tgq.items.length) {
-      const item = tgq.items[0];
-      const wait = tgq.lastSendMs + 1100 - Date.now();      // ~1 msg/s per chat
-      if (wait > 0) await sleep(wait);
-      let ok = false;
-      try { ok = await tgSendOnce(item.html); } catch (_) { ok = false; }
-      tgq.items.shift();
-      tgq.lastSendMs = Date.now();
-      item.resolve(ok);
-    }
-  } finally { tgq.sending = false; }
-}
-async function tgSendOnce(html) {
-  let text = html.length > 3900 ? html.slice(0, 3900) : html;
-  let parseMode = 'HTML';
-  for (let attempt = 0; attempt < 4; attempt++) {
-    try {
-      const body = { chat_id: CONFIG.tgChatId, text, disable_web_page_preview: true };
-      if (parseMode) body.parse_mode = parseMode;
-      const j = await tgApi('sendMessage', body, 10000);
-      if (j.ok) return true;
-      const code = j.error_code, desc = String(j.description || '');
-      if (code === 429) { await sleep(finiteOr(j.parameters?.retry_after, 5) * 1000 + 250); continue; }
-      if (code === 400 && parseMode && /entit|tag|parse/i.test(desc)) {
-        logThrottled('tg-parse', 60000, `[tg] HTML rejected (${desc}); resending as plain text`);
-        text = stripHtml(text); parseMode = null; continue;
-      }
-      if (code >= 500) { await sleep(1000 * 2 ** attempt); continue; }
-      logThrottled('tg-send-' + code, 60000, `[tg] sendMessage failed ${code}: ${desc}`);
-      return false;
-    } catch (e) {
-      logThrottled('tg-send-ex', 60000, `[tg] sendMessage error: ${errMsg(e)}`);
-      await sleep(1000 * 2 ** attempt);
-    }
-  }
-  return false;
-}
-
-// -----------------------------------------------------------------------------
-// TELEGRAM pinned-document backup (Railway trial has no persistent volume)
-// -----------------------------------------------------------------------------
-const backup = { inFlight: null, timer: null, lastOkMs: 0, lastErr: '', pinWarned: false, changedSinceOk: true };
-const backupEnabled = () => tgEnabled() && CONFIG.tgBackup;
-
-function backupSoon(delayMs = 20000) {
-  backup.changedSinceOk = true;
-  if (!backupEnabled() || backup.timer || shuttingDown) return;
-  backup.timer = setTimeout(() => { backup.timer = null; backupNow('auto').catch(() => {}); }, delayMs);
-  if (backup.timer.unref) backup.timer.unref();
-}
-function backupNow(reason) {
-  if (!backupEnabled()) return Promise.resolve(false);
-  if (backup.inFlight) return backup.inFlight;
-  backup.inFlight = (async () => {
-    try {
-      const payload = { kind: BACKUP_KIND, v: 2, savedAt: Date.now(), reason, state: serializeState(), journal: journal.slice(0, JOURNAL_CAP) };
-      const gz = zlib.gzipSync(Buffer.from(JSON.stringify(payload)));
-      const caption = `BTC 15m bot backup · ${fmtNZ(Date.now(), true)} NZT · keep pinned: restores the model and journal after a redeploy`;
-      if (state.backupMsgId) {
-        const j = await tgMultipart('editMessageMedia',
-          { chat_id: CONFIG.tgChatId, message_id: String(state.backupMsgId), media: { type: 'document', media: 'attach://statefile', caption } },
-          'statefile', gz, BACKUP_FILE_NAME);
-        if (j.ok || /not modified/i.test(String(j.description || ''))) {
-          backup.lastOkMs = Date.now(); backup.lastErr = ''; backup.changedSinceOk = false;
-          return true;
-        }
-        logThrottled('bk-edit', 600000, `[backup] edit failed (${j.description}); sending a new backup message`);
-      }
-      const s = await tgMultipart('sendDocument',
-        { chat_id: CONFIG.tgChatId, caption, disable_notification: 'true' }, 'document', gz, BACKUP_FILE_NAME);
-      if (!s.ok || !s.result?.message_id) { backup.lastErr = String(s.description || 'sendDocument failed'); return false; }
-      state.backupMsgId = s.result.message_id;
-      markDirty();
-      const p = await tgApi('pinChatMessage', { chat_id: CONFIG.tgChatId, message_id: state.backupMsgId, disable_notification: true });
-      if (!p.ok && !backup.pinWarned) {
-        backup.pinWarned = true;
-        console.warn(`[backup] could not pin the backup message (${p.description}); restore after redeploy needs it pinned.`);
-      }
-      backup.lastOkMs = Date.now(); backup.lastErr = ''; backup.changedSinceOk = false;
-      return true;
-    } catch (e) {
-      backup.lastErr = errMsg(e);
-      logThrottled('bk-ex', 300000, `[backup] failed: ${backup.lastErr}`);
-      return false;
-    } finally {
-      backup.inFlight = null;
-    }
-  })();
-  return backup.inFlight;
-}
-async function restoreFromTelegram() {
-  if (!backupEnabled()) return false;
-  try {
-    const chat = await tgApi('getChat', { chat_id: CONFIG.tgChatId }, 10000);
-    const pm = chat?.result?.pinned_message;
-    const doc = pm?.document;
-    if (!doc || !String(doc.file_name || '').startsWith('btc15m-bot-state')) {
-      console.log('[backup] no pinned backup found in the Telegram chat');
-      return false;
-    }
-    const f = await tgApi('getFile', { file_id: doc.file_id }, 10000);
-    const fp = f?.result?.file_path;
-    if (!fp) return false;
-    const res = await fetch(`${CONFIG.tgApiBase}/file/bot${CONFIG.tgToken}/${fp}`, { signal: AbortSignal.timeout(20000) });
-    if (!res.ok) return false;
-    const buf = Buffer.from(await res.arrayBuffer());
-    const payload = JSON.parse(zlib.gunzipSync(buf, { maxOutputLength: 64 * 1024 * 1024 }).toString('utf8'));
-    if (payload?.kind !== BACKUP_KIND || !payload.state) return false;
-    applySerializedState(payload.state, 'telegram');
-    journal = sanitizeJournal(Array.isArray(payload.journal) ? payload.journal : []);
-    state.backupMsgId = pm.message_id;
-    console.log(`[backup] restored state from Telegram (saved ${new Date(payload.savedAt).toISOString()}, trained=${state.modelTrained}, journal=${journal.length})`);
-    return true;
-  } catch (e) {
-    console.warn(`[backup] restore failed: ${errMsg(e)}`);
-    return false;
-  }
-}
-
-// -----------------------------------------------------------------------------
-// TELEGRAM commands (long-poll loop: timeout, backoff, 409, stale commands)
-// -----------------------------------------------------------------------------
-const tgPoll = { running: false, abort: null };
-
-function isConfiguredChat(chat) {
-  if (!chat) return false;
-  if (String(chat.id) === CONFIG.tgChatId) return true;
-  return !!chat.username && ('@' + chat.username).toLowerCase() === CONFIG.tgChatId.toLowerCase();
-}
-
-function windowClock(nowMs = Date.now()) {
-  const rem = 900 - (Math.floor(nowMs / 1000) % 900);
-  return `${String(Math.floor(rem / 60)).padStart(2, '0')}:${String(rem % 60).padStart(2, '0')}`;
-}
-function modelLine() {
-  if (!state.modelTrained) {
-    return CONFIG.requireTrained
-      ? `Model: <b>NOT TRAINED</b>, alerts paused${state.lastTrainError ? ` (${escapeHtml(state.lastTrainError)})` : ''}`
-      : 'Model: untrained defaults (REQUIRE_TRAINED=false)';
-  }
-  const ageH = ((Date.now() - state.lastTrainMs) / 3600000).toFixed(1);
-  return `Model: trained ${ageH}h ago on ${Math.round(state.trainBarsUsed / 1440)}d · OOS ${state.oosWinPct.toFixed(1)}% (BE ${(state.oosBreakEven * 100).toFixed(1)}%) · EV ${(state.oosEv * 100).toFixed(1)}¢`;
-}
-function kalshiOddsLine(winId) {
-  const k = kalshiByWin.get(winId);
-  if (!k || !(k.yesAsk > 0 || k.noAsk > 0)) return '';
-  const c = (x) => (x > 0 ? `${Math.round(x * 100)}¢` : '--');
-  return `Kalshi: UP ${c(k.yesAsk)} / DOWN ${c(k.noAsk)}`;
-}
-
-async function handleTelegramCommand(text) {
-  const first = String(text || '').trim().split(/\s+/)[0] || '';
-  if (!first.startsWith('/')) return;
-  const [cmdRaw, target] = first.split('@');
-  if (target && tgBotUsername && target.toLowerCase() !== tgBotUsername.toLowerCase()) return;
-  const cmd = cmdRaw.toLowerCase();
-  if (cmd === '/status') {
-    const nowMs = Date.now();
-    const lastC = lastClose() || getCompositeUsdSpot(nowMs);
-    const rec = getRecordSummary();
-    const ac = state.activeWindowCall;
-    const ph = state.pendingSignalHold;
-    let callLine;
-    if (ac && ac.windowId === state.currentWindowId) {
-      callLine = `<b>ARMED:</b> ${ac.direction === 'LONG' ? 'UP' : 'DOWN'} (${escapeHtml(ac.grade)}) @ ${fmtUsd(ac.entryPrice)}` +
-        (ac.armTimeStr ? ` · Entry ${escapeHtml(ac.armTimeStr)}` : '') + (Number.isFinite(ac.entryShareCents) ? ` · Share ${ac.entryShareCents}¢` : '') + ` · MFE $${(ac.mfeUsd || 0).toFixed(0)} / MAE $${(ac.maeUsd || 0).toFixed(0)}`;
-    } else if (ph && ph.windowId === state.currentWindowId) {
-      callLine = `<b>CONFIRMING</b> ${ph.direction === 'LONG' ? 'UP' : 'DOWN'} (${Math.floor((nowMs - ph.firstSeenMs) / 1000)}s/${holdRequirement()}s)`;
-    } else if (state.lastPred?.blockReason) {
-      callLine = `<b>Gate:</b> ${escapeHtml(state.lastPred.blockReason)}`;
-    } else {
-      callLine = state.minGrade === 'A' ? 'Waiting for A-call...' : 'Waiting for call...';
-    }
-    const ageS = (ms) => (ms ? `${Math.round((nowMs - ms) / 1000)}s` : 'n/a');
-    const odds = kalshiOddsLine(state.currentWindowId);
-    await sendTelegram(
-      `<b>BTC 15m Bot Status</b>\n` +
-      `BTC: <code>${fmtUsd(lastC)}</code> | PTB: <code>${fmtUsd(state.priceToBeat)}</code> (${escapeHtml(state.ptbSource || 'n/a')})\n` +
-      `Window: <code>${windowClock(nowMs)}</code> left | Feed: ${state.isStale ? '<b>STALE</b>' : 'LIVE'} (CB ${ageS(state.cbSpotMs)}, KR ${ageS(state.krakenSpotMs)})\n` +
-      (odds ? `${odds}\n` : '') +
-      `${callLine}\n` +
-      `${modelLine()}\n` +
-      `Record: <b>${rec.w}W-${rec.l}L (${rec.wr}%)</b>` +
-      (state.pendingSettles.length ? ` · settling ${state.pendingSettles.length}` : '')
-    );
-  } else if (cmd === '/stats') {
-    const rec = getRecordSummary();
-    const recent = (state.windowHistory || []).filter(isLiveHistoryRow).slice(0, 6).map(r =>
-      `${r.win ? '✅' : '❌'} ${escapeHtml(r.label || '--')} ${escapeHtml(r.call)} (${escapeHtml(r.grade || '?')}) ${escapeHtml(r.regime || '')}` +
-      (r.armTimeStr ? ` · in ${escapeHtml(r.armTimeStr)}` : '') +
-      (Number.isFinite(r.entryShareCents) ? ` @${r.entryShareCents}¢ ${fmtShareResult(shareResult(!!r.win, r.entryShareCents))}` : '') +
-      ` · MFE$${Math.round(r.mfeUsd || 0)}/MAE$${Math.round(r.maeUsd || 0)}`
-    ).join('\n') || 'No settled live calls yet.';
-    await sendTelegram(`<b>BTC 15m Journal (${rec.w}W-${rec.l}L · ${rec.wr}%)</b>\n${recent}`);
-  } else if (cmd === '/train') {
-    if (trainPromise) { await sendTelegram('Deep-Train is already running; the result will follow.'); return; }
-    sendTelegram('Starting Deep-Train + journal replay...');
-    runDeepTrain('manual');   // result message is sent by runDeepTrain
-  } else if (cmd === '/reset') {
-    const arg = (String(text || '').trim().split(/\s+/)[1] || '').toLowerCase();
-    if (arg !== 'confirm' && arg !== 'retrain') {
-      const rec = getRecordSummary();
-      await sendTelegram(`⚠️ <b>Reset W/L?</b> This wipes the live record (${rec.w}W-${rec.l}L), loss autopsies, journal and online learning, and overwrites the pinned backup. The Deep-Train model is kept.\n` +
-        `Send <code>/reset confirm</code> to reset, or <code>/reset retrain</code> to reset and retrain.`);
-      return;
-    }
-    const out = await resetWinLoss('telegram', { retrain: arg === 'retrain' });
-    await sendTelegram(`🧹 <b>W/L reset to 0W-0L</b> · journal, autopsies and loss nudges cleared · online weights back to the Deep-Train anchors · ` +
-      (out.backedUp ? 'pinned backup overwritten' : (backupEnabled() ? '<b>backup overwrite failed</b>, retrying' : 'backup off')) +
-      (arg === 'retrain' ? ' · retraining now' : ''));
-  } else if (cmd === '/help' || cmd === '/start') {
-    await sendTelegram('<b>Commands:</b>\n/status: live price, PTB, active call\n/stats: win/loss record and recent calls\n/train: run Deep-Train + journal replay\n/reset: start the W/L log fresh at 0W-0L (asks to confirm)');
-  }
-}
-
-async function telegramPollLoop() {
-  if (!tgEnabled() || !CONFIG.tgCommands || tgPoll.running) return;
-  tgPoll.running = true;
-  const botId = CONFIG.tgToken.split(':')[0];
-  if (state.tgOffsetBot !== botId) { state.tgOffset = 0; state.tgOffsetBot = botId; }   // offsets are per bot
-  const bootSec = Math.floor(bootMs / 1000);
-  let backoff = 1000;
-  while (!shuttingDown) {
-    const ac = new AbortController();
-    tgPoll.abort = ac;
-    const timer = setTimeout(() => ac.abort(), 40000);
-    try {
-      const res = await fetch(tgUrl('getUpdates'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ offset: finiteOr(state.tgOffset, 0), timeout: 25, allowed_updates: ['message'] }),
-        signal: ac.signal,
-      });
-      const j = await res.json().catch(() => null);
-      if (!j || !j.ok) {
-        const code = j?.error_code || res.status;
-        if (code === 409) {
-          logThrottled('tg409', 300000, '[tg] getUpdates 409: another bot instance (Railway deploy overlap) or a webhook is reading updates; retrying in 30s');
-          await sleep(30000);
-        } else if (code === 401 || code === 404) {
-          console.error('[tg] bot token rejected (401/404); command polling stopped');
-          break;
-        } else if (code === 429) {
-          await sleep(finiteOr(j?.parameters?.retry_after, 5) * 1000);
-        } else {
-          logThrottled('tg-poll', 120000, `[tg] getUpdates failed ${code}: ${j?.description || ''}`);
-          await sleep(backoff); backoff = Math.min(60000, backoff * 2);
-        }
-        continue;
-      }
-      backoff = 1000;
-      for (const upd of j.result || []) {
-        if (Number.isInteger(upd.update_id) && upd.update_id + 1 > state.tgOffset) { state.tgOffset = upd.update_id + 1; markDirty(); }
-        const msg = upd.message;
-        if (!msg || typeof msg.text !== 'string' || !isConfiguredChat(msg.chat)) continue;
-        // Commands queued while the bot was down: answer recent read-only ones,
-        // never re-run a /train or a /reset that was sent before this boot.
-        if (Number.isFinite(msg.date) && (msg.date < bootSec - 60 || (msg.date < bootSec && /^\/(train|reset)\b/i.test(msg.text.trim())))) continue;
-        handleTelegramCommand(msg.text).catch(e => console.error('[tg] command error:', errMsg(e)));
-      }
-    } catch (e) {
-      if (shuttingDown) break;
-      if (e?.name !== 'AbortError') logThrottled('tg-poll-ex', 120000, `[tg] getUpdates error: ${errMsg(e)}`);
-      await sleep(backoff); backoff = Math.min(60000, backoff * 2);
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-  tgPoll.running = false;
 }
 
 // -----------------------------------------------------------------------------
@@ -1447,7 +1125,6 @@ function runDeepTrain(reason = 'auto') {
           applyTrainResult(wf.result, bars.length, sources);
           learnFromJournal('deep-train');
           saveNow();
-          backupSoon(3000);
           out = { ok: true, bars: bars.length, sources, requests, secs: Math.round((Date.now() - t0) / 1000) };
         }
       }
@@ -1460,9 +1137,6 @@ function runDeepTrain(reason = 'auto') {
       console.log(`[train:${reason}] ${out.bars} bars (${out.sources.join('/')}) in ${out.secs}s · OOS ${state.oosWinPct.toFixed(1)}% BE ${(state.oosBreakEven * 100).toFixed(1)}% EV ${(state.oosEv * 100).toFixed(1)}c skill ${state.skillVsBaseline.toFixed(1)}%`);
       if (reason !== 'scheduled') {
         const noEdge = state.skillVsBaseline <= 0.5 || state.oosEv <= 0;
-        sendTelegram(`🧠 <b>Deep-Train complete</b> (${escapeHtml(reason)}) · ${Math.round(out.bars / 1440)}d of 1m bars via ${escapeHtml(out.sources.join('/'))}\n` +
-          `OOS ${state.oosWinPct.toFixed(1)}% (BE ${(state.oosBreakEven * 100).toFixed(1)}%) · EV ${(state.oosEv * 100).toFixed(1)}¢ · skill ${state.skillVsBaseline >= 0 ? '+' : ''}${state.skillVsBaseline.toFixed(1)}%` +
-          (noEdge ? '\n⚠️ No proven edge vs the PTB baseline in this test split.' : ''));
       }
     } else {
       trainFailStreak++;
@@ -1470,8 +1144,6 @@ function runDeepTrain(reason = 'auto') {
       state.trainRetryAt = Date.now() + Math.min(6 * 3600000, 30 * 60000 * trainFailStreak);
       console.error(`[train:${reason}] failed: ${out.error}`);
       if (reason === 'manual' || reason === 'web' || trainFailStreak === 1) {
-        sendTelegram(`⚠️ <b>Deep-Train failed</b> (${escapeHtml(reason)}): ${escapeHtml(state.lastTrainError)}` +
-          (!state.modelTrained && CONFIG.requireTrained ? '\nAlerts stay paused until a model is trained. Retrying automatically.' : ''));
       }
     }
     return out;
@@ -1591,11 +1263,6 @@ function evaluateSignal(nowMs, nowSec) {
     if (qualifiesForLog && gateOk && (!state.biasAlignment || a.biasAligned)) {
       if (!state.pendingSignalHold || state.pendingSignalHold.windowId !== state.currentWindowId || state.pendingSignalHold.direction !== a.direction) {
         state.pendingSignalHold = { windowId: state.currentWindowId, direction: a.direction, firstSeenMs: nowMs };
-        const preKey = state.currentWindowId + ':' + a.direction;
-        if (CONFIG.notifyPreAlert && a.grade === 'A' && state.preAlertKey !== preKey) {
-          state.preAlertKey = preKey;
-          sendTelegram(`⏳ <b>CONFIRMING ${a.direction === 'LONG' ? 'UP' : 'DOWN'} (A)</b> · ${escapeHtml(a.regime)} · Prob ${a.direction === 'LONG' ? a.modelUpProb : 100 - a.modelUpProb}%`);
-        }
       }
       const holdReq = holdRequirement();
       const holdSecs = Math.floor((nowMs - state.pendingSignalHold.firstSeenMs) / 1000);
@@ -1673,17 +1340,8 @@ function armCall(a, nowMs, nowSec) {
     }
   };
   markDirty();
-  backupSoon();   // a restart mid-window keeps the armed call
   const dirWord = a.direction === 'LONG' ? 'UP' : 'DOWN';
   const winPct = a.direction === 'LONG' ? a.modelUpProb : (100 - a.modelUpProb);
-  const odds = kalshiOddsLine(state.currentWindowId);
-  sendTelegram(
-    `${a.direction === 'LONG' ? '🟢' : '🔴'} <b>${dirWord} (${escapeHtml(a.grade)}) ARMED</b> · <code>${escapeHtml(a.regime)}</code>\n` +
-    `Prob: <b>${winPct}%</b> | PTB-Z: <code>${a.feat.ptbZ.toFixed(2)}</code> | Left: <code>${windowClock(nowMs)}</code>\n` +
-    `Entry: <code>${armTimeStr}</code> NZT | Share: <b>${share.cents}¢</b> (${shareSrcLabel(share.src)})\n` +
-    `BTC: <code>${fmtUsd(a.last.close)}</code> | PTB: <code>${fmtUsd(state.priceToBeat)}</code> (${escapeHtml(state.ptbSource)})` +
-    (odds ? `\n${odds}` : '')
-  );
 }
 
 // -----------------------------------------------------------------------------
@@ -1834,19 +1492,9 @@ function finalizeSettlement(job, outcome) {
   state.windowHistory = state.windowHistory.slice(0, HISTORY_CAP);
   if (state.settledWins.size > 400) state.settledWins = new Set(Array.from(state.settledWins).sort((a, b) => b - a).slice(0, 200));
   saveNow();
-  backupSoon();
 
   const rec = getRecordSummary();
-  const srcTxt = outcome.source === 'KALSHI' ? 'Kalshi result' : outcome.source === 'USD-AVG60' ? 'USD 60s avg (proxy)' : 'USD close (proxy)';
   console.log(`[settle] ${label} ${predUp ? 'UP' : 'DOWN'} (${call.grade}) -> ${isWin ? 'WIN' : 'LOSS'} via ${outcome.source} · ptb ${outcome.ptb} close ${lastC}`);
-  sendTelegram(
-    `${isWin ? '✅ <b>WIN</b>' : '❌ <b>LOSS</b>'} · ${label} · ${predUp ? 'UP' : 'DOWN'} (${escapeHtml(call.grade)}) · ${escapeHtml(call.regime || '--')}\n` +
-    `PTB: <code>${fmtUsd(outcome.ptb)}</code> → Close: <code>${fmtUsd(lastC)}</code> · ${escapeHtml(srcTxt)}\n` +
-    `Entry: <code>${escapeHtml(settleMeta.armTimeStr || '--')}</code> NZT | Share: <b>${settleMeta.entryShareCents != null ? settleMeta.entryShareCents + '¢' : '--'}</b>` +
-    (settleMeta.shareResultCents != null ? ` → <b>${fmtShareResult(settleMeta.shareResultCents)}</b>/share` : '') + `\n` +
-    `MFE: $${settleMeta.mfeUsd.toFixed(0)} / MAE: $${settleMeta.maeUsd.toFixed(0)} | Record: <b>${rec.w}W-${rec.l}L (${rec.wr}%)</b>` +
-    (autopsy ? `\nAutopsy: <i>${escapeHtml(autopsy.line)}</i>` : '')
-  );
 }
 
 function onWindowRollover(newWinId) {
@@ -1957,7 +1605,6 @@ function statusPayload() {
     model: { trained: state.modelTrained, lastTrainMs: state.lastTrainMs || null, oosWinPct: state.oosWinPct, oosBreakEven: state.oosBreakEven, oosEv: state.oosEv, training: !!trainPromise, stage: state.trainStage || null, lastError: state.lastTrainError || null },
     feeds: { bars1m: state.bars1m.length, wsTrades: state.wsTrades.length, cbAgeSec: state.cbSpotMs ? Math.round((Date.now() - state.cbSpotMs) / 1000) : null, krakenAgeSec: state.krakenSpotMs ? Math.round((Date.now() - state.krakenSpotMs) / 1000) : null, kalshiAgeSec: state.kalshiOkMs ? Math.round((Date.now() - state.kalshiOkMs) / 1000) : null },
     pendingSettles: state.pendingSettles.map(j => j.winId),
-    backup: backupEnabled() ? { lastOkMs: backup.lastOkMs || null, lastError: backup.lastErr || null, messageId: state.backupMsgId || null } : null,
     activeCall: ac ? { windowId: ac.windowId, armMs: ac.armMs, armTimeStr: ac.armTimeStr || null, entryShareCents: ac.entryShareCents ?? null, entryShareSrc: ac.entryShareSrc || null, direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
     resetAtMs: state.resetAtMs || 0,
     pendingHold: ph,
@@ -1989,17 +1636,9 @@ async function resetWinLoss(origin, { retrain = false } = {}) {
   }
   state.resetAtMs = now;
   saveNow();
-  let backedUp = false;
-  if (backupEnabled()) {
-    if (backup.timer) { clearTimeout(backup.timer); backup.timer = null; }
-    if (backup.inFlight) { try { await backup.inFlight; } catch (_) {} }   // an older snapshot may be uploading
-    backup.changedSinceOk = true;
-    backedUp = await backupNow('reset');
-    if (!backedUp) backupSoon(15000);
-  }
-  console.log(`[reset] W/L log reset via ${origin}${retrain ? ' (retraining)' : ''}; backup ${backedUp ? 'overwritten' : 'not overwritten'}`);
+  console.log(`[reset] W/L log reset via ${origin}${retrain ? ' (retraining)' : ''}`);
   if (retrain) runDeepTrain('reset');
-  return { ok: true, resetAtMs: now, record: '0W-0L', total: 0, backedUp, retraining: !!retrain };
+  return { ok: true, resetAtMs: now, record: '0W-0L', total: 0, retraining: !!retrain };
 }
 
 async function handleImport(data) {
@@ -2017,10 +1656,8 @@ async function handleImport(data) {
     if (added.journalRows) learned = learnFromJournal('import')?.appliedCount || 0;
   }
   saveNow();
-  backupSoon();
   const rec = getRecordSummary();
   if (added.windowHistory || added.journalRows) {
-    sendTelegram(`📥 <b>Synced log from Web UI:</b> +${added.windowHistory} calls, +${added.journalRows} journal rows (${learned} learned) · ${rec.w}W-${rec.l}L (${rec.wr}%)`);
   }
   return { ok: true, total: rec.total, record: `${rec.w}W-${rec.l}L`, added, learned };
 }
@@ -2075,7 +1712,6 @@ function startHttpServer() {
         let body = {};
         try { body = await readBodyJson(req, res, 4096); } catch (e) { if (e.status === 413) throw e; body = {}; }
         const out = await resetWinLoss('web', { retrain: !!(body && body.retrain) });
-        sendTelegram(`🧹 <b>W/L reset to 0W-0L</b> from the website · ` + (out.backedUp ? 'pinned backup overwritten' : (backupEnabled() ? '<b>backup overwrite failed</b>, retrying' : 'backup off')));
         sendJson(res, 200, out);
         return;
       }
@@ -2117,12 +1753,7 @@ async function shutdown(signal, code = 0) {
   hard.unref();
   for (const t of timers) clearInterval(t);
   for (const s of sockets) s.stop();
-  if (tgPoll.abort) { try { tgPoll.abort.abort(); } catch (_) {} }
   try { saveNow(); } catch (_) {}
-  if (backupEnabled() && backup.changedSinceOk) {
-    if (backup.timer) { clearTimeout(backup.timer); backup.timer = null; }
-    await Promise.race([backupNow('shutdown'), sleep(3000)]);
-  }
   try { server && server.close(); } catch (_) {}
   process.exit(code);
 }
@@ -2135,18 +1766,13 @@ process.on('uncaughtException', (e) => {
 });
 
 async function main() {
-  console.log(`[boot] btc15m bot v${BOT_VERSION} · node ${process.version} · ws=${WsLib ? 'ws' : 'native'} · data=${DATA_DIR} · timing=${CONFIG.entryTiming} grade=${CONFIG.minGrade} side=${CONFIG.sideMode}`);
-  if (!tgEnabled()) console.warn('[boot] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID not set: alerts are logged only (dry run).');
+  console.log(`[boot] spotter v${BOT_VERSION} · node ${process.version} · ws=${WsLib ? 'ws' : 'native'} · data=${DATA_DIR} · timing=${CONFIG.entryTiming} grade=${CONFIG.minGrade} side=${CONFIG.sideMode}`);
   if (!CONFIG.apiToken) console.warn('[boot] BOT_API_TOKEN not set: /export and /api/* are open to anyone with the URL.');
 
   startHttpServer();   // first, so platform health checks pass during boot
 
   let origin = loadPersistedState();
-  if (!origin && await restoreFromTelegram()) { origin = 'telegram'; saveNow(); }
   if (!origin) loadSeedLog();
-  if (tgEnabled()) {
-    tgApi('getMe', {}, 8000).then(j => { if (j.ok) tgBotUsername = j.result?.username || ''; else console.warn(`[tg] getMe failed: ${j.description}`); }).catch(() => {});
-  }
 
   connectCoinbaseWs();
   connectKrakenWs();
@@ -2161,20 +1787,14 @@ async function main() {
   every(60000, () => refreshBars(state.bars1m.length < 350));
   every(10000, refreshBook);
   every(30000, () => { if (dirty) saveNow(); });
-  every(3600000, () => { if (backup.changedSinceOk) return backupNow('hourly'); });
   every(60000, maybeTrain);
   every(300000, () => {
     const r = getRecordSummary();
     console.log(`[health] stale=${state.isStale} bars=${state.bars1m.length} trades=${state.wsTrades.length} ptb=${state.priceToBeat}(${state.ptbSource}) trained=${state.modelTrained} pending=${state.pendingSettles.length} record=${r.w}W-${r.l}L rss=${Math.round(process.memoryUsage().rss / 1e6)}MB`);
   });
   maybeTrain();   // in a worker: the tick, feeds and HTTP keep running
-  telegramPollLoop();
 
   const rec = getRecordSummary();
-  sendTelegram(`🤖 <b>BTC 15m Cloud Bot Online</b> (v${BOT_VERSION})\n` +
-    `Profile: <code>${CONFIG.entryTiming}</code> · Min grade: <code>${CONFIG.minGrade}</code> · Side: <code>${CONFIG.sideMode}</code>\n` +
-    `State: ${origin === 'disk' ? 'restored from disk' : origin === 'telegram' ? 'restored from pinned Telegram backup' : 'fresh start'} · ${state.modelTrained ? modelLine() : 'model training in background, alerts start when it finishes'}\n` +
-    `Record: <b>${rec.w}W-${rec.l}L</b>`);
 }
 
 main().catch((err) => {

@@ -436,7 +436,7 @@
                   <label class="flex-1 text-center px-2 py-1 rounded bg-[#202226] hover:bg-zinc-700 text-[11px] text-zinc-200 border border-[#2e3138] cursor-pointer">Import<input id="import-log-input" type="file" accept=".json,application/json" class="hidden" /></label>
                 </div>
                 <div class="flex items-center justify-between gap-1.5 px-1">
-                  <button id="btn-cloud-push" type="button" class="flex-1 px-1.5 py-1 rounded bg-sky-950/60 hover:bg-sky-900/70 text-[10px] text-sky-300 border border-sky-800/60 cursor-pointer" title="Send local call log to Telegram/Cloud bot">Push Cloud</button>
+                  <button id="btn-cloud-push" type="button" class="flex-1 px-1.5 py-1 rounded bg-sky-950/60 hover:bg-sky-900/70 text-[10px] text-sky-300 border border-sky-800/60 cursor-pointer" title="Send local call log to Spotter Cloud">Push Cloud</button>
                   <button id="btn-cloud-pull" type="button" class="flex-1 px-1.5 py-1 rounded bg-[#202226] hover:bg-zinc-700 text-[10px] text-zinc-200 border border-[#2e3138] cursor-pointer" title="Load call log from Cloud bot">Pull Cloud</button>
                   <button id="btn-cloud-train" type="button" class="flex-1 px-1.5 py-1 rounded bg-emerald-950/60 hover:bg-emerald-900/70 text-[10px] text-emerald-300 border border-emerald-800/60 cursor-pointer" title="Run Deep-Train on Cloud bot">Cloud Train</button>
                 </div>
@@ -605,12 +605,8 @@
             <span>Quant Engine &amp; 2026 Trainer</span>
           </h2>
           <div class="flex items-center gap-1.5 flex-wrap">
-            <select id="entry-timing-select" aria-label="Entry timing mode" class="bg-[#121316] border border-[#2b2d33] text-zinc-200 text-[11px] rounded-lg px-2 py-1 cursor-pointer" title="Entry window timing">
-              <option value="turbo">2m Turbo (Early · Agro)</option>
-              <option value="hyper" selected>3m Hyper (~81% · Max)</option>
-              <option value="aggro">5m Aggro (~88%)</option>
-              <option value="early">5m Early (~91%)</option>
-              <option value="late">10m Late (~99%)</option>
+            <select id="entry-timing-select" aria-label="Entry timing mode" class="bg-[#121316] border border-[#2b2d33] text-zinc-200 text-[11px] rounded-lg px-2 py-1 cursor-pointer" title="Entry window timing (locked to 3m Hyper)">
+              <option value="hyper" selected>3m Hyper (~84% · Locked)</option>
             </select>
             <button id="btn-train-2026" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-zinc-600 hover:bg-zinc-500 text-white transition cursor-pointer whitespace-nowrap">Deep-Train 2026</button>
             <button id="btn-copy-diag" type="button" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#202226] hover:bg-zinc-700 text-zinc-200 border border-[#2e3138] transition cursor-pointer whitespace-nowrap" title="Copy Deep-Train W/L report">Copy Stats</button>
@@ -6090,7 +6086,7 @@
         const cDir = cloudArmed.direction;
         const cloudEntryTxt = (cloudArmed.armTimeStr ? ` · Entry ${cloudArmed.armTimeStr}` : '') + (Number.isFinite(cloudArmed.entryShareCents) ? ` · Share ${cloudArmed.entryShareCents}¢` : '');
         const cProb = cDir === 'LONG' ? cloudArmed.prob : (100 - cloudArmed.prob);
-        setText('take-call-verdict', `CLOUD + TELE ARMED · ${cProb}%`);
+        setText('take-call-verdict', `SPOTTER CLOUD ARMED · ${cProb}%`);
         setClass('take-call-verdict', cDir === 'LONG'
           ? 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap'
           : 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap');
@@ -6411,11 +6407,8 @@
         const fs = JSON.parse(localStorage.getItem('pm_btc_featStats') || 'null');
         const st = JSON.parse(localStorage.getItem('pm_btc_learnStats') || 'null');
         const savedTiming = localStorage.getItem('pm_btc_entryTiming');
-        if (savedTiming && ['turbo', 'hyper', 'aggro', 'early', 'late'].includes(savedTiming)) {
-          state.entryTiming = savedTiming;
-          const sel = getEl('entry-timing-select');
-          if (sel) sel.value = savedTiming;
-        }
+        state.entryTiming = 'hyper';
+        if (getEl('entry-timing-select')) getEl('entry-timing-select').value = 'hyper';
         if (Array.isArray(w) && w.length === 15) state.weights = w;
         if (Array.isArray(aw) && aw.length === 15) state.anchorWeights = aw;
         if (Array.isArray(cw) && cw.length >= 14) state.contWeights = cw;
