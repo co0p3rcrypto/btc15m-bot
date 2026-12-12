@@ -445,75 +445,75 @@ React keys must be passed directly to JSX without using spread:
         }
         if(!res.ok)throw Error(`bad status`);
         let d=await res.json();
+        if(!d||typeof d!==`object`)throw Error(`bad payload`);
         i((e)=>{
-          let ms=d.modelState,next={...e};
-          if(
-            ms&&ms.modelTrained&&Array.isArray(ms.weights)&&ms.weights.length===15&&
-            ms.weights.every((x)=>Number.isFinite(x))
-          ){
-            next={
-              ...next,
-              weights:ms.weights,
-              anchorWeights:ms.anchorWeights||ms.weights,
-              contWeights:ms.contWeights||next.contWeights,
-              anchorContWeights:ms.anchorContWeights||next.anchorContWeights,
-              featMean:ms.featMean||next.featMean,
-              featStd:ms.featStd||next.featStd,
-              bias:ms.bias??next.bias,
-              anchorBias:ms.anchorBias??next.anchorBias,
-              plattA:ms.plattA??next.plattA,
-              plattB:ms.plattB??next.plattB,
-              plattChop:ms.plattChop??next.plattChop,
-              plattCheap:ms.plattCheap??next.plattCheap,
-              gbdt:ms.gbdt??next.gbdt,
-              blendAlpha:ms.blendAlpha??next.blendAlpha,
-              brierScore:ms.brierScore??next.brierScore,
-              irlsBrier:ms.irlsOnlyBrier??next.irlsBrier,
-              gbdtBrier:ms.gbdtOnlyBrier??next.gbdtBrier,
-              featureImportance:ms.featureImportance||next.featureImportance,
-              skillVsBaseline:ms.skillVsBaseline??next.skillVsBaseline,
-              oosEv:ms.oosEv??next.oosEv,
-              oosBreakEven:ms.oosBreakEven??next.oosBreakEven,
-              earlyWinPct:ms.earlyWinPct??next.earlyWinPct,
-              lateWinPct:ms.lateWinPct??next.lateWinPct,
-              execCheap:ms.execCheap??next.execCheap,
-              lastTrainMs:ms.lastTrainMs||Date.now(),
-            };
-          }
-          if(Array.isArray(d.windowHistory)){
-            /* safe merge: union by window key; on conflict the newer settle
-               wins — local live calls are never overwritten or dropped */
-            const byKey=new Map();
-            for(const row of d.windowHistory){
-              if(!row||row.live===!1)continue;
-              const kk=st(row);
-              if(kk&&(!byKey.has(kk)||(row.ts||0)>(byKey.get(kk).ts||0)))byKey.set(kk,row);
+          try{
+            let ms=d.modelState,next={...e};
+            const fArr=(a,len)=>Array.isArray(a)&&(!len||a.length===len)&&a.every(x=>Number.isFinite(x));
+            if(ms&&ms.modelTrained&&fArr(ms.weights,15)){
+              next={
+                ...next,
+                weights:ms.weights,
+                anchorWeights:fArr(ms.anchorWeights,15)?ms.anchorWeights:ms.weights,
+                contWeights:fArr(ms.contWeights)?ms.contWeights:next.contWeights,
+                anchorContWeights:fArr(ms.anchorContWeights)?ms.anchorContWeights:next.anchorContWeights,
+                featMean:fArr(ms.featMean)?ms.featMean:next.featMean,
+                featStd:fArr(ms.featStd)?ms.featStd:next.featStd,
+                bias:Number.isFinite(ms.bias)?ms.bias:next.bias,
+                anchorBias:Number.isFinite(ms.anchorBias)?ms.anchorBias:next.anchorBias,
+                plattA:Number.isFinite(ms.plattA)?ms.plattA:next.plattA,
+                plattB:Number.isFinite(ms.plattB)?ms.plattB:next.plattB,
+                plattChop:ms.plattChop&&Number.isFinite(ms.plattChop.a)&&Number.isFinite(ms.plattChop.b)?ms.plattChop:next.plattChop,
+                plattCheap:ms.plattCheap&&Number.isFinite(ms.plattCheap.a)&&Number.isFinite(ms.plattCheap.b)?ms.plattCheap:next.plattCheap,
+                gbdt:ms.gbdt&&Array.isArray(ms.gbdt.trees)?ms.gbdt:next.gbdt,
+                blendAlpha:Number.isFinite(ms.blendAlpha)?ms.blendAlpha:next.blendAlpha,
+                brierScore:Number.isFinite(ms.brierScore)?ms.brierScore:next.brierScore,
+                irlsBrier:Number.isFinite(ms.irlsOnlyBrier)?ms.irlsOnlyBrier:next.irlsBrier,
+                gbdtBrier:Number.isFinite(ms.gbdtOnlyBrier)?ms.gbdtOnlyBrier:next.gbdtBrier,
+                featureImportance:Array.isArray(ms.featureImportance)?ms.featureImportance.filter(x=>x&&typeof x===`object`&&Number.isFinite(x.pct)):next.featureImportance,
+                skillVsBaseline:Number.isFinite(ms.skillVsBaseline)?ms.skillVsBaseline:next.skillVsBaseline,
+                oosEv:Number.isFinite(ms.oosEv)?ms.oosEv:next.oosEv,
+                oosBreakEven:Number.isFinite(ms.oosBreakEven)?ms.oosBreakEven:next.oosBreakEven,
+                earlyWinPct:Number.isFinite(ms.earlyWinPct)?ms.earlyWinPct:next.earlyWinPct,
+                lateWinPct:Number.isFinite(ms.lateWinPct)?ms.lateWinPct:next.lateWinPct,
+                execCheap:ms.execCheap&&Number.isFinite(ms.execCheap.n)?ms.execCheap:next.execCheap,
+                lastTrainMs:Number.isFinite(ms.lastTrainMs)?ms.lastTrainMs:Date.now(),
+              };
             }
-            for(const row of e.windowHistory){
-              if(!row)continue;
-              const kk=st(row);
-              if(kk&&(!byKey.has(kk)||(row.ts||0)>(byKey.get(kk).ts||0)))byKey.set(kk,row);
+            if(Array.isArray(d.windowHistory)){
+              const byKey=new Map();
+              for(const row of d.windowHistory){
+                if(!row||typeof row!==`object`||row.live===!1)continue;
+                const kk=st(row);
+                if(kk&&(!byKey.has(kk)||(row.ts||0)>(byKey.get(kk).ts||0)))byKey.set(kk,row);
+              }
+              for(const row of (Array.isArray(e.windowHistory)?e.windowHistory:[])){
+                if(!row||typeof row!==`object`)continue;
+                const kk=st(row);
+                if(kk&&(!byKey.has(kk)||(row.ts||0)>(byKey.get(kk).ts||0)))byKey.set(kk,row);
+              }
+              next.windowHistory=ct(Array.from(byKey.values()),100);
             }
-            next.windowHistory=ct(Array.from(byKey.values()),100);
-          }
-          if(Array.isArray(d.lossAutopsies)){
-            const byA=new Map();
-            for(const a of next.lossAutopsies||[])byA.set((a.label||``)+`|`+(a.call||``),a);
-            for(const a of d.lossAutopsies){
-              if(!a)continue;
-              const kk=(a.label||``)+`|`+(a.call||``);
-              if(!byA.has(kk)||(a.ts||0)>(byA.get(kk).ts||0))byA.set(kk,a);
+            if(Array.isArray(d.lossAutopsies)){
+              const byA=new Map();
+              for(const a of (Array.isArray(next.lossAutopsies)?next.lossAutopsies:[]))if(a&&typeof a===`object`)byA.set((a.label||``)+`|`+(a.call||``),a);
+              for(const a of d.lossAutopsies){
+                if(!a||typeof a!==`object`)continue;
+                const kk=(a.label||``)+`|`+(a.call||``);
+                if(!byA.has(kk)||(a.ts||0)>(byA.get(kk).ts||0))byA.set(kk,a);
+              }
+              next.lossAutopsies=Array.from(byA.values()).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,20);
             }
-            next.lossAutopsies=Array.from(byA.values()).sort((a,b)=>(b.ts||0)-(a.ts||0)).slice(0,20);
+            if(d.regimeLossAdj&&typeof d.regimeLossAdj===`object`)next.regimeLossAdj=d.regimeLossAdj;
+            Pt(next);
+            return next;
+          }catch(err){
+            console.error(`cnPull state merge error:`,err);
+            return e;
           }
-          if(d.regimeLossAdj)next.regimeLossAdj=d.regimeLossAdj;
-          Pt(next);
-          return next;
         });
-        ft(
-          `Pulled ${(d.windowHistory||[]).length} calls${d.modelState?.modelTrained?` + Cloud model`:``} from Cloud Bot.`,
-        );
-      } catch{
+        ft(`Pulled ${(d.windowHistory||[]).length} calls${d.modelState?.modelTrained?` + Cloud model`:``} from Cloud Bot.`);
+      }catch{
         ft(`Could not pull from Cloud Bot (open from Railway URL).`);
       }
     },
@@ -566,5 +566,22 @@ React keys must be passed directly to JSX without using spread:
         ft(`Cloud bot not reachable on this origin.`);
       }
     };
-  return(0,V.jsxDEV)(`div`,{className:`desk-backdrop min-h-screen flex flex-col`,children:[(0,V.jsxDEV)(gt,{feedMode:A,feedLabel:vn,autoSync:S,autosyncLabel:yn,spotPrice:Tt,spotTooltip:bn,ptb:pe,oddsSource:St.oddsSource,mktUpCents:Ot,mktDnCents:Mt,mktOddsTitle:xn,soundMuted:te,isFetching:w,onPtbChange:nn,onToggleAutoSync:()=>ee(e=>!e),onFetchLive:()=>en(!1),onToggleSound:()=>{let e=!te;At.setMuted(e),C(e),e||At.ensureCtx()}},void 0,!1,{fileName:Wt,lineNumber:1437,columnNumber:7},this),(0,V.jsxDEV)(`main`,{className:`mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7`,children:[(0,V.jsxDEV)(Ke,{hero:wt,analysis:q,ptb:pe,rangeLabel:vt,timerLabel:yt,remSecs:bt,pctElapsed:xt,upCents:Et,oddsSource:St.oddsSource,kalshiBookTag:Lt,wins:zt,losses:Bt,pnlCents:Zt,maxDdCents:Qt,pnlCount:$t,onNudgeClock:e=>ve(t=>t+e),onResetWinLoss:fn},void 0,!1,{fileName:Wt,lineNumber:1463,columnNumber:9},this),(0,V.jsxDEV)(Ge,{analysis:q,hero:wt,weights:r.weights,entryTiming:d,minGrade:p,sideMode:g,biasAlignment:v,onEntryTimingChange:cn,onMinGradeChange:ln,onSideModeChange:un,onBiasAlignChange:dn},void 0,!1,{fileName:Wt,lineNumber:1483,columnNumber:9},this),(0,V.jsxDEV)(Ct,{candles:ce,bars1m:le,analysis:q,priceToBeat:pe,timeframe:s,simRegime:l,minGrade:p,sideMode:g,entryTiming:d,chartLayers:a,activeCall:Ne,pendingHold:Fe,currentWindowId:_t,nowMs:I,onTimeframeChange:an,onSimRegimeChange:on,onToggleLayer:sn,onExportLog:gn,onImportLog:_n,onNotify:ft},void 0,!1,{fileName:Wt,lineNumber:1497,columnNumber:9},this),(0,V.jsxDEV)(pt,{activeTab:b,onTabChange:x,analysis:q,bids:N,asks:P,windowHistory:r.windowHistory,lossAutopsies:r.lossAutopsies,regimeLossAdj:r.regimeLossAdj,learnStats:r.learnStats,weights:r.weights,calibration:r.calibration,gbdt:r.gbdt,blendAlpha:r.blendAlpha,brierScore:r.brierScore,irlsBrier:r.irlsBrier,gbdtBrier:r.gbdtBrier,featureImportance:r.featureImportance,skillVsBaseline:r.skillVsBaseline,cacheCount:r.cacheCount,oosEv:r.oosEv,oosBreakEven:r.oosBreakEven,earlyWinPct:r.earlyWinPct,lateWinPct:r.lateWinPct,execCheap:r.execCheap,isTraining:E,trainStageLabel:O,priceToBeat:pe,upCents:Et,isLiveFeed:A===`live`,nowMs:I,onTrain2026:mn,onCloudTrain:cnTrain,onCloudPush:cnPush,onCloudPull:cnPull,onCopyDiagnostics:hn,onResetWeights:pn,onPtbChange:nn,onResetPtbAuto:rn,onUpCentsSlider:e=>ke(e)},void 0,!1,{fileName:Wt,lineNumber:1520,columnNumber:9},this)]},void 0,!0,{fileName:Wt,lineNumber:1462,columnNumber:7},this),(0,V.jsxDEV)(`footer`,{className:`mx-auto w-full max-w-[1280px] px-4 pb-8 pt-2 text-[11px] font-medium text-ink-3 sm:px-8`,children:`Spotter · KXBTC15M`},void 0,!1,{fileName:Wt,lineNumber:1560,columnNumber:7},this),Le&&(0,V.jsxDEV)(`div`,{role:`status`,"aria-live":`polite`,className:`fixed bottom-5 right-5 z-50 rounded-xl border border-bull/30 bg-[#161619]/95 px-4 py-2.5 text-[12.5px] font-semibold text-ink shadow-2xl backdrop-blur-xl`,children:Le.msg},void 0,!1,{fileName:Wt,lineNumber:1565,columnNumber:9},this)]},void 0,!0,{fileName:Wt,lineNumber:1436,columnNumber:5},this)}(0,D.createRoot)(document.getElementById(`root`)).render((0,V.jsxDEV)(Zt,{},void 0,!1,{fileName:`/app/applet/src/main.tsx`,lineNumber:5,columnNumber:53},void 0));</script></body>
+  return(0,V.jsxDEV)(`div`,{className:`desk-backdrop min-h-screen flex flex-col`,children:[(0,V.jsxDEV)(gt,{feedMode:A,feedLabel:vn,autoSync:S,autosyncLabel:yn,spotPrice:Tt,spotTooltip:bn,ptb:pe,oddsSource:St.oddsSource,mktUpCents:Ot,mktDnCents:Mt,mktOddsTitle:xn,soundMuted:te,isFetching:w,onPtbChange:nn,onToggleAutoSync:()=>ee(e=>!e),onFetchLive:()=>en(!1),onToggleSound:()=>{let e=!te;At.setMuted(e),C(e),e||At.ensureCtx()}},void 0,!1,{fileName:Wt,lineNumber:1437,columnNumber:7},this),(0,V.jsxDEV)(`main`,{className:`mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-5 px-4 py-5 sm:px-8 sm:py-7`,children:[(0,V.jsxDEV)(Ke,{hero:wt,analysis:q,ptb:pe,rangeLabel:vt,timerLabel:yt,remSecs:bt,pctElapsed:xt,upCents:Et,oddsSource:St.oddsSource,kalshiBookTag:Lt,wins:zt,losses:Bt,pnlCents:Zt,maxDdCents:Qt,pnlCount:$t,onNudgeClock:e=>ve(t=>t+e),onResetWinLoss:fn},void 0,!1,{fileName:Wt,lineNumber:1463,columnNumber:9},this),(0,V.jsxDEV)(Ge,{analysis:q,hero:wt,weights:r.weights,entryTiming:d,minGrade:p,sideMode:g,biasAlignment:v,onEntryTimingChange:cn,onMinGradeChange:ln,onSideModeChange:un,onBiasAlignChange:dn},void 0,!1,{fileName:Wt,lineNumber:1483,columnNumber:9},this),(0,V.jsxDEV)(Ct,{candles:ce,bars1m:le,analysis:q,priceToBeat:pe,timeframe:s,simRegime:l,minGrade:p,sideMode:g,entryTiming:d,chartLayers:a,activeCall:Ne,pendingHold:Fe,currentWindowId:_t,nowMs:I,onTimeframeChange:an,onSimRegimeChange:on,onToggleLayer:sn,onExportLog:gn,onImportLog:_n,onNotify:ft},void 0,!1,{fileName:Wt,lineNumber:1497,columnNumber:9},this),(0,V.jsxDEV)(pt,{activeTab:b,onTabChange:x,analysis:q,bids:N,asks:P,windowHistory:r.windowHistory,lossAutopsies:r.lossAutopsies,regimeLossAdj:r.regimeLossAdj,learnStats:r.learnStats,weights:r.weights,calibration:r.calibration,gbdt:r.gbdt,blendAlpha:r.blendAlpha,brierScore:r.brierScore,irlsBrier:r.irlsBrier,gbdtBrier:r.gbdtBrier,featureImportance:r.featureImportance,skillVsBaseline:r.skillVsBaseline,cacheCount:r.cacheCount,oosEv:r.oosEv,oosBreakEven:r.oosBreakEven,earlyWinPct:r.earlyWinPct,lateWinPct:r.lateWinPct,execCheap:r.execCheap,isTraining:E,trainStageLabel:O,priceToBeat:pe,upCents:Et,isLiveFeed:A===`live`,nowMs:I,onTrain2026:mn,onCloudTrain:cnTrain,onCloudPush:cnPush,onCloudPull:cnPull,onCopyDiagnostics:hn,onResetWeights:pn,onPtbChange:nn,onResetPtbAuto:rn,onUpCentsSlider:e=>ke(e)},void 0,!1,{fileName:Wt,lineNumber:1520,columnNumber:9},this)]},void 0,!0,{fileName:Wt,lineNumber:1462,columnNumber:7},this),(0,V.jsxDEV)(`footer`,{className:`mx-auto w-full max-w-[1280px] px-4 pb-8 pt-2 text-[11px] font-medium text-ink-3 sm:px-8`,children:`Spotter · KXBTC15M`},void 0,!1,{fileName:Wt,lineNumber:1560,columnNumber:7},this),Le&&(0,V.jsxDEV)(`div`,{role:`status`,"aria-live":`polite`,className:`fixed bottom-5 right-5 z-50 rounded-xl border border-bull/30 bg-[#161619]/95 px-4 py-2.5 text-[12.5px] font-semibold text-ink shadow-2xl backdrop-blur-xl`,children:Le.msg},void 0,!1,{fileName:Wt,lineNumber:1565,columnNumber:9},this)]},void 0,!0,{fileName:Wt,lineNumber:1436,columnNumber:5},this)}class __SpotterEB extends h.Component{
+  constructor(p){super(p);this.state={err:null}}
+  static getDerivedStateFromError(err){return{err:err||Error(`Render error`)}}
+  render(){
+    if(this.state.err){
+      return(0,V.jsxDEV)(`div`,{className:`min-h-screen bg-[#0E0E10] text-ink flex items-center justify-center p-6`,children:(0,V.jsxDEV)(`div`,{className:`max-w-md w-full rounded-2xl border border-bear/40 bg-[#18181B] p-6 space-y-4`,children:[
+        (0,V.jsxDEV)(`h2`,{className:`text-base font-bold text-bear-soft`,children:`Spotter UI recovered from a render error`},void 0,!1),
+        (0,V.jsxDEV)(`p`,{className:`text-xs font-mono text-ink-2 break-words`,children:String(this.state.err?.message||this.state.err)},void 0,!1),
+        (0,V.jsxDEV)(`div`,{className:`flex gap-2`,children:[
+          (0,V.jsxDEV)(`button`,{type:`button`,onClick:()=>this.setState({err:null}),className:`cursor-pointer rounded-xl bg-surface-3 px-3.5 py-2 text-xs font-semibold text-ink`,children:`Retry Render`},void 0,!1),
+          (0,V.jsxDEV)(`button`,{type:`button`,onClick:()=>{try{Object.keys(localStorage).filter(k=>k.startsWith(`pm_btc_`)&&k!==`pm_btc_winHistory`).forEach(k=>localStorage.removeItem(k))}catch{}location.reload()},className:`cursor-pointer rounded-xl bg-bear/20 border border-bear/40 px-3.5 py-2 text-xs font-semibold text-bear-soft`,children:`Reset Model & Reload`},void 0,!1)
+        ]},void 0,!0)
+      ]},void 0,!0)},void 0,!1);
+    }
+    return this.props.children;
+  }
+}
+(0,D.createRoot)(document.getElementById(`root`)).render((0,V.jsxDEV)(__SpotterEB,{children:(0,V.jsxDEV)(Zt,{},void 0,!1,{fileName:`/app/applet/src/main.tsx`,lineNumber:5,columnNumber:53},void 0)},void 0,!1));</script></body>
 </html>
