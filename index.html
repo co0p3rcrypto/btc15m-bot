@@ -487,8 +487,8 @@
     <!-- RIGHT (4 cols): CALL · CALL LOG · QUANT ENGINE -->
     <section class="lg:col-span-4 flex flex-col gap-3 min-w-0">
       <div id="action-callout-card" class="rounded-xl p-4 border bg-[#18191c] border-amber-500/40 transition-colors flex flex-col justify-between gap-3">
-        <div class="flex items-start justify-between gap-3">
-          <div>
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div class="min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-[11px] font-semibold text-zinc-400">15m Directional Call</span>
               <span id="regime-badge" class="px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-[#202226] text-zinc-300 border border-[#2e3138] whitespace-nowrap" title="Kaufman ER regime classification">REGIME --</span>
@@ -496,7 +496,7 @@
             </div>
             <div id="action-callout-word" class="text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-amber-300 mt-1 tabular-nums">WAIT</div>
           </div>
-          <div class="text-right shrink-0">
+          <div class="text-right min-w-0">
             <span id="signal-grade-badge" class="inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-[#202226] text-zinc-200 border border-[#2e3138]">C-GRADE</span>
             <div id="confluence-count" class="font-mono text-xs text-zinc-300 mt-1 tabular-nums">0 / 15 Confluences</div>
             <div id="ptb-strip" class="mt-1 inline-flex items-center px-1.5 py-0.5 rounded bg-amber-500/10 border border-amber-500/30 font-mono text-[10px] font-semibold text-amber-300 tabular-nums whitespace-nowrap" title="Price to Beat (15m open)">PTB $--</div>
@@ -523,6 +523,15 @@
             <div class="text-[10px] text-zinc-400">Dir. Conviction</div>
             <div id="edge-ev-val" class="font-mono text-sm font-bold text-zinc-200 tabular-nums">--</div>
           </div>
+        </div>
+
+        <!-- Suggested stake: half-Kelly sized for a ~$20 manual bankroll. -->
+        <div id="stake-hint" class="sub-card rounded-lg px-2.5 py-2 flex items-start justify-between gap-3" title="Half-Kelly stake sized for a $20 bankroll, priced off the live share ask and the 5c taker fee. Whole contracts only.">
+          <div class="min-w-0">
+            <div class="text-[10px] text-zinc-400">Suggested stake <span class="text-zinc-500">· $20 bankroll</span></div>
+            <div id="stake-hint-note" class="text-[10px] text-zinc-500 font-mono truncate">Waiting for a priced A-call…</div>
+          </div>
+          <div id="stake-hint-val" class="font-mono text-xs font-bold text-zinc-300 tabular-nums whitespace-nowrap text-right">--</div>
         </div>
 
         <details class="fold border-t border-[#2b2d33] pt-2" data-fold="ai-reads">
@@ -570,13 +579,14 @@
           </div>
         </div>
 
-        <div class="flex items-center justify-between text-[11px] text-zinc-400">
-          <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[11px] text-zinc-400">
+          <div class="flex flex-wrap items-center gap-2">
             <span class="font-semibold text-zinc-300">Auto-Logged 15m Calls</span>
             <span id="live-wl-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-300 tabular-nums">0W-0L</span>
-            <button id="btn-reset-wl" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#202226] hover:bg-rose-900/40 text-zinc-400 hover:text-rose-300 border border-[#2e3138] cursor-pointer whitespace-nowrap" title="Start the W/L log fresh at 0W-0L here and on the Cloud Bot / Telegram">Reset W/L</button>
+            <span id="live-pnl-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-400 tabular-nums" title="Realised per-share P&L (1 contract) on logged live calls with a recorded entry share · max drawdown from the running peak">P&L --</span>
+            <button id="btn-reset-wl" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#202226] hover:bg-rose-900/40 text-zinc-400 hover:text-rose-300 border border-[#2e3138] cursor-pointer whitespace-nowrap" title="Start the W/L log fresh at 0W-0L here and on the Cloud Bot">Reset W/L</button>
           </div>
-          <span id="armed-call-pill" class="font-mono text-[10px] text-zinc-400 tabular-nums">Waiting for A-call...</span>
+          <span id="armed-call-pill" class="font-mono text-[10px] text-zinc-400 tabular-nums basis-full sm:basis-auto text-left sm:text-right">Waiting for A-call...</span>
         </div>
         <div id="window-history-log" class="max-h-36 overflow-y-auto space-y-1 text-[11px] font-mono tabular-nums">
           <div class="text-zinc-500 italic">Click Deep-Train 2026 or wait for next 15m close to log call outcomes.</div>
@@ -640,6 +650,7 @@
         <div id="memory-health-bar" class="flex flex-wrap items-center justify-between gap-2 text-[10px] font-mono text-zinc-400 bg-[#141518] border border-[#2b2d33] rounded-lg px-2.5 py-1.5 tabular-nums">
           <span id="health-brier">Brier: --</span>
           <span id="health-skill">Skill vs Mkt: +4.2%</span>
+          <span id="health-exec">Exec ≤70¢: --</span>
           <span id="health-cache">IDB Cache: Ready</span>
         </div>
 
@@ -835,6 +846,71 @@
     }
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    // -------------------------------------------------------------------------
+    // ENTRY-GATE TIMING PARITY (pure; shared by live arming, chart markers and
+    // the OOS A-gate). The live gate has always tightened its PTB-Z cushion and
+    // its probability-conviction floor as the 15m window matures; the OOS gate
+    // used a flat floor, which made the reported benchmark looser than the bot.
+    // These helpers are the single source of truth for both paths.
+    // -------------------------------------------------------------------------
+    function gateTimeProgress(remMins) {
+      const r = Number.isFinite(remMins) ? Math.max(0.35, remMins) : 7.5;
+      return clamp((15 - r) / 15, 0, 1);
+    }
+    function gateDynamicZ(entryTiming, timeProgress) {
+      const tp = clamp(Number.isFinite(timeProgress) ? timeProgress : 0, 0, 1);
+      const extra = entryTiming === 'turbo' ? 0.12 : entryTiming === 'hyper' ? 0.25 : 0.55;
+      return tp * extra;
+    }
+    // Live `minProbConviction` (percentage points above 50/50) as a 0-1 floor.
+    function gateProbConvictionFloor(entryTiming, timeProgress, dp = 0) {
+      const tp = clamp(Number.isFinite(timeProgress) ? timeProgress : 0, 0, 1);
+      const isTurbo = entryTiming === 'turbo';
+      const base = isTurbo ? 5 : 6;
+      const span = isTurbo ? 4 : 10;
+      const probAdj = (entryTiming === 'turbo' || entryTiming === 'hyper') ? -3
+        : entryTiming === 'aggro' ? 0 : entryTiming === 'early' ? 1 : 3;
+      const pct = Math.max(3, Math.round(base + tp * span) + probAdj) + (Number.isFinite(dp) ? dp * 100 : 0);
+      return clamp(pct / 100, 0.03, 0.30);
+    }
+
+    // -------------------------------------------------------------------------
+    // FRACTIONAL KELLY STAKE SIZING (pure). Sized for a small manual bankroll:
+    // half-Kelly by default, capped at maxStakeFrac of the bankroll, priced off
+    // the actual share cost (1-99c) and the same fee model as the OOS EV
+    // (0.05 * c * (1-c) per $1 contract). Returns whole contracts only, so the
+    // UI can show an executable order ("3 contracts · $1.80").
+    //   edge per $1 contract = p - c - fee
+    //   full Kelly f* = (p - c) / (1 - c)
+    // -------------------------------------------------------------------------
+    function kellyStake(opts) {
+      const o = opts || {};
+      const p = clamp(Number.isFinite(o.prob) ? o.prob : (Number.isFinite(o.probPct) ? o.probPct / 100 : 0.5), 0.01, 0.99);
+      const priceCents = clamp(Math.round(Number.isFinite(o.priceCents) ? o.priceCents : 50), 1, 99);
+      const c = priceCents / 100;
+      const bankrollUsd = Math.max(1, Number.isFinite(o.bankrollUsd) ? o.bankrollUsd : 20);
+      const feeRate = Number.isFinite(o.feeRate) ? o.feeRate : 0.05;
+      const fee = feeRate * c * (1 - c);
+      const edge = p - c - fee;
+      const edgeCents = edge * 100;
+      const fullKelly = Math.max(0, (p - c) / Math.max(1e-6, 1 - c));
+      const fraction = clamp(Number.isFinite(o.fraction) ? o.fraction : 0.5, 0.05, 1);
+      const maxStakeFrac = clamp(Number.isFinite(o.maxStakeFrac) ? o.maxStakeFrac : 0.10, 0.005, 0.5);
+      const minEdgeCents = Number.isFinite(o.minEdgeCents) ? o.minEdgeCents : 0;
+      const targetFrac = Math.min(fullKelly * fraction, maxStakeFrac);
+      const budgetUsd = edgeCents > minEdgeCents ? bankrollUsd * targetFrac : 0;
+      const contracts = Math.max(0, Math.floor(budgetUsd / c + 1e-9));
+      const stakeUsd = +(contracts * c).toFixed(2);
+      const evUsd = +(contracts * edge).toFixed(2);
+      return {
+        priceCents, bankrollUsd, edgeCents: +edgeCents.toFixed(2),
+        fullKelly: +fullKelly.toFixed(4), fraction, targetFrac: +(contracts ? stakeUsd / bankrollUsd : 0).toFixed(4),
+        contracts, stakeUsd, evUsd,
+        viable: contracts > 0 && edgeCents > minEdgeCents,
+      };
+    }
+
 
     function normCDF(x) {
       const t = 1 / (1 + 0.2316419 * Math.abs(x));
@@ -1781,10 +1857,18 @@
         const a = clamp(alpha, 0, 1);
         blendZ = a * zG + (1 - a) * rawZ;
       }
-      const pc = (regime === 'CHOP' && model.plattChop && Number.isFinite(model.plattChop.a) && Number.isFinite(model.plattChop.b)) ? model.plattChop : null;
-      const calZ = pc
-        ? clamp(pc.a * blendZ + pc.b, -10, 10)
-        : clamp((model.plattA ?? 1.0) * blendZ + (model.plattB ?? 0.0), -10, 10);
+      // <= 70c decision-zone calibration: low-conviction calls (the only ones
+      // that can quote at/below the 70c share cap) get their own Platt pair,
+      // fit on the same pooled out-of-fold logits restricted to |z| <= 0.85
+      // (p in roughly 30-70%). Falls back to the regime/global pair when the
+      // model predates it or the OOF subset was too small.
+      const cheap = (model.plattCheap && Number.isFinite(model.plattCheap.a) && Number.isFinite(model.plattCheap.b) && Math.abs(blendZ) <= 0.85)
+        ? model.plattCheap : null;
+      const pc = cheap ? null
+        : (regime === 'CHOP' && model.plattChop && Number.isFinite(model.plattChop.a) && Number.isFinite(model.plattChop.b)) ? model.plattChop : null;
+      const cal = cheap || pc || null;
+      const calZ = clamp(cal ? cal.a * blendZ + cal.b
+        : (model.plattA ?? 1.0) * blendZ + (model.plattB ?? 0.0), -10, 10);
       return { rawZ: blendZ, prob: 1 / (1 + Math.exp(-calZ)) };
     }
 
@@ -2236,8 +2320,19 @@
       const dir = pHat >= 0.5 ? 'LONG' : 'SHORT';
       const cfg = dir === 'LONG' ? calConfig.up : calConfig.dn;
       const adj = regimeGateAdjust(calConfig, sp, dir);
-      const zReq = Math.max(0.02, cfg.ptbZ + adj.dz);
+      // Time-progress parity with the live gate: remMins is stored on live
+      // snapshots, and derived from the sample's eval/window index during
+      // walk-forward training. The PTB-Z cushion and conviction floor both
+      // tighten as the 15m window matures, exactly as computeGradeForSignal
+      // does on the bot.
+      const remMins = Number.isFinite(sp.remMins) ? sp.remMins
+        : (Number.isFinite(sp.evalIdx) && Number.isFinite(sp.winStartIdx))
+          ? 15 - (sp.evalIdx - sp.winStartIdx) : 7.5;
+      const tp = gateTimeProgress(remMins);
+      const zReq = Math.max(0.02, cfg.ptbZ + adj.dz + gateDynamicZ(entryTiming, tp));
       const pReq = clamp(cfg.p + adj.dp, 0.5, 0.95);
+      const pFloor = gateProbConvictionFloor(entryTiming, tp, adj.dp);
+      if (Math.abs(pHat - 0.5) < pFloor) return { pass: false, dir };
       if (dir === 'LONG' && (sp.ptbZ < zReq || pHat < pReq)) return { pass: false, dir };
       if (dir === 'SHORT' && (sp.ptbZ > -zReq || (1 - pHat) < pReq)) return { pass: false, dir };
       if (cfg.ema === 'trend' && ((dir === 'LONG' && !sp.aboveEma50) || (dir === 'SHORT' && sp.aboveEma50))) return { pass: false, dir };
@@ -2833,6 +2928,20 @@
         if (chopOofN >= 80) plattChop = fitPlattOnLogits(zc, yc);
       }
 
+      // <= 70c decision-zone calibration: the share cap means only low- to
+      // mid-conviction calls are ever executable, so fit a dedicated Platt
+      // pair on the pooled out-of-fold logits in that zone (|z| <= 0.85,
+      // p ≈ 30-70%). Staying inside the zone is what makes the calibration
+      // honest: high-confidence calls do not pull the slope around.
+      let plattCheap = null, cheapOofN = 0;
+      {
+        const zb = blendZ(bestAlpha);
+        const zc = [], yc = [];
+        for (let s2 = 0; s2 < oofSp.length; s2++) if (Math.abs(zb[s2]) <= 0.85) { zc.push(zb[s2]); yc.push(oofY[s2]); }
+        cheapOofN = zc.length;
+        if (cheapOofN >= 120) plattCheap = fitPlattOnLogits(zc, yc);
+      }
+
       // ---- Stage 4: final refit on ALL pre-test windows -------------------
       prog('Final refit', 68);
       const preW = recencyWeights(preSamples, HALF_LIFE_DAYS);
@@ -2841,7 +2950,7 @@
         ? fitGBDTEnsemble(preSamples, preW, { ...bestG.cfg, nTrees: bestG.nTrees, nBins: 24, seed: GBDT_SEED })
         : null;
       if (gbdt) { delete gbdt.valCurve; delete gbdt.bestValBrier; }
-      const model = { ...fit, gbdt: gbdt && bestAlpha > 0 ? gbdt : null, blendAlpha: gbdt ? bestAlpha : 0, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop };
+      const model = { ...fit, gbdt: gbdt && bestAlpha > 0 ? gbdt : null, blendAlpha: gbdt ? bestAlpha : 0, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, plattCheap };
 
       const isTurbo = entryTiming === 'turbo';
       const isHyper = entryTiming === 'hyper';
@@ -2855,8 +2964,13 @@
       // (≈ 38% of all windows instead of v6's single 23% validation block).
       prog('Gate tuning', 76);
       const oofBlend = blendZ(bestAlpha);
+      const calFor = (sp, z) => {
+        if (plattCheap && Math.abs(z) <= 0.85) return plattCheap;
+        if (sp.regime === 'CHOP' && plattChop) return plattChop;
+        return bestPlatt;
+      };
       const valScored = oofSp.map((sp, s) => {
-        const pl = (sp.regime === 'CHOP' && plattChop) ? plattChop : bestPlatt;
+        const pl = calFor(sp, oofBlend[s]);
         return { sp, pHat: sigm(pl.a * oofBlend[s] + pl.b) };
       });
 
@@ -3061,6 +3175,11 @@
       ];
       let upDirN = 0, upDirWins = 0, dnDirN = 0, dnDirWins = 0;
       let evSum = 0, askSum = 0;
+      // Executable-zone stats: the manual workflow only trades shares that
+      // can actually be bought at/below the 70c cap. entryCost includes the
+      // same taker-fee model as the EV above, so winRate/bePct/evPerTrade in
+      // execCheap is exactly what a ~$20 bankroll would have realised.
+      let execCheapN = 0, execCheapWins = 0, execCheapCost = 0, execCheapEv = 0;
       const oosByRegime = { TREND: { n: 0, wins: 0 }, CHOP: { n: 0, wins: 0 }, EXPAND: { n: 0, wins: 0 } };
 
       for (let idx = 0; idx < testSamples.length; idx++) {
@@ -3095,7 +3214,9 @@
         const isWin = (dir === 'LONG') === sp.actualUp;
         { const pb = clamp(normCDF(sp.ptbZ * 0.92), 0.01, 0.99), side = dir === 'LONG' ? pb : 1 - pb;
           const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
-          evSum += (isWin ? 1 : 0) - ask - fee; askSum += ask + fee; }
+          evSum += (isWin ? 1 : 0) - ask - fee; askSum += ask + fee;
+          const entryCost = ask + fee;
+          if (entryCost <= 0.70) { execCheapN++; if (isWin) execCheapWins++; execCheapCost += entryCost; execCheapEv += (isWin ? 1 : 0) - entryCost; } }
         oosWindows++;
         if (isWin) oosWins++;
         if (dir === 'LONG') { upTotal++; if (isWin) upWins++; }
@@ -3175,7 +3296,7 @@
       return {
         weights: fit.weights, contWeights: fit.contWeights,
         featMean: fit.featMean, featStd: fit.featStd,
-        bias: fit.bias, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop,
+        bias: fit.bias, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, plattCheap,
         gbdt: gbdt && bestAlpha > 0 ? gbdt : null,
         blendAlpha: gbdt ? bestAlpha : 0,
         irlsOnlyBrier, gbdtOnlyBrier, valBrierScore,
@@ -3183,6 +3304,12 @@
         calConfig, brierScore, baseWinPct, oosWinPct,
         skillVsBaseline: brierSkillPct,
         oosEv: oosWindows ? evSum / oosWindows : 0, oosBreakEven: oosWindows ? askSum / oosWindows : 0,
+        execCheap: {
+          n: execCheapN,
+          winPct: execCheapN ? (execCheapWins / execCheapN) * 100 : 0,
+          bePct: execCheapN ? (execCheapCost / execCheapN) * 100 : 0,
+          evPerTrade: execCheapN ? (execCheapEv / execCheapN) * 100 : 0
+        },
         learnStats: { windows: oosWindows, wins: oosWins, aTotal: oosWindows, aWins: oosWins, upWins, upTotal, dnWins, dnTotal },
         windowHistory: history.reverse(),
         calibration,
@@ -3192,7 +3319,7 @@
           windows: nW, preTestSamples: preSamples.length, testSamples: testSamples.length,
           irls: { halfLifeDays: HALF_LIFE_DAYS, l2: IRLS_L2, oofBrier: bestIr.brier },
           gbdt: bestG ? { config: bestG.cfg.tag, nTrees: bestG.nTrees, oofBrier: bestG.brier } : null,
-          blend: { alpha: gbdt ? bestAlpha : 0, oofBrier: valBrierScore, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, chopOofN },
+          blend: { alpha: gbdt ? bestAlpha : 0, oofBrier: valBrierScore, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, chopOofN, plattCheap, cheapOofN },
           gate: gateTune,
           oosByRegime: REGIMES.map(r => ({ regime: r, calls: oosByRegime[r].n, winRate: oosByRegime[r].n ? oosByRegime[r].wins / oosByRegime[r].n : null }))
         }
@@ -3333,8 +3460,7 @@
         lastAny = m;
       }
       return out;
-    }
-  </script>
+    }</script>
 
   <script>
     // =========================================================================
@@ -3402,6 +3528,7 @@
       plattA: 1.00,
       plattB: 0.00,
       plattChop: null,
+      plattCheap: null,
       gbdt: null,
       blendAlpha: 0,
       irlsBrier: null,
@@ -3458,7 +3585,7 @@
     // 2026 — so worker training and live inference can never drift apart.
     // =========================================================================
     const quantCoreSrc = (document.getElementById('quant-core-src').textContent || '');
-    const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
+    const QUANT_CORE_FNS = ['clamp', 'normCDF', 'gateTimeProgress', 'gateDynamicZ', 'gateProbConvictionFloor', 'kellyStake', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
     (function evaluateQuantCoreOnce() {
       let exported = null;
       try {
@@ -4089,6 +4216,35 @@
     }
     function fmtShareResult(c) { return Number.isFinite(c) ? `${c >= 0 ? '+' : '−'}${Math.abs(c)}¢` : ''; }
 
+    // Suggested stake for the ~$20 manual bankroll. Uses the pure half-Kelly
+    // sizing in quant-core.cjs, priced off the same live share ask recorded in
+    // the journal, so the number here is exactly what the audit can replay.
+    function renderStakeHint(a) {
+      const val = getEl('stake-hint-val');
+      const note = getEl('stake-hint-note');
+      if (!val || !note) return;
+      const setHint = (text, cls, tip) => {
+        val.textContent = text;
+        val.className = 'font-mono text-xs font-bold tabular-nums whitespace-nowrap text-right ' + cls;
+        note.textContent = tip || '';
+      };
+      if (!a || !Number.isFinite(a.modelUpProb)) { setHint('--', 'text-zinc-500', 'Waiting for a priced A-call…'); return; }
+      const maxShareCap = (state.cloudStatus && Number.isFinite(state.cloudStatus.maxShareCents)) ? state.cloudStatus.maxShareCents : 70;
+      const remTimeSec = 900 - (Math.floor(syncedNowMs() / 1000) % 900);
+      const remCut = (state.cloudStatus && Number.isFinite(state.cloudStatus.minRemMins)) ? state.cloudStatus.minRemMins : (state.minRemMins || 5);
+      const share = liveEntryShare(a.direction, a.ptbZ);
+      const pUp = a.modelUpProb / 100;
+      const pSide = a.direction === 'LONG' ? pUp : 1 - pUp;
+      const k = kellyStake({ prob: pSide, priceCents: share.cents, bankrollUsd: 20, fraction: 0.5, maxStakeFrac: 0.10, minEdgeCents: 0.5 });
+      const edgeTxt = `${k.edgeCents >= 0 ? '+' : ''}${k.edgeCents.toFixed(1)}c edge`;
+      if (remTimeSec < remCut * 60) { setHint('WAIT · late', 'text-amber-300', `${Math.round(remTimeSec / 60)}m left — no new entry under ${remCut}m.`); return; }
+      if (share.cents > maxShareCap) { setHint('WAIT · expensive', 'text-amber-300', `${share.cents}¢ share is above the ${maxShareCap}¢ cap.`); return; }
+      if (a.grade !== 'A') { setHint('WAIT · grade', 'text-zinc-400', `${a.grade}-grade${a.blockReason ? ' · ' + a.blockReason : ''} — stake arms on an A-call.`); return; }
+      if (!k.viable || k.contracts <= 0) { setHint('NO BET', 'text-zinc-400', `${edgeTxt} after fee — model edge is below the half-Kelly minimum.`); return; }
+      const evTxt = `${k.evUsd >= 0 ? '+' : ''}$${Math.abs(k.evUsd).toFixed(2)}`;
+      setHint(`${k.contracts} × ${share.cents}¢ = $${k.stakeUsd.toFixed(2)}`, k.evUsd > 0 ? 'text-emerald-300' : 'text-zinc-300', `${edgeTxt} · half-Kelly EV ${evTxt} · ${share.src}${share.src === 'EST' ? ' (no live book)' : ''}`);
+    }
+
     function updateMarketOddsChip() {
       const upMid = state.pmLiveCents !== null
         ? state.pmLiveCents
@@ -4523,8 +4679,31 @@
       };
     }
 
+    // A live tick can arrive while the chart still holds synthetic bars (or
+    // bars from a stale feed on another price scale). Merging those directly
+    // produces one giant candle and a broken y-axis, so rebase the whole
+    // series onto the live price first. A >12% single-tick gap is never a real
+    // BTC move, so it is always a scale mismatch.
+    const LIVE_REBASE_GAP = 0.12;
+    function rebaseCandlesToPrice(p) {
+      if (!(p > 1000)) return;
+      for (const arr of [state.candles, state.bars1m]) {
+        if (!Array.isArray(arr) || !arr.length) continue;
+        const last = arr[arr.length - 1];
+        if (!(last && last.close > 0)) continue;
+        if (Math.abs(last.close - p) / p <= LIVE_REBASE_GAP) continue;
+        const k = p / last.close;
+        for (const b of arr) {
+          if (!b) continue;
+          b.open *= k; b.high *= k; b.low *= k; b.close *= k;
+        }
+      }
+    }
+
     // Shared live tick -> candle updater (used by both `ticker` and `match`).
     function applyLiveTick(p, qty) {
+      rebaseCandlesToPrice(p);
+      try { localStorage.setItem('pm_btc_lastPrice', String(Math.round(p))); } catch (_) {}
       const t1m = Math.floor(syncedNowMs() / 1000 / 60) * 60;
       if (state.bars1m.length) {
         const b1 = state.bars1m[state.bars1m.length - 1];
@@ -4821,7 +5000,13 @@
     // SIMULATED DATA & LIVE TICK (Clock-Aligned to :00 / :15 / :30 / :45)
     // =========================================================================
     function generateSimulatedData(regime, tf, count = 120) {
-      const basePrice = 96400;
+      // Anchor the synthetic seed to the last live price we saw so the demo /
+      // fallback chart is never on a different price scale from the live feed.
+      let basePrice = 96400;
+      try {
+        const lp = Number(localStorage.getItem('pm_btc_lastPrice'));
+        if (lp > 1000) basePrice = lp;
+      } catch (_) {}
       const candles = [];
       let price = basePrice;
       const step = TF_SECONDS[tf] || 60;
@@ -4956,7 +5141,10 @@
       // v9: live-only clustered-loss nudge per regime (decays back as wins recover).
       const lossDz = regimeLossDz(state.regimeLossAdj, feat.regime, direction, syncedNowMs());
       const baseZ = Math.max(0.02, (cfg.ptbZ || (prof === 'turbo' ? 0.14 : 0.35)) + rAdj.dz + lossDz);
-      const dynPtbZ = baseZ + feat.timeProgress * (prof === 'turbo' ? 0.12 : prof === 'hyper' ? 0.25 : 0.55);
+      // Shared pure helpers (quant-core.cjs) — the OOS A-gate uses the exact
+      // same time-progress cushion / conviction floor, so the benchmark and
+      // the live bot can never drift apart.
+      const dynPtbZ = baseZ + gateDynamicZ(prof, feat.timeProgress);
       const ptbDirOk = direction === 'LONG' ? (feat.ptbZ >= dynPtbZ && feat.cur.close > ptb) : (feat.ptbZ <= -dynPtbZ && feat.cur.close < ptb);
       const emaOk = cfg.ema === 'any' ? true
                   : cfg.ema === 'trend' ? (direction === 'LONG' ? feat.cur.close > feat.e50 : feat.cur.close < feat.e50)
@@ -4974,7 +5162,7 @@
       // entries need one point less model conviction than before.
       const probAdj = (prof === 'turbo' || prof === 'hyper') ? -3 : prof === 'aggro' ? 0 : prof === 'early' ? 1 : 3;
       const probConviction = Math.abs(modelUpProb - 50);
-      const minProbConv = Math.max(3, Math.round((prof === 'turbo' ? 5 : 6) + feat.timeProgress * (prof === 'turbo' ? 4 : 10)) + probAdj) + rAdj.dp * 100;
+      const minProbConv = gateProbConvictionFloor(prof, feat.timeProgress, rAdj.dp) * 100;
       const minDomHits = (prof === 'turbo' || prof === 'hyper') ? 4 : (remMins <= 6 ? 6 : 5) + (prof === 'late' ? 1 : 0);
       const minNetM = 1;
       let grade = 'C';
@@ -5640,6 +5828,12 @@
         const chg = b.close - prev;
         const chgPct = prev ? (chg / prev) * 100 : 0;
         const vCol = b.close >= b.open ? CHART_COLORS.up : CHART_COLORS.down;
+        // Clip the legend/OHLC row to the plot area so it cannot bleed into
+        // the right-hand price axis on narrow (mobile) charts.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(plotL, plotT, Math.max(20, plotW - 2), 34);
+        ctx.clip();
         let lx = plotL + 8;
         const ly = plotT + 14;
         ctx.font = '600 11px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -5668,6 +5862,7 @@
           ctx.fillStyle = '#9ca3af'; ctx.fillText('Vol', lx, ly2); lx += ctx.measureText('Vol').width + 3;
           ctx.fillStyle = vCol; ctx.fillText(b.volume >= 100 ? Math.round(b.volume).toLocaleString('en-US') : b.volume.toFixed(2), lx, ly2);
         }
+        ctx.restore();
       }
 
       const c = allC; // live-call overlay below works in absolute indices
@@ -6063,12 +6258,18 @@
       const meetsBias = !state.biasAlignment || a.biasAligned;
 
       const remTimeSec = 900 - (Math.floor(syncedNowMs() / 1000) % 900);
-      const tooLateLocal = remTimeSec < 300;
+      const remCut = (state.cloudStatus && Number.isFinite(state.cloudStatus.minRemMins)) ? state.cloudStatus.minRemMins : (state.minRemMins || 5);
+      const tooLateLocal = remTimeSec < remCut * 60;
       const maxShareCap = (state.cloudStatus && Number.isFinite(state.cloudStatus.maxShareCents)) ? state.cloudStatus.maxShareCents : 70;
       const localShareCents = liveEntryShare(a.direction, a.ptbZ).cents;
       const tooExpensiveLocal = localShareCents > maxShareCap;
+      renderStakeHint(a);
       if (!meetsGrade || !meetsBias || tooLateLocal || tooExpensiveLocal) {
-        setText('take-call-verdict', bothAgree ? 'BOTH AGREE · WAIT GRADE' : 'SKIP / WAIT');
+        const blockChip = tooLateLocal ? `BLOCKED · <${remCut}m LEFT`
+          : tooExpensiveLocal ? `BLOCKED · SHARE ${localShareCents}¢ > ${maxShareCap}¢`
+          : !meetsGrade ? `${a.grade}-GRADE · NEED ${state.minGrade}`
+          : 'WAIT · BIAS';
+        setText('take-call-verdict', blockChip);
         setClass('take-call-verdict', 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-amber-500/15 text-amber-300 border border-amber-500/35 whitespace-nowrap');
       } else if (bothAgree && a.grade === 'A' && confPct >= 68) {
         setText('take-call-verdict', `BOTH AGREE · ${a.direction === 'LONG' ? 'UP' : 'DOWN'} HIGH`);
@@ -6089,7 +6290,7 @@
         const cDir = cloudArmed.direction;
         const cloudEntryTxt = (cloudArmed.armTimeStr ? ` · Entry ${cloudArmed.armTimeStr}` : '') + (Number.isFinite(cloudArmed.entryShareCents) ? ` · Share ${cloudArmed.entryShareCents}¢` : '');
         const cProb = cDir === 'LONG' ? cloudArmed.prob : (100 - cloudArmed.prob);
-        setText('take-call-verdict', `SPOTTER CLOUD ARMED · ${cProb}%`);
+        setText('take-call-verdict', `SPOTTER CLOUD ARMED · LOCKED ${cProb}%`);
         setClass('take-call-verdict', cDir === 'LONG'
           ? 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 whitespace-nowrap'
           : 'px-2 py-0.5 rounded text-[10px] font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40 whitespace-nowrap');
@@ -6283,7 +6484,7 @@
       if (state.activeWindowCall && state.activeWindowCall.windowId === state.currentWindowId) {
         const ac = state.activeWindowCall;
         const dirTxt = ac.direction === 'LONG' ? 'UP' : 'DOWN';
-        setText('armed-call-pill', `ARMED: ${dirTxt} (${ac.grade})` + (ac.armTimeStr ? ` · ${ac.armTimeStr}` : '') + (Number.isFinite(ac.entryShareCents) ? ` · ${ac.entryShareCents}¢` : '') + ' · PENDING');
+        setText('armed-call-pill', `ARMED · LOCKED: ${dirTxt} (${ac.grade})` + (ac.armTimeStr ? ` · ${ac.armTimeStr}` : '') + (Number.isFinite(ac.entryShareCents) ? ` · ${ac.entryShareCents}¢` : '') + ' · PENDING');
         setClass('armed-call-pill', ac.direction === 'LONG' ? 'font-mono text-[10px] text-emerald-400 font-semibold tabular-nums' : 'font-mono text-[10px] text-rose-400 font-semibold tabular-nums');
       } else if (state.pendingSignalHold && state.pendingSignalHold.windowId === state.currentWindowId) {
         const dirTxt = state.pendingSignalHold.direction === 'LONG' ? 'UP' : 'DOWN';
@@ -6366,7 +6567,7 @@
         localStorage.setItem('pm_btc_featStats', JSON.stringify({ mean: state.featMean, std: state.featStd }));
         localStorage.setItem('pm_btc_bias', String(state.bias || 0));
         localStorage.setItem('pm_btc_anchorBias', String(state.anchorBias || 0));
-        localStorage.setItem('pm_btc_platt', JSON.stringify({ a: state.plattA, b: state.plattB, chop: state.plattChop || null, brier: state.brierScore, skill: state.skillVsBaseline, cache: state.cacheCount }));
+        localStorage.setItem('pm_btc_platt', JSON.stringify({ a: state.plattA, b: state.plattB, chop: state.plattChop || null, cheap: state.plattCheap || null, brier: state.brierScore, skill: state.skillVsBaseline, cache: state.cacheCount }));
         localStorage.setItem('pm_btc_ensemble', JSON.stringify({
           blendAlpha: state.blendAlpha || 0,
           irlsBrier: state.irlsBrier, gbdtBrier: state.gbdtBrier, valBrier: state.valBrierScore,
@@ -6430,6 +6631,7 @@
         if (pl && Number.isFinite(pl.a)) {
           state.plattA = pl.a; state.plattB = pl.b || 0;
           state.plattChop = (pl.chop && Number.isFinite(pl.chop.a) && Number.isFinite(pl.chop.b)) ? pl.chop : null;
+          state.plattCheap = (pl.cheap && Number.isFinite(pl.cheap.a) && Number.isFinite(pl.cheap.b)) ? pl.cheap : null;
           if (Number.isFinite(pl.brier)) state.brierScore = pl.brier;
           if (Number.isFinite(pl.skill)) state.skillVsBaseline = pl.skill;
           if (Number.isFinite(pl.cache)) state.cacheCount = pl.cache;
@@ -6478,14 +6680,18 @@
             : `Top weights: ${top.map(x => `${x.n} ${x.w.toFixed(2)}`).join(' · ')}`)
         : 'Weights: Click Deep-Train 2026 to calibrate.');
 
-      const delta = (state.lateWinPct - state.earlyWinPct).toFixed(1);
-      setText('learn-improve-badge', st.windows > 0 && state.oosBreakEven != null ? `win ${state.lateWinPct.toFixed(1)}% vs break-even ${(state.oosBreakEven * 100).toFixed(1)}%` : '--');
+      const wrNow = Number.isFinite(state.oosWinPct) && state.oosWinPct > 0 ? state.oosWinPct : (state.lateWinPct || 0);
+      const delta = (wrNow - (state.earlyWinPct || 0)).toFixed(1);
+      setText('learn-improve-badge', st.windows > 0 && state.oosBreakEven != null ? `win ${wrNow.toFixed(1)}% vs break-even ${(state.oosBreakEven * 100).toFixed(1)}%` : '--');
       setClass('learn-improve-badge', parseFloat(delta) >= 0 ? 'text-emerald-400 font-semibold shrink-0 ml-2 tabular-nums' : 'text-amber-300 font-semibold shrink-0 ml-2 tabular-nums');
 
       setText('health-brier', state.gbdt && state.blendAlpha > 0
         ? `Brier: ${(state.brierScore == null ? '--' : Number(state.brierScore).toFixed(3))} (Ens α${(state.blendAlpha || 0).toFixed(1)})`
         : `Brier: ${(state.brierScore == null ? '--' : Number(state.brierScore).toFixed(3))}`);
       setText('health-skill', `Skill vs Mkt: ${state.skillVsBaseline >= 0 ? '+' : ''}${Number(state.skillVsBaseline || 0).toFixed(1)}%`);
+      const xz = state.execCheap;
+      setText('health-exec', xz && xz.n > 0 ? `Exec ≤70¢: ${Number(xz.winPct).toFixed(1)}% · ${xz.evPerTrade >= 0 ? '+' : ''}${Number(xz.evPerTrade).toFixed(1)}%/trade (${xz.n})` : 'Exec ≤70¢: --');
+      setClass('health-exec', xz && xz.n > 0 && xz.evPerTrade >= 0 ? 'text-emerald-300' : xz && xz.n > 0 ? 'text-rose-300' : 'text-zinc-400');
       setText('health-cache', state.cacheCount > 0 ? `IDB Cache: ${state.cacheCount.toLocaleString()}m` : 'IDB Cache: Ready');
 
       const wCount = state.windowHistory.filter(h => h.win).length;
@@ -6496,6 +6702,21 @@
         : lCount > wCount
         ? 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 tabular-nums'
         : 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-300 tabular-nums');
+
+      // Realised per-share P&L (1 contract) + max drawdown across logged calls
+      // that carry an entry share. windowHistory is newest-first; replay it
+      // oldest-first so the drawdown is chronological.
+      let pnlCents = 0, peak = 0, maxDd = 0, pnlN = 0;
+      for (let i = state.windowHistory.length - 1; i >= 0; i--) {
+        const h = state.windowHistory[i];
+        if (!h || !Number.isFinite(h.entryShareCents)) continue;
+        pnlCents += h.win ? (100 - h.entryShareCents) : -h.entryShareCents;
+        pnlN++;
+        if (pnlCents > peak) peak = pnlCents;
+        if (peak - pnlCents > maxDd) maxDd = peak - pnlCents;
+      }
+      setText('live-pnl-badge', pnlN ? `P&L ${pnlCents >= 0 ? '+' : '−'}${Math.abs(pnlCents)}c · DD ${maxDd}c` : 'P&L --');
+      setClass('live-pnl-badge', 'font-mono text-[10px] px-1.5 py-0.5 rounded tabular-nums ' + (pnlN && pnlCents >= 0 ? 'bg-emerald-500/15 text-emerald-300' : pnlN ? 'bg-rose-500/15 text-rose-300' : 'bg-[#202226] text-zinc-400'));
 
       if (!state.windowHistory.length) {
         setHtml('window-history-log', '<div class="text-zinc-500 italic">Click Deep-Train 2026 or wait for next 15m close to log call outcomes.</div>');
@@ -7053,6 +7274,8 @@
         state.plattA = res.plattA;
         state.plattB = res.plattB;
         state.plattChop = res.plattChop || null;
+        state.plattCheap = res.plattCheap || null;
+        state.execCheap = res.execCheap || null;
         state.gbdt = res.gbdt || null;
         state.blendAlpha = res.blendAlpha || 0;
         state.irlsBrier = Number.isFinite(res.irlsOnlyBrier) ? res.irlsOnlyBrier : null;
@@ -7433,18 +7656,19 @@
     function applyCloudModelState(ms) {
       if (!ms || !ms.modelTrained || !Array.isArray(ms.weights) || ms.weights.length !== 15) return false;
       const keys = ['weights', 'anchorWeights', 'contWeights', 'anchorContWeights', 'featMean', 'featStd',
-        'bias', 'anchorBias', 'plattA', 'plattB', 'plattChop', 'gbdt', 'blendAlpha', 'calConfig',
+        'bias', 'anchorBias', 'plattA', 'plattB', 'plattChop', 'plattCheap', 'gbdt', 'blendAlpha', 'calConfig', 'execCheap',
+        'learnStats', 'featureImportance', 'irlsBrier', 'gbdtBrier', 'valBrierScore',
         'oosWinPct', 'baseWinPct', 'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore'];
       for (const k of keys) if (ms[k] !== undefined) state[k] = ms[k];
       state.modelTrained = true;
       if (ms.lastTrainMs) state.lastTrainMs = ms.lastTrainMs;
       saveLearnerState();
-      try { updateLearnerUI(); } catch (_) {}
+      try { renderLearnStats(); } catch (_) {}
       try { evaluateCurrentSignal(); } catch (_) {}
       return true;
     }
 
-    // ---- Clean W/L reset (site + Cloud Bot / Telegram together) ----------
+    // ---- Clean W/L reset (site + Cloud Bot together) ----------------------
     const WL_LOG_KEYS = ['pm_btc_winHistory', 'pm_btc_lossAutopsies', 'pm_btc_learnStats', 'pm_btc_regimeLossAdj', 'pm_btc_learned_ts'];
     function localResetAtMs() {
       try { return Number(localStorage.getItem('pm_btc_resetAtMs') || 0) || 0; } catch (_) { return 0; }
@@ -7470,7 +7694,7 @@
     }
     async function resetWinLossLog() {
       const onCloud = window.location.protocol.startsWith('http');
-      const msg = 'Reset the W/L log to 0W-0L' + (onCloud ? ' on this page AND on the Cloud Bot / Telegram' : ' on this page') +
+      const msg = 'Reset the W/L log to 0W-0L' + (onCloud ? ' on this page AND on the Cloud Bot' : ' on this page') +
         '?\n\nThis deletes the logged calls, loss autopsies, journal and live loss nudges. The Deep-Train model is kept.';
       if (!window.confirm(msg)) return;
       let resetAt = Date.now();
@@ -7487,7 +7711,7 @@
         }
       }
       await applyLocalWinLossReset(resetAt);
-      showToast(onCloud ? 'W/L reset to 0W-0L on this page and the Cloud Bot (Telegram backup overwritten).' : 'W/L reset to 0W-0L on this page.');
+      showToast(onCloud ? 'W/L reset to 0W-0L on this page and the Cloud Bot.' : 'W/L reset to 0W-0L on this page.');
     }
     if (getEl('btn-reset-wl')) getEl('btn-reset-wl').addEventListener('click', () => { resetWinLossLog(); });
 
@@ -7500,7 +7724,7 @@
         if (!res.ok) return;
         const s = await res.json();
         if (!s || !s.ok) return;
-        // A reset made from Telegram or another device: start fresh here too.
+        // A reset made from another device: start fresh here too.
         if (Number(s.resetAtMs) > localResetAtMs()) await applyLocalWinLossReset(Number(s.resetAtMs));
         if (s.model && s.model.trained && s.model.lastTrainMs && s.model.lastTrainMs > __cloudLastModelTrainMs) {
           __cloudLastModelTrainMs = s.model.lastTrainMs;
@@ -7513,11 +7737,11 @@
         }
         if (!pill) return;
         pill.classList.remove('hidden', 'text-emerald-300', 'text-rose-300', 'text-amber-300', 'text-zinc-300', 'bg-emerald-500/10', 'bg-rose-500/10', 'bg-amber-500/10', 'bg-[#121316]');
-        let leftTxt = 'Cloud Bot: ';
+        let leftTxt = 'SPOTTER CLOUD · ';
         if (s.activeCall) {
           const dir = s.activeCall.direction === 'LONG' ? 'UP' : 'DOWN';
           const wp = s.activeCall.direction === 'LONG' ? s.activeCall.prob : (100 - s.activeCall.prob);
-          leftTxt += `${dir === 'UP' ? '🟢' : '🔴'} ${dir} (${s.activeCall.grade}) ARMED · ${wp}%`
+          leftTxt += `🔒 LOCKED ${dir} (${s.activeCall.grade}) · ${wp}%`
             + (s.activeCall.armTimeStr ? ` · Entry ${s.activeCall.armTimeStr}` : '')
             + (Number.isFinite(s.activeCall.entryShareCents) ? ` · Share ${s.activeCall.entryShareCents}¢` : '');
           pill.classList.add(dir === 'UP' ? 'text-emerald-300' : 'text-rose-300', dir === 'UP' ? 'bg-emerald-500/10' : 'bg-rose-500/10');

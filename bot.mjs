@@ -29,7 +29,7 @@ const require = createRequire(import.meta.url);
 const QUANT_CORE_PATH = path.join(__dirname, 'quant-core.cjs');
 const quant = require(QUANT_CORE_PATH);
 const {
-  clamp, normCDF, fmtNZ, computeSharedFeatures, computeRegimeGate, scoreFeaturesProb,
+  clamp, normCDF, fmtNZ, computeSharedFeatures, computeRegimeGate, scoreFeaturesProb, gateDynamicZ, gateProbConvictionFloor,
   regimeGateAdjust, diagnoseCallLoss, onlineLearnUpdate, updateRegimeLossAdj, regimeLossDz,
   rebuildLossAutopsies, replayJournalLearning
 } = quant;
@@ -102,7 +102,7 @@ const CONFIG = {
   port: Math.round(envNum('PORT', 3000, 1, 65535)),
   dataDir: path.resolve(process.cwd(), process.env.DATA_DIR || './data'),
   trainBars: Math.round(envNum('TRAIN_DAYS', 22, 20, 62) * 1440),
-  trainEveryMs: envNum('TRAIN_EVERY_HOURS', 6, 1, 168) * 3600000,
+  trainEveryMs: envNum('TRAIN_EVERY_HOURS', 3, 1, 168) * 3600000,
   trainTimeoutMs: envNum('TRAIN_TIMEOUT_MIN', 10, 2, 60) * 60000,
   trainHeapMb: Math.round(envNum('TRAIN_HEAP_MB', 320, 128, 4096)),
   kalshiSettleWaitMs: envNum('KALSHI_SETTLE_WAIT_SEC', 180, 0, 900) * 1000,
@@ -166,8 +166,10 @@ function logThrottled(key, everyMs, ...args) {
   console.warn(...args.map(redact));
 }
 function redact(x) {
-  if (typeof x !== 'string' || !CONFIG.tgToken) return x;
-  return x.split(CONFIG.tgToken).join('<tg-token>');
+  if (typeof x !== 'string') return x;
+  let out = x;
+  if (CONFIG.apiToken) out = out.split(CONFIG.apiToken).join('<api-token>');
+  return out;
 }
 function errMsg(e) { return redact(String((e && (e.message || e)) || 'error')); }
 function escapeHtml(s) {
@@ -205,13 +207,13 @@ function defaultModel() {
     weights: DEFAULT_WEIGHTS.slice(), anchorWeights: DEFAULT_WEIGHTS.slice(),
     contWeights: DEFAULT_CONT.slice(), anchorContWeights: DEFAULT_CONT.slice(),
     featMean: Array(24).fill(0), featStd: Array(24).fill(1),
-    bias: 0, anchorBias: 0, plattA: 1, plattB: 0, plattChop: null,
+    bias: 0, anchorBias: 0, plattA: 1, plattB: 0, plattChop: null, plattCheap: null,
     gbdt: null, blendAlpha: 0, calConfig: null,
   };
 }
 const MODEL_KEYS = Object.keys(defaultModel());
 const META_KEYS = ['modelTrained', 'lastTrainMs', 'trainBarsUsed', 'trainSource', 'oosWinPct', 'baseWinPct',
-  'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'learnStats', 'regimeLossAdj',
+  'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'execCheap', 'learnStats', 'regimeLossAdj',
   'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'resetAtMs'];
 
 const state = {
@@ -1087,6 +1089,8 @@ function applyTrainResult(res, nBars, sources) {
   state.plattA = res.plattA;
   state.plattB = res.plattB;
   state.plattChop = res.plattChop || null;
+  state.plattCheap = res.plattCheap || null;
+  state.execCheap = res.execCheap || null;
   state.gbdt = res.gbdt || null;
   state.blendAlpha = res.blendAlpha || 0;
   state.calConfig = res.calConfig || null;
@@ -1136,16 +1140,11 @@ function runDeepTrain(reason = 'auto') {
     if (out.ok) {
       trainFailStreak = 0;
       console.log(`[train:${reason}] ${out.bars} bars (${out.sources.join('/')}) in ${out.secs}s · OOS ${state.oosWinPct.toFixed(1)}% BE ${(state.oosBreakEven * 100).toFixed(1)}% EV ${(state.oosEv * 100).toFixed(1)}c skill ${state.skillVsBaseline.toFixed(1)}%`);
-      if (reason !== 'scheduled') {
-        const noEdge = state.skillVsBaseline <= 0.5 || state.oosEv <= 0;
-      }
     } else {
       trainFailStreak++;
       state.lastTrainError = out.error.slice(0, 200);
       state.trainRetryAt = Date.now() + Math.min(6 * 3600000, 30 * 60000 * trainFailStreak);
       console.error(`[train:${reason}] failed: ${out.error}`);
-      if (reason === 'manual' || reason === 'web' || trainFailStreak === 1) {
-      }
     }
     return out;
   })().finally(() => { trainPromise = null; });
@@ -1173,7 +1172,7 @@ function computeGradeForSignal({ feat, remMins, ptb, direction, modelUpProb, dom
   const rAdj = regimeGateAdjust(state.calConfig, feat, direction);
   const lossDz = regimeLossDz(state.regimeLossAdj, feat.regime, direction, Date.now());
   const baseZ = Math.max(0.02, (cfg.ptbZ || (prof === 'turbo' ? 0.14 : 0.35)) + rAdj.dz + lossDz);
-  const dynPtbZ = baseZ + feat.timeProgress * (prof === 'turbo' ? 0.12 : prof === 'hyper' ? 0.25 : 0.55);
+  const dynPtbZ = baseZ + gateDynamicZ(prof, feat.timeProgress);
   const ptbDirOk = direction === 'LONG' ? (feat.ptbZ >= dynPtbZ && feat.cur.close > ptb) : (feat.ptbZ <= -dynPtbZ && feat.cur.close < ptb);
   const emaOk = cfg.ema === 'any' ? true
               : cfg.ema === 'trend' ? (direction === 'LONG' ? feat.cur.close > feat.e50 : feat.cur.close < feat.e50)
@@ -1183,7 +1182,7 @@ function computeGradeForSignal({ feat, remMins, ptb, direction, modelUpProb, dom
   const gate = (rAdj.blocked && gate0.armed) ? { armed: false, reason: rAdj.reason, regime: gate0.regime } : gate0;
   const probAdj = (prof === 'turbo' || prof === 'hyper') ? -3 : prof === 'aggro' ? 0 : prof === 'early' ? 1 : 3;
   const probConviction = Math.abs(modelUpProb - 50);
-  const minProbConv = Math.max(3, Math.round((prof === 'turbo' ? 5 : 6) + feat.timeProgress * (prof === 'turbo' ? 4 : 10)) + probAdj) + rAdj.dp * 100;
+  const minProbConv = gateProbConvictionFloor(prof, feat.timeProgress, rAdj.dp) * 100;
   const minDomHits = (prof === 'turbo' || prof === 'hyper') ? 4 : (remMins <= 6 ? 6 : 5) + (prof === 'late' ? 1 : 0);
   const minNetM = 1;
   let grade = 'C';
@@ -1603,6 +1602,7 @@ function statusPayload() {
   return {
     ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()),
     windowId: state.currentWindowId,
+    minRemMins: CONFIG.minRemMins, maxShareCents: CONFIG.maxShareCents,
     isStale: state.isStale, btc: lastClose() || getCompositeUsdSpot() || null,
     ptb: state.priceToBeat || null, ptbSource: state.ptbSource || null,
     kalshiTicker: kalshiByWin.get(state.currentWindowId)?.ticker || null,
@@ -1619,8 +1619,8 @@ function statusPayload() {
 }
 
 // Clean W/L reset: wipes the live log and every learning trace of it, keeps
-// the Deep-Train model, and overwrites the pinned Telegram backup at once so
-// a Railway redeploy can never restore the old record.
+// the Deep-Train model, and persists resetAtMs at once so a Railway redeploy
+// can never restore the old record.
 async function resetWinLoss(origin, { retrain = false } = {}) {
   const now = Date.now();
   state.windowHistory = [];
@@ -1646,6 +1646,16 @@ async function resetWinLoss(origin, { retrain = false } = {}) {
   return { ok: true, resetAtMs: now, record: '0W-0L', total: 0, retraining: !!retrain };
 }
 
+// Serialize state-mutating HTTP calls (/api/import, /api/reset) so a page
+// pushing a journal snapshot can never interleave with a clean W/L reset.
+// Read-only endpoints (/api/status, /export) stay lock-free.
+let mutateChain = Promise.resolve();
+function withMutation(fn) {
+  const run = mutateChain.then(fn, fn);
+  mutateChain = run.then(() => {}, () => {});
+  return run;
+}
+
 async function handleImport(data) {
   if (!data || typeof data !== 'object') { const e = new Error('Expected a JSON object'); e.status = 400; throw e; }
   const added = { windowHistory: 0, lossAutopsies: 0, journalRows: 0 };
@@ -1662,8 +1672,6 @@ async function handleImport(data) {
   }
   saveNow();
   const rec = getRecordSummary();
-  if (added.windowHistory || added.journalRows) {
-  }
   return { ok: true, total: rec.total, record: `${rec.w}W-${rec.l}L`, added, learned };
 }
 
@@ -1703,6 +1711,12 @@ function startHttpServer() {
             skillVsBaseline: state.skillVsBaseline || 0, brierScore: state.brierScore ?? null,
           };
           for (const k of MODEL_KEYS) ms[k] = state[k];
+          ms.learnStats = state.learnStats;
+          ms.featureImportance = state.featureImportance || null;
+          ms.irlsBrier = Number.isFinite(state.irlsBrier) ? state.irlsBrier : null;
+          ms.gbdtBrier = Number.isFinite(state.gbdtBrier) ? state.gbdtBrier : null;
+          ms.valBrierScore = Number.isFinite(state.valBrierScore) ? state.valBrierScore : null;
+          ms.execCheap = state.execCheap || null;
           payload.modelState = ms;
         }
         sendJson(res, 200, payload, { 'Content-Disposition': `attachment; filename="btc15m_call_log_${new Date().toISOString().slice(0, 10)}.json"` });
@@ -1710,13 +1724,13 @@ function startHttpServer() {
       }
       if (req.method === 'POST' && p === '/api/import') {
         const data = await readBodyJson(req, res);
-        sendJson(res, 200, await handleImport(data));
+        sendJson(res, 200, await withMutation(() => handleImport(data)));
         return;
       }
       if (req.method === 'POST' && p === '/api/reset') {
         let body = {};
         try { body = await readBodyJson(req, res, 4096); } catch (e) { if (e.status === 413) throw e; body = {}; }
-        const out = await resetWinLoss('web', { retrain: !!(body && body.retrain) });
+        const out = await withMutation(() => resetWinLoss('web', { retrain: !!(body && body.retrain) }));
         sendJson(res, 200, out);
         return;
       }

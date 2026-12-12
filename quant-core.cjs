@@ -11,6 +11,71 @@
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 
+    // -------------------------------------------------------------------------
+    // ENTRY-GATE TIMING PARITY (pure; shared by live arming, chart markers and
+    // the OOS A-gate). The live gate has always tightened its PTB-Z cushion and
+    // its probability-conviction floor as the 15m window matures; the OOS gate
+    // used a flat floor, which made the reported benchmark looser than the bot.
+    // These helpers are the single source of truth for both paths.
+    // -------------------------------------------------------------------------
+    function gateTimeProgress(remMins) {
+      const r = Number.isFinite(remMins) ? Math.max(0.35, remMins) : 7.5;
+      return clamp((15 - r) / 15, 0, 1);
+    }
+    function gateDynamicZ(entryTiming, timeProgress) {
+      const tp = clamp(Number.isFinite(timeProgress) ? timeProgress : 0, 0, 1);
+      const extra = entryTiming === 'turbo' ? 0.12 : entryTiming === 'hyper' ? 0.25 : 0.55;
+      return tp * extra;
+    }
+    // Live `minProbConviction` (percentage points above 50/50) as a 0-1 floor.
+    function gateProbConvictionFloor(entryTiming, timeProgress, dp = 0) {
+      const tp = clamp(Number.isFinite(timeProgress) ? timeProgress : 0, 0, 1);
+      const isTurbo = entryTiming === 'turbo';
+      const base = isTurbo ? 5 : 6;
+      const span = isTurbo ? 4 : 10;
+      const probAdj = (entryTiming === 'turbo' || entryTiming === 'hyper') ? -3
+        : entryTiming === 'aggro' ? 0 : entryTiming === 'early' ? 1 : 3;
+      const pct = Math.max(3, Math.round(base + tp * span) + probAdj) + (Number.isFinite(dp) ? dp * 100 : 0);
+      return clamp(pct / 100, 0.03, 0.30);
+    }
+
+    // -------------------------------------------------------------------------
+    // FRACTIONAL KELLY STAKE SIZING (pure). Sized for a small manual bankroll:
+    // half-Kelly by default, capped at maxStakeFrac of the bankroll, priced off
+    // the actual share cost (1-99c) and the same fee model as the OOS EV
+    // (0.05 * c * (1-c) per $1 contract). Returns whole contracts only, so the
+    // UI can show an executable order ("3 contracts · $1.80").
+    //   edge per $1 contract = p - c - fee
+    //   full Kelly f* = (p - c) / (1 - c)
+    // -------------------------------------------------------------------------
+    function kellyStake(opts) {
+      const o = opts || {};
+      const p = clamp(Number.isFinite(o.prob) ? o.prob : (Number.isFinite(o.probPct) ? o.probPct / 100 : 0.5), 0.01, 0.99);
+      const priceCents = clamp(Math.round(Number.isFinite(o.priceCents) ? o.priceCents : 50), 1, 99);
+      const c = priceCents / 100;
+      const bankrollUsd = Math.max(1, Number.isFinite(o.bankrollUsd) ? o.bankrollUsd : 20);
+      const feeRate = Number.isFinite(o.feeRate) ? o.feeRate : 0.05;
+      const fee = feeRate * c * (1 - c);
+      const edge = p - c - fee;
+      const edgeCents = edge * 100;
+      const fullKelly = Math.max(0, (p - c) / Math.max(1e-6, 1 - c));
+      const fraction = clamp(Number.isFinite(o.fraction) ? o.fraction : 0.5, 0.05, 1);
+      const maxStakeFrac = clamp(Number.isFinite(o.maxStakeFrac) ? o.maxStakeFrac : 0.10, 0.005, 0.5);
+      const minEdgeCents = Number.isFinite(o.minEdgeCents) ? o.minEdgeCents : 0;
+      const targetFrac = Math.min(fullKelly * fraction, maxStakeFrac);
+      const budgetUsd = edgeCents > minEdgeCents ? bankrollUsd * targetFrac : 0;
+      const contracts = Math.max(0, Math.floor(budgetUsd / c + 1e-9));
+      const stakeUsd = +(contracts * c).toFixed(2);
+      const evUsd = +(contracts * edge).toFixed(2);
+      return {
+        priceCents, bankrollUsd, edgeCents: +edgeCents.toFixed(2),
+        fullKelly: +fullKelly.toFixed(4), fraction, targetFrac: +(contracts ? stakeUsd / bankrollUsd : 0).toFixed(4),
+        contracts, stakeUsd, evUsd,
+        viable: contracts > 0 && edgeCents > minEdgeCents,
+      };
+    }
+
+
     function normCDF(x) {
       const t = 1 / (1 + 0.2316419 * Math.abs(x));
       const d = 0.3989423 * Math.exp(-x * x / 2);
@@ -956,10 +1021,18 @@
         const a = clamp(alpha, 0, 1);
         blendZ = a * zG + (1 - a) * rawZ;
       }
-      const pc = (regime === 'CHOP' && model.plattChop && Number.isFinite(model.plattChop.a) && Number.isFinite(model.plattChop.b)) ? model.plattChop : null;
-      const calZ = pc
-        ? clamp(pc.a * blendZ + pc.b, -10, 10)
-        : clamp((model.plattA ?? 1.0) * blendZ + (model.plattB ?? 0.0), -10, 10);
+      // <= 70c decision-zone calibration: low-conviction calls (the only ones
+      // that can quote at/below the 70c share cap) get their own Platt pair,
+      // fit on the same pooled out-of-fold logits restricted to |z| <= 0.85
+      // (p in roughly 30-70%). Falls back to the regime/global pair when the
+      // model predates it or the OOF subset was too small.
+      const cheap = (model.plattCheap && Number.isFinite(model.plattCheap.a) && Number.isFinite(model.plattCheap.b) && Math.abs(blendZ) <= 0.85)
+        ? model.plattCheap : null;
+      const pc = cheap ? null
+        : (regime === 'CHOP' && model.plattChop && Number.isFinite(model.plattChop.a) && Number.isFinite(model.plattChop.b)) ? model.plattChop : null;
+      const cal = cheap || pc || null;
+      const calZ = clamp(cal ? cal.a * blendZ + cal.b
+        : (model.plattA ?? 1.0) * blendZ + (model.plattB ?? 0.0), -10, 10);
       return { rawZ: blendZ, prob: 1 / (1 + Math.exp(-calZ)) };
     }
 
@@ -1411,8 +1484,19 @@
       const dir = pHat >= 0.5 ? 'LONG' : 'SHORT';
       const cfg = dir === 'LONG' ? calConfig.up : calConfig.dn;
       const adj = regimeGateAdjust(calConfig, sp, dir);
-      const zReq = Math.max(0.02, cfg.ptbZ + adj.dz);
+      // Time-progress parity with the live gate: remMins is stored on live
+      // snapshots, and derived from the sample's eval/window index during
+      // walk-forward training. The PTB-Z cushion and conviction floor both
+      // tighten as the 15m window matures, exactly as computeGradeForSignal
+      // does on the bot.
+      const remMins = Number.isFinite(sp.remMins) ? sp.remMins
+        : (Number.isFinite(sp.evalIdx) && Number.isFinite(sp.winStartIdx))
+          ? 15 - (sp.evalIdx - sp.winStartIdx) : 7.5;
+      const tp = gateTimeProgress(remMins);
+      const zReq = Math.max(0.02, cfg.ptbZ + adj.dz + gateDynamicZ(entryTiming, tp));
       const pReq = clamp(cfg.p + adj.dp, 0.5, 0.95);
+      const pFloor = gateProbConvictionFloor(entryTiming, tp, adj.dp);
+      if (Math.abs(pHat - 0.5) < pFloor) return { pass: false, dir };
       if (dir === 'LONG' && (sp.ptbZ < zReq || pHat < pReq)) return { pass: false, dir };
       if (dir === 'SHORT' && (sp.ptbZ > -zReq || (1 - pHat) < pReq)) return { pass: false, dir };
       if (cfg.ema === 'trend' && ((dir === 'LONG' && !sp.aboveEma50) || (dir === 'SHORT' && sp.aboveEma50))) return { pass: false, dir };
@@ -2008,6 +2092,20 @@
         if (chopOofN >= 80) plattChop = fitPlattOnLogits(zc, yc);
       }
 
+      // <= 70c decision-zone calibration: the share cap means only low- to
+      // mid-conviction calls are ever executable, so fit a dedicated Platt
+      // pair on the pooled out-of-fold logits in that zone (|z| <= 0.85,
+      // p ≈ 30-70%). Staying inside the zone is what makes the calibration
+      // honest: high-confidence calls do not pull the slope around.
+      let plattCheap = null, cheapOofN = 0;
+      {
+        const zb = blendZ(bestAlpha);
+        const zc = [], yc = [];
+        for (let s2 = 0; s2 < oofSp.length; s2++) if (Math.abs(zb[s2]) <= 0.85) { zc.push(zb[s2]); yc.push(oofY[s2]); }
+        cheapOofN = zc.length;
+        if (cheapOofN >= 120) plattCheap = fitPlattOnLogits(zc, yc);
+      }
+
       // ---- Stage 4: final refit on ALL pre-test windows -------------------
       prog('Final refit', 68);
       const preW = recencyWeights(preSamples, HALF_LIFE_DAYS);
@@ -2016,7 +2114,7 @@
         ? fitGBDTEnsemble(preSamples, preW, { ...bestG.cfg, nTrees: bestG.nTrees, nBins: 24, seed: GBDT_SEED })
         : null;
       if (gbdt) { delete gbdt.valCurve; delete gbdt.bestValBrier; }
-      const model = { ...fit, gbdt: gbdt && bestAlpha > 0 ? gbdt : null, blendAlpha: gbdt ? bestAlpha : 0, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop };
+      const model = { ...fit, gbdt: gbdt && bestAlpha > 0 ? gbdt : null, blendAlpha: gbdt ? bestAlpha : 0, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, plattCheap };
 
       const isTurbo = entryTiming === 'turbo';
       const isHyper = entryTiming === 'hyper';
@@ -2030,8 +2128,13 @@
       // (≈ 38% of all windows instead of v6's single 23% validation block).
       prog('Gate tuning', 76);
       const oofBlend = blendZ(bestAlpha);
+      const calFor = (sp, z) => {
+        if (plattCheap && Math.abs(z) <= 0.85) return plattCheap;
+        if (sp.regime === 'CHOP' && plattChop) return plattChop;
+        return bestPlatt;
+      };
       const valScored = oofSp.map((sp, s) => {
-        const pl = (sp.regime === 'CHOP' && plattChop) ? plattChop : bestPlatt;
+        const pl = calFor(sp, oofBlend[s]);
         return { sp, pHat: sigm(pl.a * oofBlend[s] + pl.b) };
       });
 
@@ -2236,6 +2339,11 @@
       ];
       let upDirN = 0, upDirWins = 0, dnDirN = 0, dnDirWins = 0;
       let evSum = 0, askSum = 0;
+      // Executable-zone stats: the manual workflow only trades shares that
+      // can actually be bought at/below the 70c cap. entryCost includes the
+      // same taker-fee model as the EV above, so winRate/bePct/evPerTrade in
+      // execCheap is exactly what a ~$20 bankroll would have realised.
+      let execCheapN = 0, execCheapWins = 0, execCheapCost = 0, execCheapEv = 0;
       const oosByRegime = { TREND: { n: 0, wins: 0 }, CHOP: { n: 0, wins: 0 }, EXPAND: { n: 0, wins: 0 } };
 
       for (let idx = 0; idx < testSamples.length; idx++) {
@@ -2270,7 +2378,9 @@
         const isWin = (dir === 'LONG') === sp.actualUp;
         { const pb = clamp(normCDF(sp.ptbZ * 0.92), 0.01, 0.99), side = dir === 'LONG' ? pb : 1 - pb;
           const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
-          evSum += (isWin ? 1 : 0) - ask - fee; askSum += ask + fee; }
+          evSum += (isWin ? 1 : 0) - ask - fee; askSum += ask + fee;
+          const entryCost = ask + fee;
+          if (entryCost <= 0.70) { execCheapN++; if (isWin) execCheapWins++; execCheapCost += entryCost; execCheapEv += (isWin ? 1 : 0) - entryCost; } }
         oosWindows++;
         if (isWin) oosWins++;
         if (dir === 'LONG') { upTotal++; if (isWin) upWins++; }
@@ -2350,7 +2460,7 @@
       return {
         weights: fit.weights, contWeights: fit.contWeights,
         featMean: fit.featMean, featStd: fit.featStd,
-        bias: fit.bias, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop,
+        bias: fit.bias, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, plattCheap,
         gbdt: gbdt && bestAlpha > 0 ? gbdt : null,
         blendAlpha: gbdt ? bestAlpha : 0,
         irlsOnlyBrier, gbdtOnlyBrier, valBrierScore,
@@ -2358,6 +2468,12 @@
         calConfig, brierScore, baseWinPct, oosWinPct,
         skillVsBaseline: brierSkillPct,
         oosEv: oosWindows ? evSum / oosWindows : 0, oosBreakEven: oosWindows ? askSum / oosWindows : 0,
+        execCheap: {
+          n: execCheapN,
+          winPct: execCheapN ? (execCheapWins / execCheapN) * 100 : 0,
+          bePct: execCheapN ? (execCheapCost / execCheapN) * 100 : 0,
+          evPerTrade: execCheapN ? (execCheapEv / execCheapN) * 100 : 0
+        },
         learnStats: { windows: oosWindows, wins: oosWins, aTotal: oosWindows, aWins: oosWins, upWins, upTotal, dnWins, dnTotal },
         windowHistory: history.reverse(),
         calibration,
@@ -2367,7 +2483,7 @@
           windows: nW, preTestSamples: preSamples.length, testSamples: testSamples.length,
           irls: { halfLifeDays: HALF_LIFE_DAYS, l2: IRLS_L2, oofBrier: bestIr.brier },
           gbdt: bestG ? { config: bestG.cfg.tag, nTrees: bestG.nTrees, oofBrier: bestG.brier } : null,
-          blend: { alpha: gbdt ? bestAlpha : 0, oofBrier: valBrierScore, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, chopOofN },
+          blend: { alpha: gbdt ? bestAlpha : 0, oofBrier: valBrierScore, plattA: bestPlatt.a, plattB: bestPlatt.b, plattChop, chopOofN, plattCheap, cheapOofN },
           gate: gateTune,
           oosByRegime: REGIMES.map(r => ({ regime: r, calls: oosByRegime[r].n, winRate: oosByRegime[r].n ? oosByRegime[r].wins / oosByRegime[r].n : null }))
         }
@@ -2511,10 +2627,14 @@
     }
   
 
-const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
+const QUANT_CORE_FNS = ['clamp', 'normCDF', 'gateTimeProgress', 'gateDynamicZ', 'gateProbConvictionFloor', 'kellyStake', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
 module.exports = {
   clamp,
   normCDF,
+  gateTimeProgress,
+  gateDynamicZ,
+  gateProbConvictionFloor,
+  kellyStake,
   fmtNZ,
   calcEMA,
   calcRSI,
