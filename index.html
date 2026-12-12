@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BTC 15m Predictor</title>
+  <title>Spotter · BTC 15m Quant Terminal</title>
   <meta name="description" content="Institutional-grade 15-minute BTC directional terminal: L2 logistic IRLS + Platt calibration, Kaufman ER regime filter, 3m ORB & liquidity-sweep detection, real-time CVD divergence and absorption, regime-adaptive entry gating, and an MAE/MFE setup scorecard." />
   <meta property="og:title" content="BTC 15m Predictor" />
   <meta property="og:description" content="Institutional-grade 15-minute BTC directional terminal: L2 logistic IRLS + Platt calibration, Kaufman ER regime filter, 3m ORB & liquidity-sweep detection, real-time CVD divergence and absorption, regime-adaptive entry gating, and an MAE/MFE setup scorecard." />
@@ -310,7 +310,7 @@
           <i data-lucide="activity" class="w-4 h-4 text-zinc-200"></i>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="text-sm font-bold tracking-tight text-zinc-100 whitespace-nowrap">BTC 15m Predictor</h1>
+          <h1 class="text-sm font-bold tracking-tight text-zinc-100 whitespace-nowrap">Spotter · BTC 15m</h1>
           <span id="feed-badge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-medium bg-[#202226] text-zinc-300 border border-[#2e3138] whitespace-nowrap">
             <span class="w-1.5 h-1.5 rounded-full bg-zinc-400 animate-pulse"></span>
             <span id="feed-badge-text">CONNECTING...</span>
@@ -574,6 +574,7 @@
           <div class="flex items-center gap-2">
             <span class="font-semibold text-zinc-300">Auto-Logged 15m Calls</span>
             <span id="live-wl-badge" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[#202226] text-zinc-300 tabular-nums">0W-0L</span>
+            <button id="btn-reset-wl" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[#202226] hover:bg-rose-900/40 text-zinc-400 hover:text-rose-300 border border-[#2e3138] cursor-pointer whitespace-nowrap" title="Start the W/L log fresh at 0W-0L here and on the Cloud Bot / Telegram">Reset W/L</button>
           </div>
           <span id="armed-call-pill" class="font-mono text-[10px] text-zinc-400 tabular-nums">Waiting for A-call...</span>
         </div>
@@ -2271,8 +2272,15 @@
       FLOW_DIVERGENCE: { label: 'Weak / divergent flow', fix: 'Flow against call: demand CVD alignment before arming' },
       BORDERLINE_PTBZ: { label: 'Borderline PTB-Z entry', fix: 'Entry barely cleared PTB-Z: raise the base PTB-Z floor' },
       IMMEDIATE_FADE: { label: 'Chased exhausted move', fix: 'Faded right after entry: avoid stretched / stale moves' },
+      TREND_EXHAUSTION: { label: 'TREND exhaustion', fix: 'TREND call was stretched / low-ER: require fresh efficiency and a smaller PTB stretch' },
+      EXPAND_FADE: { label: 'EXPAND fade', fix: 'Expansion lost its taker flow: demand CVD continuation before arming' },
+      MARKET_FADE: { label: 'Fought the market', fix: 'Cheap share vs a confident market: require more model edge over the odds' },
       MODEL_MISS: { label: 'Model miss (no clear tell)', fix: 'No single tell: let the surprise-weighted update absorb it' }
     };
+
+    // v23: per-regime PTB-Z cushion a winning entry normally keeps. CHOP needs
+    // the widest cushion (price oscillates through PTB), TREND the smallest.
+    const AUTOPSY_ZCUSHION = { TREND: 0.05, EXPAND: 0.08, CHOP: 0.10 };
 
     // snap: entry snapshot { direction, ptb, entryPrice, armTime (s), prob
     //   (model UP %), ptbZ, zReq, regime, tapeMR, freshness, cvdNorm, cvdDiv,
@@ -2294,12 +2302,24 @@
       const zCushion = Math.abs(snap.ptbZ || 0) - (snap.zReq || 0);
       const flowDir = (snap.cvdNorm || 0) * dirSign;
       const divDir = (snap.cvdDiv || 0) * dirSign;
+      // v23 regime-specific tells (all fields are entry-time snapshot values or
+      // the settled path: no look-ahead into the next window).
+      const regime = snap.regime === 'TREND' || snap.regime === 'EXPAND' ? snap.regime : 'CHOP';
+      const freshDir = (snap.freshness || 0) * dirSign;
+      const chaseDir = (snap.chaseStretch || 0) * dirSign;
+      const er15 = Number.isFinite(snap.er15) ? snap.er15 : null;
+      const share = Number(snap.entryShareCents);
+      const hasShare = Number.isFinite(share) && share >= 1 && share <= 99;
       const scores = {
         LATE_REVERSAL: (fracOnSide >= 0.6 && lastCrossFromEnd >= 0 && lastCrossFromEnd <= 3) ? 3.0 : 0,
-        CHOP_MEANREV: snap.regime === 'CHOP' && (crosses >= 2 || (snap.tapeMR || 0) > 0.5) ? 2.5 + ((snap.tapeMR || 0) > 1 ? 0.5 : 0) : 0,
-        BORDERLINE_PTBZ: zCushion < 0.06 ? 2.2 : 0,
+        TREND_EXHAUSTION: regime === 'TREND' && fracOnSide >= 0.35 && (chaseDir > 0.6 || (er15 !== null && er15 < 0.30) || freshDir < 0.15)
+          ? 2.6 + (chaseDir > 1.2 ? 0.4 : 0) : 0,
+        CHOP_MEANREV: regime === 'CHOP' && (crosses >= 2 || (snap.tapeMR || 0) > 0.5) ? 2.5 + ((snap.tapeMR || 0) > 1 ? 0.5 : 0) : 0,
+        EXPAND_FADE: regime === 'EXPAND' && fracOnSide < 0.6 && (flowDir < 0.20 || divDir <= -0.3) ? 2.4 + (divDir <= -0.3 ? 0.3 : 0) : 0,
+        BORDERLINE_PTBZ: zCushion < AUTOPSY_ZCUSHION[regime] ? 2.2 : 0,
+        MARKET_FADE: hasShare && share <= 40 ? 2.1 + (share <= 25 ? 0.4 : 0) : 0,
         FLOW_DIVERGENCE: (flowDir < 0.10 || divDir <= -0.3) ? 2.0 + (divDir <= -0.3 ? 0.5 : 0) : 0,
-        IMMEDIATE_FADE: fracOnSide < 0.3 ? 1.8 + ((snap.freshness || 0) * dirSign < 0.3 ? 0.3 : 0) : 0,
+        IMMEDIATE_FADE: fracOnSide < 0.3 ? 1.8 + (freshDir < 0.3 ? 0.3 : 0) : 0,
         MODEL_MISS: 1.0
       };
       const ranked = Object.keys(scores).filter(k => scores[k] > 0).sort((a, b) => scores[b] - scores[a]);
@@ -2329,14 +2349,16 @@
       const conf = Number.isFinite(snap.prob) ? (dirSign > 0 ? snap.prob : 100 - snap.prob) : null;
       const line = `${AUTOPSY_MODES[mode].label}`
         + (conf != null ? ` · P ${Math.round(conf)}%` : '')
+        + (hasShare ? ` · paid ${Math.round(share)}¢` : '')
         + (topV.length ? ` · wrong: ${topV.map(x => x.name).join(', ')}` : '')
         + (topF.length ? ` · ${topF.map(x => x.name).join(', ')}` : '')
         + ` · ${AUTOPSY_MODES[mode].fix}`;
       return {
         mode, label: AUTOPSY_MODES[mode].label, suggestion: AUTOPSY_MODES[mode].fix,
+        regime, direction: dirSign > 0 ? 'LONG' : 'SHORT',
         secondary: secondary.map(k => AUTOPSY_MODES[k].label),
         wrongVotes: topV, wrongFeatures: topF, line,
-        stats: { fracOnSide: +fracOnSide.toFixed(2), ptbCrosses: crosses, lastCrossMinsBeforeClose: lastCrossFromEnd, zCushion: +zCushion.toFixed(2), flowDir: +flowDir.toFixed(2), cvdDivDir: +divDir.toFixed(2) }
+        stats: { fracOnSide: +fracOnSide.toFixed(2), ptbCrosses: crosses, lastCrossMinsBeforeClose: lastCrossFromEnd, zCushion: +zCushion.toFixed(2), flowDir: +flowDir.toFixed(2), cvdDivDir: +divDir.toFixed(2), chaseDir: +chaseDir.toFixed(2), freshDir: +freshDir.toFixed(2), er15: er15 === null ? null : +er15.toFixed(2), shareCents: hasShare ? Math.round(share) : null }
       };
     }
 
@@ -2348,6 +2370,27 @@
     //   w  ← w − η·g·x − λ·(w − anchor), clamped to anchor ± band
     // Drivers of a false A-call (wrongVotes / wrongFeatures from the autopsy)
     // get a 1.5× step. Bias, featMean/Std, GBDT and Platt are untouched.
+    // v23 market-odds surprise. snap.entryShareCents = price (1-99¢) paid for
+    // the CALLED side at arm (Kalshi ask, else the model-implied estimate).
+    // The step is scaled by how much MORE wrong the model was than the market
+    // on this outcome: a loss the market also priced as unlikely (tail event)
+    // moves the weights less; a loss where we bought a cheap share against a
+    // confident market moves them more; a win the market under-priced while
+    // the model was even less sure nudges toward the market's information.
+    // No share price -> scale 1 (identical to the v9 update).
+    function marketSurpriseScale(snap, outcomeUp) {
+      const c = Number(snap && snap.entryShareCents);
+      if (!Number.isFinite(c) || c < 1 || c > 99) return { scale: 1, mktSideP: null, edge: null };
+      const pUp = clamp((Number.isFinite(snap.prob) ? snap.prob : 50) / 100, 0.02, 0.98);
+      const dirSign = snap.direction === 'SHORT' ? -1 : snap.direction === 'LONG' ? 1 : (pUp >= 0.5 ? 1 : -1);
+      const modelSideP = dirSign > 0 ? pUp : 1 - pUp;
+      const mktSideP = c / 100;
+      const sideWon = ((outcomeUp ? 1 : -1) === dirSign) ? 1 : 0;
+      const modelErr = Math.abs(sideWon - modelSideP);
+      const mktErr = Math.abs(sideWon - mktSideP);
+      return { scale: clamp(1 + 0.9 * (modelErr - mktErr), 0.55, 1.6), mktSideP, edge: +(modelSideP - mktSideP).toFixed(3) };
+    }
+
     function onlineLearnUpdate(model, snap, outcomeUp, opts) {
       const o = opts || {};
       const etaV = o.etaV ?? 0.30, etaC = o.etaC ?? 0.012, lam = o.lambda ?? 0.05;
@@ -2355,9 +2398,15 @@
       const p = clamp((Number.isFinite(snap.prob) ? snap.prob : 50) / 100, 0.02, 0.98);
       const y = outcomeUp ? 1 : 0;
       const err = p - y;
-      const g = err * Math.abs(err);
+      const ms = o.marketScale === false ? { scale: 1, edge: null } : marketSurpriseScale(snap, outcomeUp);
+      const g = err * Math.abs(err) * ms.scale;
       const boostV = new Set((o.wrongVoteIdx || []));
       const boostC = new Set((o.wrongFeatIdx || []));
+      // v23 drift guard: the L2 pull toward the Deep-Train anchor grows
+      // quadratically as a weight approaches the edge of its band (x4 at the
+      // edge, unchanged near the anchor), so a typical losing streak settles
+      // inside the band instead of parking every weight at anchor ± band.
+      const pull = (dist, band) => Math.min(0.25, lam * (1 + 3 * Math.pow(Math.min(1, Math.abs(dist) / Math.max(1e-6, band)), 2)));
       const weights = (model.weights || []).slice();
       const anchorW = model.anchorWeights || weights;
       let maxDelta = 0;
@@ -2365,7 +2414,7 @@
         const w0 = weights[i] ?? anchorW[i] ?? 0.5;
         const a = anchorW[i] ?? w0;
         const step = etaV * g * (v * 0.20) * (boostV.has(i) ? 1.5 : 1);
-        let w1 = w0 - step - lam * (w0 - a);
+        let w1 = w0 - step - pull(w0 - a, bandV) * (w0 - a);
         w1 = clamp(w1, Math.max(-2.5, a - bandV), Math.min(2.5, a + bandV));
         maxDelta = Math.max(maxDelta, Math.abs(w1 - w0));
         weights[i] = w1;
@@ -2377,36 +2426,83 @@
         for (let j = 0; j < contWeights.length && j < zc.length; j++) {
           const w0 = contWeights[j] || 0, a = anchorC[j] ?? w0;
           const step = etaC * g * zc[j] * (boostC.has(j) ? 1.5 : 1);
-          let w1 = w0 - step - lam * (w0 - a);
+          let w1 = w0 - step - pull(w0 - a, bandC) * (w0 - a);
           w1 = clamp(w1, a - bandC, a + bandC);
           maxDelta = Math.max(maxDelta, Math.abs(w1 - w0));
           contWeights[j] = w1;
         }
       }
-      return { weights, contWeights, surprise: Math.abs(err), maxDelta };
+      return { weights, contWeights, surprise: Math.abs(err), maxDelta, marketScale: +ms.scale.toFixed(3), edgeVsMarket: ms.edge };
     }
 
-    // Live regime entry-threshold nudge after clustered losses. Every settled
-    // call decays all nudges (×0.85); a win in a regime decays it further
-    // (×0.6); a loss that makes ≥ 2 of that regime's last 4 calls losses adds
-    // +0.03 PTB-Z (cap +0.12). Live / chart gating only — never training.
-    function updateRegimeLossAdj(adj, regime, win) {
+    // Live regime entry-threshold nudge after clustered losses (v23).
+    //  - Two layers per regime: a regime-wide dz and a per-direction dz
+    //    (LONG / SHORT), so a run of failed TREND shorts tightens TREND shorts
+    //    without starving TREND longs.
+    //  - Every settled call decays all nudges (x0.85); a win decays its regime
+    //    x0.6 and its direction x0.5.
+    //  - A loss making >= 2 of the regime's last 4 calls losses adds +0.02
+    //    (cap 0.08); >= 2 of the last 4 same-direction calls adds +0.03 to that
+    //    direction (cap 0.10). Rows without a direction use the v9 rule.
+    //  - Time decay (half-life 6h, stamped by nowMs) so a nudge that blocks
+    //    every new entry can't freeze itself in place: no settles, still decays.
+    // Read it with regimeLossDz() (combined cap 0.15). Live gating only.
+    const REGIME_LOSS_HALF_LIFE_MS = 6 * 3600000;
+    function regimeLossDecay(ts, nowMs) {
+      if (!Number.isFinite(ts) || !Number.isFinite(nowMs) || nowMs <= ts) return 1;
+      return Math.pow(0.5, (nowMs - ts) / REGIME_LOSS_HALF_LIFE_MS);
+    }
+    function updateRegimeLossAdj(adj, regime, win, direction, nowMs) {
+      const now = Number.isFinite(nowMs) ? nowMs : null;
       const out = {};
       for (const r of ['TREND', 'CHOP', 'EXPAND']) {
         const cur = (adj && adj[r]) || { dz: 0, recent: [] };
-        out[r] = { dz: +(cur.dz * 0.85).toFixed(4), recent: (cur.recent || []).slice(-5) };
+        const tf = now !== null ? regimeLossDecay(cur.ts, now) : 1;
+        const dirIn = (cur.dir && typeof cur.dir === 'object') ? cur.dir : {};
+        out[r] = {
+          dz: +((Number.isFinite(cur.dz) ? cur.dz : 0) * 0.85 * tf).toFixed(4),
+          recent: (Array.isArray(cur.recent) ? cur.recent : []).slice(-5),
+          ts: now !== null ? now : (Number.isFinite(cur.ts) ? cur.ts : null),
+          dir: {}
+        };
+        for (const d of ['LONG', 'SHORT']) {
+          const cd = dirIn[d] || { dz: 0, recent: [] };
+          out[r].dir[d] = { dz: +((Number.isFinite(cd.dz) ? cd.dz : 0) * 0.85 * tf).toFixed(4), recent: (Array.isArray(cd.recent) ? cd.recent : []).slice(-5) };
+        }
       }
       const r = out[regime] ? regime : 'CHOP';
+      const d = direction === 'LONG' || direction === 'SHORT' ? direction : null;
       out[r].recent.push(win ? 1 : 0);
       out[r].recent = out[r].recent.slice(-6);
-      if (win) out[r].dz = +(out[r].dz * 0.6).toFixed(4);
-      else {
-        const last4 = out[r].recent.slice(-4);
-        const losses = last4.filter(x => x === 0).length;
-        if (losses >= 2) out[r].dz = Math.min(0.12, +(out[r].dz + 0.03).toFixed(4));
+      if (d) { out[r].dir[d].recent.push(win ? 1 : 0); out[r].dir[d].recent = out[r].dir[d].recent.slice(-6); }
+      if (win) {
+        out[r].dz = +(out[r].dz * 0.6).toFixed(4);
+        if (d) out[r].dir[d].dz = +(out[r].dir[d].dz * 0.5).toFixed(4);
+      } else {
+        const losses = out[r].recent.slice(-4).filter(x => x === 0).length;
+        if (!d) {
+          if (losses >= 2) out[r].dz = Math.min(0.12, +(out[r].dz + 0.03).toFixed(4));
+        } else {
+          if (losses >= 2) out[r].dz = Math.min(0.08, +(out[r].dz + 0.02).toFixed(4));
+          const dLoss = out[r].dir[d].recent.slice(-4).filter(x => x === 0).length;
+          if (dLoss >= 2) out[r].dir[d].dz = Math.min(0.10, +(out[r].dir[d].dz + 0.03).toFixed(4));
+        }
       }
-      for (const k of Object.keys(out)) if (out[k].dz < 0.005) out[k].dz = 0;
+      for (const k of Object.keys(out)) {
+        if (out[k].dz < 0.005) out[k].dz = 0;
+        for (const dd of ['LONG', 'SHORT']) if (out[k].dir[dd].dz < 0.005) out[k].dir[dd].dz = 0;
+      }
       return out;
+    }
+    // Effective live PTB-Z nudge for (regime, direction) at nowMs: regime dz +
+    // direction dz, time-decayed, capped at 0.15. Accepts v9-shaped adj.
+    function regimeLossDz(adj, regime, direction, nowMs) {
+      const a = adj && adj[regime];
+      if (!a) return 0;
+      let dz = Number.isFinite(a.dz) ? a.dz : 0;
+      const dd = a.dir && (direction === 'LONG' || direction === 'SHORT') ? a.dir[direction] : null;
+      if (dd && Number.isFinite(dd.dz)) dz += dd.dz;
+      return clamp(dz * regimeLossDecay(a.ts, nowMs), 0, 0.15);
     }
 
     // Compact loss-autopsy list (newest first, max 20) rebuilt from settled
@@ -2476,7 +2572,9 @@
         const upd = onlineLearnUpdate(cur, {
           votes: row.votes,
           contFeatures: cf,
-          prob: Number.isFinite(row.prob) ? row.prob : 50
+          prob: Number.isFinite(row.prob) ? row.prob : 50,
+          direction: row.predictedDir === 'SHORT' ? 'SHORT' : row.predictedDir === 'LONG' ? 'LONG' : undefined,
+          entryShareCents: Number.isFinite(row.entryShareCents) ? row.entryShareCents : null
         }, !!row.actualUp, {
           etaV: 0.30 * decay,
           etaC: 0.012 * decay,
@@ -2486,7 +2584,7 @@
         cur = Object.assign({}, cur, { weights: upd.weights, contWeights: upd.contWeights });
         appliedTs.push(row.ts);
         if (row.grade === 'A' && k >= rows.length - REGIME_TAIL) {
-          adj = updateRegimeLossAdj(adj, row.regime || 'CHOP', !!row.win);
+          adj = updateRegimeLossAdj(adj, row.regime || 'CHOP', !!row.win, row.predictedDir, row.ts);
         }
       });
       return {
@@ -3364,7 +3462,7 @@
     // 2026 — so worker training and live inference can never drift apart.
     // =========================================================================
     const quantCoreSrc = (document.getElementById('quant-core-src').textContent || '');
-    const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'updateRegimeLossAdj', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
+    const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
     (function evaluateQuantCoreOnce() {
       let exported = null;
       try {
@@ -3660,6 +3758,18 @@
           const tx = db.transaction('journal', 'readwrite');
           tx.objectStore('journal').add(entry);
         } catch (_) {}
+      },
+      async clearJournal() {
+        const db = await this.open();
+        if (!db) return false;
+        return new Promise((resolve) => {
+          try {
+            const tx = db.transaction('journal', 'readwrite');
+            tx.objectStore('journal').clear();
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
       },
       async loadJournal(limit = 60) {
         const db = await this.open();
@@ -3964,6 +4074,25 @@
         && (state.kalshiNoAskCents - state.kalshiNoBidCents) <= 12;
       return { up: yesTight ? state.kalshiYesAskCents : null, dn: noTight ? state.kalshiNoAskCents : null };
     }
+    // Share price (¢) of the CALLED side at arm time: Kalshi ask when the book
+    // is tight (same rule as the chip), else the Kalshi mid, else the
+    // model-implied estimate. This is the Phantom Predict entry price.
+    function liveEntryShare(direction, ptbZ) {
+      let cents = null, src = 'EST';
+      if (state.oddsSource === 'KALSHI') {
+        const buy = kalshiBuyCents();
+        const bc = direction === 'LONG' ? buy.up : buy.dn;
+        if (bc !== null) { cents = bc; src = 'KALSHI'; }
+        else if (state.pmLiveCents !== null) { cents = direction === 'LONG' ? state.pmLiveCents : 100 - state.pmLiveCents; src = 'KALSHI-MID'; }
+      }
+      if (cents === null) {
+        const upEst = clamp(Math.round(normCDF((Number.isFinite(ptbZ) ? ptbZ : 0) * 0.92) * 100), 5, 95);
+        cents = direction === 'LONG' ? upEst : 100 - upEst;
+      }
+      return { cents: clamp(Math.round(cents), 1, 99), src };
+    }
+    function fmtShareResult(c) { return Number.isFinite(c) ? `${c >= 0 ? '+' : '−'}${Math.abs(c)}¢` : ''; }
+
     function updateMarketOddsChip() {
       const upMid = state.pmLiveCents !== null
         ? state.pmLiveCents
@@ -4829,7 +4958,7 @@
       // saved calConfigs have no regimeAdj → zero offsets (v6 behaviour).
       const rAdj = regimeGateAdjust(state.calConfig, feat, direction);
       // v9: live-only clustered-loss nudge per regime (decays back as wins recover).
-      const lossDz = (state.regimeLossAdj && state.regimeLossAdj[feat.regime] && Number.isFinite(state.regimeLossAdj[feat.regime].dz)) ? state.regimeLossAdj[feat.regime].dz : 0;
+      const lossDz = regimeLossDz(state.regimeLossAdj, feat.regime, direction, syncedNowMs());
       const baseZ = Math.max(0.02, (cfg.ptbZ || (prof === 'turbo' ? 0.14 : 0.35)) + rAdj.dz + lossDz);
       const dynPtbZ = baseZ + feat.timeProgress * (prof === 'turbo' ? 0.12 : prof === 'hyper' ? 0.25 : 0.55);
       const ptbDirOk = direction === 'LONG' ? (feat.ptbZ >= dynPtbZ && feat.cur.close > ptb) : (feat.ptbZ <= -dynPtbZ && feat.cur.close < ptb);
@@ -5959,6 +6088,7 @@
 
       if (cloudArmed) {
         const cDir = cloudArmed.direction;
+        const cloudEntryTxt = (cloudArmed.armTimeStr ? ` · Entry ${cloudArmed.armTimeStr}` : '') + (Number.isFinite(cloudArmed.entryShareCents) ? ` · Share ${cloudArmed.entryShareCents}¢` : '');
         const cProb = cDir === 'LONG' ? cloudArmed.prob : (100 - cloudArmed.prob);
         setText('take-call-verdict', `CLOUD + TELE ARMED · ${cProb}%`);
         setClass('take-call-verdict', cDir === 'LONG'
@@ -5970,14 +6100,14 @@
           setText('action-callout-word', 'UP (LONG)');
           setText('signal-grade-badge', `${cloudArmed.grade}-GRADE ARMED`);
           setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/40');
-          setText('action-callout-reason', `Cloud Bot locked UP (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime}) · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
+          setText('action-callout-reason', `Cloud Bot locked UP (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime})` + cloudEntryTxt + ` · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
         } else {
           setClass('action-callout-card', 'rounded-xl p-4 border bg-gradient-to-br from-rose-500/12 via-[#18191c] to-[#18191c] border-rose-500/50 transition-colors flex flex-col justify-between gap-3');
           setClass('action-callout-word', 'text-3xl sm:text-4xl font-extrabold tracking-tight font-mono text-rose-400 mt-1 tabular-nums');
           setText('action-callout-word', 'DOWN (SHORT)');
           setText('signal-grade-badge', `${cloudArmed.grade}-GRADE ARMED`);
           setClass('signal-grade-badge', 'inline-block px-2.5 py-1 rounded-md text-xs font-bold font-mono bg-rose-500/20 text-rose-300 border border-rose-500/40');
-          setText('action-callout-reason', `Cloud Bot locked DOWN (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime}) · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
+          setText('action-callout-reason', `Cloud Bot locked DOWN (${cloudArmed.grade}) at ${cProb}% (${cloudArmed.regime || a.regime})` + cloudEntryTxt + ` · Local live: ${a.dominantHits}/${a.confN} (${a.grade}-Grade).`);
         }
       } else if (!meetsGrade || !meetsBias || tooLateLocal) {
         if (cloudHold) {
@@ -6104,9 +6234,13 @@
           const holdReq = state.entryTiming === 'turbo' ? 8 : state.entryTiming === 'hyper' ? 12 : 20;
           holdSecs = Math.floor((Date.now() - state.pendingSignalHold.firstSeenMs) / 1000);
           if (holdSecs >= holdReq) {
+            const entryShare = liveEntryShare(a.direction, a.ptbZ);
             state.activeWindowCall = {
               windowId: state.currentWindowId,
               armMs: Date.now(),
+              armTimeStr: fmtNZ(syncedNowMs(), true),
+              entryShareCents: entryShare.cents,
+              entryShareSrc: entryShare.src,
               votes: a.confluences.map(x => x.vote),
               direction: a.direction,
               grade: a.grade,
@@ -6127,7 +6261,10 @@
                 ptbZ: a.ptbZ, zReq: Number.isFinite(a.zReq) ? a.zReq : null, regime: a.regime || 'CHOP',
                 tapeMR: a.tapeMR, freshness: a.freshness, cvdNorm: a.cvdNorm, cvdDiv: a.cvdDiv,
                 remMins: a.remMins, votes: a.confluences.map(x => x.vote),
-                contFeatures: Array.isArray(a.contFeatures) ? a.contFeatures.slice() : null
+                contFeatures: Array.isArray(a.contFeatures) ? a.contFeatures.slice() : null,
+                er15: Number.isFinite(a.er15) ? a.er15 : null,
+                chaseStretch: Number.isFinite(a.chaseStretch) ? a.chaseStretch : null,
+                entryShareCents: entryShare.cents
               }
             };
             // A-Grade chime — exactly once per window, the moment the call
@@ -6145,7 +6282,7 @@
       if (state.activeWindowCall && state.activeWindowCall.windowId === state.currentWindowId) {
         const ac = state.activeWindowCall;
         const dirTxt = ac.direction === 'LONG' ? 'UP' : 'DOWN';
-        setText('armed-call-pill', `ARMED: ${dirTxt} (${ac.grade}) · PENDING`);
+        setText('armed-call-pill', `ARMED: ${dirTxt} (${ac.grade})` + (ac.armTimeStr ? ` · ${ac.armTimeStr}` : '') + (Number.isFinite(ac.entryShareCents) ? ` · ${ac.entryShareCents}¢` : '') + ' · PENDING');
         setClass('armed-call-pill', ac.direction === 'LONG' ? 'font-mono text-[10px] text-emerald-400 font-semibold tabular-nums' : 'font-mono text-[10px] text-rose-400 font-semibold tabular-nums');
       } else if (state.pendingSignalHold && state.pendingSignalHold.windowId === state.currentWindowId) {
         const dirTxt = state.pendingSignalHold.direction === 'LONG' ? 'UP' : 'DOWN';
@@ -6365,17 +6502,23 @@
       if (!state.windowHistory.length) {
         setHtml('window-history-log', '<div class="text-zinc-500 italic">Click Deep-Train 2026 or wait for next 15m close to log call outcomes.</div>');
       } else {
+        const escH = (t) => String(t ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
         const logHtml = state.windowHistory.slice(0, 25).map(h => {
           const resCls = h.win ? 'text-emerald-400 bg-emerald-500/15' : 'text-rose-400 bg-rose-500/15';
           const callCls = h.call === 'UP' ? 'text-emerald-300' : 'text-rose-300';
-          const regimeTag = h.regime ? `<span class="text-zinc-500 hidden sm:inline">${h.regime}</span>` : '';
+          const regimeTag = h.regime ? `<span class="text-zinc-500 hidden sm:inline">${escH(h.regime)}</span>` : '';
           const excTag = Number.isFinite(h.mfeUsd) ? `<span class="text-zinc-500 hidden md:inline">MFE$${Math.round(h.mfeUsd)}/MAE$${Math.round(h.maeUsd)}</span>` : '';
+          const shareRes = Number.isFinite(h.entryShareCents) ? (h.win ? 100 - h.entryShareCents : -h.entryShareCents) : null;
+          const entryTag = (h.armTimeStr || Number.isFinite(h.entryShareCents))
+            ? `<span class="text-zinc-400" title="Entry time (NZ) · share price paid · per-share result">${h.armTimeStr ? escH(h.armTimeStr) : '--'}${Number.isFinite(h.entryShareCents) ? ` · ${h.entryShareCents}¢ <span class="${shareRes >= 0 ? 'text-emerald-400' : 'text-rose-400'}">${fmtShareResult(shareRes)}</span>` : ''}</span>`
+            : '';
           return `<div class="flex items-center justify-between gap-1 px-2 py-1 rounded bg-[#141518] border border-[#2b2d33]">
-            <span class="text-zinc-400">${h.label}</span>
-            <span class="${callCls}">${h.call} (${h.grade})</span>
+            <span class="text-zinc-400">${escH(h.label)}</span>
+            <span class="${callCls}">${escH(h.call)} (${escH(h.grade)})</span>
+            ${entryTag}
             ${regimeTag}
             ${excTag}
-            <span class="text-zinc-300">Act: ${h.actual}</span>
+            <span class="text-zinc-300">Act: ${escH(h.actual)}</span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${resCls}">${h.win ? 'WIN' : 'LOSS'}</span>
           </div>`;
         }).join('');
@@ -6392,9 +6535,11 @@
       const list = state.lossAutopsies || [];
       setText('autopsy-count', list.length ? `(${list.length})` : '');
       const adj = state.regimeLossAdj || {};
+      const nowNudge = syncedNowMs();
+      const fmtDz = (dz) => dz > 0 ? '+' + dz.toFixed(2) : '±0';
       const nudges = ['TREND', 'CHOP', 'EXPAND'].map(r => {
-        const dz = adj[r] && Number.isFinite(adj[r].dz) ? adj[r].dz : 0;
-        return `<span class="${dz > 0 ? 'text-amber-300' : 'text-zinc-500'}">${r} ${dz > 0 ? '+' + dz.toFixed(2) : '±0'}</span>`;
+        const up = regimeLossDz(adj, r, 'LONG', nowNudge), dn = regimeLossDz(adj, r, 'SHORT', nowNudge);
+        return `<span class="${(up > 0 || dn > 0) ? 'text-amber-300' : 'text-zinc-500'}">${r} ↑${fmtDz(up)} ↓${fmtDz(dn)}</span>`;
       }).join(' · ');
       setHtml('autopsy-nudges', `Live PTB-Z nudge: ${nudges}`);
       const esc = (t) => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -6629,7 +6774,7 @@
         });
         state.weights = upd.weights;
         state.contWeights = upd.contWeights;
-        learnInfo = { surprise: +upd.surprise.toFixed(3), maxDelta: +upd.maxDelta.toFixed(4) };
+        learnInfo = { surprise: +upd.surprise.toFixed(3), maxDelta: +upd.maxDelta.toFixed(4), marketScale: upd.marketScale, edgeVsMarket: upd.edgeVsMarket };
       } else {
         // Legacy fixed ±0.015 nudge (calls armed before v9 have no snapshot).
         const outcomeVote = actualUp ? 1 : -1;
@@ -6654,6 +6799,8 @@
         regime: meta.regime || null, profile: meta.profile || null, cvdAlign: meta.cvdAlign || null,
         distPtbAtr: meta.distPtbAtr ?? null, mfeUsd: meta.mfeUsd ?? null, maeUsd: meta.maeUsd ?? null,
         mfeAtr: meta.mfeAtr ?? null, maeAtr: meta.maeAtr ?? null, prob: meta.prob ?? null,
+        armTimeStr: meta.armTimeStr ?? null, entryShareCents: meta.entryShareCents ?? null,
+        entryShareSrc: meta.entryShareSrc ?? null, shareResultCents: meta.shareResultCents ?? null,
         learn: learnInfo,
         autopsy: meta.autopsy ? {
           mode: meta.autopsy.mode, line: meta.autopsy.line, suggestion: meta.autopsy.suggestion,
@@ -6981,9 +7128,13 @@
             maeUsd: +(callToSettle.maeUsd || 0).toFixed(1),
             mfeAtr: +((callToSettle.mfeUsd || 0) / atrRef).toFixed(2),
             maeAtr: +((callToSettle.maeUsd || 0) / atrRef).toFixed(2),
-            prob: Number.isFinite(callToSettle.prob) ? callToSettle.prob : null
+            prob: Number.isFinite(callToSettle.prob) ? callToSettle.prob : null,
+            armTimeStr: callToSettle.armTimeStr || (Number.isFinite(callToSettle.armMs) ? fmtNZ(callToSettle.armMs, true) : null),
+            entryShareCents: Number.isFinite(callToSettle.entryShareCents) ? callToSettle.entryShareCents : null,
+            entryShareSrc: callToSettle.entryShareSrc || null
           };
           const isWin = (callToSettle.direction === 'LONG') === actualUp;
+          settleMeta.shareResultCents = settleMeta.entryShareCents === null ? null : (isWin ? 100 - settleMeta.entryShareCents : -settleMeta.entryShareCents);
           // v9 post-loss autopsy (live A-grade losses only) on the settled path
           let autopsy = null;
           if (!isWin && callToSettle.grade === 'A' && callToSettle.snap) {
@@ -6996,7 +7147,7 @@
           settleMeta.autopsy = autopsy;
           applyWindowLearning(callToSettle.votes, actualUp, callToSettle.grade, callToSettle.direction, callToSettle.ptb, lastC, settleMeta, callToSettle.snap);
           if (callToSettle.grade === 'A') {
-            state.regimeLossAdj = updateRegimeLossAdj(state.regimeLossAdj, callToSettle.regime || 'CHOP', isWin);
+            state.regimeLossAdj = updateRegimeLossAdj(state.regimeLossAdj, callToSettle.regime || 'CHOP', isWin, callToSettle.direction, syncedNowMs());
           }
           if (autopsy) {
             state.lossAutopsies = [{ label: fmtNZ((winId - 1) * 900000), call: callToSettle.direction === 'LONG' ? 'UP' : 'DOWN', regime: callToSettle.regime || '--', mode: autopsy.mode, line: autopsy.line }]
@@ -7005,6 +7156,7 @@
           state.windowHistory.unshift({
             live: true,
             ts: Date.now(),
+            winId: winId - 1,
             label: fmtNZ((winId - 1) * 900000),
             call: callToSettle.direction === 'LONG' ? 'UP' : 'DOWN',
             grade: callToSettle.grade === 'B' ? 'B+' : callToSettle.grade,
@@ -7260,6 +7412,9 @@
 
     function windowBucketKey(x) {
       if (!x) return '';
+      // v4: the settled window id (bot rows / journal rows) is exact even when
+      // the call settled late; ts + 2 min stays the fallback for older rows.
+      if (Number.isInteger(x.winId) && x.winId > 0) return 'w:' + (x.winId + 1);
       if (Number.isFinite(x.ts) && x.ts > 0) return 'w:' + Math.floor((x.ts + 120000) / 900000);
       return 'l:' + (x.label || '') + '|' + (x.call || '');
     }
@@ -7291,6 +7446,53 @@
       return true;
     }
 
+    // ---- Clean W/L reset (site + Cloud Bot / Telegram together) ----------
+    const WL_LOG_KEYS = ['pm_btc_winHistory', 'pm_btc_lossAutopsies', 'pm_btc_learnStats', 'pm_btc_regimeLossAdj', 'pm_btc_learned_ts'];
+    function localResetAtMs() {
+      try { return Number(localStorage.getItem('pm_btc_resetAtMs') || 0) || 0; } catch (_) { return 0; }
+    }
+    async function applyLocalWinLossReset(resetAtMs) {
+      state.windowHistory = [];
+      state.lossAutopsies = [];
+      state.learnStats = { windows: 0, wins: 0, aTotal: 0, aWins: 0, upWins: 0, upTotal: 0, dnWins: 0, dnTotal: 0 };
+      state.regimeLossAdj = null;
+      state.learnedTs = new Set();
+      state.activeWindowCall = null;
+      state.pendingSignalHold = null;
+      if (Array.isArray(state.anchorWeights) && state.anchorWeights.length === state.weights.length) state.weights = state.anchorWeights.slice();
+      if (Array.isArray(state.anchorContWeights) && state.anchorContWeights.length === state.contWeights.length) state.contWeights = state.anchorContWeights.slice();
+      saveLearnerState();
+      try {
+        WL_LOG_KEYS.forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('pm_btc_resetAtMs', String(resetAtMs || Date.now()));
+      } catch (_) {}
+      try { await MemoryDB.clearJournal(); } catch (_) {}
+      renderLearnStats();
+      scheduleFastRender(true);
+    }
+    async function resetWinLossLog() {
+      const onCloud = window.location.protocol.startsWith('http');
+      const msg = 'Reset the W/L log to 0W-0L' + (onCloud ? ' on this page AND on the Cloud Bot / Telegram' : ' on this page') +
+        '?\n\nThis deletes the logged calls, loss autopsies, journal and live loss nudges. The Deep-Train model is kept.';
+      if (!window.confirm(msg)) return;
+      let resetAt = Date.now();
+      if (onCloud) {
+        try {
+          const res = await fetch('/api/reset', { method: 'POST', headers: cloudBotHeaders({ 'Content-Type': 'application/json' }), body: '{}' });
+          if (cloudAuthToast(res)) return;
+          const j = await res.json();
+          if (!res.ok || !j.ok) { showToast('Cloud Bot reset failed; nothing was changed.'); return; }
+          if (Number.isFinite(j.resetAtMs)) resetAt = j.resetAtMs;
+        } catch (_) {
+          showToast('Cloud Bot not reachable; nothing was changed.');
+          return;
+        }
+      }
+      await applyLocalWinLossReset(resetAt);
+      showToast(onCloud ? 'W/L reset to 0W-0L on this page and the Cloud Bot (Telegram backup overwritten).' : 'W/L reset to 0W-0L on this page.');
+    }
+    if (getEl('btn-reset-wl')) getEl('btn-reset-wl').addEventListener('click', () => { resetWinLossLog(); });
+
     let __cloudLastModelTrainMs = 0;
     async function pollCloudBotStatus() {
       if (!window.location.protocol.startsWith('http')) return;
@@ -7300,6 +7502,8 @@
         if (!res.ok) return;
         const s = await res.json();
         if (!s || !s.ok) return;
+        // A reset made from Telegram or another device: start fresh here too.
+        if (Number(s.resetAtMs) > localResetAtMs()) await applyLocalWinLossReset(Number(s.resetAtMs));
         if (s.model && s.model.trained && s.model.lastTrainMs && s.model.lastTrainMs > __cloudLastModelTrainMs) {
           __cloudLastModelTrainMs = s.model.lastTrainMs;
           if (!state.lastTrainMs || s.model.lastTrainMs > state.lastTrainMs) {
@@ -7315,7 +7519,9 @@
         if (s.activeCall) {
           const dir = s.activeCall.direction === 'LONG' ? 'UP' : 'DOWN';
           const wp = s.activeCall.direction === 'LONG' ? s.activeCall.prob : (100 - s.activeCall.prob);
-          leftTxt += `${dir === 'UP' ? '🟢' : '🔴'} ${dir} (${s.activeCall.grade}) ARMED · ${wp}%`;
+          leftTxt += `${dir === 'UP' ? '🟢' : '🔴'} ${dir} (${s.activeCall.grade}) ARMED · ${wp}%`
+            + (s.activeCall.armTimeStr ? ` · Entry ${s.activeCall.armTimeStr}` : '')
+            + (Number.isFinite(s.activeCall.entryShareCents) ? ` · Share ${s.activeCall.entryShareCents}¢` : '');
           pill.classList.add(dir === 'UP' ? 'text-emerald-300' : 'text-rose-300', dir === 'UP' ? 'bg-emerald-500/10' : 'bg-rose-500/10');
         } else if (s.pendingHold) {
           const dir = s.pendingHold.direction === 'LONG' ? 'UP' : 'DOWN';
@@ -7362,6 +7568,7 @@
             windowHistory: state.windowHistory,
             lossAutopsies: state.lossAutopsies,
             regimeLossAdj: state.regimeLossAdj,
+            resetAtMs: localResetAtMs(),
             journalRows
           })
         });
@@ -7380,6 +7587,7 @@
         if (cloudAuthToast(res)) return;
         if (!res.ok) throw new Error('bad status');
         const data = await res.json();
+        if (Number(data.resetAtMs) > localResetAtMs()) await applyLocalWinLossReset(Number(data.resetAtMs));
         const syncedModel = data.modelState ? applyCloudModelState(data.modelState) : false;
         if (Array.isArray(data.windowHistory)) {
           state.windowHistory = dedupeWindowHistory(data.windowHistory.filter(h => h && h.live !== false), 100);
@@ -7880,9 +8088,10 @@
       if (Array.isArray(state.windowHistory) && state.windowHistory.length) { state.windowHistory = dedupeWindowHistory(state.windowHistory, 100); }
       renderLearnStats();
       if (window.location.protocol.startsWith('http')) {
-        fetch('/export?model=1', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(data => {
+        fetch('/export?model=1', { headers: cloudBotHeaders() }).then(r => r.ok ? r.json() : null).then(async data => {
           if (!data) return;
           if (data.modelState) applyCloudModelState(data.modelState);
+          if (Number(data.resetAtMs) > localResetAtMs()) await applyLocalWinLossReset(Number(data.resetAtMs));
           if (Array.isArray(data.windowHistory) && data.windowHistory.length) {
             state.windowHistory = dedupeWindowHistory([...data.windowHistory, ...(state.windowHistory || [])], 100);
             if (Array.isArray(data.lossAutopsies) && data.lossAutopsies.length) state.lossAutopsies = data.lossAutopsies.slice(0, 20);

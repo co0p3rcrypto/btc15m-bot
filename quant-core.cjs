@@ -1443,8 +1443,15 @@
       FLOW_DIVERGENCE: { label: 'Weak / divergent flow', fix: 'Flow against call: demand CVD alignment before arming' },
       BORDERLINE_PTBZ: { label: 'Borderline PTB-Z entry', fix: 'Entry barely cleared PTB-Z: raise the base PTB-Z floor' },
       IMMEDIATE_FADE: { label: 'Chased exhausted move', fix: 'Faded right after entry: avoid stretched / stale moves' },
+      TREND_EXHAUSTION: { label: 'TREND exhaustion', fix: 'TREND call was stretched / low-ER: require fresh efficiency and a smaller PTB stretch' },
+      EXPAND_FADE: { label: 'EXPAND fade', fix: 'Expansion lost its taker flow: demand CVD continuation before arming' },
+      MARKET_FADE: { label: 'Fought the market', fix: 'Cheap share vs a confident market: require more model edge over the odds' },
       MODEL_MISS: { label: 'Model miss (no clear tell)', fix: 'No single tell: let the surprise-weighted update absorb it' }
     };
+
+    // v23: per-regime PTB-Z cushion a winning entry normally keeps. CHOP needs
+    // the widest cushion (price oscillates through PTB), TREND the smallest.
+    const AUTOPSY_ZCUSHION = { TREND: 0.05, EXPAND: 0.08, CHOP: 0.10 };
 
     // snap: entry snapshot { direction, ptb, entryPrice, armTime (s), prob
     //   (model UP %), ptbZ, zReq, regime, tapeMR, freshness, cvdNorm, cvdDiv,
@@ -1466,12 +1473,24 @@
       const zCushion = Math.abs(snap.ptbZ || 0) - (snap.zReq || 0);
       const flowDir = (snap.cvdNorm || 0) * dirSign;
       const divDir = (snap.cvdDiv || 0) * dirSign;
+      // v23 regime-specific tells (all fields are entry-time snapshot values or
+      // the settled path: no look-ahead into the next window).
+      const regime = snap.regime === 'TREND' || snap.regime === 'EXPAND' ? snap.regime : 'CHOP';
+      const freshDir = (snap.freshness || 0) * dirSign;
+      const chaseDir = (snap.chaseStretch || 0) * dirSign;
+      const er15 = Number.isFinite(snap.er15) ? snap.er15 : null;
+      const share = Number(snap.entryShareCents);
+      const hasShare = Number.isFinite(share) && share >= 1 && share <= 99;
       const scores = {
         LATE_REVERSAL: (fracOnSide >= 0.6 && lastCrossFromEnd >= 0 && lastCrossFromEnd <= 3) ? 3.0 : 0,
-        CHOP_MEANREV: snap.regime === 'CHOP' && (crosses >= 2 || (snap.tapeMR || 0) > 0.5) ? 2.5 + ((snap.tapeMR || 0) > 1 ? 0.5 : 0) : 0,
-        BORDERLINE_PTBZ: zCushion < 0.06 ? 2.2 : 0,
+        TREND_EXHAUSTION: regime === 'TREND' && fracOnSide >= 0.35 && (chaseDir > 0.6 || (er15 !== null && er15 < 0.30) || freshDir < 0.15)
+          ? 2.6 + (chaseDir > 1.2 ? 0.4 : 0) : 0,
+        CHOP_MEANREV: regime === 'CHOP' && (crosses >= 2 || (snap.tapeMR || 0) > 0.5) ? 2.5 + ((snap.tapeMR || 0) > 1 ? 0.5 : 0) : 0,
+        EXPAND_FADE: regime === 'EXPAND' && fracOnSide < 0.6 && (flowDir < 0.20 || divDir <= -0.3) ? 2.4 + (divDir <= -0.3 ? 0.3 : 0) : 0,
+        BORDERLINE_PTBZ: zCushion < AUTOPSY_ZCUSHION[regime] ? 2.2 : 0,
+        MARKET_FADE: hasShare && share <= 40 ? 2.1 + (share <= 25 ? 0.4 : 0) : 0,
         FLOW_DIVERGENCE: (flowDir < 0.10 || divDir <= -0.3) ? 2.0 + (divDir <= -0.3 ? 0.5 : 0) : 0,
-        IMMEDIATE_FADE: fracOnSide < 0.3 ? 1.8 + ((snap.freshness || 0) * dirSign < 0.3 ? 0.3 : 0) : 0,
+        IMMEDIATE_FADE: fracOnSide < 0.3 ? 1.8 + (freshDir < 0.3 ? 0.3 : 0) : 0,
         MODEL_MISS: 1.0
       };
       const ranked = Object.keys(scores).filter(k => scores[k] > 0).sort((a, b) => scores[b] - scores[a]);
@@ -1501,14 +1520,16 @@
       const conf = Number.isFinite(snap.prob) ? (dirSign > 0 ? snap.prob : 100 - snap.prob) : null;
       const line = `${AUTOPSY_MODES[mode].label}`
         + (conf != null ? ` · P ${Math.round(conf)}%` : '')
+        + (hasShare ? ` · paid ${Math.round(share)}¢` : '')
         + (topV.length ? ` · wrong: ${topV.map(x => x.name).join(', ')}` : '')
         + (topF.length ? ` · ${topF.map(x => x.name).join(', ')}` : '')
         + ` · ${AUTOPSY_MODES[mode].fix}`;
       return {
         mode, label: AUTOPSY_MODES[mode].label, suggestion: AUTOPSY_MODES[mode].fix,
+        regime, direction: dirSign > 0 ? 'LONG' : 'SHORT',
         secondary: secondary.map(k => AUTOPSY_MODES[k].label),
         wrongVotes: topV, wrongFeatures: topF, line,
-        stats: { fracOnSide: +fracOnSide.toFixed(2), ptbCrosses: crosses, lastCrossMinsBeforeClose: lastCrossFromEnd, zCushion: +zCushion.toFixed(2), flowDir: +flowDir.toFixed(2), cvdDivDir: +divDir.toFixed(2) }
+        stats: { fracOnSide: +fracOnSide.toFixed(2), ptbCrosses: crosses, lastCrossMinsBeforeClose: lastCrossFromEnd, zCushion: +zCushion.toFixed(2), flowDir: +flowDir.toFixed(2), cvdDivDir: +divDir.toFixed(2), chaseDir: +chaseDir.toFixed(2), freshDir: +freshDir.toFixed(2), er15: er15 === null ? null : +er15.toFixed(2), shareCents: hasShare ? Math.round(share) : null }
       };
     }
 
@@ -1520,6 +1541,27 @@
     //   w  ← w − η·g·x − λ·(w − anchor), clamped to anchor ± band
     // Drivers of a false A-call (wrongVotes / wrongFeatures from the autopsy)
     // get a 1.5× step. Bias, featMean/Std, GBDT and Platt are untouched.
+    // v23 market-odds surprise. snap.entryShareCents = price (1-99¢) paid for
+    // the CALLED side at arm (Kalshi ask, else the model-implied estimate).
+    // The step is scaled by how much MORE wrong the model was than the market
+    // on this outcome: a loss the market also priced as unlikely (tail event)
+    // moves the weights less; a loss where we bought a cheap share against a
+    // confident market moves them more; a win the market under-priced while
+    // the model was even less sure nudges toward the market's information.
+    // No share price -> scale 1 (identical to the v9 update).
+    function marketSurpriseScale(snap, outcomeUp) {
+      const c = Number(snap && snap.entryShareCents);
+      if (!Number.isFinite(c) || c < 1 || c > 99) return { scale: 1, mktSideP: null, edge: null };
+      const pUp = clamp((Number.isFinite(snap.prob) ? snap.prob : 50) / 100, 0.02, 0.98);
+      const dirSign = snap.direction === 'SHORT' ? -1 : snap.direction === 'LONG' ? 1 : (pUp >= 0.5 ? 1 : -1);
+      const modelSideP = dirSign > 0 ? pUp : 1 - pUp;
+      const mktSideP = c / 100;
+      const sideWon = ((outcomeUp ? 1 : -1) === dirSign) ? 1 : 0;
+      const modelErr = Math.abs(sideWon - modelSideP);
+      const mktErr = Math.abs(sideWon - mktSideP);
+      return { scale: clamp(1 + 0.9 * (modelErr - mktErr), 0.55, 1.6), mktSideP, edge: +(modelSideP - mktSideP).toFixed(3) };
+    }
+
     function onlineLearnUpdate(model, snap, outcomeUp, opts) {
       const o = opts || {};
       const etaV = o.etaV ?? 0.30, etaC = o.etaC ?? 0.012, lam = o.lambda ?? 0.05;
@@ -1527,9 +1569,15 @@
       const p = clamp((Number.isFinite(snap.prob) ? snap.prob : 50) / 100, 0.02, 0.98);
       const y = outcomeUp ? 1 : 0;
       const err = p - y;
-      const g = err * Math.abs(err);
+      const ms = o.marketScale === false ? { scale: 1, edge: null } : marketSurpriseScale(snap, outcomeUp);
+      const g = err * Math.abs(err) * ms.scale;
       const boostV = new Set((o.wrongVoteIdx || []));
       const boostC = new Set((o.wrongFeatIdx || []));
+      // v23 drift guard: the L2 pull toward the Deep-Train anchor grows
+      // quadratically as a weight approaches the edge of its band (x4 at the
+      // edge, unchanged near the anchor), so a typical losing streak settles
+      // inside the band instead of parking every weight at anchor ± band.
+      const pull = (dist, band) => Math.min(0.25, lam * (1 + 3 * Math.pow(Math.min(1, Math.abs(dist) / Math.max(1e-6, band)), 2)));
       const weights = (model.weights || []).slice();
       const anchorW = model.anchorWeights || weights;
       let maxDelta = 0;
@@ -1537,7 +1585,7 @@
         const w0 = weights[i] ?? anchorW[i] ?? 0.5;
         const a = anchorW[i] ?? w0;
         const step = etaV * g * (v * 0.20) * (boostV.has(i) ? 1.5 : 1);
-        let w1 = w0 - step - lam * (w0 - a);
+        let w1 = w0 - step - pull(w0 - a, bandV) * (w0 - a);
         w1 = clamp(w1, Math.max(-2.5, a - bandV), Math.min(2.5, a + bandV));
         maxDelta = Math.max(maxDelta, Math.abs(w1 - w0));
         weights[i] = w1;
@@ -1549,36 +1597,83 @@
         for (let j = 0; j < contWeights.length && j < zc.length; j++) {
           const w0 = contWeights[j] || 0, a = anchorC[j] ?? w0;
           const step = etaC * g * zc[j] * (boostC.has(j) ? 1.5 : 1);
-          let w1 = w0 - step - lam * (w0 - a);
+          let w1 = w0 - step - pull(w0 - a, bandC) * (w0 - a);
           w1 = clamp(w1, a - bandC, a + bandC);
           maxDelta = Math.max(maxDelta, Math.abs(w1 - w0));
           contWeights[j] = w1;
         }
       }
-      return { weights, contWeights, surprise: Math.abs(err), maxDelta };
+      return { weights, contWeights, surprise: Math.abs(err), maxDelta, marketScale: +ms.scale.toFixed(3), edgeVsMarket: ms.edge };
     }
 
-    // Live regime entry-threshold nudge after clustered losses. Every settled
-    // call decays all nudges (×0.85); a win in a regime decays it further
-    // (×0.6); a loss that makes ≥ 2 of that regime's last 4 calls losses adds
-    // +0.03 PTB-Z (cap +0.12). Live / chart gating only — never training.
-    function updateRegimeLossAdj(adj, regime, win) {
+    // Live regime entry-threshold nudge after clustered losses (v23).
+    //  - Two layers per regime: a regime-wide dz and a per-direction dz
+    //    (LONG / SHORT), so a run of failed TREND shorts tightens TREND shorts
+    //    without starving TREND longs.
+    //  - Every settled call decays all nudges (x0.85); a win decays its regime
+    //    x0.6 and its direction x0.5.
+    //  - A loss making >= 2 of the regime's last 4 calls losses adds +0.02
+    //    (cap 0.08); >= 2 of the last 4 same-direction calls adds +0.03 to that
+    //    direction (cap 0.10). Rows without a direction use the v9 rule.
+    //  - Time decay (half-life 6h, stamped by nowMs) so a nudge that blocks
+    //    every new entry can't freeze itself in place: no settles, still decays.
+    // Read it with regimeLossDz() (combined cap 0.15). Live gating only.
+    const REGIME_LOSS_HALF_LIFE_MS = 6 * 3600000;
+    function regimeLossDecay(ts, nowMs) {
+      if (!Number.isFinite(ts) || !Number.isFinite(nowMs) || nowMs <= ts) return 1;
+      return Math.pow(0.5, (nowMs - ts) / REGIME_LOSS_HALF_LIFE_MS);
+    }
+    function updateRegimeLossAdj(adj, regime, win, direction, nowMs) {
+      const now = Number.isFinite(nowMs) ? nowMs : null;
       const out = {};
       for (const r of ['TREND', 'CHOP', 'EXPAND']) {
         const cur = (adj && adj[r]) || { dz: 0, recent: [] };
-        out[r] = { dz: +(cur.dz * 0.85).toFixed(4), recent: (cur.recent || []).slice(-5) };
+        const tf = now !== null ? regimeLossDecay(cur.ts, now) : 1;
+        const dirIn = (cur.dir && typeof cur.dir === 'object') ? cur.dir : {};
+        out[r] = {
+          dz: +((Number.isFinite(cur.dz) ? cur.dz : 0) * 0.85 * tf).toFixed(4),
+          recent: (Array.isArray(cur.recent) ? cur.recent : []).slice(-5),
+          ts: now !== null ? now : (Number.isFinite(cur.ts) ? cur.ts : null),
+          dir: {}
+        };
+        for (const d of ['LONG', 'SHORT']) {
+          const cd = dirIn[d] || { dz: 0, recent: [] };
+          out[r].dir[d] = { dz: +((Number.isFinite(cd.dz) ? cd.dz : 0) * 0.85 * tf).toFixed(4), recent: (Array.isArray(cd.recent) ? cd.recent : []).slice(-5) };
+        }
       }
       const r = out[regime] ? regime : 'CHOP';
+      const d = direction === 'LONG' || direction === 'SHORT' ? direction : null;
       out[r].recent.push(win ? 1 : 0);
       out[r].recent = out[r].recent.slice(-6);
-      if (win) out[r].dz = +(out[r].dz * 0.6).toFixed(4);
-      else {
-        const last4 = out[r].recent.slice(-4);
-        const losses = last4.filter(x => x === 0).length;
-        if (losses >= 2) out[r].dz = Math.min(0.12, +(out[r].dz + 0.03).toFixed(4));
+      if (d) { out[r].dir[d].recent.push(win ? 1 : 0); out[r].dir[d].recent = out[r].dir[d].recent.slice(-6); }
+      if (win) {
+        out[r].dz = +(out[r].dz * 0.6).toFixed(4);
+        if (d) out[r].dir[d].dz = +(out[r].dir[d].dz * 0.5).toFixed(4);
+      } else {
+        const losses = out[r].recent.slice(-4).filter(x => x === 0).length;
+        if (!d) {
+          if (losses >= 2) out[r].dz = Math.min(0.12, +(out[r].dz + 0.03).toFixed(4));
+        } else {
+          if (losses >= 2) out[r].dz = Math.min(0.08, +(out[r].dz + 0.02).toFixed(4));
+          const dLoss = out[r].dir[d].recent.slice(-4).filter(x => x === 0).length;
+          if (dLoss >= 2) out[r].dir[d].dz = Math.min(0.10, +(out[r].dir[d].dz + 0.03).toFixed(4));
+        }
       }
-      for (const k of Object.keys(out)) if (out[k].dz < 0.005) out[k].dz = 0;
+      for (const k of Object.keys(out)) {
+        if (out[k].dz < 0.005) out[k].dz = 0;
+        for (const dd of ['LONG', 'SHORT']) if (out[k].dir[dd].dz < 0.005) out[k].dir[dd].dz = 0;
+      }
       return out;
+    }
+    // Effective live PTB-Z nudge for (regime, direction) at nowMs: regime dz +
+    // direction dz, time-decayed, capped at 0.15. Accepts v9-shaped adj.
+    function regimeLossDz(adj, regime, direction, nowMs) {
+      const a = adj && adj[regime];
+      if (!a) return 0;
+      let dz = Number.isFinite(a.dz) ? a.dz : 0;
+      const dd = a.dir && (direction === 'LONG' || direction === 'SHORT') ? a.dir[direction] : null;
+      if (dd && Number.isFinite(dd.dz)) dz += dd.dz;
+      return clamp(dz * regimeLossDecay(a.ts, nowMs), 0, 0.15);
     }
 
     // Compact loss-autopsy list (newest first, max 20) rebuilt from settled
@@ -1648,7 +1743,9 @@
         const upd = onlineLearnUpdate(cur, {
           votes: row.votes,
           contFeatures: cf,
-          prob: Number.isFinite(row.prob) ? row.prob : 50
+          prob: Number.isFinite(row.prob) ? row.prob : 50,
+          direction: row.predictedDir === 'SHORT' ? 'SHORT' : row.predictedDir === 'LONG' ? 'LONG' : undefined,
+          entryShareCents: Number.isFinite(row.entryShareCents) ? row.entryShareCents : null
         }, !!row.actualUp, {
           etaV: 0.30 * decay,
           etaC: 0.012 * decay,
@@ -1658,7 +1755,7 @@
         cur = Object.assign({}, cur, { weights: upd.weights, contWeights: upd.contWeights });
         appliedTs.push(row.ts);
         if (row.grade === 'A' && k >= rows.length - REGIME_TAIL) {
-          adj = updateRegimeLossAdj(adj, row.regime || 'CHOP', !!row.win);
+          adj = updateRegimeLossAdj(adj, row.regime || 'CHOP', !!row.win, row.predictedDir, row.ts);
         }
       });
       return {
@@ -2414,7 +2511,7 @@
     }
   
 
-const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'updateRegimeLossAdj', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
+const QUANT_CORE_FNS = ['clamp', 'normCDF', 'fmtNZ', 'calcEMA', 'calcRSI', 'calcRSISeries', 'computeVPVR', 'calcKaufmanER', 'calcAtr5mFrom1m', 'computeSwingStructure', 'computeFvgProximity', 'computeSharedFeatures', 'computeRegimeGate', 'standardizeFeatures', 'solveLinearSystem', 'scoreFeaturesProb', 'fitLogisticIRLS', 'fitPlattScaling', 'fitGBDTEnsemble', 'gbdtPredictLogit', 'gbdtFeatureNames', 'fitPlattOnLogits', 'regimeGateAdjust', 'evaluateAGate', 'diagnoseCallLoss', 'onlineLearnUpdate', 'marketSurpriseScale', 'updateRegimeLossAdj', 'regimeLossDz', 'rebuildLossAutopsies', 'replayJournalLearning', 'runWalkForwardTrainOnBars', 'scoreShortTermChartEntry', 'scanShortTermChartEntries'];
 module.exports = {
   clamp,
   normCDF,
@@ -2442,7 +2539,9 @@ module.exports = {
   evaluateAGate,
   diagnoseCallLoss,
   onlineLearnUpdate,
+  marketSurpriseScale,
   updateRegimeLossAdj,
+  regimeLossDz,
   rebuildLossAutopsies,
   replayJournalLearning,
   runWalkForwardTrainOnBars,

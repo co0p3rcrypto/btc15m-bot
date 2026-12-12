@@ -1,12 +1,18 @@
 {
-  "name": "btc15m-cloud-bot",
-  "version": "2.0.0",
-  "description": "24/7 headless BTC 15m Predictor runner with Telegram alerts, Kalshi settlement and journal sync",
+  "name": "spotter",
+  "version": "4.0.0",
+  "description": "Spotter \u2014 BTC 15m Directional Quant Predictor & Cloud Bot",
   "main": "bot.mjs",
   "type": "module",
   "scripts": {
     "start": "node bot.mjs",
-    "check": "node --check bot.mjs"
+    "check": "node --check bot.mjs && node --check quant-core.cjs",
+    "test": "node tests/core.test.cjs",
+    "purity": "node tools/check_core_purity.cjs",
+    "parity": "python3 tools/verify_core_parity.py",
+    "inline": "python3 tools/check_inline_scripts.py",
+    "smoke": "bash tools/smoke_test_bot.sh",
+    "soak": "bash tools/soak_test_train.sh"
   },
   "engines": {
     "node": ">=18.17.0"

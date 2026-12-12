@@ -1,5 +1,9 @@
 // =============================================================================
-// BTC 15m Predictor — 24/7 cloud runner + Telegram alerts (v2, audited)
+// BTC 15m Predictor — 24/7 cloud runner + Telegram alerts (v4)
+//
+// v4 on top of the audited v2 base: market-surprise-weighted loss learning
+// (marketSurpriseScale), entry time + share price capture and display, and a
+// clean W/L reset (/api/reset, /reset confirm, Reset W/L button).
 //
 // Signal path mirrors btc_15m_predictor_22.html analyzeMarket() exactly:
 //   Coinbase BTC-USD 1m bars (REST seed + live ticker/matches, blended with
@@ -25,12 +29,12 @@ const require = createRequire(import.meta.url);
 const QUANT_CORE_PATH = path.join(__dirname, 'quant-core.cjs');
 const quant = require(QUANT_CORE_PATH);
 const {
-  clamp, fmtNZ, computeSharedFeatures, computeRegimeGate, scoreFeaturesProb,
-  regimeGateAdjust, diagnoseCallLoss, onlineLearnUpdate, updateRegimeLossAdj,
+  clamp, normCDF, fmtNZ, computeSharedFeatures, computeRegimeGate, scoreFeaturesProb,
+  regimeGateAdjust, diagnoseCallLoss, onlineLearnUpdate, updateRegimeLossAdj, regimeLossDz,
   rebuildLossAutopsies, replayJournalLearning
 } = quant;
 
-const BOT_VERSION = '2.0.0';
+const BOT_VERSION = '4.0.0';
 
 // -----------------------------------------------------------------------------
 // .env loader (no dependency). Real environment variables always win.
@@ -215,7 +219,7 @@ function defaultModel() {
 const MODEL_KEYS = Object.keys(defaultModel());
 const META_KEYS = ['modelTrained', 'lastTrainMs', 'trainBarsUsed', 'trainSource', 'oosWinPct', 'baseWinPct',
   'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'learnStats', 'regimeLossAdj',
-  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'backupMsgId', 'tgOffset', 'tgOffsetBot'];
+  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'backupMsgId', 'tgOffset', 'tgOffsetBot', 'resetAtMs'];
 
 const state = {
   ...defaultModel(),
@@ -226,7 +230,7 @@ const state = {
   regimeLossAdj: null, lossAutopsies: [], windowHistory: [],
   learnedTs: new Set(), learnedFloorTs: 0,
   settledWins: new Set(), pendingSettles: [],
-  backupMsgId: 0, tgOffset: 0, tgOffsetBot: '',
+  backupMsgId: 0, tgOffset: 0, tgOffsetBot: '', resetAtMs: 0,
   // settings (index names)
   entryTiming: CONFIG.entryTiming, minGrade: CONFIG.minGrade, sideMode: CONFIG.sideMode, biasAlignment: CONFIG.biasAlignment,
   // live market
@@ -410,8 +414,18 @@ function sanitizeJournalRow(r, defaultSource) {
     autopsy: sanitizeAutopsy(r.autopsy),
     source: str(r.source, 12) || defaultSource,
     settleSrc: str(r.settleSrc, 16),
+    armMs: Number.isFinite(Number(r.armMs)) && r.armMs !== null ? Number(r.armMs) : null,
+    armTimeStr: /^\d{2}:\d{2}:\d{2}$/.test(String(r.armTimeStr || '')) ? r.armTimeStr : null,
+    entryShareCents: shareCents(r.entryShareCents),
+    entryShareSrc: str(r.entryShareSrc, 8),
   };
 }
+function shareCents(v) {
+  const n = Number(v);
+  return v !== null && v !== '' && Number.isFinite(n) && n >= 1 && n <= 99 ? Math.round(n) : null;
+}
+function shareResult(win, cents) { return cents == null ? null : (win ? 100 - cents : -cents); }
+function fmtShareResult(c) { return c == null ? '' : `${c >= 0 ? '+' : '−'}${Math.abs(c)}¢`; }
 function sanitizeJournal(rows, defaultSource = 'bot') {
   const out = [];
   const seen = new Set();
@@ -426,7 +440,7 @@ function sanitizeJournal(rows, defaultSource = 'bot') {
 // Merge rows from the browser. One row per settled 15m window: the bot's own
 // row wins, so a window both sides called is never learned twice.
 function mergeJournalRows(rows) {
-  const incoming = sanitizeJournal(rows, 'browser');
+  const incoming = sanitizeJournal(rows, 'browser').filter(r => !(state.resetAtMs && r.ts < state.resetAtMs));
   const haveTs = new Set(journal.map(r => r.ts));
   const haveWin = new Set(journal.map(r => r.winId));
   let added = 0;
@@ -449,12 +463,16 @@ function historyKey(h) { return Number.isFinite(h.ts) ? 'w' + Math.floor(h.ts / 
 function sanitizeHistoryRow(h) {
   if (!isLiveHistoryRow(h)) return null;
   return {
-    live: true, ts: Number.isFinite(h.ts) ? h.ts : undefined, label: str(h.label, 16),
+    live: true, ts: Number.isFinite(h.ts) ? h.ts : undefined, winId: Number.isInteger(h.winId) && h.winId > 0 ? h.winId : undefined, label: str(h.label, 16),
     call: h.call === 'DOWN' ? 'DOWN' : 'UP', grade: str(h.grade, 3), actual: h.actual === 'DOWN' ? 'DOWN' : 'UP',
     win: !!h.win, regime: str(h.regime, 12), profile: str(h.profile, 12), cvdAlign: str(h.cvdAlign, 12),
     distPtbAtr: finiteOr(h.distPtbAtr, null), mfeUsd: finiteOr(h.mfeUsd, 0), maeUsd: finiteOr(h.maeUsd, 0),
     mfeAtr: finiteOr(h.mfeAtr, 0), maeAtr: finiteOr(h.maeAtr, 0), prob: finiteOr(h.prob, null),
     autopsy: str(h.autopsy, 60) || undefined, settleSrc: str(h.settleSrc, 16) || undefined,
+    armTimeStr: /^\d{2}:\d{2}:\d{2}$/.test(String(h.armTimeStr || '')) ? h.armTimeStr : undefined,
+    entryShareCents: shareCents(h.entryShareCents) ?? undefined,
+    entryShareSrc: str(h.entryShareSrc, 8) || undefined,
+    shareResultCents: shareCents(h.entryShareCents) != null ? shareResult(!!h.win, shareCents(h.entryShareCents)) : undefined,
   };
 }
 function mergeWindowHistory(rows) {
@@ -463,6 +481,7 @@ function mergeWindowHistory(rows) {
   for (const raw of rows) {
     const h = sanitizeHistoryRow(raw);
     if (!h) continue;
+    if (state.resetAtMs && !(Number.isFinite(h.ts) && h.ts >= state.resetAtMs)) continue;   // pre-reset rows stay gone
     const k = historyKey(h);
     if (have.has(k)) continue;
     have.add(k);
@@ -479,6 +498,7 @@ function mergeAutopsies(rows) {
   let added = 0;
   for (const a of rows) {
     if (!a || !a.line) continue;
+    if (state.resetAtMs && !(Number.isFinite(a.ts) && a.ts >= state.resetAtMs)) continue;
     const row = { ts: Number.isFinite(a.ts) ? a.ts : undefined, label: str(a.label, 16), call: a.call === 'DOWN' ? 'DOWN' : 'UP', regime: str(a.regime, 12), mode: str(a.mode, 40), line: str(a.line, 400) };
     if (have.has(key(row))) continue;
     have.add(key(row));
@@ -763,7 +783,8 @@ async function handleTelegramCommand(text) {
     const ph = state.pendingSignalHold;
     let callLine;
     if (ac && ac.windowId === state.currentWindowId) {
-      callLine = `<b>ARMED:</b> ${ac.direction === 'LONG' ? 'UP' : 'DOWN'} (${escapeHtml(ac.grade)}) @ ${fmtUsd(ac.entryPrice)} · MFE $${(ac.mfeUsd || 0).toFixed(0)} / MAE $${(ac.maeUsd || 0).toFixed(0)}`;
+      callLine = `<b>ARMED:</b> ${ac.direction === 'LONG' ? 'UP' : 'DOWN'} (${escapeHtml(ac.grade)}) @ ${fmtUsd(ac.entryPrice)}` +
+        (ac.armTimeStr ? ` · Entry ${escapeHtml(ac.armTimeStr)}` : '') + (Number.isFinite(ac.entryShareCents) ? ` · Share ${ac.entryShareCents}¢` : '') + ` · MFE $${(ac.mfeUsd || 0).toFixed(0)} / MAE $${(ac.maeUsd || 0).toFixed(0)}`;
     } else if (ph && ph.windowId === state.currentWindowId) {
       callLine = `<b>CONFIRMING</b> ${ph.direction === 'LONG' ? 'UP' : 'DOWN'} (${Math.floor((nowMs - ph.firstSeenMs) / 1000)}s/${holdRequirement()}s)`;
     } else if (state.lastPred?.blockReason) {
@@ -786,15 +807,30 @@ async function handleTelegramCommand(text) {
   } else if (cmd === '/stats') {
     const rec = getRecordSummary();
     const recent = (state.windowHistory || []).filter(isLiveHistoryRow).slice(0, 6).map(r =>
-      `${r.win ? '✅' : '❌'} ${escapeHtml(r.label || '--')} ${escapeHtml(r.call)} (${escapeHtml(r.grade || '?')}) ${escapeHtml(r.regime || '')} · MFE$${Math.round(r.mfeUsd || 0)}/MAE$${Math.round(r.maeUsd || 0)}`
+      `${r.win ? '✅' : '❌'} ${escapeHtml(r.label || '--')} ${escapeHtml(r.call)} (${escapeHtml(r.grade || '?')}) ${escapeHtml(r.regime || '')}` +
+      (r.armTimeStr ? ` · in ${escapeHtml(r.armTimeStr)}` : '') +
+      (Number.isFinite(r.entryShareCents) ? ` @${r.entryShareCents}¢ ${fmtShareResult(shareResult(!!r.win, r.entryShareCents))}` : '') +
+      ` · MFE$${Math.round(r.mfeUsd || 0)}/MAE$${Math.round(r.maeUsd || 0)}`
     ).join('\n') || 'No settled live calls yet.';
     await sendTelegram(`<b>BTC 15m Journal (${rec.w}W-${rec.l}L · ${rec.wr}%)</b>\n${recent}`);
   } else if (cmd === '/train') {
     if (trainPromise) { await sendTelegram('Deep-Train is already running; the result will follow.'); return; }
     sendTelegram('Starting Deep-Train + journal replay...');
     runDeepTrain('manual');   // result message is sent by runDeepTrain
+  } else if (cmd === '/reset') {
+    const arg = (String(text || '').trim().split(/\s+/)[1] || '').toLowerCase();
+    if (arg !== 'confirm' && arg !== 'retrain') {
+      const rec = getRecordSummary();
+      await sendTelegram(`⚠️ <b>Reset W/L?</b> This wipes the live record (${rec.w}W-${rec.l}L), loss autopsies, journal and online learning, and overwrites the pinned backup. The Deep-Train model is kept.\n` +
+        `Send <code>/reset confirm</code> to reset, or <code>/reset retrain</code> to reset and retrain.`);
+      return;
+    }
+    const out = await resetWinLoss('telegram', { retrain: arg === 'retrain' });
+    await sendTelegram(`🧹 <b>W/L reset to 0W-0L</b> · journal, autopsies and loss nudges cleared · online weights back to the Deep-Train anchors · ` +
+      (out.backedUp ? 'pinned backup overwritten' : (backupEnabled() ? '<b>backup overwrite failed</b>, retrying' : 'backup off')) +
+      (arg === 'retrain' ? ' · retraining now' : ''));
   } else if (cmd === '/help' || cmd === '/start') {
-    await sendTelegram('<b>Commands:</b>\n/status: live price, PTB, active call\n/stats: win/loss record and recent calls\n/train: run Deep-Train + journal replay');
+    await sendTelegram('<b>Commands:</b>\n/status: live price, PTB, active call\n/stats: win/loss record and recent calls\n/train: run Deep-Train + journal replay\n/reset: start the W/L log fresh at 0W-0L (asks to confirm)');
   }
 }
 
@@ -839,8 +875,8 @@ async function telegramPollLoop() {
         const msg = upd.message;
         if (!msg || typeof msg.text !== 'string' || !isConfiguredChat(msg.chat)) continue;
         // Commands queued while the bot was down: answer recent read-only ones,
-        // never re-run a /train that was sent before this boot.
-        if (Number.isFinite(msg.date) && (msg.date < bootSec - 60 || (msg.date < bootSec && /^\/train\b/i.test(msg.text.trim())))) continue;
+        // never re-run a /train or a /reset that was sent before this boot.
+        if (Number.isFinite(msg.date) && (msg.date < bootSec - 60 || (msg.date < bootSec && /^\/(train|reset)\b/i.test(msg.text.trim())))) continue;
         handleTelegramCommand(msg.text).catch(e => console.error('[tg] command error:', errMsg(e)));
       }
     } catch (e) {
@@ -1462,7 +1498,7 @@ function computeGradeForSignal({ feat, remMins, ptb, direction, modelUpProb, dom
   const cfg = (state.calConfig && (direction === 'LONG' ? state.calConfig.up : state.calConfig.dn)) || { p: 0.54, margin: 1, ema: 'any', ptbZ: 0.35 };
   const prof = state.entryTiming || 'turbo';
   const rAdj = regimeGateAdjust(state.calConfig, feat, direction);
-  const lossDz = (state.regimeLossAdj && state.regimeLossAdj[feat.regime] && Number.isFinite(state.regimeLossAdj[feat.regime].dz)) ? state.regimeLossAdj[feat.regime].dz : 0;
+  const lossDz = regimeLossDz(state.regimeLossAdj, feat.regime, direction, Date.now());
   const baseZ = Math.max(0.02, (cfg.ptbZ || (prof === 'turbo' ? 0.14 : 0.35)) + rAdj.dz + lossDz);
   const dynPtbZ = baseZ + feat.timeProgress * (prof === 'turbo' ? 0.12 : prof === 'hyper' ? 0.25 : 0.55);
   const ptbDirOk = direction === 'LONG' ? (feat.ptbZ >= dynPtbZ && feat.cur.close > ptb) : (feat.ptbZ <= -dynPtbZ && feat.cur.close < ptb);
@@ -1581,11 +1617,34 @@ function evaluateSignal(nowMs, nowSec) {
   }
 }
 
+// Share price (¢) of the CALLED side at arm: Kalshi ask when the book is
+// fresh and tight (<= 12¢ spread, like the page's chip), else the Kalshi mid,
+// else the page's model-implied estimate normCDF(PTB-Z * 0.92).
+function entryShareQuote(direction, winId, ptbZ, nowMs) {
+  const k = kalshiByWin.get(winId);
+  const fresh = k && k.updatedMs && nowMs - k.updatedMs < 15000;
+  if (fresh) {
+    const ask = direction === 'LONG' ? k.yesAsk : k.noAsk;
+    const bid = direction === 'LONG' ? k.yesBid : k.noBid;
+    if (ask > 0 && bid > 0 && ask - bid <= 0.12) return { cents: clamp(Math.round(ask * 100), 1, 99), src: 'KALSHI' };
+    if (ask > 0 && bid > 0) return { cents: clamp(Math.round(((ask + bid) / 2) * 100), 1, 99), src: 'KALSHI-MID' };
+    if (ask > 0) return { cents: clamp(Math.round(ask * 100), 1, 99), src: 'KALSHI' };
+  }
+  const upEst = clamp(Math.round(normCDF((Number.isFinite(ptbZ) ? ptbZ : 0) * 0.92) * 100), 5, 95);
+  return { cents: direction === 'LONG' ? upEst : 100 - upEst, src: 'EST' };
+}
+function shareSrcLabel(src) { return src === 'KALSHI' ? 'Kalshi ask' : src === 'KALSHI-MID' ? 'Kalshi mid' : 'est.'; }
+
 function armCall(a, nowMs, nowSec) {
   const k = kalshiByWin.get(state.currentWindowId);
+  const share = entryShareQuote(a.direction, state.currentWindowId, a.feat.ptbZ, nowMs);
+  const armTimeStr = fmtNZ(nowMs, true);
   state.activeWindowCall = {
     windowId: state.currentWindowId,
     armMs: nowMs,
+    armTimeStr,
+    entryShareCents: share.cents,
+    entryShareSrc: share.src,
     votes: a.confluences.map(x => x.vote),
     direction: a.direction,
     grade: a.grade,
@@ -1607,7 +1666,10 @@ function armCall(a, nowMs, nowSec) {
       ptbZ: a.feat.ptbZ, zReq: Number.isFinite(a.zReq) ? a.zReq : null, regime: a.regime || 'CHOP',
       tapeMR: a.feat.tapeMR, freshness: a.feat.freshness, cvdNorm: a.feat.cvdNorm, cvdDiv: a.feat.cvdDiv,
       remMins: a.remMins, votes: a.confluences.map(x => x.vote),
-      contFeatures: Array.isArray(a.feat.contFeatures) ? a.feat.contFeatures.slice() : null
+      contFeatures: Array.isArray(a.feat.contFeatures) ? a.feat.contFeatures.slice() : null,
+      er15: Number.isFinite(a.feat.er15) ? a.feat.er15 : null,
+      chaseStretch: Number.isFinite(a.feat.chaseStretch) ? a.feat.chaseStretch : null,
+      entryShareCents: share.cents
     }
   };
   markDirty();
@@ -1618,6 +1680,7 @@ function armCall(a, nowMs, nowSec) {
   sendTelegram(
     `${a.direction === 'LONG' ? '🟢' : '🔴'} <b>${dirWord} (${escapeHtml(a.grade)}) ARMED</b> · <code>${escapeHtml(a.regime)}</code>\n` +
     `Prob: <b>${winPct}%</b> | PTB-Z: <code>${a.feat.ptbZ.toFixed(2)}</code> | Left: <code>${windowClock(nowMs)}</code>\n` +
+    `Entry: <code>${armTimeStr}</code> NZT | Share: <b>${share.cents}¢</b> (${shareSrcLabel(share.src)})\n` +
     `BTC: <code>${fmtUsd(a.last.close)}</code> | PTB: <code>${fmtUsd(state.priceToBeat)}</code> (${escapeHtml(state.ptbSource)})` +
     (odds ? `\n${odds}` : '')
   );
@@ -1701,8 +1764,12 @@ function finalizeSettlement(job, outcome) {
     maeUsd: +(call.maeUsd || 0).toFixed(1),
     mfeAtr: +((call.mfeUsd || 0) / atrRef).toFixed(2),
     maeAtr: +((call.maeUsd || 0) / atrRef).toFixed(2),
-    prob: Number.isFinite(call.prob) ? call.prob : null
+    prob: Number.isFinite(call.prob) ? call.prob : null,
+    armTimeStr: call.armTimeStr || (Number.isFinite(call.armMs) ? fmtNZ(call.armMs, true) : null),
+    entryShareCents: shareCents(call.entryShareCents),
+    entryShareSrc: call.entryShareSrc || null,
   };
+  settleMeta.shareResultCents = shareResult(isWin, settleMeta.entryShareCents);
   let autopsy = null;
   if (!isWin && call.grade === 'A' && call.snap) {
     try {
@@ -1726,13 +1793,15 @@ function finalizeSettlement(job, outcome) {
     });
     state.weights = upd.weights;
     state.contWeights = upd.contWeights;
-    learnInfo = { surprise: +upd.surprise.toFixed(3), maxDelta: +upd.maxDelta.toFixed(4) };
+    learnInfo = { surprise: +upd.surprise.toFixed(3), maxDelta: +upd.maxDelta.toFixed(4), marketScale: upd.marketScale, edgeVsMarket: upd.edgeVsMarket };
   }
-  if (call.grade === 'A') state.regimeLossAdj = updateRegimeLossAdj(state.regimeLossAdj, call.regime || 'CHOP', isWin);
+  if (call.grade === 'A') state.regimeLossAdj = updateRegimeLossAdj(state.regimeLossAdj, call.regime || 'CHOP', isWin, call.direction, Date.now());
 
   // ts doubles as the "already learned" key; keep it inside the next window
   // so rebuildLossAutopsies() derives the right label even after a late settle.
-  const ts = uniqueJournalTs(Math.min(Date.now(), (winId + 1) * 900000 + 899000));
+  // v4: cap 2 min before that window ends, because the page buckets rows by
+  // ts + 2 min; two late settles (after a restart) no longer collide there.
+  const ts = uniqueJournalTs(Math.min(Date.now(), (winId + 1) * 900000 + 779000));
   state.learnedTs.add(ts);
   const label = fmtNZ(winId * 900000);
   journal.unshift({
@@ -1745,7 +1814,7 @@ function finalizeSettlement(job, outcome) {
       secondary: autopsy.secondary, wrongVotes: autopsy.wrongVotes,
       wrongFeatures: autopsy.wrongFeatures, stats: autopsy.stats
     } : null,
-    source: 'bot', settleSrc: outcome.source,
+    source: 'bot', settleSrc: outcome.source, armMs: Number.isFinite(call.armMs) ? call.armMs : null,
   });
   if (journal.length > JOURNAL_CAP) journal.length = JOURNAL_CAP;
   if (autopsy) {
@@ -1753,7 +1822,7 @@ function finalizeSettlement(job, outcome) {
       .concat(state.lossAutopsies || []).slice(0, AUTOPSY_CAP);
   }
   state.windowHistory.unshift({
-    live: true, ts, label,
+    live: true, ts, winId, label,
     call: predUp ? 'UP' : 'DOWN',
     grade: call.grade === 'B' ? 'B+' : call.grade,
     actual: actualUp ? 'UP' : 'DOWN',
@@ -1773,6 +1842,8 @@ function finalizeSettlement(job, outcome) {
   sendTelegram(
     `${isWin ? '✅ <b>WIN</b>' : '❌ <b>LOSS</b>'} · ${label} · ${predUp ? 'UP' : 'DOWN'} (${escapeHtml(call.grade)}) · ${escapeHtml(call.regime || '--')}\n` +
     `PTB: <code>${fmtUsd(outcome.ptb)}</code> → Close: <code>${fmtUsd(lastC)}</code> · ${escapeHtml(srcTxt)}\n` +
+    `Entry: <code>${escapeHtml(settleMeta.armTimeStr || '--')}</code> NZT | Share: <b>${settleMeta.entryShareCents != null ? settleMeta.entryShareCents + '¢' : '--'}</b>` +
+    (settleMeta.shareResultCents != null ? ` → <b>${fmtShareResult(settleMeta.shareResultCents)}</b>/share` : '') + `\n` +
     `MFE: $${settleMeta.mfeUsd.toFixed(0)} / MAE: $${settleMeta.maeUsd.toFixed(0)} | Record: <b>${rec.w}W-${rec.l}L (${rec.wr}%)</b>` +
     (autopsy ? `\nAutopsy: <i>${escapeHtml(autopsy.line)}</i>` : '')
   );
@@ -1887,11 +1958,48 @@ function statusPayload() {
     feeds: { bars1m: state.bars1m.length, wsTrades: state.wsTrades.length, cbAgeSec: state.cbSpotMs ? Math.round((Date.now() - state.cbSpotMs) / 1000) : null, krakenAgeSec: state.krakenSpotMs ? Math.round((Date.now() - state.krakenSpotMs) / 1000) : null, kalshiAgeSec: state.kalshiOkMs ? Math.round((Date.now() - state.kalshiOkMs) / 1000) : null },
     pendingSettles: state.pendingSettles.map(j => j.winId),
     backup: backupEnabled() ? { lastOkMs: backup.lastOkMs || null, lastError: backup.lastErr || null, messageId: state.backupMsgId || null } : null,
-    activeCall: ac ? { windowId: ac.windowId, armMs: ac.armMs, direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
+    activeCall: ac ? { windowId: ac.windowId, armMs: ac.armMs, armTimeStr: ac.armTimeStr || null, entryShareCents: ac.entryShareCents ?? null, entryShareSrc: ac.entryShareSrc || null, direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
+    resetAtMs: state.resetAtMs || 0,
     pendingHold: ph,
     lastPred: state.lastPred,
     memMb: Math.round(process.memoryUsage().rss / 1e6),
   };
+}
+
+// Clean W/L reset: wipes the live log and every learning trace of it, keeps
+// the Deep-Train model, and overwrites the pinned Telegram backup at once so
+// a Railway redeploy can never restore the old record.
+async function resetWinLoss(origin, { retrain = false } = {}) {
+  const now = Date.now();
+  state.windowHistory = [];
+  state.lossAutopsies = [];
+  state.learnStats = { windows: 0, wins: 0, aTotal: 0, aWins: 0, upTotal: 0, upWins: 0, dnTotal: 0, dnWins: 0 };
+  state.settledWins = new Set();
+  state.learnedTs = new Set();
+  state.learnedFloorTs = now;
+  state.pendingSettles = [];
+  state.activeWindowCall = null;
+  state.pendingSignalHold = null;
+  state.preAlertKey = '';
+  state.regimeLossAdj = null;
+  journal = [];
+  if (anchorsMatch()) {
+    state.weights = state.anchorWeights.slice();
+    state.contWeights = state.anchorContWeights.slice();
+  }
+  state.resetAtMs = now;
+  saveNow();
+  let backedUp = false;
+  if (backupEnabled()) {
+    if (backup.timer) { clearTimeout(backup.timer); backup.timer = null; }
+    if (backup.inFlight) { try { await backup.inFlight; } catch (_) {} }   // an older snapshot may be uploading
+    backup.changedSinceOk = true;
+    backedUp = await backupNow('reset');
+    if (!backedUp) backupSoon(15000);
+  }
+  console.log(`[reset] W/L log reset via ${origin}${retrain ? ' (retraining)' : ''}; backup ${backedUp ? 'overwritten' : 'not overwritten'}`);
+  if (retrain) runDeepTrain('reset');
+  return { ok: true, resetAtMs: now, record: '0W-0L', total: 0, backedUp, retraining: !!retrain };
 }
 
 async function handleImport(data) {
@@ -1899,7 +2007,10 @@ async function handleImport(data) {
   const added = { windowHistory: 0, lossAutopsies: 0, journalRows: 0 };
   if (Array.isArray(data.windowHistory)) added.windowHistory = mergeWindowHistory(data.windowHistory.slice(0, 1000));
   if (Array.isArray(data.lossAutopsies)) added.lossAutopsies = mergeAutopsies(data.lossAutopsies.slice(0, 200));
-  if (!state.regimeLossAdj && isRegimeAdj(data.regimeLossAdj)) state.regimeLossAdj = data.regimeLossAdj;
+  // A page that has not seen the latest W/L reset must not push its old loss
+  // nudges back (its pre-reset rows are already dropped by the merges).
+  const preReset = state.resetAtMs > 0 && !(Number(data.resetAtMs) >= state.resetAtMs);
+  if (!preReset && !state.regimeLossAdj && isRegimeAdj(data.regimeLossAdj)) state.regimeLossAdj = data.regimeLossAdj;
   let learned = 0;
   if (Array.isArray(data.journalRows) && data.journalRows.length) {
     added.journalRows = mergeJournalRows(data.journalRows.slice(0, 2000));
@@ -1939,6 +2050,7 @@ function startHttpServer() {
         const payload = {
           v: 1, exportedAt: new Date().toISOString(),
           windowHistory: state.windowHistory, lossAutopsies: state.lossAutopsies, regimeLossAdj: state.regimeLossAdj,
+          resetAtMs: state.resetAtMs || 0,
         };
         if (url.searchParams.get('journal') === '1') payload.journalRows = journal;
         if (url.searchParams.get('model') === '1' && state.modelTrained) {
@@ -1959,6 +2071,14 @@ function startHttpServer() {
         sendJson(res, 200, await handleImport(data));
         return;
       }
+      if (req.method === 'POST' && p === '/api/reset') {
+        let body = {};
+        try { body = await readBodyJson(req, res, 4096); } catch (e) { if (e.status === 413) throw e; body = {}; }
+        const out = await resetWinLoss('web', { retrain: !!(body && body.retrain) });
+        sendTelegram(`🧹 <b>W/L reset to 0W-0L</b> from the website · ` + (out.backedUp ? 'pinned backup overwritten' : (backupEnabled() ? '<b>backup overwrite failed</b>, retrying' : 'backup off')));
+        sendJson(res, 200, out);
+        return;
+      }
       if (req.method === 'POST' && p === '/api/train') {
         const out = await runDeepTrain('web');
         sendJson(res, out.ok ? 200 : 503, {
@@ -1976,7 +2096,7 @@ function startHttpServer() {
   server.headersTimeout = 20000;
   server.keepAliveTimeout = 5000;
   server.on('error', (e) => { console.error(`[http] server error: ${e.message}`); if (e.code === 'EADDRINUSE') process.exit(1); });
-  server.listen(CONFIG.port, () => console.log(`[http] listening on :${CONFIG.port} (/, /health, /export, /api/status, /api/import, /api/train)`));
+  server.listen(CONFIG.port, () => console.log(`[http] listening on :${CONFIG.port} (/, /health, /export, /api/status, /api/import, /api/train, /api/reset)`));
 }
 
 // -----------------------------------------------------------------------------
