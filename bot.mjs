@@ -1263,13 +1263,19 @@ function evaluateSignal(nowMs, nowSec) {
     const tooLate = a.remMins < CONFIG.minRemMins;
     const liveShare = entryShareQuote(a.direction, state.currentWindowId, a.feat.ptbZ, nowMs);
     const tooExpensive = liveShare.cents > CONFIG.maxShareCents;
+    const liveAsk = clamp(liveShare.cents / 100, 0.01, 0.99);
+    const liveCost = liveAsk + 0.05 * liveAsk * (1 - liveAsk);
+    const modelSideP = (a.direction === 'LONG' ? a.prob : 100 - a.prob) / 100;
+    const lowEdge = state.entryTiming === 'hyper' && !tooExpensive && modelSideP < liveCost + 0.015;
     if (tooLate) {
       state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Late window (<${CONFIG.minRemMins}m left)` };
     } else if (tooExpensive) {
       state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Share >${CONFIG.maxShareCents}¢ (${liveShare.cents}¢)` };
+    } else if (lowEdge) {
+      state.lastPred = { ...state.lastPred, gateArmed: false, blockReason: `Low EV vs ${liveShare.cents}¢ share` };
     }
     const qualifiesForLog = state.minGrade === 'A' ? a.grade === 'A' : (state.minGrade === 'B' ? a.grade !== 'C' : true);
-    const gateOk = a.gateArmed !== false && !tooLate && !tooExpensive;
+    const gateOk = a.gateArmed !== false && !tooLate && !tooExpensive && !lowEdge;
     if (qualifiesForLog && gateOk && (!state.biasAlignment || a.biasAligned)) {
       if (!state.pendingSignalHold || state.pendingSignalHold.windowId !== state.currentWindowId || state.pendingSignalHold.direction !== a.direction) {
         state.pendingSignalHold = { windowId: state.currentWindowId, direction: a.direction, firstSeenMs: nowMs };
