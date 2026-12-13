@@ -255,8 +255,11 @@
       if (entryTiming === 'hyper' && !isLong && cvdN5Dir < -0.05 && cvdNormDir < -0.05 && erTrendDir < 0.18) {
         return { armed: false, reason: 'Short: Flow / ER Misaligned', regime };
       }
-      if (entryTiming === 'hyper' && isLong && cvdN5Dir < -0.05 && cvdNormDir < -0.05 && erTrendDir < 0.15) {
+      if (entryTiming === 'hyper' && isLong && cvdN5Dir < 0.02 && cvdNormDir < 0.05) {
         return { armed: false, reason: 'Long: Flow / ER Misaligned', regime };
+      }
+      if (entryTiming === 'hyper' && regime === 'CHOP' && freshDir < 0.05) {
+        return { armed: false, reason: 'Chop: Stale / Retraced Move', regime };
       }
       if (entryTiming === 'hyper' && regime === 'EXPAND' && cvdN5Dir < -0.05) {
         return { armed: false, reason: 'Expand: Flow Faded', regime };
@@ -2249,19 +2252,19 @@
           }
           let bh = 0;
           for (const c of cands) if (c.wHit > bh) bh = c.wHit;
-          const wMin = bh >= bandLo ? bandLo : Math.max(30, Math.round(bh * 0.90));
+          const wMin = bh >= bandLo ? bandLo : Math.max(25, Math.round(bh * 0.65));
           const bM = (bandLo + bandHi) / 2;
           let best = null;
           for (let q = 0; q < 2 && !best; q++) {
             for (const c of cands) {
               if (q === 0) {
                 if (c.upN < 10 || c.dnN < 10) continue;
-                if (c.upW / c.upN < 0.64 || c.upEv / c.upN < 0.015) continue;
-                if (c.dnW / c.dnN < 0.62 || c.dnEv < 0) continue;
+                if (c.upW / c.upN < 0.70 || c.upEv / c.upN < 0.03) continue;
+                if (c.dnW / c.dnN < 0.70 || c.dnEv / c.dnN < 0.03) continue;
               }
               const d0 = c.wHit >= wMin ? 0 : 1;
               if (!best || d0 < best.d0 || (d0 === best.d0 && (
-                c.evc > best.evc + 1e-4 || (Math.abs(c.evc - best.evc) <= 1e-4 && (
+                (0.6 * c.evc + 0.4 * c.wr) > (0.6 * best.evc + 0.4 * best.wr) + 1e-4 || (Math.abs((0.6 * c.evc + 0.4 * best.wr) - (0.6 * best.evc + 0.4 * best.wr)) <= 1e-4 && (
                   c.wr > best.wr + 0.002 || (Math.abs(c.wr - best.wr) <= 0.002 && Math.abs(c.wHit - bM) < Math.abs(best.wHit - bM))
                 ))
               ))) best = { ...c, d0 };
@@ -2352,7 +2355,7 @@
         for (const x of pool) if (!rgChoice || x.wr > rgChoice.wr) rgChoice = x;
       } else if (sweep.length && isHyper) {
         for (const r of REGIMES) { bl0 += rgBase[r].lv; bc0 += rgBase[r].nCalls; }
-        const vf = Math.round(0.90 * nBaseVal);
+        const vf = Math.round(0.75 * nBaseVal);
         const minTrend = rgBase.TREND.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.TREND.n)) : 0;
         const minChop = rgBase.CHOP.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.CHOP.n)) : 0;
         for (const a of rgTable.TREND) for (const b of rgTable.CHOP) for (const c of rgTable.EXPAND) {
