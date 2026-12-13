@@ -1534,11 +1534,6 @@
         const fr = (sp.freshness ?? 0) * dS, ch = (sp.chaseStretch ?? 0) * dS;
         if (absZ < 0.36 && ch > 1.35 && fr < 0.15) return { pass: false, dir };
         if (absZ >= 0.36 && ch > 1.60 && fr < 0.10) return { pass: false, dir };
-        const _pb = clamp(normCDF((sp.ptbZ ?? 0) * 0.92), 0.01, 0.99);
-        const _ask = clamp((dir === 'LONG' ? _pb : 1 - _pb) + 0.005, 0.01, 0.99);
-        const _cost = _ask + 0.05 * _ask * (1 - _ask);
-        const _mProb = dir === 'LONG' ? pHat : (1 - pHat);
-        if (_cost <= 0.70 && _mProb < _cost + 0.015) return { pass: false, dir };
       }
       if (adj.blocked) return { pass: false, dir };
       const gate = computeRegimeGate(sp, dir, entryTiming);
