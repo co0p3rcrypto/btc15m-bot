@@ -1190,7 +1190,8 @@ function isWorldBtc15mMarket(m) {
   const ticker = String(m.ticker || m.marketTicker || '').toUpperCase();
   const series = String(m.seriesTicker || m.eventTicker || '').toUpperCase();
   const title = String(m.title || m.question || m.name || '');
-  if (ticker.startsWith('KXBTC15M') || series.startsWith('KXBTC15M')) return true;
+  if (ticker.startsWith('WXBTC15M') || series.startsWith('WXBTC15M') || ticker.startsWith('KXBTC15M') || series.startsWith('KXBTC15M')) return true;
+  if (/^WXBTC(5M|60M|YR|1D|1H)/i.test(ticker)) return false;
   const hasBtc = /\b(btc|bitcoin)\b/i.test(`${ticker} ${series} ${title}`);
   if (!hasBtc) return false;
   if (/\b(eth|ethereum|sol|solana|xrp|doge|bnb)\b/i.test(title)) return false;
@@ -1245,9 +1246,22 @@ async function refreshWorldMarkets() {
   try {
     let matched = 0;
     let scanned = 0;
-    let cursor = null;
     const samples = [];
-    for (let page = 0; page < 50; page++) {
+    // Fast path: query seriesTicker=WXBTC15M directly first
+    try {
+      const fastUrl = new URL(CONFIG.worldMarketsUrl);
+      fastUrl.searchParams.set('seriesTicker', 'WXBTC15M');
+      fastUrl.searchParams.set('status', 'active');
+      const fj = await fetchJson(fastUrl.toString(), { timeoutMs: 6000, headers: WORLD_PROXY_HEADERS });
+      const flist = Array.isArray(fj) ? fj : (Array.isArray(fj?.markets) ? fj.markets : (Array.isArray(fj?.data) ? fj.data : []));
+      scanned += flist.length;
+      for (const m of flist) {
+        if (ingestWorldMarket(m)) matched++;
+      }
+    } catch (_) {}
+
+    let cursor = null;
+    for (let page = 0; page < 50 && !worldByWin.has(state.currentWindowId); page++) {
       const u = new URL(CONFIG.worldMarketsUrl);
       if (!u.searchParams.has('status')) u.searchParams.set('status', 'active');
       if (!u.searchParams.has('limit')) u.searchParams.set('limit', '200');
@@ -2096,7 +2110,7 @@ function onWindowRollover(newWinId) {
   state.preAlertKey = '';
   state.priceToBeat = 0; state.ptbSource = ''; state.ptbRank = -1; state.ptbWindowId = newWinId;
   markDirty();
-  setTimeout(() => { refreshBars(false); pollKalshi(); }, 1500);
+  setTimeout(() => { refreshBars(false); pollKalshi(); refreshWorldMarkets(); }, 1500);
 }
 
 // -----------------------------------------------------------------------------
