@@ -255,6 +255,9 @@
       if (entryTiming === 'hyper' && !isLong && cvdN5Dir < -0.05 && cvdNormDir < -0.05 && erTrendDir < 0.18) {
         return { armed: false, reason: 'Short: Flow / ER Misaligned', regime };
       }
+      if (entryTiming === 'hyper' && isLong && cvdN5Dir < -0.05 && cvdNormDir < -0.05 && erTrendDir < 0.15) {
+        return { armed: false, reason: 'Long: Flow / ER Misaligned', regime };
+      }
       if (entryTiming === 'hyper' && regime === 'EXPAND' && cvdN5Dir < -0.05) {
         return { armed: false, reason: 'Expand: Flow Faded', regime };
       }
@@ -2253,7 +2256,8 @@
             for (const c of cands) {
               if (q === 0) {
                 if (c.upN < 10 || c.dnN < 10) continue;
-                if (c.upEv < 0 || c.dnEv < 0) continue;
+                if (c.upW / c.upN < 0.64 || c.upEv / c.upN < 0.015) continue;
+                if (c.dnW / c.dnN < 0.62 || c.dnEv < 0) continue;
               }
               const d0 = c.wHit >= wMin ? 0 : 1;
               if (!best || d0 < best.d0 || (d0 === best.d0 && (
