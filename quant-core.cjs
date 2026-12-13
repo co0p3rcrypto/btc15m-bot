@@ -2166,7 +2166,7 @@
       };
       const calibrateZ = (side) => {
         let best = { ptbZ: isTurbo ? 0.14 : isHyper ? 0.24 : isAggro ? 0.45 : 0.85, ema: 'any', score: -1 };
-        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.22, 0.25, 0.28, 0.32, 0.36, 0.40] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
+        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.22, 0.25, 0.28, 0.32] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
         for (const zMin of zGrid) {
           for (const emaMode of ['any', 'trend']) {
             let n = 0, w = 0;
@@ -2205,7 +2205,7 @@
       let hyperBaseTune = null;
       let __gpT = null, __gpS = null;
       if (isHyper && valScored.length >= 200) {
-        const zGridH = [0.22, 0.25, 0.28, 0.32, 0.36, 0.40];
+        const zGridH = [0.22, 0.25, 0.28, 0.32];
         __gpT = (adj) => {
           const sideStats = { LONG: {}, SHORT: {} };
           for (const emaMode of ['any', 'trend']) {
@@ -2252,8 +2252,9 @@
           for (let q = 0; q < 2 && !best; q++) {
             for (const c of cands) {
               if (q === 0) {
-                if (c.upN >= 10 && (c.upW / c.upN < 0.63 || (c.upEv < 0 && c.upW / c.upN < 0.66))) continue;
-                if (c.dnN >= 10 && (c.dnW / c.dnN < 0.63 || (c.dnEv < 0 && c.dnW / c.dnN < 0.66))) continue;
+                if (c.upN < 10 || c.dnN < 10) continue;
+                if (c.upW / c.upN < 0.63 || (c.upEv < 0 && c.upW / c.upN < 0.66)) continue;
+                if (c.dnW / c.dnN < 0.63 || (c.dnEv < 0 && c.dnW / c.dnN < 0.66)) continue;
               }
               const d0 = c.wHit >= wMin ? 0 : 1;
               if (!best || d0 < best.d0 || (d0 === best.d0 && (
@@ -2282,9 +2283,9 @@
       const REGIMES = ['TREND', 'CHOP', 'EXPAND'];
       const looseGrid = { dz: [-0.10, -0.06, -0.03, 0, 0.05], dp: [-0.015, -0.0075, 0, 0.015], mrMax: [null], freshMin: [null] };
       const RG_GRID = isHyper ? {
-        TREND:  { dz: [0, 0.04, 0.08, 0.14, 0.20, 0.28], dp: [0, 0.015, 0.03], mrMax: [null], freshMin: [null, 0.10] },
-        EXPAND: { dz: [-0.04, 0, 0.05, 0.10, 0.18, 0.28], dp: [-0.015, 0, 0.015], mrMax: [null], freshMin: [null] },
-        CHOP:   { dz: [0, 0.05, 0.10, 0.18, 0.28, 0.36], dp: [0, 0.015, 0.03, 0.05], mrMax: [null, 1.25, 0.75, 0.25], freshMin: [null, 0.15, 0.35] }
+        TREND:  { dz: [0, 0.04, 0.08, 0.14], dp: [0, 0.015], mrMax: [null], freshMin: [null, 0.10] },
+        EXPAND: { dz: [-0.04, 0, 0.05, 0.10, 0.18], dp: [-0.015, 0, 0.015], mrMax: [null], freshMin: [null] },
+        CHOP:   { dz: [0, 0.05, 0.10, 0.16], dp: [0, 0.015, 0.03], mrMax: [null, 1.25, 0.75], freshMin: [null, 0.15] }
       } : {
         TREND: looseGrid,
         EXPAND: looseGrid,
@@ -2349,7 +2350,10 @@
       } else if (sweep.length && isHyper) {
         for (const r of REGIMES) { bl0 += rgBase[r].lv; bc0 += rgBase[r].nCalls; }
         const vf = Math.round(0.75 * nBaseVal);
+        const minTrend = rgBase.TREND.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.TREND.n)) : 0;
+        const minChop = rgBase.CHOP.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.CHOP.n)) : 0;
         for (const a of rgTable.TREND) for (const b of rgTable.CHOP) for (const c of rgTable.EXPAND) {
+          if (a.n < minTrend || b.n < minChop) continue;
           const N = a.n + b.n + c.n;
           if (N < vf) continue;
           const nc2 = a.nCalls + b.nCalls + c.nCalls;
