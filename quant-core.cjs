@@ -258,6 +258,12 @@
       if (entryTiming === 'hyper' && isLong && cvdN5Dir < 0.02 && cvdNormDir < 0.05) {
         return { armed: false, reason: 'Long: Flow / ER Misaligned', regime };
       }
+      if (entryTiming === 'hyper' && isLong && !feat.aboveEma50 && (feat.erTrend ?? 0) < 0.25) {
+        return { armed: false, reason: 'Long: Below EMA50', regime };
+      }
+      if (entryTiming === 'hyper' && isLong && (feat.rsi ?? 50) > 70 && (feat.vwapDistAtr ?? 0) > 1.2) {
+        return { armed: false, reason: 'Long: Overbought Spike', regime };
+      }
       if (entryTiming === 'hyper' && regime === 'CHOP' && freshDir < 0.05) {
         return { armed: false, reason: 'Chop: Stale / Retraced Move', regime };
       }
