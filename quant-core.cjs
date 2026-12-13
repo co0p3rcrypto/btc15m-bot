@@ -225,10 +225,18 @@
         const trapAgainst = (feat.orbTrapDir ?? 0) === -dirSign && Math.abs(feat.orbBias ?? 0) >= 0.7;
         if (trapAgainst) return { armed: false, reason: 'Failed 3m ORB', regime };
       }
+      const chaseDir = (feat.chaseStretch ?? 0) * dirSign;
+      const freshDir = (feat.freshness ?? 0) * dirSign;
+      const cvdN5Dir = (feat.cvdN5 ?? 0) * dirSign;
+      const cvdNormDir = (feat.cvdNorm ?? 0) * dirSign;
+      const erTrendDir = (feat.erTrend ?? 0) * dirSign;
       if (regime === 'TREND') {
         const emaAligned = isLong ? feat.e9 > feat.e21 : feat.e9 < feat.e21;
         const erAligned = isLong ? (feat.erTrend ?? 0) > 0.05 : (feat.erTrend ?? 0) < -0.05;
         if (!emaAligned || !erAligned) return { armed: false, reason: 'No Trend Alignment', regime };
+        if (entryTiming === 'hyper' && (cvdN5Dir < -0.08 || (feat.er15 ?? 0.5) < 0.22)) {
+          return { armed: false, reason: 'Trend: Flow / ER Weak', regime };
+        }
       } else if (regime === 'CHOP') {
         const turboChopFlow = entryTiming === 'turbo' && (((feat.cvdNorm ?? 0) * dirSign >= 0.20) || ((feat.orbBias ?? 0) * dirSign >= 0.45));
         const hasEdge = turboChopFlow || (isLong
@@ -240,6 +248,15 @@
       } else {
         const flowAligned = isLong ? (feat.cvdNorm ?? 0) > 0.10 : (feat.cvdNorm ?? 0) < -0.10;
         if (!flowAligned) return { armed: false, reason: 'Flow Misaligned', regime };
+      }
+      if (entryTiming === 'hyper' && chaseDir > 1.45 && freshDir < 0.10) {
+        return { armed: false, reason: 'Late Chase / Exhausted', regime };
+      }
+      if (entryTiming === 'hyper' && !isLong && cvdN5Dir < -0.05 && cvdNormDir < -0.05 && erTrendDir < 0.18) {
+        return { armed: false, reason: 'Short: Flow / ER Misaligned', regime };
+      }
+      if (entryTiming === 'hyper' && regime === 'EXPAND' && cvdN5Dir < -0.05) {
+        return { armed: false, reason: 'Expand: Flow Faded', regime };
       }
       return { armed: true, reason: null, regime };
     }
@@ -1510,6 +1527,10 @@
         }
         const domH = Math.max(bullH, bearH);
         if (domH < 4 || domH - Math.min(bullH, bearH) < 1) return { pass: false, dir };
+        const absZ = Math.abs(sp.ptbZ ?? 0), dS = dir === 'LONG' ? 1 : -1;
+        const fr = (sp.freshness ?? 0) * dS, ch = (sp.chaseStretch ?? 0) * dS;
+        if (absZ < 0.36 && ch > 1.35 && fr < 0.15) return { pass: false, dir };
+        if (absZ >= 0.36 && ch > 1.60 && fr < 0.10) return { pass: false, dir };
       }
       if (adj.blocked) return { pass: false, dir };
       const gate = computeRegimeGate(sp, dir, entryTiming);
@@ -1919,8 +1940,8 @@
             posInRange: feat.posInRange, sweepSignal: feat.sweepSignal,
             wickReject: feat.wickReject, e9: feat.e9, e21: feat.e21,
             rsi: feat.rsi, accel: feat.accel, atr1m: feat.atr1m,
-            tapeMR: feat.tapeMR, freshness: feat.freshness, winEff: feat.winEff,
-            ptbCrosses: feat.ptbCrosses, lnVR: feat.lnVR
+            tapeMR: feat.tapeMR, freshness: feat.freshness, chaseStretch: feat.chaseStretch,
+            cvdN5: feat.cvdN5, winEff: feat.winEff, ptbCrosses: feat.ptbCrosses, lnVR: feat.lnVR
           });
         }
         if (list.length) {
@@ -2138,13 +2159,14 @@
         return { sp, pHat: sigm(pl.a * oofBlend[s] + pl.b) };
       });
 
+      const __cheap = (sp, dir) => {
+        const pb = clamp(normCDF((sp.ptbZ ?? 0) * 0.92), 0.01, 0.99);
+        const ask = clamp((dir === 'LONG' ? pb : 1 - pb) + 0.005, 0.01, 0.99);
+        return ask + 0.05 * ask * (1 - ask) <= 0.70;
+      };
       const calibrateZ = (side) => {
-        let best = { ptbZ: isTurbo ? 0.14 : isHyper ? 0.20 : isAggro ? 0.45 : 0.85, ema: 'any', score: -1 };
-        // 3m-Hyper loosening: the PTB-Z grid shifts down from
-        // [0.15, 0.25, 0.35, 0.45] to [0.12, 0.20, 0.30, 0.38] so the
-        // calibrated distance-from-PTB requirement starts earlier in the
-        // window (the fallback default above sits inside the new grid).
-        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.12, 0.20, 0.30, 0.38] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
+        let best = { ptbZ: isTurbo ? 0.14 : isHyper ? 0.24 : isAggro ? 0.45 : 0.85, ema: 'any', score: -1 };
+        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.22, 0.25, 0.28, 0.32, 0.36, 0.40] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
         for (const zMin of zGrid) {
           for (const emaMode of ['any', 'trend']) {
             let n = 0, w = 0;
@@ -2152,6 +2174,7 @@
               if (side === 'LONG' && (sp.ptbZ < zMin || pHat < pReq)) continue;
               if (side === 'SHORT' && (sp.ptbZ > -zMin || (1 - pHat) < pReq)) continue;
               if (emaMode === 'trend' && ((side === 'LONG' && !sp.aboveEma50) || (side === 'SHORT' && sp.aboveEma50))) continue;
+              if (isHyper && !__cheap(sp, side)) continue;
               n++;
               if ((side === 'LONG') === sp.actualUp) w++;
             }
@@ -2172,79 +2195,97 @@
       };
       const calConfig = { up: calibrateZ('LONG'), dn: calibrateZ('SHORT') };
 
-      // ---------------------------------------------------------------------
-      // 3m-Hyper VOLUME BAND (v9): target ≈ 1,200–1,500 OOS A-calls on a
-      // ~60-day history, i.e. 24–30% of scored samples (the ~5,000-sample
-      // test split of 60 days). The base PTB-Z / EMA gate is re-chosen on the
-      // pooled out-of-fold samples through the FULL A-gate (evaluateAGate):
-      // per-side PTB-Z from a finer grid (incl. 0.29 / 0.30 / 0.32) and a
-      // shared EMA mode. Among configs whose OOF call rate is inside the band
-      // the highest OOF win rate wins; ties (≤ 0.2 pp) go to the higher
-      // OOF EV/call (same PTB-baseline pricing + fee as the OOS report).
-      // Note: "Skill vs Mkt" is the ungated Brier skill over all test
-      // samples, so no gate threshold can change it.
-      // ---------------------------------------------------------------------
-      const HYPER_RATE_BAND = [0.24, 0.30];
-      const bandLo = Math.round(HYPER_RATE_BAND[0] * valScored.length);
-      const bandHi = Math.round(HYPER_RATE_BAND[1] * valScored.length);
+      // 3m-Hyper <=70c EV-maximizing joint grid search (window-based band 20-32%)
+      const HYPER_RATE_BAND = [0.20, 0.32];
+      const __winSet = new Set();
+      for (const it of valScored) __winSet.add(it.sp.windowTime);
+      const __wT = __winSet.size;
+      const bandLo = Math.round(HYPER_RATE_BAND[0] * __wT);
+      const bandHi = Math.round(HYPER_RATE_BAND[1] * __wT);
       let hyperBaseTune = null;
+      let __gpT = null, __gpS = null;
       if (isHyper && valScored.length >= 200) {
-        const zGridH = [0.20, 0.24, 0.26, 0.29, 0.30, 0.32, 0.35, 0.38, 0.42];
-        const sideStats = { LONG: {}, SHORT: {} };
-        for (const emaMode of ['any', 'trend']) {
-          for (const z of zGridH) {
-            const cfgZ = { p: pReq, margin: 1, ema: emaMode, ptbZ: z };
-            const trial = { up: cfgZ, dn: cfgZ };
-            const acc = { LONG: { n: 0, w: 0, ev: 0 }, SHORT: { n: 0, w: 0, ev: 0 } };
-            for (const { sp, pHat } of valScored) {
-              const e = evaluateAGate(sp, pHat, trial, entryTiming);
-              if (!e.pass) continue;
-              const win = (e.dir === 'LONG') === sp.actualUp;
-              const pb = clamp(normCDF(sp.ptbZ * 0.92), 0.01, 0.99), side = e.dir === 'LONG' ? pb : 1 - pb;
-              const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
-              const a = acc[e.dir]; a.n++; if (win) a.w++; a.ev += (win ? 1 : 0) - ask - fee;
+        const zGridH = [0.22, 0.25, 0.28, 0.32, 0.36, 0.40];
+        __gpT = (adj) => {
+          const sideStats = { LONG: {}, SHORT: {} };
+          for (const emaMode of ['any', 'trend']) {
+            for (const z of zGridH) {
+              const cfgZ = { p: pReq, margin: 1, ema: emaMode, ptbZ: z };
+              const trial = adj ? { up: cfgZ, dn: cfgZ, regimeAdj: adj } : { up: cfgZ, dn: cfgZ };
+              const acc = { LONG: { n: 0, w: 0, ev: 0, wset: new Set() }, SHORT: { n: 0, w: 0, ev: 0, wset: new Set() } };
+              for (const { sp, pHat } of valScored) {
+                const e = evaluateAGate(sp, pHat, trial, entryTiming);
+                if (!e.pass || !__cheap(sp, e.dir)) continue;
+                const win = (e.dir === 'LONG') === sp.actualUp;
+                const pb = clamp(normCDF((sp.ptbZ ?? 0) * 0.92), 0.01, 0.99), side = e.dir === 'LONG' ? pb : 1 - pb;
+                const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
+                const a = acc[e.dir]; a.n++; if (win) a.w++; a.ev += (win ? 1 : 0) - ask - fee;
+                a.wset.add(sp.windowTime);
+              }
+              sideStats.LONG[emaMode + z] = acc.LONG;
+              sideStats.SHORT[emaMode + z] = acc.SHORT;
             }
-            sideStats.LONG[emaMode + z] = acc.LONG;
-            sideStats.SHORT[emaMode + z] = acc.SHORT;
           }
-        }
-        let best = null;
-        for (const emaMode of ['any', 'trend']) {
-          for (const zu of zGridH) for (const zd of zGridH) {
-            const L1 = sideStats.LONG[emaMode + zu], S1 = sideStats.SHORT[emaMode + zd];
-            const n = L1.n + S1.n, w = L1.w + S1.w, ev = L1.ev + S1.ev;
-            if (n < 30) continue;
-            const wr = w / n, evc = ev / n;
-            const dist = n < bandLo ? bandLo - n : n > bandHi ? n - bandHi : 0;
-            const cand = { emaMode, zu, zd, n, w, wr, evc, dist };
-            if (!best || cand.dist < best.dist
-                || (cand.dist === best.dist && (cand.wr > best.wr + 0.002 || (Math.abs(cand.wr - best.wr) <= 0.002 && cand.evc > best.evc)))) best = cand;
+          return sideStats;
+        };
+        __gpS = (sideStats) => {
+          const cands = [];
+          for (const eu of ['any', 'trend']) for (const ed of ['any', 'trend']) {
+            for (const zu of zGridH) for (const zd of zGridH) {
+              const L1 = sideStats.LONG[eu + zu], S1 = sideStats.SHORT[ed + zd];
+              const n = L1.n + S1.n;
+              if (n < 30) continue;
+              const wH = new Set(L1.wset);
+              for (const wt of S1.wset) wH.add(wt);
+              cands.push({
+                emaMode: eu, emaDn: ed, zu, zd, n, w: L1.w + S1.w, ev: L1.ev + S1.ev,
+                upN: L1.n, upW: L1.w, upEv: L1.ev, dnN: S1.n, dnW: S1.w, dnEv: S1.ev,
+                wHit: wH.size, evc: (L1.ev + S1.ev) / n, wr: (L1.w + S1.w) / n
+              });
+            }
           }
-        }
+          let bh = 0;
+          for (const c of cands) if (c.wHit > bh) bh = c.wHit;
+          const wMin = bh >= bandLo ? bandLo : Math.max(30, Math.round(bh * 0.75));
+          const bM = (bandLo + bandHi) / 2;
+          let best = null;
+          for (let q = 0; q < 2 && !best; q++) {
+            for (const c of cands) {
+              if (q === 0) {
+                if (c.upN >= 10 && (c.upW / c.upN < 0.63 || (c.upEv < 0 && c.upW / c.upN < 0.66))) continue;
+                if (c.dnN >= 10 && (c.dnW / c.dnN < 0.63 || (c.dnEv < 0 && c.dnW / c.dnN < 0.66))) continue;
+              }
+              const d0 = c.wHit >= wMin ? 0 : 1;
+              if (!best || d0 < best.d0 || (d0 === best.d0 && (
+                c.evc > best.evc + 1e-4 || (Math.abs(c.evc - best.evc) <= 1e-4 && (
+                  c.wr > best.wr + 0.002 || (Math.abs(c.wr - best.wr) <= 0.002 && Math.abs(c.wHit - bM) < Math.abs(best.wHit - bM))
+                ))
+              ))) best = { ...c, d0 };
+            }
+          }
+          return best;
+        };
+        const best = __gpS(__gpT(null));
         if (best) {
           calConfig.up = { p: pReq, margin: 1, ema: best.emaMode, ptbZ: best.zu };
-          calConfig.dn = { p: pReq, margin: 1, ema: best.emaMode, ptbZ: best.zd };
-          hyperBaseTune = { band: [bandLo, bandHi], calls: best.n, winRate: best.wr, evPerCall: best.evc, ema: best.emaMode, ptbZUp: best.zu, ptbZDn: best.zd };
+          calConfig.dn = { p: pReq, margin: 1, ema: best.emaDn, ptbZ: best.zd };
+          hyperBaseTune = {
+            band: [bandLo, bandHi], bandWindows: __wT, calls: best.n, windowHits: best.wHit,
+            winRate: best.wr, evPerCall: best.evc, breakEven: best.wr - best.evc,
+            ema: best.emaMode, emaUp: best.emaMode, emaDn: best.emaDn,
+            ptbZUp: best.zu, ptbZDn: best.zd, upN: best.upN, dnN: best.dnN
+          };
         }
       }
 
-      // ---------------------------------------------------------------------
-      // Regime-aware gate offsets (volume-neutral). For each regime every
-      // offset config is scored on the OOF validation samples of that regime
-      // through the FULL A-gate (evaluateAGate). Regimes are disjoint, so a
-      // Lagrangian sweep over λ (the marginal win-rate a call must clear)
-      // picks, per regime, argmax(wins − λ·calls − penalty·knobs) and the λ
-      // whose total call count lands closest to the volume target; among
-      // near-equal counts the highest win rate wins. Grids encode the
-      // intended direction: CHOP may only tighten (higher PTB-Z / prob,
-      // mean-reversion & stale-move vetoes), TREND/EXPAND may loosen.
-      // Volume target = the base gate's own OOF count (so frequency is
-      // unchanged), clamped for 3m-Hyper to the v9 24–30% band — ≈1,200–1,500
-      // A-calls on a ~60-day history's ~5,000-sample test split.
-      // ---------------------------------------------------------------------
+      // Regime-aware gate offsets
       const REGIMES = ['TREND', 'CHOP', 'EXPAND'];
       const looseGrid = { dz: [-0.10, -0.06, -0.03, 0, 0.05], dp: [-0.015, -0.0075, 0, 0.015], mrMax: [null], freshMin: [null] };
-      const RG_GRID = {
+      const RG_GRID = isHyper ? {
+        TREND:  { dz: [0, 0.04, 0.08, 0.14, 0.20, 0.28], dp: [0, 0.015, 0.03], mrMax: [null], freshMin: [null, 0.10] },
+        EXPAND: { dz: [-0.04, 0, 0.05, 0.10, 0.18, 0.28], dp: [-0.015, 0, 0.015], mrMax: [null], freshMin: [null] },
+        CHOP:   { dz: [0, 0.05, 0.10, 0.18, 0.28, 0.36], dp: [0, 0.015, 0.03, 0.05], mrMax: [null, 1.25, 0.75, 0.25], freshMin: [null, 0.15, 0.35] }
+      } : {
         TREND: looseGrid,
         EXPAND: looseGrid,
         CHOP: { dz: [0, 0.05, 0.10, 0.18, 0.28], dp: [0, 0.015, 0.03, 0.05], mrMax: [null, 1.25, 0.75, 0.25], freshMin: [null, 0.15, 0.35] }
@@ -2257,13 +2298,21 @@
         const list = [];
         for (const dz of g.dz) for (const dp of g.dp) for (const mrMax of g.mrMax) for (const freshMin of g.freshMin) {
           const trial = { up: calConfig.up, dn: calConfig.dn, regimeAdj: { [r]: { dz, dp, mrMax, freshMin } } };
-          let n = 0, w = 0;
+          let n = 0, w = 0, lv0 = 0;
+          const ws = new Set();
           for (const { sp, pHat } of byRegime[r]) {
             const e = evaluateAGate(sp, pHat, trial, entryTiming);
-            if (e.pass) { n++; if ((e.dir === 'LONG') === sp.actualUp) w++; }
+            if (!e.pass || (isHyper && !__cheap(sp, e.dir))) continue;
+            n++; ws.add(sp.windowTime);
+            const win = (e.dir === 'LONG') === sp.actualUp;
+            if (win) w++;
+            const pb = clamp(normCDF((sp.ptbZ ?? 0) * 0.92), 0.01, 0.99), side = e.dir === 'LONG' ? pb : 1 - pb;
+            const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
+            lv0 += (win ? 1 : 0) - ask - fee;
           }
+          const nn = isHyper ? ws.size : n;
           const knobs = (dz !== 0 ? 1 : 0) + (dp !== 0 ? 1 : 0) + (mrMax !== null ? 1 : 0) + (freshMin !== null ? 1 : 0);
-          list.push({ dz, dp, mrMax, freshMin, n, w, knobs });
+          list.push({ dz, dp, mrMax, freshMin, n: nn, nCalls: n, w, lv: lv0, knobs });
         }
         rgTable[r] = list;
       }
@@ -2274,48 +2323,69 @@
         nBaseVal += rgBase[r].n; wBaseVal += rgBase[r].w;
       }
       const nValAll = valScored.length;
-      const volTarget = isHyper ? clamp(nBaseVal, bandLo, bandHi) : nBaseVal;
+      const volTarget = isHyper ? (nBaseVal >= bandLo ? clamp(nBaseVal, bandLo, bandHi) : nBaseVal) : nBaseVal;
       const knobPenalty = Math.max(1, 0.0015 * nValAll);
       const sweep = [];
       for (let lam = 0.30; lam <= 0.98 + 1e-9; lam += 0.0025) {
-        let N = 0, W = 0;
+        let N = 0, W = 0, LV = 0, NC = 0;
         const pick = {};
         for (const r of REGIMES) {
           let bc = rgBase[r], bv = -Infinity;
           for (const c of rgTable[r]) {
-            if (r === 'CHOP' && c.n < 0.2 * rgBase[r].n) continue; // never switch CHOP fully off
+            if (r === 'CHOP' && c.n < 0.2 * rgBase[r].n) continue;
             const v = c.w - lam * c.n - knobPenalty * c.knobs;
             if (v > bv + 1e-9) { bv = v; bc = c; }
           }
-          pick[r] = bc; N += bc.n; W += bc.w;
+          pick[r] = bc; N += bc.n; W += bc.w; LV += bc.lv; NC += bc.nCalls;
         }
-        sweep.push({ N, W, wr: N ? W / N : 0, dev: Math.abs(N - volTarget), pick });
+        sweep.push({ N, W, wr: N ? W / N : 0, dev: Math.abs(N - volTarget), lv: LV, nc: NC, pick });
       }
-      let rgChoice = null;
-      if (sweep.length) {
+      let bl0 = 0, bc0 = 0, rgChoice = null;
+      if (sweep.length && !isHyper) {
         const minDev = Math.min(...sweep.map(x => x.dev));
         const tol = Math.max(minDev, Math.round(0.03 * volTarget));
-        // 3m-Hyper: any λ whose total lands inside the 24–30% band qualifies.
-        const inBand = isHyper ? sweep.filter(x => x.N >= bandLo && x.N <= bandHi) : [];
-        const pool = inBand.length ? inBand : sweep.filter(x => x.dev <= tol);
+        const pool = sweep.filter(x => x.dev <= tol);
         for (const x of pool) if (!rgChoice || x.wr > rgChoice.wr) rgChoice = x;
+      } else if (sweep.length && isHyper) {
+        for (const r of REGIMES) { bl0 += rgBase[r].lv; bc0 += rgBase[r].nCalls; }
+        const vf = Math.round(0.75 * nBaseVal);
+        for (const a of rgTable.TREND) for (const b of rgTable.CHOP) for (const c of rgTable.EXPAND) {
+          const N = a.n + b.n + c.n;
+          if (N < vf) continue;
+          const nc2 = a.nCalls + b.nCalls + c.nCalls;
+          if (nc2 < 15) continue;
+          const LV = a.lv + b.lv + c.lv, W2 = a.w + b.w + c.w, kn = a.knobs + b.knobs + c.knobs;
+          const evc = LV / nc2 - 0.004 * kn, wr2 = nc2 ? W2 / nc2 : 0;
+          if (!rgChoice || evc > rgChoice.evc + 1e-6 || (Math.abs(evc - rgChoice.evc) <= 1e-6 && (N > rgChoice.N || (N === rgChoice.N && (wr2 > rgChoice.wr || (wr2 === rgChoice.wr && kn < rgChoice.kn)))))) {
+            rgChoice = { N, W: W2, wr: wr2, lv: LV, nc: nc2, evc, kn, pick: { TREND: a, CHOP: b, EXPAND: c } };
+          }
+        }
       }
-      const baseInBand = isHyper
-        ? (nBaseVal >= bandLo && nBaseVal <= bandHi)
-        : Math.abs(nBaseVal - volTarget) <= Math.round(0.03 * volTarget);
+      const baseInBand = isHyper ? (nBaseVal >= bandLo && nBaseVal <= bandHi) : Math.abs(nBaseVal - volTarget) <= Math.round(0.03 * volTarget);
       const baseWr = nBaseVal ? wBaseVal / nBaseVal : 0;
-      // Adopt the offsets only when they move the OOF volume into the target
-      // band or improve the OOF win rate at matched volume.
-      if (rgChoice && (!baseInBand || rgChoice.wr > baseWr + 0.002)) {
+      if (rgChoice && (!baseInBand || (isHyper ? rgChoice.lv / Math.max(1, rgChoice.nc) > bl0 / Math.max(1, bc0) + 0.003 : rgChoice.wr > baseWr + 0.002))) {
         calConfig.regimeAdj = {};
         for (const r of REGIMES) {
           const c = rgChoice.pick[r];
           calConfig.regimeAdj[r] = { dz: c.dz, dp: c.dp, mrMax: c.mrMax, freshMin: c.freshMin };
         }
       }
+      if (isHyper && __gpS && rgChoice) {
+        const best2 = __gpS(__gpT(calConfig.regimeAdj));
+        if (best2) {
+          calConfig.up = { p: pReq, margin: 1, ema: best2.emaMode, ptbZ: best2.zu };
+          calConfig.dn = { p: pReq, margin: 1, ema: best2.emaDn, ptbZ: best2.zd };
+          hyperBaseTune = {
+            band: [bandLo, bandHi], bandWindows: __wT, calls: best2.n, windowHits: best2.wHit,
+            winRate: best2.wr, evPerCall: best2.evc, breakEven: best2.wr - best2.evc,
+            ema: best2.emaMode, emaUp: best2.emaMode, emaDn: best2.emaDn,
+            ptbZUp: best2.zu, ptbZDn: best2.zd, upN: best2.upN, dnN: best2.dnN, withAdj: true
+          };
+        }
+      }
       const gateTune = {
         hyperBase: hyperBaseTune,
-        oofSamples: nValAll, baseCalls: nBaseVal, baseWinRate: baseWr, volTarget,
+        oofSamples: nValAll, oofWindows: isHyper ? __wT : 0, baseCalls: nBaseVal, baseWinRate: baseWr, volTarget,
         tunedCalls: calConfig.regimeAdj && rgChoice ? rgChoice.N : nBaseVal,
         tunedWinRate: calConfig.regimeAdj && rgChoice ? rgChoice.wr : baseWr,
         byRegime: REGIMES.map(r => {

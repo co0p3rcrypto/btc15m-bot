@@ -101,7 +101,7 @@ const CONFIG = {
   apiToken: (process.env.BOT_API_TOKEN || '').trim(),
   port: Math.round(envNum('PORT', 3000, 1, 65535)),
   dataDir: path.resolve(process.cwd(), process.env.DATA_DIR || './data'),
-  trainBars: Math.round(envNum('TRAIN_DAYS', 22, 20, 62) * 1440),
+  trainBars: Math.round(envNum('TRAIN_DAYS', 31, 20, 62) * 1440),
   trainEveryMs: envNum('TRAIN_EVERY_HOURS', 3, 1, 168) * 3600000,
   trainTimeoutMs: envNum('TRAIN_TIMEOUT_MIN', 10, 2, 60) * 60000,
   trainHeapMb: Math.round(envNum('TRAIN_HEAP_MB', 320, 128, 4096)),
@@ -213,7 +213,7 @@ function defaultModel() {
 }
 const MODEL_KEYS = Object.keys(defaultModel());
 const META_KEYS = ['modelTrained', 'lastTrainMs', 'trainBarsUsed', 'trainSource', 'oosWinPct', 'baseWinPct',
-  'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'execCheap', 'learnStats', 'regimeLossAdj',
+  'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'valBrierScore', 'irlsBrier', 'gbdtBrier', 'featureImportance', 'cvReport', 'calibration', 'execCheap', 'learnStats', 'regimeLossAdj',
   'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'resetAtMs'];
 
 const state = {
@@ -1095,6 +1095,12 @@ function applyTrainResult(res, nBars, sources) {
   state.blendAlpha = res.blendAlpha || 0;
   state.calConfig = res.calConfig || null;
   state.brierScore = Number.isFinite(res.brierScore) ? res.brierScore : null;
+  state.valBrierScore = Number.isFinite(res.valBrierScore) ? res.valBrierScore : null;
+  state.irlsBrier = Number.isFinite(res.irlsOnlyBrier) ? res.irlsOnlyBrier : null;
+  state.gbdtBrier = Number.isFinite(res.gbdtOnlyBrier) ? res.gbdtOnlyBrier : null;
+  state.featureImportance = Array.isArray(res.featureImportance) ? res.featureImportance : null;
+  state.cvReport = res.cvReport || null;
+  state.calibration = res.calibration || null;
   state.skillVsBaseline = finiteOr(res.skillVsBaseline, 0);
   if (res.learnStats && typeof res.learnStats === 'object') state.learnStats = { ...res.learnStats };
   state.baseWinPct = finiteOr(res.baseWinPct, 0);
@@ -1717,6 +1723,8 @@ function startHttpServer() {
           ms.gbdtBrier = Number.isFinite(state.gbdtBrier) ? state.gbdtBrier : null;
           ms.valBrierScore = Number.isFinite(state.valBrierScore) ? state.valBrierScore : null;
           ms.execCheap = state.execCheap || null;
+          ms.cvReport = state.cvReport || null;
+          ms.calibration = state.calibration || null;
           payload.modelState = ms;
         }
         sendJson(res, 200, payload, { 'Content-Disposition': `attachment; filename="btc15m_call_log_${new Date().toISOString().slice(0, 10)}.json"` });
