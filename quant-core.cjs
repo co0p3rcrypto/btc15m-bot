@@ -258,9 +258,6 @@
       if (entryTiming === 'hyper' && isLong && cvdN5Dir < 0.02 && cvdNormDir < 0.05) {
         return { armed: false, reason: 'Long: Flow / ER Misaligned', regime };
       }
-      if (entryTiming === 'hyper' && isLong && !feat.aboveEma50 && (feat.erTrend ?? 0) < 0.25) {
-        return { armed: false, reason: 'Long: Below EMA50', regime };
-      }
       if (entryTiming === 'hyper' && isLong && (feat.rsi ?? 50) > 70 && (feat.vwapDistAtr ?? 0) > 1.2) {
         return { armed: false, reason: 'Long: Overbought Spike', regime };
       }
@@ -2244,7 +2241,7 @@
           const cands = [];
           for (const eu of ['any', 'trend']) for (const ed of ['any', 'trend']) {
             for (const zu of zGridH) for (const zd of zGridH) {
-              if (zu < 0.22) continue;
+              if (zu < 0.26) continue;
               const L1 = sideStats.LONG[eu + zu], S1 = sideStats.SHORT[ed + zd];
               const n = L1.n + S1.n;
               if (n < 30) continue;
