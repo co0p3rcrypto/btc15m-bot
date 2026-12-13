@@ -1214,15 +1214,28 @@ function ingestWorldMarket(m) {
   return rec;
 }
 
+const WORLD_PROXY_HEADERS = {
+  Origin: 'https://world.xyz',
+  Referer: 'https://world.xyz/',
+};
+
 async function refreshWorldMarkets() {
   if (!CONFIG.worldEnabled || worldPollInFlight || shuttingDown) return;
   worldPollInFlight = true;
   try {
-    const j = await fetchJson(CONFIG.worldMarketsUrl, { timeoutMs: 10000 });
-    const list = Array.isArray(j) ? j : (Array.isArray(j?.markets) ? j.markets : (Array.isArray(j?.data) ? j.data : []));
     let matched = 0;
-    for (const m of list) {
-      if (ingestWorldMarket(m)) matched++;
+    let cursor = null;
+    for (let page = 0; page < 12; page++) {
+      const u = new URL(CONFIG.worldMarketsUrl);
+      if (cursor) u.searchParams.set('cursor', String(cursor));
+      const j = await fetchJson(u.toString(), { timeoutMs: 10000, headers: WORLD_PROXY_HEADERS });
+      const list = Array.isArray(j) ? j : (Array.isArray(j?.markets) ? j.markets : (Array.isArray(j?.data) ? j.data : []));
+      for (const m of list) {
+        if (ingestWorldMarket(m)) matched++;
+      }
+      const next = j?.cursor || j?.nextCursor || j?.next_cursor || null;
+      if (!next || next === cursor || !list.length) break;
+      cursor = next;
     }
     worldStats.lastPollMs = Date.now();
     worldStats.lastPollCount = matched;
@@ -1261,7 +1274,7 @@ async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPub
     slippageBps: String(slippageBps),
     transactionVersion: 'v0',
   });
-  const headers = {};
+  const headers = { ...WORLD_PROXY_HEADERS };
   if (CONFIG.dflowApiKey) headers['x-api-key'] = CONFIG.dflowApiKey;
   const quote = await fetchJson(`${CONFIG.dflowApiUrl}/order?${params.toString()}`, { timeoutMs: 9000, headers });
   const inRaw = Number(quote?.inAmount ?? amountBaseUnits);
