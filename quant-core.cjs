@@ -258,9 +258,6 @@
       if (entryTiming === 'hyper' && isLong && cvdN5Dir < 0.02 && cvdNormDir < 0.05) {
         return { armed: false, reason: 'Long: Flow / ER Misaligned', regime };
       }
-      if (entryTiming === 'hyper' && isLong && (feat.rsi ?? 50) > 70 && (feat.vwapDistAtr ?? 0) > 1.2) {
-        return { armed: false, reason: 'Long: Overbought Spike', regime };
-      }
       if (entryTiming === 'hyper' && regime === 'CHOP' && freshDir < 0.05) {
         return { armed: false, reason: 'Chop: Stale / Retraced Move', regime };
       }
@@ -2214,7 +2211,7 @@
       let hyperBaseTune = null;
       let __gpT = null, __gpS = null;
       if (isHyper && valScored.length >= 200) {
-        const zGridH = [0.14, 0.17, 0.20, 0.23, 0.26, 0.30];
+        const zGridH = [0.10, 0.14, 0.17, 0.20, 0.23, 0.26, 0.30];
         __gpT = (adj) => {
           const sideStats = { LONG: {}, SHORT: {} };
           for (const emaMode of ['any', 'trend']) {
@@ -2241,7 +2238,7 @@
           const cands = [];
           for (const eu of ['any', 'trend']) for (const ed of ['any', 'trend']) {
             for (const zu of zGridH) for (const zd of zGridH) {
-              if (zu < 0.30) continue;
+              if (zu < 0.28) continue;
               const L1 = sideStats.LONG[eu + zu], S1 = sideStats.SHORT[ed + zd];
               const n = L1.n + S1.n;
               if (n < 30) continue;
@@ -2263,8 +2260,8 @@
             for (const c of cands) {
               if (q === 0) {
                 if (c.upN < 5 || c.dnN < 10) continue;
-                if (c.upW / c.upN < 0.70 || c.upEv / c.upN < 0.03) continue;
-                if (c.dnW / c.dnN < 0.70 || c.dnEv / c.dnN < 0.03) continue;
+                if (c.upW / c.upN < 0.68 || c.upEv / c.upN < 0.02) continue;
+                if (c.dnW / c.dnN < 0.76 || c.dnEv / c.dnN < 0.04) continue;
               }
               const d0 = c.wHit >= wMin ? 0 : 1;
               if (!best || d0 < best.d0 || (d0 === best.d0 && (
@@ -2359,7 +2356,7 @@
         for (const x of pool) if (!rgChoice || x.wr > rgChoice.wr) rgChoice = x;
       } else if (sweep.length && isHyper) {
         for (const r of REGIMES) { bl0 += rgBase[r].lv; bc0 += rgBase[r].nCalls; }
-        const vf = Math.round(0.75 * nBaseVal);
+        const vf = Math.round(0.85 * nBaseVal);
         const minTrend = rgBase.TREND.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.TREND.n)) : 0;
         const minChop = rgBase.CHOP.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.CHOP.n)) : 0;
         for (const a of rgTable.TREND) for (const b of rgTable.CHOP) for (const c of rgTable.EXPAND) {
