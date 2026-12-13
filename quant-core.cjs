@@ -2211,7 +2211,7 @@
       let hyperBaseTune = null;
       let __gpT = null, __gpS = null;
       if (isHyper && valScored.length >= 200) {
-        const zGridH = [0.10, 0.14, 0.17, 0.20, 0.23, 0.26, 0.30];
+        const zGridH = [0.14, 0.17, 0.20, 0.23, 0.26, 0.30];
         __gpT = (adj) => {
           const sideStats = { LONG: {}, SHORT: {} };
           for (const emaMode of ['any', 'trend']) {
