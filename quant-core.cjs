@@ -2143,7 +2143,7 @@
       const isLate = entryTiming === 'late';
       // 3m-Hyper loosening: required model probability drops 0.54 → 0.535 so
       // the calibrated gate fires on marginally softer conviction.
-      const pReq = isTurbo ? 0.53 : isHyper ? 0.535 : isAggro ? 0.58 : 0.64;
+      const pReq = isTurbo ? 0.53 : isHyper ? 0.525 : isAggro ? 0.58 : 0.64;
 
       // Gate tuning runs on the pooled OUT-OF-FOLD calibrated probabilities
       // (≈ 38% of all windows instead of v6's single 23% validation block).
@@ -2166,7 +2166,7 @@
       };
       const calibrateZ = (side) => {
         let best = { ptbZ: isTurbo ? 0.14 : isHyper ? 0.24 : isAggro ? 0.45 : 0.85, ema: 'any', score: -1 };
-        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.22, 0.25, 0.28, 0.32] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
+        const zGrid = isTurbo ? [0.05, 0.10, 0.16, 0.24] : isLate ? [0.65, 0.85, 1.05, 1.25] : isHyper ? [0.14, 0.17, 0.20, 0.23, 0.26, 0.30] : isAggro ? [0.35, 0.45, 0.55, 0.65] : [0.55, 0.70, 0.85, 1.05];
         for (const zMin of zGrid) {
           for (const emaMode of ['any', 'trend']) {
             let n = 0, w = 0;
@@ -2196,7 +2196,7 @@
       const calConfig = { up: calibrateZ('LONG'), dn: calibrateZ('SHORT') };
 
       // 3m-Hyper <=70c EV-maximizing joint grid search (window-based band 20-32%)
-      const HYPER_RATE_BAND = [0.20, 0.32];
+      const HYPER_RATE_BAND = [0.22, 0.28];
       const __winSet = new Set();
       for (const it of valScored) __winSet.add(it.sp.windowTime);
       const __wT = __winSet.size;
@@ -2205,7 +2205,7 @@
       let hyperBaseTune = null;
       let __gpT = null, __gpS = null;
       if (isHyper && valScored.length >= 200) {
-        const zGridH = [0.22, 0.25, 0.28, 0.32];
+        const zGridH = [0.14, 0.17, 0.20, 0.23, 0.26, 0.30];
         __gpT = (adj) => {
           const sideStats = { LONG: {}, SHORT: {} };
           for (const emaMode of ['any', 'trend']) {
@@ -2246,15 +2246,14 @@
           }
           let bh = 0;
           for (const c of cands) if (c.wHit > bh) bh = c.wHit;
-          const wMin = bh >= bandLo ? bandLo : Math.max(30, Math.round(bh * 0.75));
+          const wMin = bh >= bandLo ? bandLo : Math.max(30, Math.round(bh * 0.90));
           const bM = (bandLo + bandHi) / 2;
           let best = null;
           for (let q = 0; q < 2 && !best; q++) {
             for (const c of cands) {
               if (q === 0) {
                 if (c.upN < 10 || c.dnN < 10) continue;
-                if (c.upW / c.upN < 0.63 || (c.upEv < 0 && c.upW / c.upN < 0.66)) continue;
-                if (c.dnW / c.dnN < 0.63 || (c.dnEv < 0 && c.dnW / c.dnN < 0.66)) continue;
+                if (c.upEv < 0 || c.dnEv < 0) continue;
               }
               const d0 = c.wHit >= wMin ? 0 : 1;
               if (!best || d0 < best.d0 || (d0 === best.d0 && (
@@ -2283,9 +2282,9 @@
       const REGIMES = ['TREND', 'CHOP', 'EXPAND'];
       const looseGrid = { dz: [-0.10, -0.06, -0.03, 0, 0.05], dp: [-0.015, -0.0075, 0, 0.015], mrMax: [null], freshMin: [null] };
       const RG_GRID = isHyper ? {
-        TREND:  { dz: [0, 0.04, 0.08, 0.14], dp: [0, 0.015], mrMax: [null], freshMin: [null, 0.10] },
-        EXPAND: { dz: [-0.04, 0, 0.05, 0.10, 0.18], dp: [-0.015, 0, 0.015], mrMax: [null], freshMin: [null] },
-        CHOP:   { dz: [0, 0.05, 0.10, 0.16], dp: [0, 0.015, 0.03], mrMax: [null, 1.25, 0.75], freshMin: [null, 0.15] }
+        TREND:  { dz: [-0.04, 0, 0.04, 0.08], dp: [-0.01, 0, 0.015], mrMax: [null], freshMin: [null, 0.10] },
+        EXPAND: { dz: [-0.06, -0.03, 0, 0.05, 0.10], dp: [-0.015, 0, 0.015], mrMax: [null], freshMin: [null] },
+        CHOP:   { dz: [-0.03, 0, 0.05, 0.10], dp: [-0.01, 0, 0.02], mrMax: [null, 1.25, 0.75], freshMin: [null, 0.15] }
       } : {
         TREND: looseGrid,
         EXPAND: looseGrid,
@@ -2349,7 +2348,7 @@
         for (const x of pool) if (!rgChoice || x.wr > rgChoice.wr) rgChoice = x;
       } else if (sweep.length && isHyper) {
         for (const r of REGIMES) { bl0 += rgBase[r].lv; bc0 += rgBase[r].nCalls; }
-        const vf = Math.round(0.75 * nBaseVal);
+        const vf = Math.round(0.90 * nBaseVal);
         const minTrend = rgBase.TREND.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.TREND.n)) : 0;
         const minChop = rgBase.CHOP.n >= 4 ? Math.max(2, Math.round(0.35 * rgBase.CHOP.n)) : 0;
         for (const a of rgTable.TREND) for (const b of rgTable.CHOP) for (const c of rgTable.EXPAND) {
