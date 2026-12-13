@@ -1112,6 +1112,8 @@ const worldTradeWindows = new Set();
 const worldStats = {
   lastPollMs: 0,
   lastPollCount: 0,
+  totalScanned: 0,
+  sampleBtcMarkets: [],
   lastError: null,
   dailyBreakerTrippedDay: null,
   recentTrades: [], // latest 25
@@ -1169,6 +1171,18 @@ function extractWorldAccounts(m) {
   };
 }
 
+function parseWorldOpenMs(m) {
+  const raw = m?.openTime ?? m?.open_time ?? m?.startTime ?? m?.start_time ?? m?.startDate ?? m?.start_date ?? m?.openTs;
+  if (raw == null || raw === '') return null;
+  if (typeof raw === 'number' || /^\d+(\.\d+)?$/.test(String(raw).trim())) {
+    const num = Number(raw);
+    if (!Number.isFinite(num) || num <= 0) return null;
+    return num < 1e12 ? num * 1000 : num;
+  }
+  const ms = Date.parse(String(raw));
+  return Number.isFinite(ms) ? ms : null;
+}
+
 function isWorldBtc15mMarket(m) {
   if (!m || typeof m !== 'object') return false;
   const status = String(m.status || '').toLowerCase();
@@ -1180,7 +1194,13 @@ function isWorldBtc15mMarket(m) {
   const hasBtc = /\b(btc|bitcoin)\b/i.test(`${ticker} ${series} ${title}`);
   if (!hasBtc) return false;
   if (/\b(eth|ethereum|sol|solana|xrp|doge|bnb)\b/i.test(title)) return false;
-  return /(15\s*m|15\s*min|15-min|up or down)/i.test(`${ticker} ${title}`);
+  const openMs = parseWorldOpenMs(m);
+  const closeMs = parseWorldCloseMs(m);
+  if (Number.isFinite(openMs) && Number.isFinite(closeMs)) {
+    const durMin = (closeMs - openMs) / 60000;
+    if (durMin >= 12 && durMin <= 18) return true;
+  }
+  return /(15\s*m|15\s*min|15-min|up or down|btc[-\s]?up)/i.test(`${ticker} ${series} ${title}`);
 }
 
 function ingestWorldMarket(m) {
@@ -1224,21 +1244,40 @@ async function refreshWorldMarkets() {
   worldPollInFlight = true;
   try {
     let matched = 0;
+    let scanned = 0;
     let cursor = null;
-    for (let page = 0; page < 12; page++) {
+    const samples = [];
+    for (let page = 0; page < 50; page++) {
       const u = new URL(CONFIG.worldMarketsUrl);
+      if (!u.searchParams.has('status')) u.searchParams.set('status', 'active');
+      if (!u.searchParams.has('limit')) u.searchParams.set('limit', '200');
       if (cursor) u.searchParams.set('cursor', String(cursor));
       const j = await fetchJson(u.toString(), { timeoutMs: 10000, headers: WORLD_PROXY_HEADERS });
       const list = Array.isArray(j) ? j : (Array.isArray(j?.markets) ? j.markets : (Array.isArray(j?.data) ? j.data : []));
+      scanned += list.length;
       for (const m of list) {
-        if (ingestWorldMarket(m)) matched++;
+        const rec = ingestWorldMarket(m);
+        if (rec) matched++;
+        if (samples.length < 5 && /\b(btc|bitcoin)\b/i.test(`${m?.ticker || ''} ${m?.title || ''} ${m?.question || ''}`)) {
+          samples.push({
+            ticker: m?.ticker || m?.marketTicker || null,
+            title: String(m?.title || m?.question || '').slice(0, 80),
+            status: m?.status || null,
+            openTime: m?.openTime ?? m?.open_time ?? m?.startTime ?? null,
+            closeTime: m?.closeTime ?? m?.close_time ?? m?.expirationTime ?? null,
+            hasAccounts: !!(m?.accounts && Object.keys(m.accounts).length),
+          });
+        }
       }
       const next = j?.cursor || j?.nextCursor || j?.next_cursor || null;
       if (!next || next === cursor || !list.length) break;
+      if (worldByWin.has(state.currentWindowId) && page >= 4) break;
       cursor = next;
     }
     worldStats.lastPollMs = Date.now();
     worldStats.lastPollCount = matched;
+    worldStats.totalScanned = scanned;
+    worldStats.sampleBtcMarkets = samples;
     worldStats.lastError = null;
   } catch (e) {
     worldStats.lastError = errMsg(e);
@@ -2300,6 +2339,8 @@ function startHttpServer() {
           dailyLossUsd: +getWorldDailyLossUsd().toFixed(2),
           lastPollMs: worldStats.lastPollMs || null,
           lastPollCount: worldStats.lastPollCount,
+          totalScanned: worldStats.totalScanned,
+          sampleBtcMarkets: worldStats.sampleBtcMarkets,
           lastError: worldStats.lastError,
           currentMarket: findWorldBtc15mMarket(state.currentWindowId),
           recentTrades: worldStats.recentTrades,
