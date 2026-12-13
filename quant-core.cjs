@@ -2241,7 +2241,7 @@
           const cands = [];
           for (const eu of ['any', 'trend']) for (const ed of ['any', 'trend']) {
             for (const zu of zGridH) for (const zd of zGridH) {
-              if (zu < 0.26) continue;
+              if (zu < 0.30) continue;
               const L1 = sideStats.LONG[eu + zu], S1 = sideStats.SHORT[ed + zd];
               const n = L1.n + S1.n;
               if (n < 30) continue;
