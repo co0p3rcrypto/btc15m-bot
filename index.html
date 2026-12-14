@@ -142,6 +142,32 @@ function Shadow({sh}){
   </div>`;
 }
 
+function P5B({r}){
+  const title='Two-sided quote collector (5B) · Turbo checkpoints 2/3/4/6 · quote-only';
+  if(r.error&&!r.data)return html`<div class="card wide"><h2>${title}</h2><p class="muted">${String(r.error.message)}</p></div>`;
+  if(!r.data)return html`<div class="card wide"><h2>${title}</h2><p class="muted">Loading…</p></div>`;
+  const d=r.data, st=d.status||{};
+  if(!d.ok)return html`<div class="card wide"><h2>${title}</h2><p class="muted">${st.phase||'Disabled'}${st.error?' · '+st.error:''}</p></div>`;
+  const c=d.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
+  const acct=(name,a)=>a&&!a.error?html`<tr><td>${name}</td><td>${a.trades}</td><td>${a.pending}</td><td>${usd(a.pnl)}</td><td>${usd(a.drawdown)}</td><td>${a.blocked}</td></tr>`:html`<tr><td>${name}</td><td colspan="5" class="muted">${a?.error||'—'}</td></tr>`;
+  const q=x=>!x?'—':x.status==='ok'?html`<span class=${x.reason==='above_cap'?'warn':''}>${num(x.worstCents,1)}¢</span>`:html`<span class="down">${x.status}</span>`;
+  return html`<div class="card wide"><h2>${title}</h2>
+    <div class="grid" style=${{gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))'}}>
+      <div><div class="k">Phase</div><div>${st.phase}</div></div>
+      <div><div class="k">DFlow key · timing</div><div class=${st.hasKey?'':'warn'}>${st.hasKey?'present':'missing'} · ${st.timing}</div></div>
+      <div><div class="k">Checkpoints logged</div><div>${total}</div></div>
+      <div><div class="k">Observed / ineligible / missing</div><div>${c.observed||0} / ${c.ineligible||0} / ${(c.missing_book||0)+(c.missing_history||0)}</div></div>
+    </div>
+    ${(st.bookError||st.settleError||st.error)?html`<p class="warn">${[st.bookError,st.settleError,st.error].filter(Boolean).join(' · ')}</p>`:null}
+    <div class="scroll" style=${{marginTop:'10px'}}><table><thead><tr><th>Frozen rule (executable quotes, $23.50, $1)</th><th>Trades</th><th>Pending</th><th>P&L</th><th>Max DD</th><th>Blocked</th></tr></thead>
+      <tbody>${acct('lag3 (primary)',d.lag3)}${acct('edge3 (control)',d.edge3)}</tbody></table></div>
+    <div class="scroll" style=${{marginTop:'10px'}}><table><thead><tr><th>Time (UTC)</th><th>Min</th><th>Status</th><th>Signal</th><th>UP worst</th><th>DOWN worst</th></tr></thead><tbody>
+      ${(d.recent||[]).slice(0,16).map(x=>html`<tr key=${x.id}><td>${new Date(x.started).toISOString().slice(5,19).replace('T',' ')}</td><td>${x.checkpoint}</td>
+        <td>${x.status}</td><td class=${x.side==='UP'?'up':x.side==='DOWN'?'down':'muted'}>${x.side||'—'}</td><td>${q(x.quotes?.UP)}</td><td>${q(x.quotes?.DOWN)}</td></tr>`)}
+      ${(d.recent||[]).length?null:html`<tr><td colspan="6" class="muted">No checkpoints yet.</td></tr>`}</tbody></table></div>
+  </div>`;
+}
+
 function Plan(){
   return html`<div class="card wide"><h2>Research plan · Proposal 5B (frozen 2026-12-15)</h2>
     <div class="grid">
@@ -150,7 +176,7 @@ function Plan(){
         <${Row} k="lag3, all 13 weeks" v="+$0.86/wk · not significant"/>
         <${Row} k="Weekly target" v="$6 · not validated"/></div>
       <div><ol>
-        <li>Collect two-sided DFlow quotes at minutes 2/3/4/6 (quote-only).</li>
+        <li>Collect two-sided DFlow quotes at minutes 2/3/4/6 (5B collector, quote-only).</li>
         <li>Verify World/DFlow fees.</li>
         <li>Score lag3 vs edge3 once, at a pre-registered horizon.</li>
         <li>Executor must apply the validated filter before auto-trade is considered.</li></ol></div>
@@ -159,14 +185,14 @@ function Plan(){
 
 function App(){
   const[k,setK]=useState(0); const now=useClock();
-  const st=usePoll('/api/status?k='+k,5000), w=usePoll('/api/world/status?k='+k,20000), sh=usePoll('/api/world/shadow?k='+k,30000);
+  const st=usePoll('/api/status?k='+k,5000), w=usePoll('/api/world/status?k='+k,20000), sh=usePoll('/api/world/shadow?k='+k,30000), p5=usePoll('/api/world/shadow5b?k='+k,30000);
   if(st.error?.auth)return html`<${TokenGate} onSave=${()=>setK(x=>x+1)}/>`;
   const s=st.data;
   return html`<div class="wrap">
     <header><div><h1>Spotter</h1><div class="muted">BTC 15m · World.xyz WXBTC15M · shadow research</div></div>
       <div style=${{display:'flex',gap:'8px',alignItems:'center'}}>${st.error?html`<span class="pill bad">${st.error.message}</span>`:null}
         <span class=${'pill '+(s&&!s.isStale?'ok':'warn')}>${s?(s.isStale?'Feeds stale':'Connected'):'Connecting…'}</span></div></header>
-    ${s?html`<div class="grid"><${Window} s=${s} now=${now}/><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/><${Shadow} sh=${sh}/><${Plan}/></div>`
+    ${s?html`<div class="grid"><${Window} s=${s} now=${now}/><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/><${Plan}/></div>`
       :html`<p class="muted">Waiting for bot status…</p>`}
     <footer><a href="/legacy">Legacy terminal</a><a href="/health">Health</a>
       <a href="#" onClick=${e=>{e.preventDefault();try{localStorage.removeItem('spotterToken')}catch{};setK(x=>x+1)}}>Forget token</a>

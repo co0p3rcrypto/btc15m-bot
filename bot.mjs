@@ -93,7 +93,7 @@ function envNum(name, def, min, max) {
 }
 
 const CONFIG = {
-  entryTiming: 'hyper',
+  entryTiming: envChoice('ENTRY_TIMING', 'turbo', ['turbo', 'hyper', 'aggro', 'early']),
   minGrade: envChoice('MIN_GRADE', 'A', ['A', 'B', 'C'], true),
   sideMode: envChoice('SIDE_MODE', 'both', ['auto', 'both', 'short']),
   biasAlignment: envBool('BIAS_ALIGN', false),
@@ -267,7 +267,7 @@ function defaultModel() {
 const MODEL_KEYS = Object.keys(defaultModel());
 const META_KEYS = ['modelTrained', 'lastTrainMs', 'trainBarsUsed', 'trainSource', 'oosWinPct', 'baseWinPct',
   'oosBreakEven', 'oosEv', 'skillVsBaseline', 'brierScore', 'valBrierScore', 'irlsBrier', 'gbdtBrier', 'featureImportance', 'cvReport', 'calibration', 'execCheap', 'learnStats', 'regimeLossAdj',
-  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'resetAtMs'];
+  'lossAutopsies', 'windowHistory', 'learnedFloorTs', 'resetAtMs', 'trainedTiming'];
 
 const state = {
   ...defaultModel(),
@@ -365,6 +365,10 @@ function applySerializedState(saved, origin) {
   for (const k of META_KEYS) {
     if (k === 'modelTrained' || saved[k] === undefined) continue;
     state[k] = saved[k];
+  }
+  if (state.modelTrained && state.trainedTiming !== state.entryTiming) {
+    console.log(`[state] ${origin}: model fitted for ${state.trainedTiming || 'unknown'} timing, running ${state.entryTiming}; it will be retrained.`);
+    state.modelTrained = false;
   }
   if (!state.learnStats || typeof state.learnStats !== 'object') state.learnStats = { windows: 0, wins: 0, aTotal: 0, aWins: 0 };
   state.windowHistory = Array.isArray(state.windowHistory) ? state.windowHistory.slice(0, HISTORY_CAP) : [];
@@ -2198,6 +2202,7 @@ function applyTrainResult(res, nBars, sources) {
   state.oosEv = finiteOr(res.oosEv, 0);
   state.oosBreakEven = finiteOr(res.oosBreakEven, 0);
   state.modelTrained = true;
+  state.trainedTiming = state.entryTiming;
   state.lastTrainMs = Date.now();
   state.trainBarsUsed = nBars;
   state.trainSource = sources.join('/');
@@ -2250,6 +2255,11 @@ function maybeTrain() {
   if (trainPromise || shuttingDown) return;
   const now = Date.now();
   if (state.trainRetryAt && now < state.trainRetryAt) return;
+  // Gate thresholds are fitted per entry profile; never trade a model fitted for another profile.
+  if (state.modelTrained && state.trainedTiming !== state.entryTiming) {
+    console.log(`[train] model fitted for ${state.trainedTiming || 'unknown'} timing, now ${state.entryTiming}: retraining`);
+    state.modelTrained = false;
+  }
   if (!state.modelTrained) runDeepTrain(Date.now() - bootMs < 600000 ? 'startup' : 'retry');
   else if (now - state.lastTrainMs > CONFIG.trainEveryMs) runDeepTrain('scheduled');
 }
@@ -2883,6 +2893,109 @@ async function startShadow() {
   }
 }
 
+// Proposal 5B: two-sided, quote-only collector at Turbo checkpoints 2/3/4/6.
+// Never signs or submits. Runs only in World dry-run mode with WORLD_SHADOW_5B=true.
+let p5b = null, p5bStatus = {phase:'Disabled (set WORLD_SHADOW_5B=true)'};
+const p5bHeld = {side:null, since:0, last:0};
+function p5bSignal(strike, now) {
+  const sig = shadowSignal(strike, now);
+  if (!sig || sig.profile !== 'turbo') return null;
+  if (p5bHeld.side !== sig.side || now - p5bHeld.last > 5000 || Math.floor(p5bHeld.since / 900000) !== Math.floor(now / 900000)) {
+    p5bHeld.side = sig.side; p5bHeld.since = now;
+  }
+  p5bHeld.last = now;
+  return {...sig, eligible:true, heldSince:p5bHeld.since};
+}
+async function startP5B() {
+  if (!envBool('WORLD_SHADOW_5B', false)) return;
+  if (!CONFIG.worldEnabled || CONFIG.worldAutoTrade) { p5bStatus = {phase:'Requires World dry-run mode'}; return; }
+  try {
+    invariant(DATA_DIR === CONFIG.dataDir, 'Persistent 5B storage unavailable');
+    const { createCollector } = await import('./p5b-collector.mjs');
+    const { tickerFor } = await import('./world-shadow.mjs');
+    const marketBase = new URL(CONFIG.worldMarketsUrl);
+    marketBase.search = '';
+    const cash = CONFIG.worldCashMint;
+    const fetchMarket = ticker => fetchJson(new URL('market/' + encodeURIComponent(ticker), marketBase),
+      {timeoutMs:4500, headers:WORLD_PROXY_HEADERS});
+    p5b = createCollector({
+      file: path.join(DATA_DIR, 'world-shadow-5b.sqlite'), cash, autoTrade: CONFIG.worldAutoTrade,
+      getSignal: p5bSignal,
+      fetchQuote: async ({outputMint}) => {
+        if (!CONFIG.dflowApiKey) return {status:'error'};
+        try {
+          const q = await fetchDflowOrder({inputMint:cash, outputMint, amountBaseUnits:MICRO, quoteOnly:true,
+            slippageBps:Math.round(CONFIG.worldSlippagePct * 100)});
+          const {transaction, lastHeight, ...bounds} = q;
+          return bounds;
+        } catch (e) {
+          if (e.status === 400 && /route_not_found/.test(e.message)) return {status:'no_route'};
+          throw e;
+        }
+      }
+    });
+    const done = new Set();
+    let bookAt = 0, settleAt = 0, busy = false, strike = null;
+    p5bStatus = {phase:'Running'};
+    every(1000, async () => {
+      if (busy || shuttingDown) return;
+      busy = true;
+      const now = Date.now();
+      try {
+        const spot = getCompositeUsdSpot();
+        if (Number.isFinite(spot) && spot > 0 && now - state.lastTickMs <= 5000) p5b.tick(spot, Math.min(now, state.lastTickMs || now));
+        const win = Math.floor(now / 900000);
+        if (now >= bookAt) {
+          bookAt = now + 5000;
+          try {
+            const raw = await fetchMarket(tickerFor(win));
+            p5b.book(raw);
+            strike = {win, value: Number(raw.metadata?.open_price) / 1e11};
+            p5bStatus.bookError = null;
+          }
+          catch (e) { p5bStatus.bookError = errMsg(e).slice(0, 120); }
+        }
+        // Evaluate the hold continuously so heldSince reflects uninterrupted signal.
+        if (strike?.win === win && strike.value > 0) p5bSignal(strike.value, now);
+        const offset = now - win * 900000;
+        for (const m of [2, 3, 4, 6]) {
+          const key = win + '/' + m;
+          if (done.has(key) || offset < m * 60000 + 8000 || offset >= (m + 1) * 60000) continue;
+          done.add(key);
+          const row = await p5b.checkpoint(m);
+          if (row) p5bStatus.last = {checkpoint:m, status:row.status, at:Date.now()};
+        }
+        for (const k of done) if (Number(k.split('/')[0]) < win - 2) done.delete(k);
+        if (now >= settleAt) {
+          settleAt = now + 60000;
+          for (const ticker of p5b.unlabeled(now - 60000)) {
+            try { p5b.finalize(await fetchMarket(ticker)); }
+            catch (e) { p5bStatus.settleError = errMsg(e).slice(0, 120); }
+          }
+        }
+        p5bStatus.error = null;
+      } catch (e) {
+        p5bStatus.error = errMsg(e).slice(0, 120);
+      } finally { busy = false; }
+    });
+  } catch (error) {
+    p5bStatus = {phase:'5B startup failed', error:errMsg(error).slice(0, 120)};
+    console.error('[p5b] ' + errMsg(error));
+  }
+}
+async function p5bReport() {
+  if (!p5b) return {ok:false, status:p5bStatus};
+  const {score} = await import('./p5b-score.mjs');
+  const rows = p5b.rows().map(r => ({...r, observedAt:r.observedAt, label:r.label}));
+  const now = Date.now(), monday = Math.floor((now + 3 * 86400000) / 604800000) * 604800000 - 3 * 86400000;
+  let scored = null;
+  try { scored = score(rows, {start: Date.UTC(2026, 11, 14), weeks: Math.max(1, Math.ceil((monday + 604800000 - Date.UTC(2026, 11, 14)) / 604800000)), asOf: now}).executable_quote; }
+  catch (e) { scored = {error: errMsg(e)}; }
+  const brief = a => a && !a.error ? {trades:a.trades, pending:a.pending, pnl:+(a.cash - 23.5).toFixed(4), drawdown:a.drawdown, blocked:a.blocked, attempts:a.attempts, reasons:a.reasons, weekly:a.weekly} : a;
+  return {ok:true, status:{...p5bStatus, hasKey:Boolean(CONFIG.dflowApiKey), timing:state.entryTiming},
+    counts:p5b.counts(), lag3:brief(scored?.lag3), edge3:brief(scored?.edge3), recent:p5b.recent(40)};
+}
+
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -2950,6 +3063,10 @@ function startHttpServer() {
         const before = url.searchParams.get('before');
         sendJson(res, 200, {ok:true, status:shadow.info(),
           ...shadow.exportData(before === null ? undefined : Number(before))});
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/world/shadow5b') {
+        sendJson(res, 200, await p5bReport());
         return;
       }
       if (req.method === 'GET' && p === '/api/world/status') {
@@ -3142,6 +3259,7 @@ async function main() {
 
   every(1000, tick);
   await startShadow();
+  await startP5B();
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));
