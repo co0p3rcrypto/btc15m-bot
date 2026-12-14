@@ -1499,7 +1499,8 @@
       };
     }
 
-    // Deep-Train OOS A-call gate for one stored sample (pure). Identical rule
+    // Pre-test gate tuning only. The final OOS replay uses live Grade A rules.
+    // Historical tuning rule
     // set to v6 (calibrated PTB-Z + probability floor, EMA50 mode, 3m-Hyper
     // 4-vote confluence floor, computeRegimeGate) plus the regime-aware
     // offsets above. Returns { pass, dir }.
@@ -1901,7 +1902,58 @@
     //     market structure; evaluate once on the untouched test split.
     // onProgress(stage, pct) optional.
     // =========================================================================
-    function runWalkForwardTrainOnBars(bars1m, entryTiming, onProgress) {
+    // Chronological, closed-minute OOS replay. Keep per-sample calibration
+    // separate from the one executable decision allowed in each market.
+    function createOosReplay(timing, options = {}) {
+      const minRem = Math.max(5, Math.min(13, Number(options.minRemMins) || 5));
+      const cap = Math.min(70, Math.max(50, Number(options.maxShareCents) || 70)) / 100;
+      const minutes = (timing === 'turbo' ? [2,3,4,6] : timing === 'late' ? [10]
+        : timing === 'hyper' ? [3,5,8] : [5,8]).filter(m => 15-m >= minRem);
+      const taken = new Set();
+      const sides = { LONG: [0,0], SHORT: [0,0] };
+      let losses = null;
+      function first(sp, probability, config) {
+        const rem = sp.remMins;
+        if (!Number.isInteger(sp.windowTime) || sp.windowTime % 900 !== 0 ||
+            taken.has(sp.windowTime) || !(rem >= minRem && rem < 15) ||
+            !(sp.reversals >= 0 && sp.reversals < 6) || sp.isStale ||
+            !Number.isFinite(probability) || !Number.isFinite(sp.ptbZ)) return null;
+        const pct = clamp(Math.round(probability*100),6,94);
+        const long = pct >= 50, dir = long ? 'LONG' : 'SHORT', sign = long ? 1 : -1;
+        const stats = sides[dir];
+        if ((options.sideMode === 'short' && long) ||
+            (options.sideMode === 'auto' && stats[0] >= 15 && stats[1]/stats[0] < 0.52) ||
+            (options.biasAlignment && (sp.e9 >= sp.e21) !== long)) return null;
+        const cfg = (long ? config?.up : config?.dn) || {ema:'any',ptbZ:0.35};
+        const adj = regimeGateAdjust(config,sp,dir);
+        const tp = gateTimeProgress(rem);
+        const now = (sp.windowTime + (15-rem)*60)*1000;
+        const dz = regimeLossDz(losses,sp.regime,dir,now);
+        const z = Math.max(0.02,(cfg.ptbZ || (timing==='turbo'?0.14:0.35))+adj.dz+dz)
+          + gateDynamicZ(timing,tp);
+        if (adj.blocked || !(sign*(sp.close-sp.ptb)>0) || sign*sp.ptbZ < z ||
+            Math.abs(pct-50)<gateProbConvictionFloor(timing,tp,adj.dp)*100) return null;
+        const ema = sign*(sp.close-sp.e50);
+        if (cfg.ema !== 'any' && !(cfg.ema==='trend' ? ema>0 : ema<0)) return null;
+        const bull = sp.votes.filter(v=>v===1).length, bear = sp.votes.filter(v=>v===-1).length;
+        const hits = timing==='hyper'||timing==='turbo' ? 4 : (rem<=6?6:5)+(timing==='late'?1:0);
+        if (Math.max(bull,bear)<hits || bull===bear || !computeRegimeGate(sp,dir,timing).armed) return null;
+        // Existing OOS ask and fee proxy. Never interpret this as a live fill.
+        const up = clamp(normCDF(sp.ptbZ*0.92),0.01,0.99);
+        const ask = clamp((long ? up : 1-up)+0.005,0.01,0.99);
+        const cost = ask + 0.05*ask*(1-ask);
+        if (!(cost <= cap)) return null;
+        taken.add(sp.windowTime);
+        // Subsequent samples in this window cannot read the settled outcome.
+        const win = long === sp.actualUp;
+        stats[0]++; if (win) stats[1]++;
+        losses = updateRegimeLossAdj(losses,sp.regime,win,dir,(sp.windowTime+900)*1000);
+        return {dir,cost};
+      }
+      return { minutes, first };
+    }
+
+    function runWalkForwardTrainOnBars(bars1m, entryTiming, onProgress, options = {}) {
       const prog = (stage, pct) => { if (typeof onProgress === 'function') onProgress(stage, pct); };
       prog('Collecting windows', 6);
       const closes = bars1m.map(b => b.close);
@@ -1910,10 +1962,13 @@
       const ema50 = calcEMA(closes, 50);
       const rsiArr = calcRSISeries(closes, 14);
 
-      const sampleMinutes = entryTiming === 'turbo' ? [2, 3, 4, 6]
-                          : entryTiming === 'late' ? [10, 12]
-                          : entryTiming === 'hyper' ? [3, 5, 8, 11]
-                          : [5, 8];
+      const env = typeof process === 'undefined' ? {} : process.env;
+      const replay = createOosReplay(entryTiming, {
+        minRemMins: env.MIN_REM_MINS, maxShareCents: env.MAX_SHARE_CENTS,
+        sideMode: (env.SIDE_MODE || 'both').trim().toLowerCase(),
+        biasAlignment: /^(1|yes|true|on)$/i.test((env.BIAS_ALIGN || '').trim()), ...options
+      });
+      const sampleMinutes = replay.minutes;
       const windowIds = [];
       const samplesByWindow = new Map();
 
@@ -1937,7 +1992,7 @@
             votes: feat.votes,
             contFeatures: feat.contFeatures,
             ptbZ: feat.ptbZ,
-            aboveEma50: feat.aboveEma50,
+            aboveEma50: feat.aboveEma50, remMins, ptb, close: feat.cur.close, e50: feat.e50, reversals: feat.reversals,
             actualUp,
             regime: feat.regime, er15: feat.er15, er30: feat.er30, erTrend: feat.erTrend,
             cvdNorm: feat.cvdNorm, cvdDiv: feat.cvdDiv, cvdAbsorption: feat.cvdAbsorption,
@@ -2409,7 +2464,7 @@
       let oosWindows = 0, oosWins = 0, upTotal = 0, upWins = 0, dnTotal = 0, dnWins = 0;
       let brierSum = 0, baseBrierSum = 0, baseWins = 0, baseTotal = 0;
       const history = [];
-      const seenWin = new Set();
+
 
       // Out-of-sample directional calibration buckets (predicted confidence vs actual OOS win rate)
       const buckets = [
@@ -2420,10 +2475,7 @@
       ];
       let upDirN = 0, upDirWins = 0, dnDirN = 0, dnDirWins = 0;
       let evSum = 0, askSum = 0;
-      // Executable-zone stats: the manual workflow only trades shares that
-      // can actually be bought at/below the 70c cap. entryCost includes the
-      // same taker-fee model as the EV above, so winRate/bePct/evPerTrade in
-      // execCheap is exactly what a ~$20 bankroll would have realised.
+      // Backward-compatible capped metrics use the same modeled first entries.
       let execCheapN = 0, execCheapWins = 0, execCheapCost = 0, execCheapEv = 0;
       const oosByRegime = { TREND: { n: 0, wins: 0 }, CHOP: { n: 0, wins: 0 }, EXPAND: { n: 0, wins: 0 } };
 
@@ -2447,27 +2499,21 @@
         bk.n++; bk.confSum += conf;
         if (dirCorrect) bk.wins++;
 
-        // Full A-gate (calibrated PTB-Z / probability floors, EMA50 mode,
-        // 3m-Hyper 4-vote confluence floor, regime-aware offsets & CHOP
-        // vetoes, computeRegimeGate) — the same pure evaluateAGate() used
-        // for gate tuning; regimeGateAdjust() is also applied live.
-        const ag = evaluateAGate(sp, pHat, calConfig, entryTiming);
-        if (!ag.pass) continue;
+        const ag = replay.first(sp,pHat,calConfig);
+        if (!ag) continue;
         const dir = ag.dir;
         { const rk = oosByRegime[sp.regime] || oosByRegime.CHOP; rk.n++; if ((dir === 'LONG') === sp.actualUp) rk.wins++; }
 
         const isWin = (dir === 'LONG') === sp.actualUp;
-        { const pb = clamp(normCDF(sp.ptbZ * 0.92), 0.01, 0.99), side = dir === 'LONG' ? pb : 1 - pb;
-          const ask = clamp(side + 0.005, 0.01, 0.99), fee = 0.05 * ask * (1 - ask);
-          evSum += (isWin ? 1 : 0) - ask - fee; askSum += ask + fee;
-          const entryCost = ask + fee;
-          if (entryCost <= 0.70) { execCheapN++; if (isWin) execCheapWins++; execCheapCost += entryCost; execCheapEv += (isWin ? 1 : 0) - entryCost; } }
+        const net = Number(isWin) - ag.cost;
+        evSum += net; askSum += ag.cost;
+        execCheapN++; if (isWin) execCheapWins++;
+        execCheapCost += ag.cost; execCheapEv += net;
         oosWindows++;
         if (isWin) oosWins++;
         if (dir === 'LONG') { upTotal++; if (isWin) upWins++; }
         else { dnTotal++; if (isWin) dnWins++; }
-        if (idx >= testSamples.length - 160 && history.length < 30 && !seenWin.has(sp.windowTime)) {
-          seenWin.add(sp.windowTime);
+        if (idx >= testSamples.length - 160 && history.length < 30) {
           // MAE / MFE from the entry minute to the window close (settled
           // windows only — journal diagnostics, never fed back into scoring).
           let hi = -Infinity, lo = Infinity;
@@ -2475,14 +2521,14 @@
             if (bars1m[k].high > hi) hi = bars1m[k].high;
             if (bars1m[k].low < lo) lo = bars1m[k].low;
           }
-          const entry = bars1m[sp.evalIdx].close;
+          const entry = sp.close;
           const dirLong = dir === 'LONG';
           const mfeUsd = dirLong ? Math.max(0, hi - entry) : Math.max(0, entry - lo);
           const maeUsd = dirLong ? Math.max(0, entry - lo) : Math.max(0, hi - entry);
           const atrE = Math.max(1, sp.atr1m);
           const cvdAligned = Math.sign(sp.cvdNorm) === (dirLong ? 1 : -1);
           history.push({
-            label: fmtNZ(sp.time * 1000),
+            windowTime: sp.windowTime, remMins: sp.remMins, label: fmtNZ(sp.time * 1000),
             call: dirLong ? 'UP' : 'DOWN',
             grade: 'A',
             actual: sp.actualUp ? 'UP' : 'DOWN',
@@ -2745,6 +2791,7 @@ module.exports = {
   regimeLossDz,
   rebuildLossAutopsies,
   replayJournalLearning,
+  createOosReplay,
   runWalkForwardTrainOnBars,
   scoreShortTermChartEntry,
   scanShortTermChartEntries
