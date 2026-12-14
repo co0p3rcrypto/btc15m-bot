@@ -2132,12 +2132,12 @@ const WORKER_SRC = `
 const { parentPort, workerData } = require('node:worker_threads');
 const q = require(workerData.corePath);
 try {
-  const res = q.runWalkForwardTrainOnBars(workerData.bars, workerData.entryTiming, (stage, pct) => parentPort.postMessage({ type: 'progress', stage, pct }));
+  const res = q.runWalkForwardTrainOnBars(workerData.bars, workerData.entryTiming, (stage, pct) => parentPort.postMessage({ type: 'progress', stage, pct }), workerData.options);
   parentPort.postMessage({ type: 'done', result: res });
 } catch (e) {
   parentPort.postMessage({ type: 'error', message: String((e && e.stack) || e) });
 }`;
-function runTrainInWorker(bars, entryTiming) {
+function runTrainInWorker(bars, entryTiming, options) {
   return new Promise((resolve) => {
     let done = false, worker = null;
     const finish = (val) => { if (done) return; done = true; clearTimeout(guard); if (worker) worker.terminate().catch(() => {}); resolve(val); };
@@ -2145,7 +2145,7 @@ function runTrainInWorker(bars, entryTiming) {
     try {
       worker = new Worker(WORKER_SRC, {
         eval: true,
-        workerData: { corePath: QUANT_CORE_PATH, bars, entryTiming },
+        workerData: { corePath: QUANT_CORE_PATH, bars, entryTiming, options },
         resourceLimits: { maxOldGenerationSizeMb: CONFIG.trainHeapMb },
       });
     } catch (e) { finish({ ok: false, error: `worker start failed: ${errMsg(e)}` }); return; }
@@ -2218,7 +2218,7 @@ function runDeepTrain(reason = 'auto') {
         out = { ok: false, error: `only ${bars.length.toLocaleString()} 1m bars (need ${MIN_TRAIN_BARS.toLocaleString()})${errors.length ? ': ' + errors.join('; ') : ''}` };
       } else {
         state.trainStage = `training on ${bars.length} bars`;
-        const wf = await runTrainInWorker(bars, state.entryTiming);
+        const wf = await runTrainInWorker(bars, state.entryTiming, { sideMode: state.sideMode, biasAlignment: state.biasAlignment, minRemMins: CONFIG.worldMinRemMins, maxShareCents: CONFIG.worldMaxShareCents });
         if (!wf.ok) out = { ok: false, error: wf.error };
         else if (!validTrainResult(wf.result)) out = { ok: false, error: 'not enough clean walk-forward windows' };
         else {
