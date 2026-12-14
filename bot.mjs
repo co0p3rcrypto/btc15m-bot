@@ -93,9 +93,9 @@ function envNum(name, def, min, max) {
 }
 
 const CONFIG = {
-  entryTiming: envChoice('ENTRY_TIMING', 'turbo', ['turbo', 'hyper', 'aggro', 'early', 'late']),
+  entryTiming: 'hyper',
   minGrade: envChoice('MIN_GRADE', 'A', ['A', 'B', 'C'], true),
-  sideMode: envChoice('SIDE_MODE', 'short', ['auto', 'both', 'short']),
+  sideMode: envChoice('SIDE_MODE', 'both', ['auto', 'both', 'short']),
   biasAlignment: envBool('BIAS_ALIGN', false),
   requireTrained: envBool('REQUIRE_TRAINED', true),
   apiToken: (process.env.BOT_API_TOKEN || '').trim(),
@@ -331,7 +331,7 @@ function trimLearnedTs() {
 
 function serializeState() {
   trimLearnedTs();
-  const o = { v: 2, savedAt: Date.now(), trainedTiming: state.entryTiming };
+  const o = { v: 2, savedAt: Date.now() };
   for (const k of MODEL_KEYS) o[k] = state[k];
   for (const k of META_KEYS) o[k] = state[k];
   o.learnedTs = Array.from(state.learnedTs);
@@ -356,10 +356,7 @@ function applySerializedState(saved, origin) {
   if (!saved || typeof saved !== 'object') return false;
   if (saved.v === 2 && validModel(saved)) {
     for (const k of MODEL_KEYS) if (saved[k] !== undefined) state[k] = saved[k];
-    state.modelTrained = !!saved.modelTrained && saved.trainedTiming === state.entryTiming;
-    if (saved.modelTrained && saved.trainedTiming !== state.entryTiming) {
-      console.log(`[state] ${origin}: saved model timing (${saved.trainedTiming || 'hyper'}) != ${state.entryTiming}; scheduling retrain.`);
-    }
+    state.modelTrained = !!saved.modelTrained;
   } else {
     // v1 state (anchors / bias were never saved) -> retrain on boot.
     state.modelTrained = false;
@@ -1576,7 +1573,7 @@ function quoteBounds(q,input,output,amount,decimals,bps) {
     impliedCents:price(proceeds),worstCents:price(minimum),
     withinCap:numerator*10000n<=cap*minimum*1000000n};
 }
-async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey, slippageBps }) {
+async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey, slippageBps, quoteOnly = false }) {
   const [,decimals]=await mintPair(inputMint,outputMint);
   const params=new URLSearchParams({inputMint,outputMint,amount:String(amountBaseUnits),userPublicKey,
     slippageBps:String(slippageBps),predictionMarketSlippageBps:String(slippageBps),
@@ -1584,7 +1581,11 @@ async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPub
   const headers={...WORLD_PROXY_HEADERS};
   if(CONFIG.dflowApiKey) headers['x-api-key']=CONFIG.dflowApiKey;
   const started=Date.now();
-  const quote=await fetchJson(CONFIG.dflowApiUrl+'/order?'+params,{timeoutMs:9000,headers});
+  if (quoteOnly) params.delete('userPublicKey');
+  const base = quoteOnly ? 'https://quote-api.dflow.net' : CONFIG.dflowApiUrl;
+  const quote=await fetchJson(base+'/order?'+params,{timeoutMs:9000,headers});
+  if (quoteOnly) invariant(quote.isNativePredictionMarketOutput === true && !quote.transaction,
+    'Expected a World quote without a transaction');
   let deadline=started+15000;
   for (const k of ['expiresAt','expirationTime','deadline','expiry','expireAt','expiresAtMs']) {
     if(quote[k]==null)continue;
@@ -2132,12 +2133,12 @@ const WORKER_SRC = `
 const { parentPort, workerData } = require('node:worker_threads');
 const q = require(workerData.corePath);
 try {
-  const res = q.runWalkForwardTrainOnBars(workerData.bars, workerData.entryTiming, (stage, pct) => parentPort.postMessage({ type: 'progress', stage, pct }), workerData.options);
+  const res = q.runWalkForwardTrainOnBars(workerData.bars, workerData.entryTiming, (stage, pct) => parentPort.postMessage({ type: 'progress', stage, pct }));
   parentPort.postMessage({ type: 'done', result: res });
 } catch (e) {
   parentPort.postMessage({ type: 'error', message: String((e && e.stack) || e) });
 }`;
-function runTrainInWorker(bars, entryTiming, options) {
+function runTrainInWorker(bars, entryTiming) {
   return new Promise((resolve) => {
     let done = false, worker = null;
     const finish = (val) => { if (done) return; done = true; clearTimeout(guard); if (worker) worker.terminate().catch(() => {}); resolve(val); };
@@ -2145,7 +2146,7 @@ function runTrainInWorker(bars, entryTiming, options) {
     try {
       worker = new Worker(WORKER_SRC, {
         eval: true,
-        workerData: { corePath: QUANT_CORE_PATH, bars, entryTiming, options },
+        workerData: { corePath: QUANT_CORE_PATH, bars, entryTiming },
         resourceLimits: { maxOldGenerationSizeMb: CONFIG.trainHeapMb },
       });
     } catch (e) { finish({ ok: false, error: `worker start failed: ${errMsg(e)}` }); return; }
@@ -2218,7 +2219,7 @@ function runDeepTrain(reason = 'auto') {
         out = { ok: false, error: `only ${bars.length.toLocaleString()} 1m bars (need ${MIN_TRAIN_BARS.toLocaleString()})${errors.length ? ': ' + errors.join('; ') : ''}` };
       } else {
         state.trainStage = `training on ${bars.length} bars`;
-        const wf = await runTrainInWorker(bars, state.entryTiming, { sideMode: state.sideMode, biasAlignment: state.biasAlignment, minRemMins: CONFIG.worldMinRemMins, maxShareCents: CONFIG.worldMaxShareCents });
+        const wf = await runTrainInWorker(bars, state.entryTiming);
         if (!wf.ok) out = { ok: false, error: wf.error };
         else if (!validTrainResult(wf.result)) out = { ok: false, error: 'not enough clean walk-forward windows' };
         else {
@@ -2286,7 +2287,7 @@ function computeGradeForSignal({ feat, remMins, ptb, direction, modelUpProb, dom
   return { grade, macroAligned, gateArmed: gate.armed, blockReason: gate.reason, regime: gate.regime, zReq: dynPtbZ };
 }
 
-function analyzeMarket(nowMs) {
+function analyzeMarket(nowMs, shadowStrike) {
   const c = state.bars1m;
   if (c.length < MIN_LIVE_BARS) return null;
   const last = c[c.length - 1];
@@ -2295,7 +2296,7 @@ function analyzeMarket(nowMs) {
   const totalBid = bids.reduce((s, b) => s + b.qty, 0);
   const totalAsk = asks.reduce((s, a) => s + a.qty, 0);
   const obRatio = (totalBid + totalAsk) > 0 ? totalBid / (totalBid + totalAsk) : 0.5;
-  const ptb = state.priceToBeat || last.close;
+  const ptb = shadowStrike ?? (state.priceToBeat || last.close);
   const remMins = Math.max(0.35, (900 - (Math.floor(nowMs / 1000) % 900)) / 60);
 
   const wsCvd = computeWsCvd(nowMs);
@@ -2828,6 +2829,56 @@ function currentWorldSnapshot(now = Date.now()) {
     ? market : null;
 }
 
+// World shadow runs independently of call arming and the execution ledger.
+let shadow, shadowFailure;
+function shadowStatus() {
+  try { return shadow?.info() ?? shadowFailure; }
+  catch { return { phase: 'Shadow storage unavailable' }; }
+}
+
+function shadowSignal(strike, now) {
+  if (shuttingDown || !state.modelTrained || state.isStale || now - state.lastTickMs > 15000 ||
+      state.currentWindowId !== Math.floor(now / 900000)) return null;
+  const a = analyzeMarket(now, strike);
+  if (a?.grade !== 'A' || (state.biasAlignment && !a.biasAligned)) return null;
+  return {
+    upProbability: a.modelUpProb / 100, side: a.direction === 'LONG' ? 'UP' : 'DOWN',
+    regime: a.regime, profile: state.entryTiming, holdMs: holdRequirement() * 1000
+  };
+}
+
+async function startShadow() {
+  if (!envBool('WORLD_SHADOW_5A', false)) return;
+  if (!CONFIG.worldEnabled || CONFIG.worldAutoTrade) {
+    shadowFailure = {phase:'Requires World dry-run mode'};
+    return;
+  }
+  try {
+    invariant(DATA_DIR === CONFIG.dataDir, 'Persistent shadow storage unavailable');
+    const { createShadow } = await import('./world-shadow.mjs');
+    const marketBase = new URL(CONFIG.worldMarketsUrl);
+    marketBase.search = '';
+    invariant(marketBase.pathname.endsWith('/markets'), 'Expected a World markets URL');
+    const cash = CONFIG.worldCashMint;
+    shadow = createShadow({
+      file: path.join(DATA_DIR, 'world-shadow-5a.sqlite'), cash,
+      minMinutes: CONFIG.minRemMins, capCents: CONFIG.maxShareCents,
+      dailyLimit: CONFIG.worldMaxDailyLossUsd, hasKey: Boolean(CONFIG.dflowApiKey),
+      getSpot: getCompositeUsdSpot, getSignal: shadowSignal,
+      fetchMarket: ticker => fetchJson(new URL('market/' + encodeURIComponent(ticker), marketBase),
+        {timeoutMs:4500, headers:WORLD_PROXY_HEADERS}),
+      fetchQuote: outputMint => fetchDflowOrder({
+        inputMint:cash, outputMint, amountBaseUnits:MICRO, quoteOnly:true,
+        slippageBps:Math.round(CONFIG.worldSlippagePct * 100)
+      })
+    });
+    every(1000, () => shadow.tick());
+  } catch (error) {
+    shadowFailure = {phase:'Shadow startup failed'};
+    console.error('[shadow] ' + errMsg(error));
+  }
+}
+
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -2881,12 +2932,23 @@ function startHttpServer() {
         sendJson(res, 200, await withMutation(() => handleImport(data)));
         return;
       }
+      if (req.method === 'GET' && p === '/api/world/shadow') {
+        if (!shadow) {
+          sendJson(res, 503, {ok:false, error:shadowFailure?.phase || 'Shadow disabled'});
+          return;
+        }
+        const before = url.searchParams.get('before');
+        sendJson(res, 200, {ok:true, status:shadow.info(),
+          ...shadow.exportData(before === null ? undefined : Number(before))});
+        return;
+      }
       if (req.method === 'GET' && p === '/api/world/status') {
         const balances = await fetchWorldWalletBalances();
         sendJson(res, 200, {
           ok: true,
           enabled: CONFIG.worldEnabled,
           ...riskStatus(),
+          shadow5a: shadowStatus(),
           serverMs: Date.now(),
           signalWindowId: state.currentWindowId,
           feedStale: state.isStale,
@@ -3069,6 +3131,7 @@ async function main() {
   saveNow();
 
   every(1000, tick);
+  await startShadow();
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));
