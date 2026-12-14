@@ -1117,7 +1117,10 @@ const worldStats = {
   lastError: null,
   dailyBreakerTrippedDay: null,
   recentTrades: [], // latest 25
+  balances: { sol: null, cashUsd: null, lowSolWarning: false, updatedMs: null, error: null },
 };
+let worldBalInFlight = null;
+let worldBalLastMs = 0;
 let worldPollInFlight = false;
 
 function normProbDollar(v) {
@@ -1318,6 +1321,87 @@ function getWorldDailyLossUsd(nowMs = Date.now()) {
   return netPnlUsd < 0 ? Math.abs(netPnlUsd) : 0;
 }
 
+function classifyDflowError(msg) {
+  const s = String(msg || '');
+  if (/401|403|unauthorized|forbidden|api.?key/i.test(s)) {
+    return 'DFlow API key missing or invalid (set DFLOW_API_KEY in Railway)';
+  }
+  if (/proof|kyc|verify|verification/i.test(s)) {
+    return 'Wallet may need one-time verification at https://dflow.net/proof';
+  }
+  if (/route_not_found|route not found|404/i.test(s)) {
+    return 'Route not available on this endpoint (requires quote-api.dflow.net + DFLOW_API_KEY)';
+  }
+  return null;
+}
+
+async function solanaRpcCall(method, params, timeoutMs = 4500) {
+  const res = await fetch(CONFIG.solanaRpcUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'User-Agent': UA },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+    signal: AbortSignal.timeout(timeoutMs),
+  });
+  if (!res.ok) throw new Error(`Solana RPC HTTP ${res.status}`);
+  const j = await res.json();
+  if (j.error) throw new Error(`Solana RPC error: ${j.error.message || JSON.stringify(j.error)}`);
+  return j.result;
+}
+
+async function fetchWorldWalletBalances({ force = false } = {}) {
+  if (!worldKeypair) {
+    worldStats.balances = { sol: null, cashUsd: null, lowSolWarning: false, updatedMs: null, error: worldKeypairError || 'No wallet configured' };
+    return worldStats.balances;
+  }
+  const now = Date.now();
+  if (!force && worldBalLastMs && (now - worldBalLastMs) < 20000 && worldStats.balances.updatedMs) {
+    return worldStats.balances;
+  }
+  if (worldBalInFlight) return worldBalInFlight;
+  worldBalInFlight = (async () => {
+    try {
+      const pub = worldKeypair.pubKeyBase58;
+      const [balRes, tokRes] = await Promise.all([
+        solanaRpcCall('getBalance', [pub, { commitment: 'confirmed' }]),
+        solanaRpcCall('getTokenAccountsByOwner', [pub, { mint: CONFIG.worldCashMint }, { encoding: 'jsonParsed', commitment: 'confirmed' }]),
+      ]);
+      const lamports = Number(balRes?.value ?? 0);
+      const sol = Number.isFinite(lamports) ? Math.round((lamports / 1e9) * 1e6) / 1e6 : null;
+      let cashUsd = 0;
+      const accts = Array.isArray(tokRes?.value) ? tokRes.value : [];
+      for (const a of accts) {
+        const ta = a?.account?.data?.parsed?.info?.tokenAmount;
+        if (!ta) continue;
+        const ui = Number(ta.uiAmount);
+        if (Number.isFinite(ui)) cashUsd += ui;
+        else {
+          const raw = Number(ta.amount || 0);
+          const dec = Number(ta.decimals ?? 6);
+          if (Number.isFinite(raw)) cashUsd += raw / Math.pow(10, dec);
+        }
+      }
+      cashUsd = Math.round(cashUsd * 100) / 100;
+      worldBalLastMs = Date.now();
+      worldStats.balances = {
+        sol,
+        cashUsd,
+        lowSolWarning: sol !== null && sol < 0.005,
+        updatedMs: worldBalLastMs,
+        error: null,
+      };
+    } catch (e) {
+      worldStats.balances = {
+        ...worldStats.balances,
+        error: errMsg(e),
+      };
+    } finally {
+      worldBalInFlight = null;
+    }
+    return worldStats.balances;
+  })();
+  return worldBalInFlight;
+}
+
 async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey, slippageBps }) {
   const params = new URLSearchParams({
     inputMint,
@@ -1326,6 +1410,8 @@ async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPub
     userPublicKey,
     slippageBps: String(slippageBps),
     transactionVersion: 'v0',
+    prioritizationFeeLamports: 'auto',
+    dynamicComputeUnitLimit: 'true',
   });
   const headers = { ...WORLD_PROXY_HEADERS };
   if (CONFIG.dflowApiKey) headers['x-api-key'] = CONFIG.dflowApiKey;
@@ -1450,6 +1536,7 @@ async function executeWorldTrade(call, nowMs = Date.now()) {
     call.worldShares = orderRes.outShares;
     call.worldBetUsd = orderRes.inUsd || CONFIG.worldBetUsd;
     markDirty();
+    setTimeout(() => { void fetchWorldWalletBalances({ force: true }); }, 4000);
     recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, inUsd: call.worldBetUsd, outShares: orderRes.outShares, impliedCents, txSig, status: 'submitted' });
     console.log(`[world:live] ${isLong ? 'UP' : 'DOWN'} $${call.worldBetUsd.toFixed(2)} @ ${impliedCents ?? '--'}c · tx ${txSig}`);
     void notifyPhone({
@@ -2222,6 +2309,7 @@ function statusPayload() {
       dailyLossUsd: +getWorldDailyLossUsd().toFixed(2),
       marketsCached: worldByWin.size,
       currentMarket: findWorldBtc15mMarket(state.currentWindowId)?.ticker || null,
+      balances: worldStats.balances,
     },
     memMb: Math.round(process.memoryUsage().rss / 1e6),
   };
@@ -2293,7 +2381,7 @@ function startHttpServer() {
     try {
       if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
         if (!indexHtmlBuf) { sendJson(res, 404, { ok: false, error: 'index.html not found' }); return; }
-        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': indexHtmlBuf.length, 'Cache-Control': 'no-cache' });
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': indexHtmlBuf.length, 'Cache-Control': 'no-store, must-revalidate' });
         res.end(indexHtmlBuf);
         return;
       }
@@ -2339,11 +2427,13 @@ function startHttpServer() {
         return;
       }
       if (req.method === 'GET' && p === '/api/world/status') {
+        const balances = await fetchWorldWalletBalances();
         sendJson(res, 200, {
           ok: true,
           enabled: CONFIG.worldEnabled,
           autoTrade: !!(CONFIG.worldAutoTrade && worldKeypair),
           autoTradeFlag: CONFIG.worldAutoTrade,
+          hasDflowKey: !!CONFIG.dflowApiKey,
           walletPubkey: worldKeypair ? worldKeypair.pubKeyBase58 : null,
           keyError: worldKeypairError,
           dflowApiUrl: CONFIG.dflowApiUrl,
@@ -2351,6 +2441,7 @@ function startHttpServer() {
           maxShareCents: CONFIG.maxShareCents,
           maxDailyLossUsd: CONFIG.worldMaxDailyLossUsd,
           dailyLossUsd: +getWorldDailyLossUsd().toFixed(2),
+          balances,
           lastPollMs: worldStats.lastPollMs || null,
           lastPollCount: worldStats.lastPollCount,
           totalScanned: worldStats.totalScanned,
@@ -2359,6 +2450,11 @@ function startHttpServer() {
           currentMarket: findWorldBtc15mMarket(state.currentWindowId),
           recentTrades: worldStats.recentTrades,
         });
+        return;
+      }
+      if (req.method === 'POST' && p === '/api/world/refresh-balance') {
+        const balances = await fetchWorldWalletBalances({ force: true });
+        sendJson(res, 200, { ok: !balances.error, balances });
         return;
       }
       if (req.method === 'POST' && p === '/api/world/test-quote') {
@@ -2372,24 +2468,35 @@ function startHttpServer() {
         const outputMint = dir === 'LONG' ? mkt.yesMint : mkt.noMint;
         const inputMint = mkt.settlementMint || CONFIG.worldCashMint;
         const pubkey = worldKeypair ? worldKeypair.pubKeyBase58 : '11111111111111111111111111111111';
-        const q = await fetchDflowOrder({
-          inputMint,
-          outputMint,
-          amountBaseUnits: Math.round(usd * 1e6),
-          userPublicKey: pubkey,
-          slippageBps: Math.round(CONFIG.worldSlippagePct * 100),
-        });
-        sendJson(res, 200, {
-          ok: true,
-          dryRunOnly: true,
-          direction: dir,
-          market: mkt.ticker || mkt.title,
-          inUsd: q.inUsd,
-          outShares: q.outShares,
-          impliedCents: q.impliedCents,
-          withinCap: Number.isFinite(q.impliedCents) ? q.impliedCents <= CONFIG.maxShareCents : null,
+        try {
+          const q = await fetchDflowOrder({
+            inputMint,
+            outputMint,
+            amountBaseUnits: Math.round(usd * 1e6),
+            userPublicKey: pubkey,
+            slippageBps: Math.round(CONFIG.worldSlippagePct * 100),
+          });
+          sendJson(res, 200, {
+            ok: true,
+            dryRunOnly: true,
+            direction: dir,
+            market: mkt.ticker || mkt.title,
+            inUsd: q.inUsd,
+            outShares: q.outShares,
+            impliedCents: q.impliedCents,
+            withinCap: Number.isFinite(q.impliedCents) ? q.impliedCents <= CONFIG.maxShareCents : null,
           hasTx: !!q.transaction,
         });
+                } catch (e) {
+          const msg = errMsg(e);
+          sendJson(res, 200, {
+            ok: false,
+            direction: dir,
+            market: mkt.ticker || mkt.title,
+            error: msg,
+            hint: classifyDflowError(msg),
+          });
+        }
         return;
       }
       if (req.method === 'POST' && p === '/api/test-alert') {
