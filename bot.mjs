@@ -93,9 +93,9 @@ function envNum(name, def, min, max) {
 }
 
 const CONFIG = {
-  entryTiming: 'hyper',
+  entryTiming: envChoice('ENTRY_TIMING', 'turbo', ['turbo', 'hyper', 'aggro', 'early', 'late']),
   minGrade: envChoice('MIN_GRADE', 'A', ['A', 'B', 'C'], true),
-  sideMode: envChoice('SIDE_MODE', 'both', ['auto', 'both', 'short']),
+  sideMode: envChoice('SIDE_MODE', 'short', ['auto', 'both', 'short']),
   biasAlignment: envBool('BIAS_ALIGN', false),
   requireTrained: envBool('REQUIRE_TRAINED', true),
   apiToken: (process.env.BOT_API_TOKEN || '').trim(),
@@ -331,7 +331,7 @@ function trimLearnedTs() {
 
 function serializeState() {
   trimLearnedTs();
-  const o = { v: 2, savedAt: Date.now() };
+  const o = { v: 2, savedAt: Date.now(), trainedTiming: state.entryTiming };
   for (const k of MODEL_KEYS) o[k] = state[k];
   for (const k of META_KEYS) o[k] = state[k];
   o.learnedTs = Array.from(state.learnedTs);
@@ -356,7 +356,10 @@ function applySerializedState(saved, origin) {
   if (!saved || typeof saved !== 'object') return false;
   if (saved.v === 2 && validModel(saved)) {
     for (const k of MODEL_KEYS) if (saved[k] !== undefined) state[k] = saved[k];
-    state.modelTrained = !!saved.modelTrained;
+    state.modelTrained = !!saved.modelTrained && saved.trainedTiming === state.entryTiming;
+    if (saved.modelTrained && saved.trainedTiming !== state.entryTiming) {
+      console.log(`[state] ${origin}: saved model timing (${saved.trainedTiming || 'hyper'}) != ${state.entryTiming}; scheduling retrain.`);
+    }
   } else {
     // v1 state (anchors / bias were never saved) -> retrain on boot.
     state.modelTrained = false;
