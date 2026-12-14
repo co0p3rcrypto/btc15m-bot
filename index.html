@@ -63,10 +63,10 @@ function useClock(){const[n,setN]=useState(Date.now());useEffect(()=>{const i=se
 
 function TokenGate({onSave}){
   const[t,setT]=useState('');
-  return html`<div class="card" style="max-width:420px;margin:60px auto">
+  return html`<div class="card" style=${{maxWidth:'420px',margin:'60px auto'}}>
     <h2>Bot token required</h2><p class="muted">Enter BOT_API_TOKEN. It is stored only in this browser.</p>
-    <form onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}} style="display:flex;gap:8px">
-      <input type="password" value=${t} onInput=${e=>setT(e.target.value)} placeholder="Token" style="flex:1" autocomplete="off"/><button>Save</button></form></div>`;
+    <form onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}} style=${{display:'flex',gap:'8px'}}>
+      <input type="password" value=${t} onInput=${e=>setT(e.target.value)} placeholder="Token" style=${{flex:'1'}} autocomplete="off"/><button>Save</button></form></div>`;
 }
 
 function Window({s,now}){
@@ -74,12 +74,12 @@ function Window({s,now}){
   const p=s.lastPred||{}, call=s.activeCall, hold=s.pendingHold;
   const dist=s.btc&&s.ptb?(s.btc-s.ptb):null;
   return html`<div class="card"><h2>Current 15-minute window</h2>
-    <div style="display:flex;justify-content:space-between;align-items:end">
+    <div style=${{display:'flex',justifyContent:'space-between',alignItems:'end'}}>
       <div><div class="big">${usd(s.btc,0)}</div><div class=${dist>=0?'up':'down'}>${dist==null?'—':(dist>=0?'+':'')+num(dist,0)} vs strike ${usd(s.ptb,0)}</div></div>
-      <div style="text-align:right"><div class="big">${m}:${String(sec).padStart(2,'0')}</div><div class="muted">left · ${left<5*60000?'entry closed (<5m)':'entry open'}</div></div>
+      <div style=${{textAlign:'right'}}><div class="big">${m}:${String(sec).padStart(2,'0')}</div><div class="muted">left · ${left<5*60000?'entry closed (<5m)':'entry open'}</div></div>
     </div>
     <div class="bar"><i style=${{width:(100-left/9000)+'%'}}></i></div>
-    <div style="margin-top:10px">
+    <div style=${{marginTop:'10px'}}>
       ${call?html`<${Row} k="Armed call" v=${call.direction+' · Grade '+call.grade+' · '+call.regime+(call.entryShareCents!=null?' · '+call.entryShareCents+'¢':'')} cls=${call.direction==='LONG'?'up':'down'}/>`
         :hold?html`<${Row} k="Holding signal" v=${hold.direction+' '+hold.holdSecs+'/'+hold.holdReq+'s'} cls="warn"/>`
         :html`<${Row} k="Signal" v=${p.blockReason||(p.direction?p.direction+' · Grade '+p.grade:'none')}/>`}
@@ -93,7 +93,7 @@ function Safety({s,w}){
   const auto=world.autoTradeFlag??false, armed=world.autoTrade===true;
   const used=(world.dailyLossUsd||0)+(world.openReservationsUsd||0), limit=world.maxDailyLossUsd??5;
   return html`<div class="card"><h2>Execution safety</h2>
-    <div style="margin-bottom:10px">${armed?html`<span class="pill bad">LIVE TRADING ARMED</span>`:auto?html`<span class="pill warn">Auto-trade flag on, locked: ${world.executionLock||'?'}</span>`:html`<span class="pill ok">Auto-trade OFF · shadow only</span>`}</div>
+    <div style=${{marginBottom:'10px'}}>${armed?html`<span class="pill bad">LIVE TRADING ARMED</span>`:auto?html`<span class="pill warn">Auto-trade flag on, locked: ${world.executionLock||'?'}</span>`:html`<span class="pill ok">Auto-trade OFF · shadow only</span>`}</div>
     <${Row} k="Daily gross loss + reservations" v=${usd(used)+' / '+usd(limit)}/>
     <div class="bar"><i style=${{width:Math.min(100,100*used/limit)+'%',background:used>=limit?'var(--down)':'var(--accent)'}}></i></div>
     <${Row} k="Remaining risk today" v=${usd(world.remainingRiskUsd)}/>
@@ -124,7 +124,7 @@ function Shadow({sh}){
   const acct=(name,a)=>a?html`<tr><td>${name}</td><td>${a.count}</td><td>${a.wins}</td><td>${usd(a.pnlUSD)}</td><td>${usd(a.drawdownUSD)}</td><td>${a.blocked}</td><td>${a.pending}</td></tr>`:null;
   const rows=(sh.data.attempts||[]).slice(0,15);
   return html`<div class="card wide"><h2>Market-aware shadow collector (5A) · executable quotes, no fills</h2>
-    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+    <div class="grid" style=${{gridTemplateColumns:'repeat(auto-fit,minmax(160px,1fr))'}}>
       <div><div class="k">Phase</div><div>${st.phase||'—'}</div></div>
       <div><div class="k">Observations</div><div>${st.sampleCount??0} · ${st.pending??0} pending</div></div>
       <div><div class="k">Training labels</div><div>${st.settled??0} / ${st.warmup??100}${st.ready?' ✓':''}</div>
@@ -132,9 +132,9 @@ function Shadow({sh}){
       <div><div class="k">Brier World · Spotter · 5A</div><div>${[b.world,b.spotter,b.marketAware].map(x=>x==null?'—':x.toFixed(3)).join(' · ')}</div></div>
     </div>
     ${(st.sampleError||st.settlementError)?html`<p class="warn">${st.sampleError||''} ${st.settlementError||''}</p>`:null}
-    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Shadow account ($23.50, $1)</th><th>Trades</th><th>Wins</th><th>P&L</th><th>Max DD</th><th>Blocked</th><th>Pending</th></tr></thead>
+    <div class="scroll" style=${{marginTop:'10px'}}><table><thead><tr><th>Shadow account ($23.50, $1)</th><th>Trades</th><th>Wins</th><th>P&L</th><th>Max DD</th><th>Blocked</th><th>Pending</th></tr></thead>
       <tbody>${acct('All qualifying',c.all)}${acct('Spotter edge ≥ 3pp',c.spotter)}${acct('5A edge ≥ 3pp',c.marketAware)}</tbody></table></div>
-    <div class="scroll" style="margin-top:10px"><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Status</th><th>Worst ¢</th><th>Spotter</th><th>5A</th></tr></thead><tbody>
+    <div class="scroll" style=${{marginTop:'10px'}}><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Status</th><th>Worst ¢</th><th>Spotter</th><th>5A</th></tr></thead><tbody>
       ${rows.length?rows.map(r=>html`<tr key=${r.at}><td>${new Date(r.at).toISOString().slice(5,19).replace('T',' ')}</td>
         <td class=${r.side==='UP'?'up':'down'}>${r.side||'—'}</td><td>${r.error?html`<span class="down">${r.error}</span>`:r.accepted?'recorded':'above cap'}</td>
         <td>${r.worst!=null?num(r.worst*100,1):'—'}</td><td>${r.base!=null?num(r.base*100,0)+'%':'—'}</td><td>${r.prediction!=null?num(r.prediction*100,0)+'%':'—'}</td></tr>`)
@@ -164,7 +164,7 @@ function App(){
   const s=st.data;
   return html`<div class="wrap">
     <header><div><h1>Spotter</h1><div class="muted">BTC 15m · World.xyz WXBTC15M · shadow research</div></div>
-      <div style="display:flex;gap:8px;align-items:center">${st.error?html`<span class="pill bad">${st.error.message}</span>`:null}
+      <div style=${{display:'flex',gap:'8px',alignItems:'center'}}>${st.error?html`<span class="pill bad">${st.error.message}</span>`:null}
         <span class=${'pill '+(s&&!s.isStale?'ok':'warn')}>${s?(s.isStale?'Feeds stale':'Connected'):'Connecting…'}</span></div></header>
     ${s?html`<div class="grid"><${Window} s=${s} now=${now}/><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/><${Shadow} sh=${sh}/><${Plan}/></div>`
       :html`<p class="muted">Waiting for bot status…</p>`}
