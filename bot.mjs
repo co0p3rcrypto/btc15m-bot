@@ -107,7 +107,7 @@ const CONFIG = {
   trainHeapMb: Math.round(envNum('TRAIN_HEAP_MB', 320, 128, 4096)),
   kalshiSettleWaitMs: envNum('KALSHI_SETTLE_WAIT_SEC', 180, 0, 900) * 1000,
   minRemMins: envNum('MIN_REM_MINS', 5, 1, 13),
-  maxShareCents: envNum('MAX_SHARE_CENTS', 70, 50, 99),
+  maxShareCents: envNum('MAX_SHARE_CENTS', 70, 50, 70),
   ntfyTopic: (process.env.NTFY_TOPIC || '').trim(),
   ntfyServer: (process.env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/+$/, ''),
   ntfyToken: (process.env.NTFY_TOKEN || '').trim(),
@@ -125,7 +125,7 @@ const CONFIG = {
   worldCashMint: (process.env.WORLD_CASH_MINT || 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH').trim(),
   worldBetUsd: envNum('WORLD_BET_USD', 1.0, 0.25, 100),
   worldSlippagePct: envNum('WORLD_SLIPPAGE_PCT', 3, 0.5, 20),
-  worldMaxDailyLossUsd: envNum('WORLD_MAX_DAILY_LOSS_USD', 5.0, 1, 500),
+  worldMaxDailyLossUsd: envNum('WORLD_MAX_DAILY_LOSS_USD', 5.0, 1, 5),
   // Endpoint overrides (testing / self-hosted relays). Defaults are the real APIs.
   kalshiBase: (process.env.KALSHI_API_BASE || 'https://api.elections.kalshi.com/trade-api/v2').replace(/\/+$/, ''),
   coinbaseRest: (process.env.COINBASE_REST_BASE || 'https://api.exchange.coinbase.com').replace(/\/+$/, ''),
@@ -990,6 +990,7 @@ function base58Encode(bytes) {
   const buf = Buffer.isBuffer(bytes) ? bytes : Buffer.from(bytes);
   let zeros = 0;
   while (zeros < buf.length && buf[zeros] === 0) zeros++;
+  if (zeros===buf.length) return '1'.repeat(zeros);
   const digits = [0];
   for (let i = zeros; i < buf.length; i++) {
     let carry = buf[i];
@@ -1013,6 +1014,7 @@ function base58Decode(strVal) {
   if (!s) return Buffer.alloc(0);
   let zeros = 0;
   while (zeros < s.length && s[zeros] === '1') zeros++;
+  if (zeros===s.length) return Buffer.alloc(zeros);
   const bytes = [0];
   for (let i = zeros; i < s.length; i++) {
     const val = B58_MAP.get(s[i]);
@@ -1221,6 +1223,7 @@ function ingestWorldMarket(m) {
     ticker: String(m.ticker || m.marketTicker || ''),
     title: String(m.title || m.question || m.name || ''),
     closeMs,
+    status: String(m.status || "").toLowerCase(),
     yesMint: accts.yesMint,
     noMint: accts.noMint,
     settlementMint: accts.settlementMint || CONFIG.worldCashMint,
@@ -1308,17 +1311,131 @@ function findWorldBtc15mMarket(winId) {
   return worldByWin.get(winId) || null;
 }
 
-function getWorldDailyLossUsd(nowMs = Date.now()) {
-  const dayKey = new Date(nowMs).toISOString().slice(0, 10);
-  let netPnlUsd = 0;
-  for (const row of state.windowHistory || []) {
-    if (!row || !row.worldTraded) continue;
-    const rowDay = new Date(Number(row.ts || 0)).toISOString().slice(0, 10);
-    if (rowDay !== dayKey) continue;
-    if (Number.isFinite(row.worldPnlUsd)) netPnlUsd += row.worldPnlUsd;
-    else if (Number.isFinite(row.shareResultCents)) netPnlUsd += (row.shareResultCents / 100) * CONFIG.worldBetUsd;
+// Execution accounting is independent of training data. All USD values here are
+// integer microdollars. Wins do not replenish the daily loss allowance.
+const MICRO = 1_000_000;
+const lossLimit = Math.floor(CONFIG.worldMaxDailyLossUsd * MICRO);
+const solCeiling = Number(process.env.WORLD_SOL_USD_CEILING || 0);
+const today = ms => new Date(ms).toISOString().slice(0, 10);
+const invariant = (condition, reason) => { if (!condition) throw Error(reason); };
+const natural = n => Number.isSafeInteger(n) && n >= 0;
+let ledger, ledgerError = 'Execution ledger starting', policy, policyError;
+function dbGuard(fn) {
+  try { return fn(); }
+  catch (error) {
+    ledgerError = 'Execution ledger unavailable: ' + errMsg(error);
+    throw error;
   }
-  return netPnlUsd < 0 ? Math.abs(netPnlUsd) : 0;
+}
+function openLedger() {
+  try {
+    invariant(DATA_DIR === CONFIG.dataDir, 'Persistent DATA_DIR unavailable');
+    const { DatabaseSync } = require('node:sqlite');
+    ledger = new DatabaseSync(path.join(DATA_DIR, 'world-execution.sqlite'));
+    ledger.exec(`PRAGMA busy_timeout=2000; PRAGMA synchronous=FULL;
+      CREATE TABLE IF NOT EXISTS orders (
+        win INTEGER PRIMARY KEY, sig TEXT UNIQUE NOT NULL, updated INTEGER NOT NULL,
+        reserved INTEGER NOT NULL CHECK(reserved>=0), loss INTEGER NOT NULL CHECK(loss>=0),
+        day TEXT, revision INTEGER NOT NULL, details TEXT NOT NULL CHECK(json_valid(details)));
+      CREATE INDEX IF NOT EXISTS orders_open ON orders(reserved) WHERE reserved>0;
+      CREATE INDEX IF NOT EXISTS orders_updated ON orders(updated);
+      CREATE INDEX IF NOT EXISTS orders_day ON orders(day);
+      CREATE TABLE IF NOT EXISTS quotes (win INTEGER, at INTEGER, details TEXT);
+      CREATE TABLE IF NOT EXISTS events (sig TEXT, at INTEGER, details TEXT);
+      CREATE TABLE IF NOT EXISTS migration (id INTEGER PRIMARY KEY);`);
+    invariant(ledger.prepare('PRAGMA quick_check').get().quick_check === 'ok','Ledger integrity failure');
+    ledgerError = null;
+    atomicLedger(() => {
+      if (ledger.prepare('SELECT id FROM migration WHERE id=1').get()) return;
+      // Legacy submissions lack verified receipts. Never infer a win from the call log.
+      const legacy = [state.activeWindowCall, ...state.pendingSettles.map(j=>j.call), ...state.windowHistory];
+      for (const row of legacy) {
+        if (!row?.worldTraded) continue;
+        const winId = row.winId ?? row.windowId;
+        invariant(Number.isSafeInteger(winId), 'Unidentified legacy exposure');
+        if (ledger.prepare('SELECT win FROM orders WHERE win=?').get(winId)) continue;
+        writeOrder({ winId, txSig: row.worldTxSig || 'legacy-'+winId, status:'unresolved',
+          ts:Date.now(), legacy:true, reserved:lossLimit, loss:0, error:'Legacy submission requires reconciliation' });
+      }
+      ledger.exec('INSERT INTO migration VALUES (1)');
+    });
+  } catch (e) { ledgerError = 'Ledger locked: ' + errMsg(e); console.error(ledgerError); }
+}
+function atomicLedger(fn) {
+  invariant(ledger && !ledgerError, ledgerError || 'Ledger offline');
+  return dbGuard(() => {
+    ledger.exec('BEGIN IMMEDIATE');
+    try { const value = fn(); ledger.exec('COMMIT'); return value; }
+    catch (e) { ledger.exec('ROLLBACK'); throw e; }
+  });
+}
+function writeOrder(row) {
+  invariant(natural(row.reserved) && natural(row.loss), 'Invalid ledger amounts');
+  const at = Date.now(), details = JSON.stringify(row);
+  ledger.prepare(`INSERT INTO orders VALUES (?,?,?,?,?,?,1,?)
+    ON CONFLICT(win) DO UPDATE SET updated=excluded.updated,reserved=excluded.reserved,
+    loss=excluded.loss,day=excluded.day,revision=revision+1,details=excluded.details`)
+    .run(row.winId,row.txSig,at,row.reserved,row.loss,row.day ?? null,details);
+  ledger.prepare('INSERT INTO events VALUES (?,?,?)').run(row.txSig,at,details);
+}
+function readOrder(winId) {
+  return dbGuard(()=> {
+    const entry = ledger.prepare('SELECT details FROM orders WHERE win=?').get(winId);
+    return entry ? JSON.parse(entry.details) : null;
+  });
+}
+function exposure(now=Date.now()) {
+  invariant(!ledgerError,ledgerError);
+  return dbGuard(()=> {
+    const totals=ledger.prepare(`SELECT coalesce(sum(reserved),0) AS held,
+      coalesce(sum(CASE WHEN day=? THEN loss ELSE 0 END),0) AS lost FROM orders
+      WHERE reserved>0 OR day=?`).get(today(now),today(now));
+    invariant(natural(totals.held) && natural(totals.lost),'Invalid risk totals');
+    return { ...totals, available:Math.max(0,lossLimit-totals.held-totals.lost) };
+  });
+}
+function reserve(row) {
+  invariant(natural(row.reserved) && row.reserved>0 && row.status==='intent','Invalid reservation');
+  const problem=atomicLedger(()=>{
+    if (readOrder(row.winId)) return 'already-traded-window';
+    if (row.reserved>exposure().available) return 'daily-loss-limit';
+    writeOrder({...row,loss:0});
+    return null;
+  });
+  invariant(!problem,problem);
+}
+function transition(old, patch) {
+  return atomicLedger(()=>{
+    const row=readOrder(old.winId);
+    if (!row || row.txSig!==old.txSig || row.status!==old.status || row.day) return null;
+    const updated={...row,...patch};
+    writeOrder(updated);
+    return updated;
+  });
+}
+function riskStatus() {
+  let risk={}, recent=worldStats.recentTrades;
+  if (!ledgerError) try {
+    const {held,lost,available}=exposure();
+    risk={dailyLossUsd:lost/MICRO,openReservationsUsd:held/MICRO,remainingRiskUsd:available/MICRO};
+    const rows=dbGuard(()=>ledger.prepare('SELECT details FROM orders ORDER BY updated DESC LIMIT 25').all()
+      .map(({details})=>{
+        const {ts,winId,ticker,direction,status,txSig,impliedCents,worstCents,reserved,error,payout,fillSig,day}=JSON.parse(details);
+        return {ts,winId,ticker,direction,status,txSig,impliedCents,worstCents,reservedUsd:reserved/MICRO,
+          error,payoutUsd:payout==null?null:payout/MICRO,fillSig,settled:!!day};
+      }));
+    recent=[...rows,...recent].sort((a,b)=>b.ts-a.ts).slice(0,25);
+  } catch {}
+  const lock=ledgerError || (CONFIG.worldAutoTrade && (!worldKeypair?'Missing signer':policyError)) || null;
+  return {dailyLossUsd:null,openReservationsUsd:null,remainingRiskUsd:null,...risk,
+    ledgerError,executionLock:lock,autoTrade:!!(CONFIG.worldEnabled && CONFIG.worldAutoTrade && !lock),
+    recentTrades:recent};
+}
+function feeMicros(lamports, ceiling) {
+  invariant(natural(lamports) && natural(ceiling) && ceiling>0,'Invalid SOL fee conversion');
+  const result=Number((BigInt(lamports)*BigInt(ceiling)+999n)/1000n);
+  invariant(natural(result),'Fee overflow');
+  return result;
 }
 
 function classifyDflowError(msg) {
@@ -1354,10 +1471,10 @@ async function fetchWorldWalletBalances({ force = false } = {}) {
     return worldStats.balances;
   }
   const now = Date.now();
+  if (worldBalInFlight) return worldBalInFlight;
   if (!force && worldBalLastMs && (now - worldBalLastMs) < 20000 && worldStats.balances.updatedMs) {
     return worldStats.balances;
   }
-  if (worldBalInFlight) return worldBalInFlight;
   worldBalInFlight = (async () => {
     try {
       const pub = worldKeypair.pubKeyBase58;
@@ -1365,20 +1482,20 @@ async function fetchWorldWalletBalances({ force = false } = {}) {
         solanaRpcCall('getBalance', [pub, { commitment: 'confirmed' }]),
         solanaRpcCall('getTokenAccountsByOwner', [pub, { mint: CONFIG.worldCashMint }, { encoding: 'jsonParsed', commitment: 'confirmed' }]),
       ]);
-      const lamports = Number(balRes?.value ?? 0);
+      if (!Number.isFinite(balRes?.value) || balRes.value < 0 || !Array.isArray(tokRes?.value)) {
+        throw new Error('Incomplete RPC balance response');
+      }
+      const lamports = balRes.value;
       const sol = Number.isFinite(lamports) ? Math.round((lamports / 1e9) * 1e6) / 1e6 : null;
       let cashUsd = 0;
-      const accts = Array.isArray(tokRes?.value) ? tokRes.value : [];
+      const accts = tokRes.value;
       for (const a of accts) {
         const ta = a?.account?.data?.parsed?.info?.tokenAmount;
-        if (!ta) continue;
-        const ui = Number(ta.uiAmount);
-        if (Number.isFinite(ui)) cashUsd += ui;
-        else {
-          const raw = Number(ta.amount || 0);
-          const dec = Number(ta.decimals ?? 6);
-          if (Number.isFinite(raw)) cashUsd += raw / Math.pow(10, dec);
-        }
+        const ui = ta?.uiAmount ?? Number(ta?.uiAmountString ?? NaN);
+        const amount = Number.isFinite(ui) ? ui :
+          (/^\d+$/.test(ta?.amount) && Number.isInteger(ta.decimals) ? Number(ta.amount) / 10 ** ta.decimals : NaN);
+        if (!Number.isFinite(amount) || amount < 0) throw new Error('Invalid CASH token balance');
+        cashUsd += amount;
       }
       cashUsd = Math.round(cashUsd * 100) / 100;
       worldBalLastMs = Date.now();
@@ -1402,26 +1519,214 @@ async function fetchWorldWalletBalances({ force = false } = {}) {
   return worldBalInFlight;
 }
 
-async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey, slippageBps }) {
-  const params = new URLSearchParams({
-    inputMint,
-    outputMint,
-    amount: String(amountBaseUnits),
-    userPublicKey,
-    slippageBps: String(slippageBps),
-    transactionVersion: 'v0',
-    prioritizationFeeLamports: 'auto',
-    dynamicComputeUnitLimit: 'true',
+// Decimal strings only. Never coerce an unsafe JSON number or compare rounded prices.
+function units(value, field, allowZero=false) {
+  invariant((typeof value==='string'||natural(value)) && /^(0|[1-9]\d{0,19})$/.test(String(value)), 'Invalid '+field);
+  const n=BigInt(value);
+  invariant((allowZero||n>0n)&&n<=0xffffffffffffffffn,'Invalid '+field);
+  return n;
+}
+const tokenPrograms = new Set(['TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA','TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb']);
+function address(key) {
+  invariant(typeof key==='string' && key.length<=44 && base58Decode(key).length===32,'Invalid Solana address');
+  return key;
+}
+async function parsedAccounts(keys) {
+  keys.forEach(address);
+  const response=await solanaRpcCall('getMultipleAccounts',[keys,{encoding:'jsonParsed',commitment:'finalized'}]);
+  invariant(response?.value?.length===keys.length,'Missing RPC accounts');
+  return response.value;
+}
+async function mintPair(input, output) {
+  invariant(input===CONFIG.worldCashMint && input!==output,'Unexpected settlement mint');
+  const pair=await parsedAccounts([input,output]);
+  const decimals=pair.map(account=>{
+    const p=account?.data?.parsed;
+    invariant(tokenPrograms.has(account?.owner)&&p?.type==='mint'&&p.info.isInitialized===true,'Unverified mint');
+    const d=p.info.decimals;
+    invariant(natural(d)&&d<=12,'Unsupported mint decimals');
+    return d;
   });
-  const headers = { ...WORLD_PROXY_HEADERS };
-  if (CONFIG.dflowApiKey) headers['x-api-key'] = CONFIG.dflowApiKey;
-  const quote = await fetchJson(`${CONFIG.dflowApiUrl}/order?${params.toString()}`, { timeoutMs: 9000, headers });
-  const inRaw = Number(quote?.inAmount ?? amountBaseUnits);
-  const outRaw = Number(quote?.outAmount ?? 0);
-  const inUsd = Number.isFinite(inRaw) && inRaw > 0 ? inRaw / 1e6 : null;
-  const outShares = Number.isFinite(outRaw) && outRaw > 0 ? outRaw / 1e6 : null;
-  const impliedCents = (inUsd && outShares && outShares > 0) ? Math.round((inUsd / outShares) * 1000) / 10 : null;
-  return { quote, inUsd, outShares, impliedCents, transaction: quote?.transaction || null };
+  invariant(decimals[0]===6,'CASH must use six decimals');
+  return decimals;
+}
+function quoteBounds(q,input,output,amount,decimals,bps) {
+  invariant(q?.isNativePredictionMarketOutput!==false && !q?.predictionMarketInitPayerMustSign,'Unapproved market initialization');
+  invariant(q?.inputMint===input && q.outputMint===output,'Quote mint mismatch');
+  const debit=units(q.inAmount,'inAmount'), proceeds=units(q.outAmount,'outAmount');
+  invariant(debit===units(amount,'requested amount'),'Quote debit mismatch');
+  invariant(natural(bps)&&bps<10000 && natural(decimals)&&decimals<=12,'Invalid quote precision');
+  invariant((q.inputDecimals??6)===6 && (q.outputDecimals??decimals)===decimals,'Quote decimals mismatch');
+  const slip=q.predictionMarketSlippageBps??q.slippageBps;
+  if(q.slippageBps!=null)invariant(natural(q.slippageBps)&&q.slippageBps<=bps,'Inconsistent slippage');
+  invariant(natural(slip)&&slip<=bps,'Unverified slippage');
+  const floor=proceeds*BigInt(10000-slip)/10000n;
+  const minimum=units(q.minOutAmount??q.otherAmountThreshold,'minOutAmount');
+  if(q.otherAmountThreshold!=null) invariant(units(q.otherAmountThreshold,'threshold')===minimum,'Conflicting minimums');
+  invariant(minimum<=proceeds && floor>0n && minimum>=floor,'Inconsistent minimum output');
+  const scale=10n**BigInt(decimals);
+  const numerator=debit*100n*scale;
+  const cap=BigInt(Math.floor(CONFIG.maxShareCents*10000));
+  const price=n=>Number((numerator*10000n+n*1000000n-1n)/(n*1000000n))/10000;
+  return {input,output,decimals,debit:Number(debit),minimum:String(minimum),quoted:String(proceeds),
+    inUsd:Number(debit)/MICRO,outShares:Number(proceeds)/Number(scale),
+    impliedCents:price(proceeds),worstCents:price(minimum),
+    withinCap:numerator*10000n<=cap*minimum*1000000n};
+}
+async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey, slippageBps }) {
+  const [,decimals]=await mintPair(inputMint,outputMint);
+  const params=new URLSearchParams({inputMint,outputMint,amount:String(amountBaseUnits),userPublicKey,
+    slippageBps:String(slippageBps),predictionMarketSlippageBps:String(slippageBps),
+    transactionVersion:'v0',prioritizationFeeLamports:'auto',dynamicComputeUnitLimit:'true'});
+  const headers={...WORLD_PROXY_HEADERS};
+  if(CONFIG.dflowApiKey) headers['x-api-key']=CONFIG.dflowApiKey;
+  const started=Date.now();
+  const quote=await fetchJson(CONFIG.dflowApiUrl+'/order?'+params,{timeoutMs:9000,headers});
+  let deadline=started+15000;
+  for (const k of ['expiresAt','expirationTime','deadline','expiry','expireAt','expiresAtMs']) {
+    if(quote[k]==null)continue;
+    const raw=quote[k], num=Number(raw);
+    const ms=Number.isFinite(num)?(num<1e12?num*1000:num):Date.parse(raw);
+    invariant(Number.isFinite(ms),'Invalid quote deadline');
+    deadline=Math.min(deadline,ms);
+  }
+  invariant(Date.now()<deadline,'Quote expired');
+  return {...quoteBounds(quote,inputMint,outputMint,amountBaseUnits,decimals,slippageBps),
+    deadline,transaction:quote.transaction,lastHeight:quote.lastValidBlockHeight};
+}
+// Only allow an independently reviewed instruction schema. The quote service
+// cannot supply the policy, extra instructions, writable accounts or offsets.
+const computeBudget='ComputeBudget111111111111111111111111111111';
+function loadPolicy() {
+  policy=null;
+  try {
+    invariant(process.env.WORLD_ROUTE_POLICY,'Missing audited WORLD_ROUTE_POLICY');
+    const p=JSON.parse(process.env.WORLD_ROUTE_POLICY);
+    address(p.program); address(p.marketProgram);
+    invariant(Array.isArray(p.accounts)&&p.accounts.length>0,'Missing account schema');
+    const roles=new Set(['wallet','input','output','source','destination','market','order']);
+    for(const a of p.accounts) {
+      if(!roles.has(a.key)) address(a.key);
+      invariant(typeof a.writable==='boolean','Missing account access');
+    }
+    for(const role of ['wallet','source','destination','market'])
+      invariant(p.accounts.some(a=>a.key===role),'Missing '+role);
+    invariant(typeof p.data==='string' && /^([0-9a-f]{2}){8,}/.test(p.data)
+      && p.data.split('{in}').length===2 && p.data.split('{min}').length===2
+      && /^([a-f0-9]{2})+$/.test(p.data.replace(/\{in\}|\{min\}/g,'00')),'Invalid instruction schema');
+    invariant(natural(solCeiling)&&solCeiling>0,'Set WORLD_SOL_USD_CEILING');
+    invariant(natural(p.maxLamports)&&p.maxLamports>0 && natural(p.claimLamports??0),'Invalid route fee ceilings');
+    const l=p.marketLayout;
+    invariant(l && /^(?:[a-f0-9]{2}){8,}$/.test(l.prefix) &&
+      ['yes','no','cash','closeSeconds'].every(k=>natural(l[k])),'Missing audited market layout');
+    if(l.result!=null)invariant(natural(l.result)&&natural(l.yesFinal)&&natural(l.noFinal)
+      && l.yesFinal!==l.noFinal && Math.max(l.yesFinal,l.noFinal)<=255,'Invalid final outcome layout');
+    policy=p; policyError=null;
+  } catch(e) { policyError=errMsg(e); }
+}
+function readMessage(tx) {
+  invariant(typeof tx==='string' && tx.length<=1644,'Missing or oversized transaction');
+  const buf=Buffer.from(tx,'base64');
+  invariant(buf.length<=1232 && buf.toString('base64')===tx,'Noncanonical transaction');
+  let pos=0;
+  function take(n) {
+    invariant(natural(n)&&pos+n<=buf.length,'Truncated message');
+    const part=buf.subarray(pos,pos+n); pos+=n; return part;
+  }
+  const byte=()=>take(1)[0];
+  function length() {
+    const b=byte();
+    if(b<128)return b;
+    const high=byte();
+    invariant(high>0&&high<128,'Invalid message length');
+    return (b&127)+(high<<7);
+  }
+  const list=fn=>Array.from({length:length()},fn);
+  invariant(length()===1 && take(64).every(x=>x===0),'Require single unsigned payer');
+  const message=buf.subarray(pos);
+  if(buf[pos]===128)byte();
+  invariant(byte()===1 && byte()===0,'Unexpected signer header');
+  const readonly=byte(), keys=list(()=>base58Encode(take(32)));
+  invariant(readonly<keys.length&&keys.length<=256,'Invalid key list');
+  const hash=base58Encode(take(32));
+  const instructions=list(()=>({program:byte(),idx:[...take(length())],data:take(length())}));
+  // No unresolved address indirection. Reject tables rather than trusting proxy addresses.
+  if(message[0]===128)invariant(length()===0,'Address lookup tables not authorized');
+  invariant(pos===buf.length && new Set(keys).size===keys.length,'Ambiguous transaction');
+  return {message,keys,hash,instructions,writable:keys.length-readonly};
+}
+const le64=n=>{const b=Buffer.alloc(8);b.writeBigUInt64LE(BigInt(n));return b.toString('hex')};
+function decodeRoute(q,m,wallet,p) {
+  invariant(p && q.withinCap,'Unapproved route or price');
+  const tx=readMessage(q.transaction), {keys,instructions,writable}=tx;
+  invariant(keys[0]===wallet,'Wrong payer');
+  const ix=instructions.at(-1);
+  invariant(ix && keys[ix.program]===p.program && ix.program>=writable,'Unexpected program');
+  const used=new Set([ix.program]), budget=new Set();
+  for(const b of instructions.slice(0,-1)){
+    const opcode=b.data[0];
+    invariant(keys[b.program]===computeBudget && b.program>=writable && !b.idx.length &&
+      ((opcode===2&&b.data.length===5)||(opcode===3&&b.data.length===9))&&!budget.has(opcode),'Unexpected instruction');
+    budget.add(opcode);used.add(b.program);
+  }
+  const expected=p.data.replace('{in}',le64(q.debit)).replace('{min}',le64(q.minimum));
+  invariant(ix.data.toString('hex')===expected,'Unverified debit, minimum or discriminator');
+  invariant(ix.idx.length===p.accounts.length,'Unexpected account count');
+  const roles={wallet,input:q.input,output:q.output,market:address(m.marketLedger)};
+  for(const [i,rule] of p.accounts.entries()){
+    const index=ix.idx[i], key=keys[index];
+    invariant(key && (index<writable)===rule.writable,'Wrong account permissions');
+    if(['source','destination','order'].includes(rule.key)) roles[rule.key]??=key;
+    invariant(key===(roles[rule.key]??rule.key),'Unexpected account');
+    used.add(index);
+  }
+  invariant(used.size===keys.length && new Set(Object.values(roles)).size===Object.keys(roles).length,'Unexpected or aliased key');
+  return {...tx,...roles,program:p.program,marketProgram:p.marketProgram};
+}
+function tokenAmount(account,mint,wallet,decimals) {
+  const p=account?.data?.parsed, t=p?.info;
+  invariant(tokenPrograms.has(account?.owner)&&p?.type==='account'&&t.owner===wallet&&t.mint===mint&&
+    t.state==='initialized'&&!t.delegate&&!t.closeAuthority&&t.tokenAmount.decimals===decimals,'Unexpected token account');
+  return units(t.tokenAmount.amount,'token balance',true);
+}
+function marketResult(account,owner,layout,m) {
+  invariant(account?.owner===owner && account.data?.[1]==='base64','Unknown market owner or encoding');
+  const data=Buffer.from(account.data[0],'base64');
+  const keyAt=offset=>base58Encode(data.subarray(offset,offset+32));
+  invariant(data.toString('hex').startsWith(layout.prefix) && keyAt(layout.yes)===m.yesMint &&
+    keyAt(layout.no)===m.noMint && keyAt(layout.cash)===m.settlementMint &&
+    data.readBigUInt64LE(layout.closeSeconds)*1000n===BigInt(m.closeMs),'Market account identity mismatch');
+  if(layout.result==null)return null;
+  invariant(layout.result<data.length,'Missing result byte');
+  const byte=data[layout.result];
+  return byte===layout.yesFinal?'LONG':byte===layout.noFinal?'SHORT':null;
+}
+async function verifyRoute(q,m,wallet) {
+  const tx=decodeRoute(q,m,wallet,policy);
+  const {source,destination,market,program,order,hash}=tx;
+  const [accounts,fee,sim,spot]=await Promise.all([
+    parsedAccounts([source,destination,market,program,...(order?[order]:[])]),
+    solanaRpcCall('getFeeForMessage',[tx.message.toString('base64'),{commitment:'confirmed'}]),
+    solanaRpcCall('simulateTransaction',[q.transaction,{encoding:'base64',sigVerify:false,replaceRecentBlockhash:false,
+      commitment:'confirmed',accounts:{encoding:'jsonParsed',addresses:[source,destination,...(order?[order]:[])]}}]),
+    fetchJson(CONFIG.coinbaseRest+'/products/SOL-USD/ticker',{timeoutMs:4000})
+  ]);
+  invariant(Number(spot.price)>0 && Number(spot.price)<=solCeiling && Math.abs(Date.now()-Date.parse(spot.time))<60000,'SOL fee ceiling or feed stale');
+  invariant(accounts[3]?.executable===true && !marketResult(accounts[2],tx.marketProgram,policy.marketLayout,m),'Wrong program or market finalized');
+  invariant(natural(fee?.value)&&fee.value>0 && sim?.value?.err===null,'Cannot prove fees or simulation failed');
+  const [src,dst,escrow]=sim.value.accounts;
+  const before=tokenAmount(accounts[0],q.input,wallet,6), after=tokenAmount(src,q.input,wallet,6);
+  const start=tokenAmount(accounts[1],q.output,wallet,q.decimals), end=tokenAmount(dst,q.output,wallet,q.decimals);
+  invariant(before-after===BigInt(q.debit) && start===0n,'Unexpected simulated debit or existing position');
+  invariant(order ? accounts[4]===null && escrow?.owner===program && end===0n : end>=BigInt(q.minimum),'Unverified simulated proceeds');
+  // Charge every payer lamport including rent. Reject RPCs that omit balance metadata.
+  const pre=sim.value.preBalances?.[0],post=sim.value.postBalances?.[0];
+  invariant(natural(pre)&&natural(post)&&pre-post>=fee.value,'Unverified simulated payer cost');
+  const maxLamports=policy.maxLamports, claimLamports=policy.claimLamports??0;
+  invariant(pre-post<=maxLamports,'Simulated SOL spend exceeds route budget');
+  return {source,destination,market,program,order,hash,maxLamports,
+    yesMint:m.yesMint,noMint:m.noMint,settlementMint:m.settlementMint,marketProgram:tx.marketProgram,
+    layout:policy.marketLayout,claimLamports,fee:feeMicros(maxLamports,solCeiling)+feeMicros(claimLamports,solCeiling)};
 }
 
 async function sendSolanaTransaction(signedBase64) {
@@ -1432,7 +1737,7 @@ async function sendSolanaTransaction(signedBase64) {
       jsonrpc: '2.0',
       id: 1,
       method: 'sendTransaction',
-      params: [signedBase64, { encoding: 'base64', skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 3 }],
+      params: [signedBase64, { encoding: 'base64', skipPreflight: false, preflightCommitment: 'confirmed', maxRetries: 0 }],
     }),
     signal: AbortSignal.timeout(10000),
   });
@@ -1448,117 +1753,262 @@ function recordWorldTrade(entry) {
   if (worldStats.recentTrades.length > 25) worldStats.recentTrades.length = 25;
 }
 
-async function executeWorldTrade(call, nowMs = Date.now()) {
-  if (!CONFIG.worldEnabled || !call || call.grade !== 'A') return { ok: false, reason: 'not-eligible' };
-  if (worldTradeWindows.has(call.windowId)) return { ok: false, reason: 'already-traded-window' };
-
-  const dailyLoss = getWorldDailyLossUsd(nowMs);
-  if (dailyLoss >= CONFIG.worldMaxDailyLossUsd) {
-    const dayKey = new Date(nowMs).toISOString().slice(0, 10);
-    worldTradeWindows.add(call.windowId);
-    if (worldStats.dailyBreakerTrippedDay !== dayKey) {
-      worldStats.dailyBreakerTrippedDay = dayKey;
-      console.warn(`[world:breaker] daily loss $${dailyLoss.toFixed(2)} >= limit $${CONFIG.worldMaxDailyLossUsd.toFixed(2)}; skipping trades today`);
-      void notifyPhone({
-        title: `World Auto-Trade Paused (Daily Loss $${dailyLoss.toFixed(2)})`,
-        body: `Hit WORLD_MAX_DAILY_LOSS_USD ($${CONFIG.worldMaxDailyLossUsd.toFixed(2)}). Trading paused until UTC midnight.`,
-        priority: 'high',
-        tags: 'octagonal_sign',
-      });
-    }
-    return { ok: false, reason: 'daily-loss-limit', dailyLoss };
-  }
-
-  let mkt = findWorldBtc15mMarket(call.windowId);
-  if (!mkt) {
-    await refreshWorldMarkets();
-    mkt = findWorldBtc15mMarket(call.windowId);
-  }
-  if (!mkt) {
-    console.warn(`[world] no matching BTC 15m market for window ${call.windowId}`);
-    return { ok: false, reason: 'market-not-found' };
-  }
-
-  const isLong = call.direction === 'LONG';
-  const outputMint = isLong ? mkt.yesMint : mkt.noMint;
-  const inputMint = mkt.settlementMint || CONFIG.worldCashMint;
-  const amountBaseUnits = Math.max(10000, Math.round(CONFIG.worldBetUsd * 1e6));
-  const slippageBps = Math.round(CONFIG.worldSlippagePct * 100);
-  const pubkey = worldKeypair ? worldKeypair.pubKeyBase58 : '11111111111111111111111111111111';
-
-  let orderRes = null;
+function matchingMarket(m,n) {
+  return !!n && ['ticker','winId','closeMs','yesMint','noMint','settlementMint','marketLedger'].every(k=>m[k]===n[k]);
+}
+function guardWindow(call,m,q,now=Date.now()) {
+  invariant(!shuttingDown && state.activeWindowCall===call && call.grade==='A' &&
+    state.currentWindowId===call.windowId && call.windowId===m.winId &&
+    matchingMarket(m,currentWorldSnapshot(now)) && /^([WK]XBTC15M)(-|$)/i.test(m.ticker) &&
+    m.closeMs===(m.winId+1)*900000 && ['active','open'].includes(m.status) &&
+    m.yesMint!==m.noMint && m.settlementMint===CONFIG.worldCashMint,'Market or call changed');
+  invariant(m.closeMs-now>=Math.max(5,CONFIG.minRemMins)*60000,'Too late to sign');
+  invariant(now<q.deadline && q.input===m.settlementMint && q.output===(call.direction==='LONG'?m.yesMint:m.noMint)
+    && q.withinCap,'Quote expired or price above cap');
+}
+async function finalChecks(call,m,q,route) {
+  const url=new URL(CONFIG.worldMarketsUrl);
+  url.searchParams.set('seriesTicker','WXBTC15M');url.searchParams.set('status','active');
+  const [data,height,valid,decimals,accounts]=await Promise.all([
+    fetchJson(url,{timeoutMs:4500,headers:WORLD_PROXY_HEADERS}),
+    solanaRpcCall('getBlockHeight',[{commitment:'confirmed'}]),
+    solanaRpcCall('isBlockhashValid',[route.hash,{commitment:'confirmed'}]),
+    mintPair(q.input,q.output),parsedAccounts([route.market])
+  ]);
+  invariant(!marketResult(accounts[0],route.marketProgram,route.layout,m),'Market finalized');
+  const matches=(Array.isArray(data)?data:data.markets??data.data??[]).filter(x=>
+    (x.ticker||x.marketTicker)===m.ticker && parseWorldCloseMs(x)===m.closeMs);
+  const n=matches[0], accts=extractWorldAccounts(n);
+  invariant(matches.length===1 && ['active','open'].includes(String(n.status).toLowerCase()) &&
+    accts.yesMint===m.yesMint && accts.noMint===m.noMint && accts.settlementMint===q.input &&
+    accts.marketLedger===route.market && decimals[1]===q.decimals,'Live market identity unavailable');
+  invariant(valid?.value===true && natural(height)&&natural(q.lastHeight)&&height<q.lastHeight,'Blockhash expired or unavailable');
+  guardWindow(call,m,q);
+}
+async function executeWorldTrade(call) {
+  if(!CONFIG.worldEnabled||call?.grade!=='A'||!['LONG','SHORT'].includes(call.direction))return {ok:false,reason:'not-eligible'};
+  const winId=call.windowId;
+  if(worldTradeWindows.has(winId))return {ok:false,reason:'already-traded-window'};
+  for(const old of worldTradeWindows)if(old<winId-96)worldTradeWindows.delete(old);
+  worldTradeWindows.add(winId);
+  const info={ts:Date.now(),winId,direction:call.direction};
   try {
-    orderRes = await fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPublicKey: pubkey, slippageBps });
-  } catch (e) {
-    const msg = errMsg(e);
-    if (CONFIG.worldAutoTrade && worldKeypair) {
-      worldTradeWindows.add(call.windowId);
-      recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, status: 'quote-error', error: msg });
-      console.error(`[world] quote failed: ${msg}`);
-      return { ok: false, reason: 'quote-failed', error: msg };
+    const live=CONFIG.worldAutoTrade;
+    if(live){
+      invariant(worldKeypair && policy && !ledgerError,ledgerError||policyError||'Missing signer');
+      invariant(!readOrder(winId),'already-traded-window');
+      invariant(exposure().available>=Math.round(CONFIG.worldBetUsd*MICRO),'daily-loss-limit');
     }
-    // Dry-run fallback if dummy pubkey is rejected by /order
-    worldTradeWindows.add(call.windowId);
-    const estCents = call.entryShareCents;
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, impliedCents: estCents, status: 'dry-run-no-quote', error: msg });
-    console.log(`[world:dry-run] ${isLong ? 'UP' : 'DOWN'} $${CONFIG.worldBetUsd.toFixed(2)} @ ~${estCents}c (${mkt.ticker || mkt.title}) [quote skipped: ${msg}]`);
-    return { ok: true, dryRun: true, impliedCents: estCents };
+    if(!currentWorldSnapshot())await refreshWorldMarkets();
+    const m=currentWorldSnapshot();
+    invariant(m && m.winId===winId,'No fresh World market');
+    const wallet=worldKeypair?.pubKeyBase58||'11111111111111111111111111111111';
+    info.ticker=m.ticker;
+    const q=await fetchDflowOrder({inputMint:m.settlementMint,outputMint:call.direction==='LONG'?m.yesMint:m.noMint,
+      amountBaseUnits:Math.round(CONFIG.worldBetUsd*MICRO),userPublicKey:wallet,slippageBps:Math.round(CONFIG.worldSlippagePct*100)});
+    Object.assign(info,{impliedCents:q.impliedCents,worstCents:q.worstCents});
+    if(!ledgerError)dbGuard(()=>ledger.prepare('INSERT INTO quotes VALUES (?,?,?)').run(winId,Date.now(),
+      JSON.stringify({...info,input:q.input,output:q.output,decimals:q.decimals,debit:q.debit,quoted:q.quoted,
+        minimum:q.minimum,withinCap:q.withinCap,deadline:q.deadline,dryRun:!live})));
+    invariant(q.withinCap,'price-above-cap');
+    if(!live){recordWorldTrade({...info,status:'dry-run'});return {ok:true,dryRun:true,...info}}
+    guardWindow(call,m,q);
+    const route=await verifyRoute(q,m,wallet);
+    await finalChecks(call,m,q,route);
+    invariant(q.debit+route.fee<=exposure().available,'daily-loss-limit');
+    guardWindow(call,m,q);
+    const {signedBase64,signature}=signSolanaTransaction(q.transaction,worldKeypair);
+    const row={...info,...route,wallet,txSig:signature,input:q.input,output:q.output,decimals:q.decimals,
+      debit:q.debit,minimum:q.minimum,closeMs:m.closeMs,deadline:q.deadline,lastHeight:q.lastHeight,
+      ceiling:solCeiling,reserved:q.debit+route.fee,status:'intent'};
+    reserve(row);
+    try { guardWindow(call,m,q); }
+    catch(e){ transition(row,{status:'expired',day:today(Date.now()),reserved:0,error:errMsg(e)}); throw e; }
+    const submitted=transition(row,{status:'submitted'});
+    invariant(submitted,'Intent changed');
+    try { guardWindow(call,m,q); }
+    catch(e){ transition(submitted,{status:'expired',day:today(Date.now()),reserved:0,error:errMsg(e)}); throw e; }
+    try {
+      const returned=await sendSolanaTransaction(signedBase64);
+      invariant(returned===signature,'RPC signature mismatch');
+    } catch(e) {
+      const uncertain=transition(submitted,{status:'unresolved',error:errMsg(e)});
+      if(uncertain)await reconcileOne(uncertain);
+    }
+    return {ok:true,txSig:signature,status:readOrder(winId).status};
+  } catch(e) {
+    const reason=errMsg(e);
+    recordWorldTrade({...info,status:'blocked',error:reason});
+    console.warn('[world] '+reason);
+    if(reason==='daily-loss-limit' && worldStats.dailyBreakerTrippedDay!==today(Date.now())){
+      worldStats.dailyBreakerTrippedDay=today(Date.now());
+      void notifyPhone({title:'World risk limit',body:'Insufficient daily allowance after reservations and fees.',tags:'warning'});
+    }
+    return {ok:false,reason};
   }
+}
 
-  const impliedCents = orderRes.impliedCents;
-  if (Number.isFinite(impliedCents) && impliedCents > CONFIG.maxShareCents) {
-    worldTradeWindows.add(call.windowId);
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, impliedCents, status: 'aborted-price-cap' });
-    console.warn(`[world:abort] ${isLong ? 'UP' : 'DOWN'} live quote ${impliedCents}c > max ${CONFIG.maxShareCents}c (${mkt.ticker})`);
-    return { ok: false, reason: 'price-above-cap', impliedCents };
+// Use transaction-local owner + account + mint deltas, never portfolio totals.
+function receiptDelta(tx,row,side) {
+  const i=tx.keys.indexOf(row[side]), cash=side==='source';
+  invariant(i>=0,'Token account missing');
+  function amount(balances) {
+    const entries=balances?.filter(b=>b.accountIndex===i), b=entries?.[0];
+    invariant(entries?.length===1 && b.owner===row.wallet && b.mint===(cash?row.input:row.output)
+      && b.uiTokenAmount.decimals===(cash?6:row.decimals),'Unverified token receipt');
+    return units(b.uiTokenAmount.amount,'receipt',true);
   }
-
-  if (!CONFIG.worldAutoTrade || !worldKeypair) {
-    worldTradeWindows.add(call.windowId);
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, inUsd: orderRes.inUsd, outShares: orderRes.outShares, impliedCents, status: 'dry-run' });
-    console.log(`[world:dry-run] ${isLong ? 'UP' : 'DOWN'} $${(orderRes.inUsd || CONFIG.worldBetUsd).toFixed(2)} -> ${(orderRes.outShares || 0).toFixed(3)} shares @ ${impliedCents ?? '--'}c (${mkt.ticker || mkt.title})`);
-    return { ok: true, dryRun: true, impliedCents, outShares: orderRes.outShares };
+  return amount(tx.meta.postTokenBalances)-amount(tx.meta.preTokenBalances);
+}
+async function receipt(sig) {
+  const tx=await solanaRpcCall('getTransaction',[sig,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:0}]);
+  invariant(tx?.transaction?.signatures?.[0]===sig && tx.meta && natural(tx.slot),'Receipt unavailable');
+  const msg=tx.transaction.message, extra=tx.meta.loadedAddresses;
+  const keys=[...msg.accountKeys,...(extra?.writable||[]),...(extra?.readonly||[])];
+  return {keys,meta:tx.meta,slot:tx.slot,programs:msg.instructions.map(ix=>keys[ix.programIdIndex]),
+    includesRoute:(id,...required)=>msg.instructions.some(ix=>keys[ix.programIdIndex]===id &&
+      required.every(key=>ix.accounts?.some(i=>keys[i]===key)))};
+}
+function payerCost(tx,row) {
+  const pre=tx.meta.preBalances[0],post=tx.meta.postBalances[0];
+  invariant(tx.keys[0]===row.wallet && natural(pre)&&natural(post)&&natural(tx.meta.fee)
+    && pre-post>=tx.meta.fee && pre-post<=row.maxLamports,'Unexpected payer cost');
+  return feeMicros(pre-post,row.ceiling);
+}
+function syncFill(row) {
+  if(row?.status!=='confirmed')return;
+  const fields={worldTraded:true,worldTxSig:row.txSig,worldImpliedCents:row.impliedCents,
+    worldBetUsd:row.spent/MICRO,worldShares:Number(row.shares)/10**row.decimals};
+  if(row.day)fields.worldPnlUsd=(row.payout-row.spent-row.actualFee)/MICRO;
+  for(const call of [state.activeWindowCall,...state.pendingSettles.map(j=>j.call),...state.windowHistory]){
+    if(call && (call.windowId??call.winId)===row.winId && (call.direction??(call.call==='UP'?'LONG':'SHORT'))===row.direction)
+      Object.assign(call,fields);
   }
-
-  if (!orderRes.transaction) {
-    worldTradeWindows.add(call.windowId);
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, impliedCents, status: 'no-tx' });
-    return { ok: false, reason: 'missing-transaction' };
+  markDirty();
+}
+function confirmFill(row,spent,shares,fee,sig,slot) {
+  invariant(spent>0n && spent<=BigInt(row.debit) && shares>=BigInt(row.minimum),'Fill outside verified amounts');
+  const price=Number((spent*1000000n*10n**BigInt(row.decimals)+shares*1000000n-1n)/(shares*1000000n))/10000;
+  const filled=transition(row,{status:'confirmed',fillSig:sig,fillSlot:slot,spent:Number(spent),shares:String(shares),
+    actualFee:fee,reserved:Number(spent)+fee+feeMicros(row.claimLamports??0,row.ceiling),impliedCents:price,error:null});
+  if(!filled)return;
+  syncFill(filled);
+  void notifyPhone({title:'FILLED '+(row.direction==='LONG'?'UP':'DOWN')+' @ '+price+'¢',
+    body:row.ticker+' · '+sig,priority:'high',tags:'zap'});
+  void fetchWorldWalletBalances({force:true});
+}
+// Only accept secondary transfers linked to the pinned program and market.
+// Ambiguous, partial and uncorrelated transfers leave the reservation intact.
+async function followPosition(row,opening,fee) {
+  const payout=row.status==='confirmed';
+  const account=payout?row.destination:row.order;
+  if(!account || (payout && Date.now()<row.closeMs))return;
+  if(payout && row.layout?.result!=null){
+    const [ledgerAccount]=await parsedAccounts([row.market]);
+    const winner=marketResult(ledgerAccount,row.marketProgram,row.layout,row);
+    if(winner && winner!==row.direction){
+      const done=transition(row,{day:today(Date.now()),payout:0,loss:row.spent+row.actualFee,
+        reserved:0,settlementProof:'finalized-market-account'});
+      syncFill(done);
+      return;
+    }
   }
-
-  worldTradeWindows.add(call.windowId);
+  const history=[];
+  let before;
+  for(let page=0;page<5;page++){
+    const batch=await solanaRpcCall('getSignaturesForAddress',[account,{before,until:payout?row.fillSig:row.txSig,limit:100,commitment:'finalized'}]);
+    history.push(...batch);
+    if(batch.length<100 || batch.at(-1).slot<(payout?row.fillSlot:opening.slot))break;
+    before=batch.at(-1).signature;
+    invariant(page<4,'Position history exceeds audit limit');
+  }
+  for(const item of history.slice().reverse()){
+    if(item.err || item.signature===row.txSig || item.signature===row.fillSig ||
+       item.slot<(payout?row.fillSlot:opening.slot))continue;
+    if(payout && !(item.blockTime*1000>=row.closeMs))continue;
+    const tx=await receipt(item.signature);
+    if(tx.meta.err!==null || !tx.keys.includes(row.market) || !tx.keys.includes(row.destination)
+       || !tx.includesRoute(row.program,row.market,row.destination,account,...(payout?[row.source]:[])))continue;
+    const shares=receiptDelta(tx,row,'destination');
+    if(payout){
+      if(shares!==-BigInt(row.shares) || !tx.keys.includes(row.source))continue;
+      const credit=receiptDelta(tx,row,'source');
+      invariant(credit>=0n && credit<=BigInt(Number.MAX_SAFE_INTEGER),'Bad payout');
+      const extra=tx.keys[0]===row.wallet?payerCost(tx,{...row,maxLamports:row.claimLamports??0}):0;
+      const total=row.actualFee+extra;
+      const done=transition(row,{day:today(Date.now()),payout:Number(credit),payoutSig:item.signature,
+        actualFee:total,loss:Math.max(0,row.spent+total-Number(credit)),reserved:0});
+      syncFill(done);
+      return;
+    }
+    if(shares<=0n)continue;
+    const refund=tx.keys.includes(row.source)?receiptDelta(tx,row,'source'):0n;
+    invariant(refund>=0n && tx.keys[0]!==row.wallet,'Unexpected follow-up debit');
+    confirmFill(row,BigInt(row.debit)-refund,shares,fee,item.signature,tx.slot);
+    return;
+  }
+}
+async function reconcileOne(row) {
+  if(row.day || row.legacy)return;
+  if(row.status==='confirmed')return followPosition(row);
+  // The signature is deterministic and stored before broadcast. No automatic resend.
+  if(row.status==='intent'){
+    // The send path must commit submitted first. A stranded intent was never sent.
+    if(Date.now()>=row.deadline)transition(row,{status:'expired',day:today(Date.now()),reserved:0,error:'Never broadcast'});
+    return;
+  }
+  const statuses=await solanaRpcCall('getSignatureStatuses',[[row.txSig],{searchTransactionHistory:true}]);
+  const s=statuses?.value?.[0];
+  if(s?.confirmationStatus!=='finalized'){
+    if(s===null){
+      const height=await solanaRpcCall('getBlockHeight',[{commitment:'finalized'}]);
+      if(natural(height)&&height>row.lastHeight && row.status!=='expired'){
+        // Absence from RPC history is not proof of non-execution.
+        transition(row,{status:'expired',error:'No final receipt. Risk still held.'});
+        return;
+      }
+    }
+    if(Date.now()-row.ts>30000 && !['unresolved','expired'].includes(row.status))
+      transition(row,{status:'unresolved',error:'Awaiting finality'});
+    return;
+  }
+  const tx=await receipt(row.txSig), fee=payerCost(tx,row);
+  invariant(s.slot===tx.slot && !!s.err===!!tx.meta.err,'Receipt mismatch');
+  if(s.err){
+    transition(row,{status:'failed',loss:fee,reserved:0,day:today(Date.now()),error:'Finalized transaction failure'});
+    return;
+  }
+  invariant(s.err===null&&tx.meta.err===null&&tx.programs.includes(row.program),'Unexpected receipt');
+  const spent=-receiptDelta(tx,row,'source');
+  if(row.order){
+    invariant(tx.keys.includes(row.order)&&spent===BigInt(row.debit),'Escrow debit mismatch');
+    if(tx.meta.postTokenBalances?.some(b=>tx.keys[b.accountIndex]===row.destination)){
+      const shares=receiptDelta(tx,row,'destination');
+      if(shares>0n)return confirmFill(row,spent,shares,fee,row.txSig,tx.slot);
+    }
+    const pending=row.status==='unresolved'?row:transition(row,{status:'unresolved',error:'Escrow confirmed. Awaiting outcome tokens.'});
+    if(pending)await followPosition(pending,tx,fee);
+    return;
+  }
+  confirmFill(row,spent,receiptDelta(tx,row,'destination'),fee,row.txSig,tx.slot);
+}
+let reconciling=false;
+async function reconcileLedger(){
+  if(reconciling||ledgerError||shuttingDown)return;
+  reconciling=true;
   try {
-    const { signedBase64 } = signSolanaTransaction(orderRes.transaction, worldKeypair);
-    const txSig = await sendSolanaTransaction(signedBase64);
-    call.worldTraded = true;
-    call.worldTxSig = txSig;
-    call.worldImpliedCents = impliedCents;
-    call.worldShares = orderRes.outShares;
-    call.worldBetUsd = orderRes.inUsd || CONFIG.worldBetUsd;
-    markDirty();
-    setTimeout(() => { void fetchWorldWalletBalances({ force: true }); }, 4000);
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, inUsd: call.worldBetUsd, outShares: orderRes.outShares, impliedCents, txSig, status: 'submitted' });
-    console.log(`[world:live] ${isLong ? 'UP' : 'DOWN'} $${call.worldBetUsd.toFixed(2)} @ ${impliedCents ?? '--'}c · tx ${txSig}`);
-    void notifyPhone({
-      title: `FILLED ${isLong ? 'UP' : 'DOWN'} $${call.worldBetUsd.toFixed(2)} @ ${impliedCents ?? '--'}c`,
-      body: `World.xyz auto-trade submitted (${mkt.ticker || 'BTC 15m'}) · ${(orderRes.outShares || 0).toFixed(2)} shares`,
-      priority: 'high',
-      tags: 'zap,money_with_wings',
-      clickUrl: `https://solscan.io/tx/${txSig}`,
-    });
-    return { ok: true, dryRun: false, txSig, impliedCents, outShares: orderRes.outShares };
-  } catch (e) {
-    const msg = errMsg(e);
-    recordWorldTrade({ ts: nowMs, winId: call.windowId, direction: call.direction, ticker: mkt.ticker, impliedCents, status: 'tx-error', error: msg });
-    console.error(`[world:live] submit failed: ${msg}`);
-    void notifyPhone({
-      title: `World Trade Failed (${isLong ? 'UP' : 'DOWN'})`,
-      body: msg.slice(0, 180),
-      priority: 'high',
-      tags: 'warning',
-    });
-    return { ok: false, reason: 'submit-failed', error: msg };
-  }
+    const rows=dbGuard(()=>ledger.prepare('SELECT details FROM orders WHERE reserved>0 ORDER BY win DESC').all());
+    for(const item of rows){
+      const row=JSON.parse(item.details);
+      try { await reconcileOne(row); }
+      catch(e) {
+        if(ledgerError)break;
+        if(!['unresolved','confirmed','expired'].includes(row.status))
+          transition(row,{status:'unresolved',error:errMsg(e)});
+        logThrottled('receipt-'+row.winId,60000,'[world] '+errMsg(e));
+      }
+    }
+  } finally {reconciling=false}
 }
 
 // -----------------------------------------------------------------------------
@@ -2097,13 +2547,7 @@ function finalizeSettlement(job, outcome) {
     worldTxSig: call.worldTxSig || null,
     worldImpliedCents: Number.isFinite(call.worldImpliedCents) ? call.worldImpliedCents : null,
   };
-  if (call.worldTraded) {
-    const betUsd = Number.isFinite(call.worldBetUsd) ? call.worldBetUsd : CONFIG.worldBetUsd;
-    const c = Number.isFinite(call.worldImpliedCents) ? call.worldImpliedCents : settleMeta.entryShareCents;
-    if (Number.isFinite(c) && c > 0 && c < 100) {
-      settleMeta.worldPnlUsd = +(isWin ? betUsd * ((100 - c) / c) : -betUsd).toFixed(3);
-    }
-  }
+  if (call.worldTraded && Number.isFinite(call.worldPnlUsd)) settleMeta.worldPnlUsd = call.worldPnlUsd;
   settleMeta.shareResultCents = shareResult(isWin, settleMeta.entryShareCents);
   let autopsy = null;
   if (!isWin && call.grade === 'A' && call.snap) {
@@ -2301,14 +2745,14 @@ function statusPayload() {
     lastPred: state.lastPred,
     world: {
       enabled: CONFIG.worldEnabled,
-      autoTrade: !!(CONFIG.worldAutoTrade && worldKeypair),
+      ...riskStatus(),
       wallet: worldKeypair ? worldKeypair.pubKeyBase58 : null,
       keyError: worldKeypairError,
       betUsd: CONFIG.worldBetUsd,
       maxDailyLossUsd: CONFIG.worldMaxDailyLossUsd,
-      dailyLossUsd: +getWorldDailyLossUsd().toFixed(2),
+
       marketsCached: worldByWin.size,
-      currentMarket: findWorldBtc15mMarket(state.currentWindowId)?.ticker || null,
+      currentMarket: currentWorldSnapshot()?.ticker || null,
       balances: worldStats.balances,
     },
     memMb: Math.round(process.memoryUsage().rss / 1e6),
@@ -2373,6 +2817,14 @@ async function handleImport(data) {
 }
 
 let server = null;
+// Read-only API view. Never advertise a previous window or an expired cache entry.
+function currentWorldSnapshot(now = Date.now()) {
+  if (!CONFIG.worldEnabled) return null;
+  const market = findWorldBtc15mMarket(Math.floor(now / 900000));
+  return market && market.closeMs > now && now >= market.updatedMs && now - market.updatedMs < 45000
+    ? market : null;
+}
+
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -2431,7 +2883,14 @@ function startHttpServer() {
         sendJson(res, 200, {
           ok: true,
           enabled: CONFIG.worldEnabled,
-          autoTrade: !!(CONFIG.worldAutoTrade && worldKeypair),
+          ...riskStatus(),
+          serverMs: Date.now(),
+          signalWindowId: state.currentWindowId,
+          feedStale: state.isStale,
+          activeCall: state.activeWindowCall?.windowId === state.currentWindowId
+            ? { direction: state.activeWindowCall.direction, grade: state.activeWindowCall.grade }
+            : null,
+          minRemMins: Math.max(5, CONFIG.minRemMins),
           autoTradeFlag: CONFIG.worldAutoTrade,
           hasDflowKey: !!CONFIG.dflowApiKey,
           walletPubkey: worldKeypair ? worldKeypair.pubKeyBase58 : null,
@@ -2440,15 +2899,15 @@ function startHttpServer() {
           betUsd: CONFIG.worldBetUsd,
           maxShareCents: CONFIG.maxShareCents,
           maxDailyLossUsd: CONFIG.worldMaxDailyLossUsd,
-          dailyLossUsd: +getWorldDailyLossUsd().toFixed(2),
+    
           balances,
           lastPollMs: worldStats.lastPollMs || null,
           lastPollCount: worldStats.lastPollCount,
           totalScanned: worldStats.totalScanned,
           sampleBtcMarkets: worldStats.sampleBtcMarkets,
           lastError: worldStats.lastError,
-          currentMarket: findWorldBtc15mMarket(state.currentWindowId),
-          recentTrades: worldStats.recentTrades,
+          currentMarket: currentWorldSnapshot(),
+
         });
         return;
       }
@@ -2458,10 +2917,9 @@ function startHttpServer() {
         return;
       }
       if (req.method === 'POST' && p === '/api/world/test-quote') {
-        let body = {};
-        try { body = await readBodyJson(req, res, 4096); } catch (e) { if (e.status === 413) throw e; body = {}; }
+        const body = await readBodyJson(req, res, 4096);
         await refreshWorldMarkets();
-        const mkt = findWorldBtc15mMarket(state.currentWindowId);
+        const mkt = currentWorldSnapshot();
         if (!mkt) { sendJson(res, 404, { ok: false, error: 'No active World BTC 15m market found for current window', windowId: state.currentWindowId, lastError: worldStats.lastError }); return; }
         const dir = String(body?.direction || 'LONG').toUpperCase() === 'SHORT' ? 'SHORT' : 'LONG';
         const usd = Math.min(10, Math.max(0.25, Number(body?.usd) || CONFIG.worldBetUsd));
@@ -2476,18 +2934,30 @@ function startHttpServer() {
             userPublicKey: pubkey,
             slippageBps: Math.round(CONFIG.worldSlippagePct * 100),
           });
+          if (currentWorldSnapshot()?.yesMint !== mkt.yesMint || currentWorldSnapshot()?.noMint !== mkt.noMint) {
+            sendJson(res, 409, { ok: false, error: 'Market changed during quote. Retry.' });
+            return;
+          }
+          if (!(q.inUsd > 0 && q.outShares > 0 && Number.isFinite(q.impliedCents))) {
+            sendJson(res, 502, { ok: false, error: 'Incomplete quote from DFlow' });
+            return;
+          }
           sendJson(res, 200, {
             ok: true,
+            winId: mkt.winId,
+            closeMs: mkt.closeMs,
             dryRunOnly: true,
             direction: dir,
             market: mkt.ticker || mkt.title,
             inUsd: q.inUsd,
             outShares: q.outShares,
             impliedCents: q.impliedCents,
-            withinCap: Number.isFinite(q.impliedCents) ? q.impliedCents <= CONFIG.maxShareCents : null,
-          hasTx: !!q.transaction,
-        });
-                } catch (e) {
+            withinCap: q.withinCap,
+            worstCents: q.worstCents, minOutAmount:q.minimum, outputDecimals:q.decimals,
+            deadline:q.deadline,
+            hasTx: !!q.transaction,
+          });
+        } catch (e) {
           const msg = errMsg(e);
           sendJson(res, 200, {
             ok: false,
@@ -2515,8 +2985,7 @@ function startHttpServer() {
         return;
       }
       if (req.method === 'POST' && p === '/api/reset') {
-        let body = {};
-        try { body = await readBodyJson(req, res, 4096); } catch (e) { if (e.status === 413) throw e; body = {}; }
+        const body = await readBodyJson(req, res, 4096);
         const out = await withMutation(() => resetWinLoss('web', { retrain: !!(body && body.retrain) }));
         sendJson(res, 200, out);
         return;
@@ -2531,7 +3000,7 @@ function startHttpServer() {
       }
       sendJson(res, 404, { ok: false, error: 'Not found' });
     } catch (e) {
-      sendJson(res, e.status || 500, { ok: false, error: String(e.message || e).slice(0, 200) }, e.status === 413 ? { Connection: 'close' } : {});
+      sendJson(res, e.status || 500, { ok: false, error: e instanceof SyntaxError ? 'Invalid JSON' : errMsg(e).slice(0, 200) }, e.status === 413 ? { Connection: 'close' } : {});
     }
   });
   server.requestTimeout = 120000;
@@ -2580,6 +3049,14 @@ async function main() {
   let origin = loadPersistedState();
   if (!origin) loadSeedLog();
 
+  loadPolicy();
+  openLedger();
+  if(!ledgerError) {
+    for(const entry of ledger.prepare("SELECT details FROM orders WHERE win>=?").all(state.currentWindowId-96))
+      syncFill(JSON.parse(entry.details));
+    every(6000,reconcileLedger);
+    await reconcileLedger();
+  }
   connectCoinbaseWs();
   connectKrakenWs();
   await Promise.all([refreshBars(true), refreshBook(), pollKalshi(), refreshWorldMarkets()]);

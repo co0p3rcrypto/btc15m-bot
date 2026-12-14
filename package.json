@@ -1,7 +1,7 @@
 {
   "name": "spotter",
   "version": "4.0.0",
-  "description": "Spotter \u2014 BTC 15m Directional Quant Predictor & Cloud Bot",
+  "description": "Spotter — BTC 15m Directional Quant Predictor & Cloud Bot",
   "main": "bot.mjs",
   "type": "module",
   "scripts": {
@@ -15,7 +15,7 @@
     "soak": "bash tools/soak_test_train.sh"
   },
   "engines": {
-    "node": ">=18.17.0"
+    "node": ">=22.12.0"
   },
   "dependencies": {
     "ws": "^8.18.0"
