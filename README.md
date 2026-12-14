@@ -1,33 +1,30 @@
-# Spotter — BTC 15m Quant Terminal
+# Spotter
 
-24/7 Node.js cloud runner + web terminal for 15-minute BTC directional prediction (`3m-Hyper` only, `< 5m left` cutoff, `> 70¢` share cap, Coinbase live + Kraken mid + Kalshi `KXBTC15M` strike/settlement). Web-only: no Telegram, no third-party chat bridge.
+BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on Railway, collects quote-only DFlow shadow observations and **does not trade** (`WORLD_AUTO_TRADE=false`).
 
-## Deploy (Railway)
+## Deploy on Railway
 
-1. Push these 6 root files to your GitHub repo:
-   `bot.mjs`, `index.html`, `package.json`, `package-lock.json`, `quant-core.cjs`, `seed_log.json`.
-   (`README.md` and `opencode.json` are optional repo metadata. `data/`, `tools/` and `tests/` are local tooling and are not needed at runtime.)
-2. Start command: `npm start` · Health check: `/health`
-3. Set `BOT_API_TOKEN` in Railway **Variables** (any random secret string).
-4. Open `https://<your-railway-url>/#token=YOUR_BOT_API_TOKEN` once in your browser to pair the UI.
-5. Leave `ENTRY_TIMING` unset (locked to `hyper`), and `MIN_GRADE=A`, `MIN_REM_MINS=5`, `MAX_SHARE_CENTS=70`, `TRAIN_EVERY_HOURS=3` are the defaults.
+1. Push this folder to a GitHub repository (repository root = this folder).
+2. Railway → New Project → Deploy from GitHub repo. Node 24 is selected from `.nvmrc` and `package.json`; `railway.json` sets `npm start` and the `/health` check.
+3. Add a **Volume** mounted at `/data`. The SQLite ledger and shadow database live there; without it they are lost on redeploy.
+4. Copy the variables from `.env.example` into Railway → Variables. Set `BOT_API_TOKEN`, `DFLOW_API_KEY` and `SOLANA_RPC_URL` as secrets.
+5. Open the generated domain. Enter `BOT_API_TOKEN` once (stored only in that browser), or open `https://<domain>/?token=<token>` once.
 
-## Verify before shipping
+Pages: `/` dashboard · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
 
-```bash
-node --check bot.mjs
-node tests/core.test.cjs
-node tools/check_core_purity.cjs
-python3 tools/verify_core_parity.py
-python3 tools/check_inline_scripts.py
-bash tools/smoke_test_bot.sh        # boots the headless bot on :3117
+## Safety
+
+Keep `WORLD_AUTO_TRADE=false`. The live executor currently trades every Grade A call under the 70¢ cap with no edge or lag filter, which lost money in every backtest (see `research/audit/AUDIT.md`, defect D1). Do not enable it until that is fixed and validated on executable quotes.
+
+## Tests
+
+```sh
+npm install
+npm run check
+npm test                                   # app tests
+
 ```
 
-Optional quant benchmarks (downloads/caches 1m BTC bars under `data/`):
+## Research
 
-```bash
-node tools/bench_oos.cjs            # win rate, BE, EV/trade, Brier, ≤70¢ execution zone
-BENCH_DAYS=60 BENCH_END_DAYS_AGO=30 node tools/bench_oos.cjs   # independent OOS period
-```
-
-`quant-core.cjs` and `<script id="quant-core-src">` must stay byte-identical; after editing the core run `python3 tools/sync_core.py`.
+The research files (shipped separately in Spotter-research.zip) hold the offline replays, the independent audit (`audit/AUDIT.md`) and Proposal 5B (`p5b/`). All historical results are chart-price proxies, not executable quotes or fills. The $6/week target has not been validated.

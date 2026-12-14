@@ -1,21 +1,16 @@
 {
   "name": "spotter",
-  "version": "4.0.0",
-  "description": "Spotter — BTC 15m Directional Quant Predictor & Cloud Bot",
+  "version": "5.0.0",
+  "description": "Spotter \u2014 BTC 15m Directional Quant Predictor & Cloud Bot",
   "main": "bot.mjs",
   "type": "module",
   "scripts": {
     "start": "node bot.mjs",
-    "check": "node --check bot.mjs && node --check quant-core.cjs",
-    "test": "node tests/core.test.cjs",
-    "purity": "node tools/check_core_purity.cjs",
-    "parity": "python3 tools/verify_core_parity.py",
-    "inline": "python3 tools/check_inline_scripts.py",
-    "smoke": "bash tools/smoke_test_bot.sh",
-    "soak": "bash tools/soak_test_train.sh"
+    "check": "node --check bot.mjs && node --check quant-core.cjs && node --check world-shadow.mjs && node --check market-aware.mjs",
+    "test": "node --test *.test.mjs"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=24"
   },
   "dependencies": {
     "ws": "^8.18.0"

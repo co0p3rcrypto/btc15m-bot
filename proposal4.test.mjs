@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import fs from 'node:fs';
 import core from './quant-core.cjs';
-const html=fs.readFileSync(new URL('index.html',import.meta.url),'utf8');
+const html=fs.readFileSync(new URL('legacy.html',import.meta.url),'utf8');
 const script=html.split('/*__QC_S__*/')[1].split('/*__QC_E__*/')[0];
 const browser=vm.runInNewContext('const O=new Intl.DateTimeFormat(),k=O;'+script+';({createOosReplay:__oosFactory,Me})');
 const sp={windowTime:900,remMins:12,ptb:100,close:101,e50:99,e9:101,e21:100,ptbZ:.4,

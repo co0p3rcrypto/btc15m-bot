@@ -94,7 +94,7 @@ function fixture() {
 }
 test.after(()=>{Date.now=realNow;api.close();fs.rmSync(root,{recursive:true,force:true})});
 test('complete module and bot parse',()=>{
-  const html=source('index.html');
+  const html=source('legacy.html');
   const script=html.split('<script type="module">')[1].split('</script>')[0];
   assert(script.includes('/*__QC_S__*/')&&script.includes('/*__QC_E__*/'));
   for(const code of [bot,script])execFileSync(process.execPath,['--check','--input-type=module'],{input:code});

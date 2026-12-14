@@ -2679,6 +2679,10 @@ function tick() {
 const INDEX_HTML_PATH = [path.join(__dirname, 'index.html'), path.resolve(process.cwd(), 'index.html')].find(p => fs.existsSync(p)) || null;
 let indexHtmlBuf = null;
 try { if (INDEX_HTML_PATH) indexHtmlBuf = fs.readFileSync(INDEX_HTML_PATH); } catch (_) { indexHtmlBuf = null; }
+// Previous full terminal (inline engine) kept read-only at /legacy.
+const LEGACY_HTML_PATH = [path.join(__dirname, 'legacy.html'), path.resolve(process.cwd(), 'legacy.html')].find(p => fs.existsSync(p)) || null;
+let legacyHtmlBuf = null;
+try { if (LEGACY_HTML_PATH) legacyHtmlBuf = fs.readFileSync(LEGACY_HTML_PATH); } catch (_) { legacyHtmlBuf = null; }
 
 function safeEqual(a, b) {
   const ha = crypto.createHash('sha256').update(String(a)).digest();
@@ -2889,6 +2893,12 @@ function startHttpServer() {
         if (!indexHtmlBuf) { sendJson(res, 404, { ok: false, error: 'index.html not found' }); return; }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': indexHtmlBuf.length, 'Cache-Control': 'no-store, must-revalidate' });
         res.end(indexHtmlBuf);
+        return;
+      }
+      if (req.method === 'GET' && (p === '/legacy' || p === '/legacy.html')) {
+        if (!legacyHtmlBuf) { sendJson(res, 404, { ok: false, error: 'legacy.html not found' }); return; }
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': legacyHtmlBuf.length, 'Cache-Control': 'no-store, must-revalidate' });
+        res.end(legacyHtmlBuf);
         return;
       }
       if (req.method === 'GET' && p === '/health') {
