@@ -240,6 +240,7 @@ function Plan(){
         <div><dt>Original lag3 before 1¢ fee</dt><dd>+$0.86/wk, not significant</dd></div>
         <div><dt>Best candidate · 6.1 MR ≥15¢, one-loss stop</dt><dd>+$1.42/wk on unseen Jun–Sep · 26-wk +$2.19, not significant</dd></div>
         <div><dt>Model-free 6.4 on unseen Jun–Sep</dt><dd>−$1.09 to −$1.25/wk · retired</dd></div>
+        <div><dt>Pre-registered 43-variant search</dt><dd>No variant passed · World absorbs BTC moves within ~5 s</dd></div>
         <div><dt>Weekly target</dt><dd>$6, not yet validated</dd></div>
       </dl>
       <p className="note-p">Historical figures use World chart prices with modelled costs. DFlow observations require a working API key. Fills are a separate, higher evidence tier.</p>
@@ -303,6 +304,21 @@ function Tracker64({live,alts={}}){
     <td>${x.weeks>=1?num(x.a.trades/x.weeks,1):x.a.trades+' so far'} · ${num(x.b.trades/13,1)}</td><td>${rate(x.a)} · ${rate(x.b)}</td><td className=${tone(x.verdict)}>${x.verdict}</td></tr>`)}
   </tbody></table></div>
   <small>Backtest pace = backtest weekly mean × weeks live. "Below backtest" means more than the backtest's lower 95% bound (minimum $2) under that pace.</small></article>`;
+}
+function EdgeSearch(){
+  const r=usePoll('/api/research/edge',3600000),d=r.data;
+  if(!d?.design)return html`<p>${r.error?'Edge search unavailable':'Loading edge search…'}</p>`;
+  const row=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td>${usd(x.drawdown)}</td>${cashCell(x.ex5)}${extra}</tr>`;
+  return html`<article className="glass panel" id="edge"><div className="panel__head"><h3>Pre-registered edge search · 43 variants</h3><span>1-second World + Binance data · 5 s latency</span></div>
+  <p className="alarm">No variant passed. ${d.tests.length} finalists tested once on Sep–Dec; none reached t > 2.4.</p>
+  <p className="sub">Families: BTC→World lead-lag, delta gap, World overshoot, taker flow, Grade A timing, session and volatility. Screened on Jun–Sep, top 3 by t-statistic at +1¢ scored once on Sep–Dec. Plan committed before results: research/PREREG-EDGE.md.</p>
+  <h3>One-shot test · 14 Sep – 14 Dec</h3>
+  <div className="scroll"><table><thead><tr><th>Finalist</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
+  ${d.tests.map(x=>row(x,html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}</tbody></table></div>
+  <dl className="lines"><div><dt>How World reacts to a 1 bp BTC move · same 5 s / 5–20 s later / 30 s+</dt><dd>${d.lag.map(l=>l.lagSeconds+'s '+num(l.slope,3)).join(' · ')} points</dd></div>
+    <div><dt>Reading</dt><dd>World prices in most of a move within 5 s. The lagging part is about 0.07 points per bp, far below the 1¢ + 3% cost.</dd></div></dl>
+  <details><summary>All 43 design results · 15 Jun – 14 Sep</summary><div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th></tr></thead><tbody>
+  ${d.design.map(x=>row(x,null))}</tbody></table></div></details></article>`;
 }
 function FairValue(){
   const r=usePoll('/api/research/fv',3600000),d=r.data;
@@ -461,7 +477,7 @@ function App(){
         <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.4</p></div><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>

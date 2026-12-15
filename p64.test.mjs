@@ -85,3 +85,11 @@ test('calibration and fair-value test keeps its pre-registered choice and verdic
   for(const x of [d.fairValue.verdict,d.gradeA.verdict,d.underdog.verdict])assert.equal(typeof x.pass,'boolean');
   assert.equal(d.underdog.snooped,true);
 });
+test('edge search follows its pre-registration: 43 variants, top 3 by design t, one test each',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestedge.json',import.meta.url)));
+  assert.equal(d.design.length,43);
+  const top=d.design.filter(x=>x.c1>0).sort((a,b)=>b.t1-a.t1).slice(0,3).map(x=>x.name);
+  assert.deepEqual(d.finalists,top);
+  assert.deepEqual(d.tests.map(x=>x.name),top);
+  for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
+});

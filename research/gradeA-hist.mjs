@@ -8,6 +8,7 @@ import zlib from 'node:zlib';
 import {createRequire} from 'node:module';
 const q=createRequire(import.meta.url)('../quant-core.cjs');
 const period=process.argv[2]||'oos';
+const MINUTES=(process.env.MINUTES||'2,3,4,6').split(',').map(Number),SUFFIX=process.env.MINUTES?'-all':'';
 const START={oos:Date.UTC(2026,5,15,8,30)/1000,is:1789374600}[period];
 const DAY=86400,WEEK=7*DAY;
 const gz=f=>JSON.parse(zlib.gunzipSync(readFileSync(f))).rows;
@@ -57,7 +58,7 @@ for(let w=0;w<13;w++){
     const strike=strikes[t],wd=world[t];
     if(!(strike>0)||!wd)continue;
     let armedCall=null;
-    for(const m of [2,3,4,6]){
+    for(const m of MINUTES){
       const now=t+m*60;
       while(pending.length&&pending[0].settled<=now){const p=pending.shift();losses=q.updateRegimeLossAdj(losses,p.regime,p.win,p.dir,p.settled*1000);}
       const idx=index.get(now-60);
@@ -75,5 +76,5 @@ for(let w=0;w<13;w++){
     if(armedCall){pending.push(armedCall);pending.sort((a,b)=>a.settled-b.settled);}
   }
 }
-writeFileSync(`research/data/gradeA-${period}.json`,JSON.stringify({period,start:START,weeks,calls}));
+writeFileSync(`research/data/gradeA-${period}${SUFFIX}.json`,JSON.stringify({period,start:START,weeks,calls}));
 console.log(period,'Grade A checkpoints',calls.length,'windows',new Set(calls.map(c=>c.t)).size);
