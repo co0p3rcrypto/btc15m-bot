@@ -2947,7 +2947,9 @@ function p5bSignal(strike, now) {
 let p6=null;
 const p6Status={phase:'Disabled (WORLD_SHADOW_6=false)'};
 async function startP6(){
-  if(!envBool('WORLD_SHADOW_6',false))return;
+  // Only this Railway service defaults to shadow collection. Explicit settings win.
+  const production=process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app';
+  if(!envBool('WORLD_SHADOW_6',production))return;
   if(!CONFIG.worldEnabled||CONFIG.worldAutoTrade||DATA_DIR!==CONFIG.dataDir){
     p6Status.phase='Requires World dry-run and persistent storage';return;
   }
@@ -2982,6 +2984,7 @@ async function startP6(){
       try{
         await p6.tick({cb:state.cbSpot,cbAt:state.cbSpotMs,kr:state.krakenSpot,krAt:state.krakenSpotMs});
         p6Status.sampleError=false;
+        p6Status.sampledAt=Date.now();
       }catch{p6Status.sampleError=true;}
     });
     // Share 5B's validated feed when available. No extra active book traffic then.
@@ -3135,7 +3138,9 @@ function startHttpServer() {
       }
       if (req.method === 'GET' && p === '/health') {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
-        sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown });
+        sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
+          shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
+            (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;
       }
       const needsAuth = p === '/export' || p.startsWith('/api/');
