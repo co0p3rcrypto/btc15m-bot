@@ -65,3 +65,21 @@ Committed before any result. Source: Spotter-T3/research/shadow-eval.mjs, whose 
 Profiles, unchanged from shadow-eval: **T1** turbo short-only (minutes 2, 3, 4, 6), **T2** turbo short-only skipping EXPAND, **H1** hyper short-only (minutes 3, 5, 8). Signals from quant-core `createOosReplay(timing,{sideMode:'short'})` exactly as shadow-eval calls it, with the model retrained weekly on the previous 28 days of Coinbase 1m bars (`runWalkForwardTrainOnBars(train,timing,null,{sideMode:'both',biasAlignment:false,minRemMins:5,maxShareCents:70})`). T1S/T2S are excluded: they differ only by $2 stakes. T0 (turbo, both sides) is reported for reference and is not eligible.
 Changes from shadow-eval, all toward what live trading would see: World strike and World outcome replace Coinbase open/close; the first gated signal per window is priced at the World 1-second price at minute + 7 s; entry = (World price + 1¢ + extra)/0.97, band 15–70¢, otherwise the window is skipped; $1 stakes, $23.50 start, $1.25 daily limit, settlement at closedAt + 60 s (standard account).
 Primary period: 15 Jun – 14 Sep 2026 (13 weeks, never used to build these profiles). Pass, per profile: weekly t > 2.4 (Bonferroni for 3), positive at +1¢, positive without the top 5 wins. 14 Sep – 14 Dec is reported but cannot pass anything (the old system was developed on it).
+
+---
+
+# Pre-registration 4 — Last 5 minutes and the Chainlink 60-second TWAP settlement (2026-12-16)
+
+Committed before any late-window World data was analysed. Motivation: World's rules settle WXBTC15M on the Chainlink BTC/USD 60-second time-weighted average ending at open (strike) and at close. From second 840 part of the settlement value is already fixed, so its uncertainty falls faster than spot-vs-strike pricing implies. Every earlier test stopped at 5 minutes left (second 600), so this region is untested.
+
+Data: World 1-second YES percentage for seconds 600–900 and settlement open/close prices (market metadata ÷ 1e11); Binance BTCUSDT 1-second closes as the Chainlink proxy.
+Basis: b = World open ÷ Binance mean close over the 60 s ending at open; Binance prices are multiplied by b.
+σ: per-second volatility = stdev of the previous 30 one-minute Binance log returns ÷ √60.
+TWAP fair value at second s, strike K:
+- s < 840: P = Φ(ln(S_s/K) / (σ·√(900 − s − 40))).
+- s ≥ 840: known average A over seconds 841..s (k = s − 840 values), r = 900 − s; mean M = (k·A + r·S_s)/60; P = Φ(ln(M/K) / ((r/60)·σ·√(r/3))).
+Account: standard ($1 + 1¢ fee via (World price + 1¢ + extra)/0.97, $23.50 start, $1.25 daily limit, one entry per window, settlement at closedAt + 60 s) except: entry band 15–95¢ and entries allowed up to second 895. Latency L = 5 s (fill at World price at s + 5); L = 10 s reported.
+Variants: gap = P − World price at s (signal checked every second). |gap| ≥ g ∈ {3, 5, 8, 12} points → buy the side P favours. Windows: seconds 600–834 (before the closing TWAP) or 840–890 (inside it). 8 variants.
+Selection and pass: identical to Pre-registration 1 (design 15 Jun – 14 Sep, top 3 by weekly t at +1¢ that are positive, single test on 14 Sep – 14 Dec; pass = t > 2.4, positive at +1¢, positive without top 5 wins).
+Diagnostics (no trading decision): proxy check (Binance-TWAP outcome vs World result; median $ error of open and close), World calibration in the final minute, Brier score World vs TWAP fair value at seconds 660, 780, 860, 880.
+Deployment note: a passing variant would need the existing ≥ 5-minutes-left safeguard relaxed, which is the owner's decision; nothing changes in live execution from this test.
