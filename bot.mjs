@@ -1115,6 +1115,7 @@ if (CONFIG.solanaPrivateKey) {
 
 const worldByWin = new Map();
 const worldTradeWindows = new Set();
+const quotingWindows = new Set();
 const worldStats = {
   lastPollMs: 0,
   lastPollCount: 0,
@@ -1430,7 +1431,7 @@ function riskStatus() {
       }));
     recent=[...rows,...recent].sort((a,b)=>b.ts-a.ts).slice(0,25);
   } catch {}
-  const lock=ledgerError || (CONFIG.worldAutoTrade && (!worldKeypair?'Missing signer':policyError)) || null;
+  const lock=ledgerError || (CONFIG.worldAutoTrade && (!worldKeypair?'Missing signer':policyError || '5B requires dry-run mode')) || null;
   return {dailyLossUsd:null,openReservationsUsd:null,remainingRiskUsd:null,...risk,
     ledgerError,executionLock:lock,autoTrade:!!(CONFIG.worldEnabled && CONFIG.worldAutoTrade && !lock),
     recentTrades:recent};
@@ -1793,16 +1794,37 @@ async function finalChecks(call,m,q,route) {
   invariant(valid?.value===true && natural(height)&&natural(q.lastHeight)&&height<q.lastHeight,'Blockhash expired or unavailable');
   guardWindow(call,m,q);
 }
-async function executeWorldTrade(call) {
+async function executeWorldTrade(call, observation) {
   if(!CONFIG.worldEnabled||call?.grade!=='A'||!['LONG','SHORT'].includes(call.direction))return {ok:false,reason:'not-eligible'};
   const winId=call.windowId;
   if(worldTradeWindows.has(winId))return {ok:false,reason:'already-traded-window'};
   for(const old of worldTradeWindows)if(old<winId-96)worldTradeWindows.delete(old);
-  worldTradeWindows.add(winId);
+  if(quotingWindows.has(winId))return {ok:false,reason:'quote-in-progress'};
+  quotingWindows.add(winId);
   const info={ts:Date.now(),winId,direction:call.direction};
   try {
     const live=CONFIG.worldAutoTrade;
-    if(live){
+    const {lagGate}=await import('./p5b-score.mjs');
+    const o=observation;
+    invariant(o && o.windowStart===winId*900000 && CONFIG.worldBetUsd===1 &&
+      o.side===(call.direction==='LONG'?'UP':'DOWN') && state.activeWindowCall===call,'missing-5b-signal');
+    const gate=lagGate(o);
+    invariant(gate.eligible,gate.reasons.join(','));
+    const fresh=()=>Date.now()>=o.observedAt && Date.now()-o.quote.quotedAt<=10000 &&
+      Date.now()<o.quote.deadline && o.close-Date.now()>=Math.max(5,CONFIG.minRemMins)*60000;
+    invariant(fresh(),'stale-5b-signal');
+    invariant(o.quote.worstCents<=CONFIG.maxShareCents,'price-above-cap');
+    if(gate.reasons.length){
+      worldTradeWindows.add(winId);
+      return {ok:false,reason:gate.reasons.join(',')};
+    }
+    if(!live){
+      worldTradeWindows.add(winId);
+      Object.assign(info,{ticker:o.ticker,worstCents:o.quote.worstCents,impliedCents:o.quote.impliedCents});
+      recordWorldTrade({...info,status:'dry-run'});
+      return {ok:true,dryRun:true,...info};
+    }
+    {
       invariant(worldKeypair && policy && !ledgerError,ledgerError||policyError||'Missing signer');
       invariant(!readOrder(winId),'already-traded-window');
       invariant(exposure().available>=Math.round(CONFIG.worldBetUsd*MICRO),'daily-loss-limit');
@@ -1810,6 +1832,9 @@ async function executeWorldTrade(call) {
     if(!currentWorldSnapshot())await refreshWorldMarkets();
     const m=currentWorldSnapshot();
     invariant(m && m.winId===winId,'No fresh World market');
+    invariant(m.ticker===o.ticker && o.identity?.cash===m.settlementMint &&
+      o.identity.yesMint===m.yesMint && o.identity.noMint===m.noMint &&
+      o.identity.ledger===m.marketLedger,'5B market mismatch');
     const wallet=worldKeypair?.pubKeyBase58||'11111111111111111111111111111111';
     info.ticker=m.ticker;
     const q=await fetchDflowOrder({inputMint:m.settlementMint,outputMint:call.direction==='LONG'?m.yesMint:m.noMint,
@@ -1818,13 +1843,16 @@ async function executeWorldTrade(call) {
     if(!ledgerError)dbGuard(()=>ledger.prepare('INSERT INTO quotes VALUES (?,?,?)').run(winId,Date.now(),
       JSON.stringify({...info,input:q.input,output:q.output,decimals:q.decimals,debit:q.debit,quoted:q.quoted,
         minimum:q.minimum,withinCap:q.withinCap,deadline:q.deadline,dryRun:!live})));
-    invariant(q.withinCap,'price-above-cap');
-    if(!live){recordWorldTrade({...info,status:'dry-run'});return {ok:true,dryRun:true,...info}}
+    invariant(q.withinCap && q.worstCents<=70,'price-above-cap');
+    invariant(fresh(),'stale-5b-signal');
+    worldTradeWindows.add(winId);
+    invariant(o.spotterProbability-q.worstCents/100>=.03-1e-12,'edge_below_3pp');
     guardWindow(call,m,q);
     const route=await verifyRoute(q,m,wallet);
     await finalChecks(call,m,q,route);
     invariant(q.debit+route.fee<=exposure().available,'daily-loss-limit');
     guardWindow(call,m,q);
+    invariant(fresh(),'stale-5b-signal');
     const {signedBase64,signature}=signSolanaTransaction(q.transaction,worldKeypair);
     const row={...info,...route,wallet,txSig:signature,input:q.input,output:q.output,decimals:q.decimals,
       debit:q.debit,minimum:q.minimum,closeMs:m.closeMs,deadline:q.deadline,lastHeight:q.lastHeight,
@@ -1853,7 +1881,7 @@ async function executeWorldTrade(call) {
       void notifyPhone({title:'World risk limit',body:'Insufficient daily allowance after reservations and fees.',tags:'warning'});
     }
     return {ok:false,reason};
-  }
+  } finally { quotingWindows.delete(winId); }
 }
 
 // Use transaction-local owner + account + mint deltas, never portfolio totals.
@@ -2470,9 +2498,7 @@ function armCall(a, nowMs, nowSec) {
     tags: isLong ? 'green_circle,chart_with_upwards_trend' : 'red_circle,chart_with_downwards_trend',
     clickUrl: CONFIG.alertTradeUrl
   });
-  if (CONFIG.worldEnabled && a.grade === 'A') {
-    void executeWorldTrade(state.activeWindowCall, nowMs);
-  }
+  // Alerts never authorize orders. The 5B collector scores independently.
 }
 
 // -----------------------------------------------------------------------------
@@ -2736,6 +2762,14 @@ function readBodyJson(req, res, limit = 5 * 1024 * 1024) {
   });
 }
 
+// Dashboard telemetry only. Never backfill a missing sample or feed it into the model.
+const spotTrace=[];
+function sampleSpot(t=Date.now()) {
+  const v=getCompositeUsdSpot(t);
+  if (!v || state.isStale || t-Math.max(state.cbSpotMs||0,state.krakenSpotMs||0)>5000) return;
+  spotTrace.push({t,v});
+  if(spotTrace.length>180)spotTrace.shift();
+}
 function statusPayload() {
   const rec = getRecordSummary();
   const ac = state.activeWindowCall && state.activeWindowCall.windowId === state.currentWindowId ? state.activeWindowCall : null;
@@ -2756,6 +2790,9 @@ function statusPayload() {
     record: `${rec.w}W-${rec.l}L (${rec.wr}%)`,
     model: { trained: state.modelTrained, lastTrainMs: state.lastTrainMs || null, oosWinPct: state.oosWinPct, oosBreakEven: state.oosBreakEven, oosEv: state.oosEv, training: !!trainPromise, stage: state.trainStage || null, lastError: state.lastTrainError || null },
     feeds: { bars1m: state.bars1m.length, wsTrades: state.wsTrades.length, cbAgeSec: state.cbSpotMs ? Math.round((Date.now() - state.cbSpotMs) / 1000) : null, krakenAgeSec: state.krakenSpotMs ? Math.round((Date.now() - state.krakenSpotMs) / 1000) : null, kalshiAgeSec: state.kalshiOkMs ? Math.round((Date.now() - state.kalshiOkMs) / 1000) : null },
+    spotTrace: spotTrace.filter(p=>Math.floor(p.t/900000)===state.currentWindowId),
+    spotUsd: getCompositeUsdSpot() || null,
+    recentCalls: state.windowHistory.filter(h=>h?.live===true && Number.isSafeInteger(h.winId) && typeof h.win==='boolean').slice(0,4).map(({winId,call,grade,win,settleSrc})=>({winId,call,grade,win,settleSrc})),
     pendingSettles: state.pendingSettles.map(j => j.winId),
     activeCall: ac ? { windowId: ac.windowId, armMs: ac.armMs, armTimeStr: ac.armTimeStr || null, entryShareCents: ac.entryShareCents ?? null, entryShareSrc: ac.entryShareSrc || null, direction: ac.direction, grade: ac.grade, regime: ac.regime, prob: ac.prob, ptb: ac.ptb } : null,
     resetAtMs: state.resetAtMs || 0,
@@ -2854,7 +2891,7 @@ function shadowSignal(strike, now) {
   if (shuttingDown || !state.modelTrained || state.isStale || now - state.lastTickMs > 15000 ||
       state.currentWindowId !== Math.floor(now / 900000)) return null;
   const a = analyzeMarket(now, strike);
-  if (a?.grade !== 'A' || (state.biasAlignment && !a.biasAligned)) return null;
+  if (a?.grade !== 'A' || a.gateArmed===false || (state.biasAlignment && !a.biasAligned)) return null;
   return {
     upProbability: a.modelUpProb / 100, side: a.direction === 'LONG' ? 'UP' : 'DOWN',
     regime: a.regime, profile: state.entryTiming, holdMs: holdRequirement() * 1000
@@ -2899,7 +2936,7 @@ let p5b = null, p5bStatus = {phase:'Disabled (set WORLD_SHADOW_5B=true)'};
 const p5bHeld = {side:null, since:0, last:0};
 function p5bSignal(strike, now) {
   const sig = shadowSignal(strike, now);
-  if (!sig || sig.profile !== 'turbo') return null;
+  if (!sig || sig.profile !== 'turbo') { p5bHeld.side=null; return null; }
   if (p5bHeld.side !== sig.side || now - p5bHeld.last > 5000 || Math.floor(p5bHeld.since / 900000) !== Math.floor(now / 900000)) {
     p5bHeld.side = sig.side; p5bHeld.since = now;
   }
@@ -2963,6 +3000,15 @@ async function startP5B() {
           if (done.has(key) || offset < m * 60000 + 8000 || offset >= (m + 1) * 60000) continue;
           done.add(key);
           const row = await p5b.checkpoint(m);
+          if (row?.status==='observed' && !CONFIG.worldAutoTrade) {
+            const {lagGate}=await import('./p5b-score.mjs');
+            // Include persisted attempts so restarts cannot select a later checkpoint.
+            const first=p5b.recent(8).reverse().find(r=>r.windowStart===row.windowStart && lagGate(r).eligible);
+            const gate=lagGate(row);
+            p5bStatus.decision={id:row.id,windowStart:row.windowStart,side:row.side,
+              decision:first?.id===row.id && !gate.reasons.length?'take':'skip',
+              reasons:first && first.id!==row.id?['window_consumed']:gate.reasons};
+          }
           if (row) p5bStatus.last = {checkpoint:m, status:row.status, at:Date.now()};
         }
         for (const k of done) if (Number(k.split('/')[0]) < win - 2) done.delete(k);
@@ -3258,6 +3304,7 @@ async function main() {
   saveNow();
 
   every(1000, tick);
+  every(5000, () => sampleSpot());
   await startShadow();
   await startP5B();
   every(3000, pollKalshi);

@@ -48,6 +48,18 @@ function evaluate(o, rule, chart) {
   return {eligible, reasons:[...new Set(reasons)]};
 }
 
+export function lagGate(row) {
+  if (row?.tier!=='executable_quote' || row.status!=='observed' || row.profile!=='turbo' ||
+      ![2,3,4,6].includes(row.checkpoint) || !time(row.started) ||
+      Math.floor((row.started-row.windowStart)/60000)!==row.checkpoint ||
+      !time(row.heldSince) || row.heldSince<row.windowStart || !time(row.holdMs) ||
+      row.holdMs<8000 || row.started-row.heldSince<row.holdMs ||
+      row.observedAt<row.started || row.observedAt-row.started>10000 ||
+      !time(row.quote?.deadline) || !positive(row.quote?.worstCents))
+    return {eligible:false,reasons:['invalid_checkpoint']};
+  return evaluate(row,'lag3',false);
+}
+
 export function decide(o, rule='lag3') {
   const {reasons}=evaluate(o,rule,false);
   return {decision:reasons.length?'skip':'take',reasons};

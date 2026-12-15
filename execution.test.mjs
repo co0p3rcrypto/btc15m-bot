@@ -13,6 +13,7 @@ const bot=source('bot.mjs');
 const end=bot.lastIndexOf("process.on('SIGTERM'");
 assert(end>0 && !bot.slice(0,end).includes('main().catch('));
 fs.writeFileSync(path.join(root,'quant-core.cjs'),source('quant-core.cjs'));
+fs.writeFileSync(path.join(root,'p5b-score.mjs'),source('p5b-score.mjs'));
 const harness=bot.slice(0,end).replace('loadDotEnv();','').replaceAll('process.env','env');
 const env={DATA_DIR:root,MAX_SHARE_CENTS:'99',WORLD_MAX_DAILY_LOSS_USD:'500',WORLD_SOL_USD_CEILING:'200'};
 fs.writeFileSync(path.join(root,'fixture.mjs'), 'const env='+JSON.stringify(env)+';const fetch=async()=>{throw Error("No network")};\n'+harness+`
@@ -45,6 +46,7 @@ api.env.WORLD_ROUTE_POLICY=JSON.stringify(policy);
 api.loadPolicy(); api.setKey(key); api.openLedger();
 let height=90,secondary=null,sent=0,checks=0,mode='ok',status=null,receipt=null,history=[],escrow=false;
 function fixture() {
+  now=Math.floor(now/900000)*900000+128000;
   const winId=Math.floor(now/900000), closeMs=(winId+1)*900000;
   const m={winId,closeMs,closeTime:closeMs,status:'active',ticker:'WXBTC15M-TEST',settlementMint:input,
     yesMint:output,noMint,marketLedger:market,updatedMs:now};
@@ -121,31 +123,50 @@ test('wrong program, instruction bytes, market, deadline and late entry are reje
   const late=m.closeMs-299999;m.updatedMs=late;
   assert.throws(()=>api.guardWindow(call,m,{...q,deadline:m.closeMs},late),/Too late/);
 });
+function observation(call) {
+  const t=now;
+  return {tier:'executable_quote',profile:'turbo',status:'observed',checkpoint:2,started:t,
+    heldSince:t-8000,holdMs:8000,windowStart:call.windowId*900000,close:(call.windowId+1)*900000,
+    ticker:'WXBTC15M-TEST',identity:{cash:input,yesMint:output,noMint,ledger:market},
+    observedAt:t,side:'UP',spotterProbability:.6,btcNow:{value:101,at:t},btc60Ago:{value:100,at:t-60000},
+    worldMid:{value:.5,at:t},worldMid60Ago:{value:.5,at:t-60000},
+    quote:{status:'ok',quotedAt:t,deadline:t+10000,inAmount:1,outAmount:2,impliedCents:49,worstCents:50}};
+}
+const execute=call=>api.executeWorldTrade(call,observation(call));
 test('dry-run default never sends',async()=>{
   assert.equal(CONFIG.worldAutoTrade,false);
-  assert.equal((await api.executeWorldTrade(fixture().call)).dryRun,true);
+  const {call}=fixture(), o=observation(call);
+  assert.equal((await api.executeWorldTrade(call)).reason,'missing-5b-signal');
+  for(const quote of [{status:'no_route'},{...o.quote,deadline:now},{...o.quote,outAmount:1,worstCents:100}]){
+    assert.equal((await api.executeWorldTrade(call,{...o,quote})).ok,false);
+    assert.equal(api.worldTradeWindows.has(call.windowId),false);
+  }
+  assert.match((await api.executeWorldTrade(call,{...o,spotterProbability:.51,btcNow:{value:99,at:now}})).reason,/edge_below_3pp,lag_failed/);
+  assert.equal((await execute(call)).reason,'already-traded-window');
+  now+=900000;
+  assert.equal((await execute(fixture().call)).dryRun,true);
   assert.equal(sent,0);
 });
 test('live flag alone cannot authorize a route or spend past the fee cap',async()=>{
   now+=900000;CONFIG.worldAutoTrade=true;
   delete api.env.WORLD_ROUTE_POLICY;api.loadPolicy();
   assert.equal(api.riskStatus().autoTrade,false);
-  assert.match((await api.executeWorldTrade(fixture().call)).reason,/WORLD_ROUTE_POLICY/);
+  assert.match((await execute(fixture().call)).reason,/WORLD_ROUTE_POLICY/);
   now+=900000;
   api.env.WORLD_ROUTE_POLICY=JSON.stringify({...policy,maxLamports:4999});api.loadPolicy();
-  assert.match((await api.executeWorldTrade(fixture().call)).reason,/SOL spend/);
+  assert.match((await execute(fixture().call)).reason,/SOL spend/);
   assert.equal(sent,0);
   api.env.WORLD_ROUTE_POLICY=JSON.stringify(policy);api.loadPolicy();
 });
 test('timeout queries signature, survives restart, failed tx only charges fee',async()=>{
   now+=900000;CONFIG.worldAutoTrade=true;mode='timeout';
   const {call,makeReceipt}=fixture();
-  const result=await api.executeWorldTrade(call);
+  const result=await execute(call);
   assert.equal(result.status,'unresolved',result.reason);
   assert.equal(checks,1);assert.equal(sent,1);
   assert(!call.worldTraded);assert.equal(api.alerts.length,0);
   api.close();api.openLedger();api.worldTradeWindows.clear();
-  assert.equal((await api.executeWorldTrade(call)).reason,'already-traded-window');
+  assert.equal((await execute(call)).reason,'already-traded-window');
   assert.equal(sent,1);
   const err={InstructionError:[0,'Failed']};
   status={confirmationStatus:'finalized',slot:42,err}; receipt=makeReceipt(result.txSig,err);
@@ -155,7 +176,7 @@ test('timeout queries signature, survives restart, failed tx only charges fee',a
 });
 test('submitted is not filled, finalized token deltas confirm once, payout reconciles',async()=>{
   now+=900000;mode='ok';status=null;
-  const {call,makeReceipt,m}=fixture(), result=await api.executeWorldTrade(call);
+  const {call,makeReceipt,m}=fixture(), result=await execute(call);
   assert.equal(result.status,'submitted',result.reason);
   status={confirmationStatus:'confirmed',err:null,slot:42};
   await api.reconcileLedger();assert(!call.worldTraded);assert.equal(api.alerts.length,0);
@@ -177,7 +198,7 @@ test('escrow requires a separate linked outcome receipt and final losing market 
   const accounts=policy.accounts.slice();
   accounts.splice(4,0,{key:'order',writable:true});
   api.env.WORLD_ROUTE_POLICY=JSON.stringify({...policy,accounts});api.loadPolicy();
-  const {call,makeReceipt,m,marketBytes}=fixture(), result=await api.executeWorldTrade(call);
+  const {call,makeReceipt,m,marketBytes}=fixture(), result=await execute(call);
   assert.equal(result.status,'submitted',result.reason);
   status={confirmationStatus:'finalized',slot:42,err:null};
   receipt=makeReceipt(result.txSig,null,[3000000,0],[2000000,0]);
@@ -199,13 +220,13 @@ test('escrow requires a separate linked outcome receipt and final losing market 
 });
 test('unknown after expiry stays reserved and is never resent',async()=>{
   now+=900000;status=null;history=[];mode='ok';height=90;
-  const {call,makeReceipt}=fixture(), result=await api.executeWorldTrade(call);
+  const {call,makeReceipt}=fixture(), result=await execute(call);
   assert.equal(result.status,'submitted',result.reason);
   const n=sent;height=101;
   await api.reconcileLedger();
   assert.equal(api.readOrder(call.windowId).status,'expired');
   assert.equal(api.exposure().held,1001000);
-  await api.executeWorldTrade(call);assert.equal(sent,n);
+  await execute(call);assert.equal(sent,n);
   status={confirmationStatus:'finalized',slot:42,err:{failed:true}};
   receipt=makeReceipt(result.txSig,status.err);
   await api.reconcileLedger();assert.equal(api.exposure().held,0);
