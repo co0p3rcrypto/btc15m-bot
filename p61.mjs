@@ -1,6 +1,7 @@
 // Chart and World book proxies only. No DFlow inputs, signing or execution.
 import {variants,filters,dailyLimit,usesLag} from './p62.mjs';
 import {create63} from './p63.mjs';
+import {create64} from './p64.mjs';
 import {finalSide} from './world-shadow.mjs';
 const W=604800000,D=86400000;
 export const names=['Momentum','Mean reversion','Order flow','Market lag','Combined'];
@@ -79,10 +80,12 @@ export function createLab(db,clock,limit,cap,minMinutes){
   if(!db.prepare('SELECT t FROM start62').get())db.prepare('INSERT INTO start62 VALUES(?)').run(Math.ceil(clock()/900000)*900000);
   const start62=db.prepare('SELECT t FROM start62').get().t;
   const independent=create63(db,clock,cap,minMinutes);
+  const selective=create64(db,clock,cap,minMinutes);
   const held=new Map();
   let last=0;
   function observe(t,ticks,books,model){
     independent.observe(t,ticks,books);
+    selective.observe(t,ticks,books);
     const win=t-t%900000,b=books.at(-1),x=ticks.at(-1);
     if(win<start||t-win>900000-Math.max(5,minMinutes)*60000||t<=last)return;
     last=t;
@@ -143,7 +146,7 @@ export function createLab(db,clock,limit,cap,minMinutes){
       const rows=(groups[name]||[]).map(r=>({...JSON.parse(r.data),label:JSON.parse(r.label)}));
       return {name,signals:rows.length,...account(rows,from,t+1,t,Math.min(limit,dailyLimit(name)))};
     });
-    return {start,independent:independent.report(groups,account,limit),strategies:summaries(names,start),study:{start:start62,strategies:summaries(variants,start62)}};
+    return {start,independent:independent.report(groups,account,limit),selective:selective.report(groups,account,limit),strategies:summaries(names,start),study:{start:start62,strategies:summaries(variants,start62)}};
   }
   return {observe,finalize,unlabeled,report,health63:independent.health};
 }

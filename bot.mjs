@@ -3194,8 +3194,8 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63')) {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {

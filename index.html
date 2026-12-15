@@ -277,11 +277,11 @@ function Lab({lab,study=false}){
   <details><summary>Weekly paper P&L</summary>${a.weekly.map((v,i)=>html`<div className="line check" key=${i}>From ${day(lab.start+i*604800000)} UTC · ${a.counts[i]} settled <b>${usd(v)}</b></div>`)}</details>
   </article>`;
 }
-function Monitor63({data}){
+function Monitor63({data,title='6.3 / Independent paper signals',note='World ask simulation · $23.50 each · $1 stake + 1¢ fee · no DFlow key required. Only the 6.1 controls require Grade A.'}){
   const [idx,pick]=useState(0),a=data.strategies[idx],key=a.name.split(' / ')[0];
   const reasons=counts=>Object.entries(counts||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' ('+n+')').join(', ')||'No checks recorded';
-  return html`<article className="glass panel"><div className="panel__head"><h3>6.3 / Independent paper signals</h3><span>From ${day(data.start)} ${hm(data.start)} UTC</span></div>
-  <p className="sub">World ask simulation · $23.50 each · $1 stake + 1¢ fee · no DFlow key required. Only the 6.1 controls require Grade A.</p>
+  return html`<article className="glass panel"><div className="panel__head"><h3>${title}</h3><span>From ${day(data.start)} ${hm(data.start)} UTC</span></div>
+  <p className="sub">${note}</p>
   <div className="scroll"><table><thead><tr><th>Engine</th><th>Current window</th><th>W/L</th><th>Pending</th><th>Net</th><th>Available</th><th>Drawdown</th><th>Blocked</th></tr></thead><tbody>
   ${data.strategies.map((s,i)=>html`<tr key=${s.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${s.name}</button></td><td>${s.status}</td><td>${wl(s)}</td><td>${s.pending}</td>${cashCell(s.pnl)}<td>${usd(s.available)}</td><td>${usd(s.drawdown)}</td><td>${s.blocked}</td></tr>`)}
   </tbody></table></div>
@@ -290,6 +290,38 @@ function Monitor63({data}){
   <details><summary>Recent window checks · sample counts</summary>${data.history.map(h=>html`<p key=${h.win}>${hm(h.win)} UTC / ${reasons(h.stats[key]?.counts)}</p>`)}</details>`:null}
   ${a.recent.map(v=>html`<div className="line check" key=${v.at}>${day(v.at)} ${utc(v.at)} · ${v.side} <span>${v.status} · World ${v.outcome||'pending'}</span></div>`)}
   </article>`;
+}
+function Study64(){
+  const r=usePoll('/api/research/64',3600000),[idx,pick]=useState(0);
+  if(!r.data?.strategies)return html`<p>${r.error?'6.4 unavailable':'Loading 6.4…'}</p>`;
+  const d=r.data,a=d.strategies[idx],scale=Math.max(1,...a.weekly.map(Math.abs)),T=d.targets;
+  const goals=[['Net ≥ $'+T.weekly+'/wk',a.mean>=T.weekly],['Drawdown < $'+T.drawdown,a.drawdown<T.drawdown],[T.weeks+'+ profitable weeks',13-a.losing-a.zero>=T.weeks],
+    ['≥ $'+T.stress+'/wk at +1¢',a.curve[4].mean>=T.stress],['Positive without top 5 wins',a.without[2]>0]];
+  return html`<article className="glass panel" id="study64"><div className="panel__head"><h3>6.4 / Selective mean reversion</h3><span>14 Sep – 14 Dec 2026 · 13 weeks · chart proxies</span></div>
+  <p className="alarm">Exploratory and probably overfit: these rules were chosen after studying the same 13 weeks as 6.1–6.3. No rule meets every target. Paper only.</p>
+  <p className="sub">Fades a 5 bp BTC move when World has already moved 5 points with it, entry 15–70¢. Daily limit $1.25: one $1.01 loss ends the UTC day and only one entry can be open. 6.1 MR ≥15¢ uses the old Grade A candidates.</p>
+  <div className="scroll"><table><thead><tr><th>Rule</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>+2¢</th><th>Drawdown</th><th>Cash low</th><th>Losing wks</th><th>Ex top 5 /wk</th><th>Ruin</th></tr></thead><tbody>
+  ${d.strategies.map((v,i)=>html`<tr key=${v.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${v.name}</button></td><td>${wl(v)}</td>${cashCell(v.mean)}${cashCell(v.curve[4].mean)}${cashCell(v.curve[8].mean)}<td>${usd(v.drawdown)}</td><td>${usd(v.low)}</td><td>${v.losing}/13</td>${cashCell(v.without[2]/13)}<td>${num(v.depletion[0]*100,1)}%</td></tr>`)}
+  </tbody></table></div>
+  <div className="line"><strong>${a.name} / weekly net</strong><span>Approx. 95% mean interval ${usd(a.ci[0])} to ${usd(a.ci[1])}</span></div>
+  <div className="weeks">${a.weekly.map((v,i)=>html`<div key=${i}><small>${day(d.start+i*604800000)}</small><div className="barbox"><i style=${{height:Math.abs(v)*50/scale+'%',bottom:v>=0?'50%':'auto',top:v<0?'50%':'auto',background:v<0?'#ff9296':'#61d9a7'}}></i></div><small>${usd(v)}</small><small>${a.weeklyWins[i]}W ${a.counts[i]-a.weeklyWins[i]}L</small></div>`)}</div>
+  <dl className="lines">${goals.map(([k,ok])=>html`<div key=${k}><dt>${k}</dt><dd className=${ok?'on':'alarm'}>${ok?'Met':'Not met'}</dd></div>`)}
+    <div><dt>Total without best 1 / 3 / 5 wins</dt><dd>${a.without.map(x=>usd(x)).join(' / ')}</dd></div>
+    <div><dt>Unable to fund $1.01 in 1,000 resampled paths · base / +1¢</dt><dd>${a.depletion.map(x=>num(x*100,1)+'%').join(' / ')}</dd></div>
+    <div><dt>Same rule with the old $5 daily limit</dt><dd>${usd(a.fiveLimit)}/wk</dd></div>
+    <div><dt>Weeks 6–13, fresh account</dt><dd>${usd(a.late)}/wk</dd></div></dl>
+  ${a.timing?html`<h3>Entry timing · World price after the checkpoint</h3><div className="scroll"><table><tbody><tr><th>Delay</th>${a.timing.map(x=>html`<th key=${x.delay}>${x.delay}s</th>`)}</tr>
+    <tr><th>Net/wk</th>${a.timing.map(x=>cashCell(x.base))}</tr><tr><th>+1¢</th>${a.timing.map(x=>cashCell(x.stress))}</tr></tbody></table></div>
+    <small>The archive holds World prices at 0, 8 and 30 seconds only; 5s and 15s cannot be tested historically. BTC inputs are fixed at the checkpoint.</small>`:null}
+  <div className="scroll"><table><tbody><tr><th>Added price</th>${d.costs.map(x=>html`<th key=${x}>+${num(x,2)}¢</th>`)}</tr>
+    <tr><th>Net/week</th>${a.curve.map(x=>cashCell(x.mean))}</tr><tr><th>Trades</th>${a.curve.map((x,i)=>html`<td key=${i}>${x.n}</td>`)}</tr></tbody></table></div>
+  <details><summary>Walk-forward selection · weeks 6–13</summary>
+    <p>Weekly mean ${usd(d.walk.base.mean)} · +1¢ ${usd(d.walk.stress.mean)} · drawdown ${usd(d.walk.base.drawdown)} · ${d.walk.base.wins}W / ${d.walk.base.losses}L</p>
+    ${d.walk.chosen.map((v,i)=>html`<div className="line check" key=${i}><span>${day(d.start+(5+i)*604800000)} / ${v}</span><span>${usd(d.walk.base.weekly[i])} / ${usd(d.walk.stress.weekly[i])}</span></div>`)}
+    <p>Before each week, pick the independent 6.4 rule with the best +1¢ total so far (at least 20 settled trades), otherwise skip. The rules themselves were designed with this period.</p></details>
+  <details><summary>Rule definitions</summary>
+    <p>Vol-normalized: the 60s move must be at least 1.5× the standard deviation of the previous 15 one-minute returns. Confirmed: BTC slowed versus the prior minute or taker flow weakened, and the fade still costs 45¢ or less. Calm: the 15-minute move is under 1.5σ·√15. MR + lag: follow BTC instead when World has not moved yet. Drawdown pause: 24 hours after a $4 fall from peak.</p>
+    <p>Not built: a dynamic fair-price discount, which needs a model-independent fair value the archive does not hold.</p></details></article>`;
 }
 function Study63(){
   const r=usePoll('/api/research/63',3600000),[idx,pick]=useState(0);
@@ -413,10 +445,10 @@ function App(){
     <main className="container">
       ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>World paper simulations and separate DFlow quotes.</p></div>
-        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`${p6.data.lab.independent?html`<${Monitor63} data=${p6.data.lab.independent}/>`:null}${p6.data.lab.study?html`<${Lab} lab=${p6.data.lab.study} study=${true}/>`:null}<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`${p6.data.lab.selective?html`<${Monitor63} data=${p6.data.lab.selective} title="6.4 / Selective reversion paper accounts" note=${'$23.50 each · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢. Model-independent except the Grade A control. '+(p6.data.lab.selective.history15<16?'Building 15-minute history ('+p6.data.lab.selective.history15+'/16 minutes).':'')}/>`:null}${p6.data.lab.independent?html`<${Monitor63} data=${p6.data.lab.independent}/>`:null}${p6.data.lab.study?html`<${Lab} lab=${p6.data.lab.study} study=${true}/>`:null}<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.3</p></div><${Study63}/><${Study62}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.4</p></div><${Study64}/><${Study63}/><${Study62}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>
