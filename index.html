@@ -251,9 +251,28 @@ function Plan(){
   </div>`;
 }
 
+function EventMonitor({r}){
+  const d=r.data, a=d?.account, c=d?.comparison;
+  const summary=x=>x?x.trades+' settled / '+x.pending+' pending / '+usd(x.cash-23.5):'Unavailable';
+  return html`<div className="glass panel">
+    <div className="panel__head"><h3>Proposal 6 / Event-driven shadow</h3><span>${r.error?'Disconnected':d?.phase||d?.status?.phase||'Loading'}</span></div>
+    ${d?.ok&&!r.error?html`<p className="sub">Quote simulations only · $1 stake · assumed 1¢ cost per entry · no fills</p>
+      ${!d.hasKey?html`<p className="open">Missing DFLOW_API_KEY. No quotes available.</p>`:null}
+      ${['sampleError','bookError','settleError'].filter(k=>d.status[k]).map(k=>html`<p key=${k} className="alarm">${k}</p>`)}
+      <dl className="lines">
+        <div><dt>Checks since restart</dt><dd>${num(d.checked)} / ${d.lastTick?utc(d.lastTick)+' UTC':NA}</dd></div>
+        <div><dt>Latest window / sampled seconds</dt><dd>${d.coverage?.length?d.coverage[0].samples+' of 600 · '+d.coverage[0].missing+' missing feeds':NA}</dd></div>
+        <div><dt>Paper funds available</dt><dd>${usd(a.available)}</dd></div>
+        <div><dt>6 / event</dt><dd>${summary(c.event)}</dd></div>
+        <div><dt>5B / checkpoint</dt><dd>${summary(c.baseline)}</dd></div>
+        <div><dt>Quote attempts</dt><dd>${d.counts.map(x=>x.status+' '+x.n).join(', ')||'None yet'}</dd></div>
+      </dl><small>Comparison from ${day(c.from)} ${hm(c.from)} UTC. Check coverage before comparing.</small>`:null}
+  </div>`;
+}
 function App(){
   const[k,setK]=useState(0); const now=useClock();
   const st=usePoll('/api/status?k='+k,5000), w=usePoll('/api/world/status?k='+k,20000), sh=usePoll('/api/world/shadow?k='+k,30000), p5=usePoll('/api/world/shadow5b?k='+k,30000);
+  const p6=usePoll('/api/world/shadow6?k='+k,15000);
   const s=st.data;
   if(st.error?.auth)return html`<${TokenGate} onSave=${()=>setK(x=>x+1)}/>`;
   const world=w.data||s?.world||{}, armed=world.autoTrade===true, lost=!!(st.error&&s);
@@ -277,7 +296,7 @@ function App(){
     <main className="container">
       ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>Real DFlow quotes. No orders are ever sent.</p></div>
-        <div className="stack"><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+        <div className="stack"><${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
       <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 5B</p></div><${Plan}/></section>`:null}

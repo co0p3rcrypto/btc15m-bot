@@ -13,7 +13,7 @@ function point(history,target,age) {
   return history.findLast(p=>p.receivedAt<=target && p.at<=target && target-p.at<=age);
 }
 
-function normalize(q,request,started,received) {
+export function normalize(q,request,started,received) {
   if (['no_route','rejected','error','stale'].includes(q?.status))
     return {status:q.status,reason:q.status};
   if (!q || q.transaction || q.input!==request.inputMint || q.output!==request.outputMint ||

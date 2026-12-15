@@ -2943,6 +2943,76 @@ function p5bSignal(strike, now) {
   p5bHeld.last = now;
   return {...sig, eligible:true, heldSince:p5bHeld.since};
 }
+// Independent sampling and storage. Never pass a wallet to the quote endpoint.
+let p6=null;
+const p6Status={phase:'Disabled (WORLD_SHADOW_6=false)'};
+async function startP6(){
+  if(!envBool('WORLD_SHADOW_6',false))return;
+  if(!CONFIG.worldEnabled||CONFIG.worldAutoTrade||DATA_DIR!==CONFIG.dataDir){
+    p6Status.phase='Requires World dry-run and persistent storage';return;
+  }
+  try{
+    const {createP6}=await import('./p6.mjs');
+    const {tickerFor}=await import('./world-shadow.mjs');
+    const base=new URL(CONFIG.worldMarketsUrl);
+    base.search='';
+    const market=ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),
+      {timeoutMs:4500,headers:WORLD_PROXY_HEADERS});
+    p6=createP6({file:path.join(DATA_DIR,'world-shadow-6.sqlite'),cash:CONFIG.worldCashMint,
+      autoTrade:CONFIG.worldAutoTrade,cap:CONFIG.maxShareCents,minMinutes:CONFIG.minRemMins,limit:CONFIG.worldMaxDailyLossUsd,
+      model:(strike,t)=>{
+        if(shuttingDown||state.isStale||!state.modelTrained||state.trainedTiming!=='turbo'||
+          state.entryTiming!=='turbo'||state.currentWindowId!==Math.floor(t/900000))return null;
+        const last=state.wsTrades.at(-1)?.t;
+        if(!Number.isFinite(last)||last>t||t-last>5000)return null;
+        const a=analyzeMarket(t,strike);
+        return state.biasAlignment&&!a?.biasAligned?null:a;
+      },
+      quoteOnly:async({outputMint})=>{
+        if(!CONFIG.dflowApiKey||CONFIG.worldAutoTrade||shuttingDown)return {status:'error'};
+        try{
+          return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,
+            amountBaseUnits:MICRO,quoteOnly:true,slippageBps:Math.round(CONFIG.worldSlippagePct*100)});
+        }catch(e){return {status:/route_not_found/i.test(e.message)?'no_route':'error'};}
+      }
+    });
+    p6Status.phase='Running';
+    every(1000,async()=>{
+      if(shuttingDown||CONFIG.worldAutoTrade)return;
+      try{
+        await p6.tick({cb:state.cbSpot,cbAt:state.cbSpotMs,kr:state.krakenSpot,krAt:state.krakenSpotMs});
+        p6Status.sampleError=false;
+      }catch{p6Status.sampleError=true;}
+    });
+    // Share 5B's validated feed when available. No extra active book traffic then.
+    if(!p5b)every(5000,async()=>{
+      const win=Math.floor(Date.now()/900000);
+      try{p6.book(await market(tickerFor(win)));p6Status.bookError=false;}
+      catch{p6Status.bookError=true;}
+    });
+    let settling=false;
+    every(60000,async()=>{
+      if(settling)return;
+      settling=true;
+      try{
+        p6Status.settleError=false;
+        for(const ticker of p6.unlabeled()){
+          try{p6.finalize(await market(ticker));}catch{p6Status.settleError=true;}
+        }
+      }finally{settling=false;}
+    });
+  }catch{p6Status.phase='6 startup failed';}
+}
+async function p6Report(){
+  if(!p6)return {ok:false,status:p6Status};
+  const {controlRows,paper}=await import('./p6.mjs');
+  const r=p6.report();
+  const from=Math.ceil(r.start/900000)*900000;
+  const baseline=p5b?paper(controlRows(p5b.rows()),from,r.at,.01,CONFIG.worldMaxDailyLossUsd):null;
+  return {ok:true,status:p6Status,hasKey:!!CONFIG.dflowApiKey,...r,
+    comparison:{from,baseline,event:r.account}};
+}
+
 async function startP5B() {
   if (!envBool('WORLD_SHADOW_5B', false)) return;
   if (!CONFIG.worldEnabled || CONFIG.worldAutoTrade) { p5bStatus = {phase:'Requires World dry-run mode'}; return; }
@@ -2986,6 +3056,9 @@ async function startP5B() {
           bookAt = now + 5000;
           try {
             const raw = await fetchMarket(tickerFor(win));
+            if(p6){
+              try{p6.book(raw);p6Status.bookError=false;}catch{p6Status.bookError=true;}
+            }
             p5b.book(raw);
             strike = {win, value: Number(raw.metadata?.open_price) / 1e11};
             p5bStatus.bookError = null;
@@ -3109,6 +3182,10 @@ function startHttpServer() {
         const before = url.searchParams.get('before');
         sendJson(res, 200, {ok:true, status:shadow.info(),
           ...shadow.exportData(before === null ? undefined : Number(before))});
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/world/shadow6') {
+        sendJson(res,200,await p6Report());
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow5b') {
@@ -3307,6 +3384,7 @@ async function main() {
   every(5000, () => sampleSpot());
   await startShadow();
   await startP5B();
+  await startP6();
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));
