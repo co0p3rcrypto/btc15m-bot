@@ -55,3 +55,13 @@ Rule: for each series × checkpoint × 10-point price band (15–25 … 65–70�
 
 ## C. Limit (maker) orders
 Documentation check only: whether World/DFlow offers resting limit orders that would avoid paying the spread.
+
+---
+
+# Pre-registration 3 — Old shadow-eval short-only profiles at real World prices (2026-12-16)
+
+Committed before any result. Source: Spotter-T3/research/shadow-eval.mjs, whose costs were a model proxy (normCDF(ptbZ·0.92) + 0.5¢ + fee), never World quotes.
+
+Profiles, unchanged from shadow-eval: **T1** turbo short-only (minutes 2, 3, 4, 6), **T2** turbo short-only skipping EXPAND, **H1** hyper short-only (minutes 3, 5, 8). Signals from quant-core `createOosReplay(timing,{sideMode:'short'})` exactly as shadow-eval calls it, with the model retrained weekly on the previous 28 days of Coinbase 1m bars (`runWalkForwardTrainOnBars(train,timing,null,{sideMode:'both',biasAlignment:false,minRemMins:5,maxShareCents:70})`). T1S/T2S are excluded: they differ only by $2 stakes. T0 (turbo, both sides) is reported for reference and is not eligible.
+Changes from shadow-eval, all toward what live trading would see: World strike and World outcome replace Coinbase open/close; the first gated signal per window is priced at the World 1-second price at minute + 7 s; entry = (World price + 1¢ + extra)/0.97, band 15–70¢, otherwise the window is skipped; $1 stakes, $23.50 start, $1.25 daily limit, settlement at closedAt + 60 s (standard account).
+Primary period: 15 Jun – 14 Sep 2026 (13 weeks, never used to build these profiles). Pass, per profile: weekly t > 2.4 (Bonferroni for 3), positive at +1¢, positive without the top 5 wins. 14 Sep – 14 Dec is reported but cannot pass anything (the old system was developed on it).
