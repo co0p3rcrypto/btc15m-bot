@@ -35,33 +35,6 @@ test('one finalized daily loss blocks the rest of that UTC day, including open r
   const next=[rows[0],{...rows[1],win:86400000,at:86400000+70000,label:{...rows[1].label,settledAt:86400000+900100}}];
   assert.equal(account(next,0,2*86400000,Infinity,LIMIT64).trades,2);
 });
-test('live 6.4 records independently of the model, survives restart and settles',t=>{
-  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
-  let now=0,lab=createLab(db,()=>now,5,70,5);
-  const ticks=[],books=[],raw={ticker:tickerFor(0),openTime:0,closeTime:900,status:'active',
-    accounts:{cash:{isInitialized:true,marketLedger:'L',yesMint:'Y',noMint:'N'}},
-    yesSubTitle:'Price to beat: $100',metadata:{open_price:1e13},noBid:.28,noAsk:.30};
-  const run=i=>{
-    now=i*1000;
-    ticks.push({at:now,cbAt:now,krAt:now,cb:101+i/100,kr:101+i/100,flow:5});
-    books.push(bookFrom({...raw,yesBid:i<60?.61:.70,yesAsk:i<60?.63:.72},0,'cash',101,now));
-    lab.observe(now,ticks,books,()=>null);
-  };
-  const base=()=>lab.report().selective.strategies[0];
-  for(let i=0;i<68;i++)run(i);
-  assert.equal(base().pending,0);
-  for(let i=68;i<76;i++)run(i);
-  assert.equal(base().pending,1);assert.equal(base().signals,1);
-  assert.equal(lab.report().selective.limit,LIMIT64);
-  assert.deepEqual(lab.report().selective.strategies.map(x=>x.name),['Base','MR + lag','6.1 MR ≥15¢']);
-  lab=createLab(db,()=>now,5,70,5);
-  for(let i=76;i<90;i++)run(i);
-  assert.equal(base().signals,1);
-  now=901000;
-  lab.finalize({...raw,status:'finalized',result:'no',yesRedemptionValue:0});
-  assert.equal(base().wins,1);
-  assert.ok(db.prepare('SELECT count(*) n FROM minutes64').get().n>=1);
-});
 test('saved 6.4 replay reconciles W/L, weekly totals and reports the in-sample control',()=>{
   const d=JSON.parse(readFileSync(new URL('./backtest64.json',import.meta.url)));
   assert.equal(d.tier,'chart_proxy');assert.equal(d.limit,LIMIT64);
@@ -75,25 +48,18 @@ test('saved 6.4 replay reconciles W/L, weekly totals and reports the in-sample c
   assert.equal(c.wins,52);assert.equal(c.losses,88);
   assert.equal(d.walk.chosen.length,8);
 });
-test('ETH and SOL accounts use frozen 6.4 rules, separate tables and no Grade A control',t=>{
+test('after the out-of-sample review only the Grade A control runs live',t=>{
   const db=new DatabaseSync(':memory:');t.after(()=>db.close());
-  let now=0;const lab=createLab(db,()=>now,5,70,5);
-  const ticks=[],books=[],raw={ticker:tickerFor(0,'WXETH15M'),openTime:0,closeTime:900,status:'active',
-    accounts:{cash:{isInitialized:true,marketLedger:'L',yesMint:'Y',noMint:'N'}},
-    yesSubTitle:'Price to beat: $100',metadata:{open_price:1e13},noBid:.28,noAsk:.30};
-  for(let i=0;i<80;i++){
-    now=i*1000;
-    ticks.push({at:now,cbAt:now,krAt:now,cb:101+i/100,kr:101+i/100,flow:null});
-    books.push(bookFrom({...raw,yesBid:i<60?.61:.70,yesAsk:i<60?.63:.72},0,'cash',101,now,'WXETH15M'));
-    lab.observeAlt('ETH',now,ticks,books);
+  const lab=createLab(db,()=>0,5,70,5);
+  assert.deepEqual(lab.report().selective.strategies.map(x=>x.name),['6.1 MR ≥15¢']);
+  assert.equal(lab.report().selective.limit,LIMIT64);
+});
+test('saved out-of-sample check covers two 13-week periods with the frozen rules',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtest64oos.json',import.meta.url)));
+  assert.deepEqual(d.periods.map(p=>p.key),['oos','is']);
+  for(const p of d.periods){
+    assert.equal(p.windows,8736);
+    for(const a of p.strategies){assert.equal(a.weekly.length,13);assert.equal(a.wins+a.losses,a.trades);}
   }
-  const r=lab.report();
-  assert.deepEqual(r.alts.ETH.strategies.map(x=>x.name),['Base','MR + lag']);
-  assert.equal(r.alts.ETH.strategies[0].pending,1);
-  assert.equal(r.alts.SOL.strategies[0].signals,0);
-  assert.equal(r.selective.strategies[0].signals,0);
-  assert.deepEqual(lab.unlabeled(),[]);now=901000;assert.deepEqual(lab.unlabeled(),[raw.ticker]);
-  assert.throws(()=>bookFrom(raw,0,'cash',101,0),/Wrong World contract/);
-  lab.finalize({...raw,status:'finalized',result:'no',yesRedemptionValue:0});
-  assert.equal(lab.report().alts.ETH.strategies[0].wins,1);
+  assert.ok(d.periods[0].strategies.find(a=>a.name==='Base').pnl<0);
 });

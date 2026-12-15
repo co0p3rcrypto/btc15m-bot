@@ -77,7 +77,6 @@ export function createLab(db,clock,limit,cap,minMinutes){
   // 6.1 Mean reversion (Grade A) is kept only as the 6.4 control. 6.1 other rules, 6.2 and 6.3 were retired
   // on 2026-12-15 after the 13-week review; their stored rows and replays remain.
   const selective=create64(db,clock,cap,minMinutes);
-  const alts={ETH:create64(db,clock,cap,minMinutes,{tag:'eth',control:false}),SOL:create64(db,clock,cap,minMinutes,{tag:'sol',control:false})};
   const held=new Map();
   let last=0;
   function observe(t,ticks,books,model){
@@ -136,9 +135,7 @@ export function createLab(db,clock,limit,cap,minMinutes){
   function report(){
     const t=clock();
     const groups=Object.groupBy(db.prepare('SELECT name,data,label FROM lab61 LEFT JOIN final61 USING(ticker) ORDER BY id').all(),r=>r.name);
-    return {start,selective:selective.report(groups,account,limit),
-      alts:Object.fromEntries(Object.entries(alts).map(([k,v])=>[k,v.report(groups,account,limit)]))};
+    return {start,selective:selective.report(groups,account,limit)};
   }
-  const observeAlt=(sym,t,ticks,books)=>alts[sym].observe(t,ticks,books);
-  return {observe,observeAlt,finalize,unlabeled,report,health64:selective.health};
+  return {observe,finalize,unlabeled,report,health64:selective.health};
 }

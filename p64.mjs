@@ -3,8 +3,9 @@
 // Every rule below was chosen after inspecting the same 13 chart-proxy weeks
 // used for 6.1–6.3, so results are in-sample and may be overfit.
 export const rules64=['Base','Vol-normalized','Confirmed','Calm','Confirmed + calm','MR + lag'];
-// Rules kept running live after the 13-week review; the rest stay in the replay only.
-export const live64=['Base','MR + lag'];
+// Model-free rules retired from live paper on 2026-12-15: they lost on unseen 15 Jun–14 Sep data and on
+// every window of 14 Sep–14 Dec (research/oos64.mjs). Only the Grade A control keeps running.
+export const live64=[];
 export const LIMIT64=1.25; // one $1.01 loss ends the UTC day, including open reservations
 export const BAND64=[.15,.70];
 
