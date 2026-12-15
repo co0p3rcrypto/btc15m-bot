@@ -238,7 +238,7 @@ function Plan(){
         <div><dt>Decision</dt><dd><${Word} kind="open">No-go for live trading<//></dd></div>
         <div><dt>Walk-forward (chart proxy)</dt><dd>+$0.37/wk, CI −0.39 to +1.12</dd></div>
         <div><dt>Original lag3 before 1¢ fee</dt><dd>+$0.86/wk, not significant</dd></div>
-        <div><dt>Best candidate · 6.1 MR ≥15¢, one-loss stop</dt><dd>+$3.10/wk in-sample, CI −0.13 to +6.34 · out-of-sample test pending</dd></div>
+        <div><dt>Best candidate · 6.1 MR ≥15¢, one-loss stop</dt><dd>+$1.42/wk on unseen Jun–Sep · 26-wk +$2.19, not significant</dd></div>
         <div><dt>Model-free 6.4 on unseen Jun–Sep</dt><dd>−$1.09 to −$1.25/wk · retired</dd></div>
         <div><dt>Weekly target</dt><dd>$6, not yet validated</dd></div>
       </dl>
@@ -314,7 +314,17 @@ function Oos64(){
   <div className="scroll"><table><thead><tr><th>Rule</th><th>Unseen Jun–Sep W/L</th><th>Net/wk</th><th>+1¢</th><th>Losing wks</th><th>Sep–Dec, all windows</th><th>Original backtest</th></tr></thead><tbody>
   ${oos.strategies.map(a=>{const b=find(ins,a.name);return html`<tr key=${a.name}><td>${a.name}</td><td>${wl(a)}</td>${cashCell(a.mean)}${cashCell(a.curve[4])}<td>${a.losing}/13</td>${cashCell(b.mean)}<td>${a.name==='Base'?'+$0.96':a.name==='MR + lag'?'+$1.36':'—'}</td></tr>`;})}
   </tbody></table></div>
-  <small>Not testable yet: the Grade A control (6.1 MR ≥15¢) needs the historical model pipeline, which is being rebuilt.</small></article>`;
+  <${GradeA64}/></article>`;
+}
+function GradeA64(){
+  const r=usePoll('/api/research/64ga',3600000),d=r.data;
+  if(!d?.periods)return html`<small>${r.error?'Grade A check unavailable':'Loading Grade A check…'}</small>`;
+  return html`<div><h3>Grade A control · 6.1 MR ≥15¢ on rebuilt model calls</h3>
+  <p className="sub">The bot's own features, trainer and Grade A gate, retrained weekly on the previous 28 days of Coinbase minutes. The rebuild reproduces ${num(d.validation.overlap)} of ${num(d.validation.archiveGated)} archived Grade A checkpoints with identical direction.</p>
+  <div className="scroll"><table><thead><tr><th>Period</th><th>W/L</th><th>Net/wk</th><th>95% range</th><th>+1¢</th><th>Drawdown</th><th>Cash low</th><th>Losing wks</th><th>Ex top 5</th></tr></thead><tbody>
+  ${d.periods.map(p=>html`<tr key=${p.label}><td>${p.label}</td><td>${p.wins}W / ${p.losses}L</td>${cashCell(p.mean)}<td>${usd(p.ci[0])} to ${usd(p.ci[1])}</td>${cashCell(p.c1)}<td>${usd(p.drawdown)}</td><td>${usd(p.low)}</td><td>${p.losing}/13</td>${cashCell(p.ex5)}</tr>`)}
+  </tbody></table></div>
+  <p>Pooled 26 weeks: ${usd(d.pooled.mean)}/wk, range ${usd(d.pooled.ci[0])} to ${usd(d.pooled.ci[1])}, ${d.pooled.positive}/26 positive weeks. Positive but not statistically established, and far below $6/wk at $1 stakes.</p></div>`;
 }
 function Study64(){
   const r=usePoll('/api/research/64',3600000),[idx,pick]=useState(0);

@@ -63,3 +63,10 @@ test('saved out-of-sample check covers two 13-week periods with the frozen rules
   }
   assert.ok(d.periods[0].strategies.find(a=>a.name==='Base').pnl<0);
 });
+test('rebuilt Grade A check reproduces the archive and reports both periods',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtest64ga.json',import.meta.url)));
+  assert.ok(d.validation.overlap/d.validation.archiveGated>.99);
+  assert.equal(d.validation.overlap,d.validation.directionAgree);
+  assert.equal(d.periods.length,2);
+  for(const p of d.periods){assert.equal(p.weekly.length,13);assert.ok(Math.abs(p.weekly.reduce((a,b)=>a+b,0)/13-p.mean)<1e-3);}
+});
