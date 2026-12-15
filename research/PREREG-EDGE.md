@@ -83,3 +83,15 @@ Variants: gap = P − World price at s (signal checked every second). |gap| ≥ 
 Selection and pass: identical to Pre-registration 1 (design 15 Jun – 14 Sep, top 3 by weekly t at +1¢ that are positive, single test on 14 Sep – 14 Dec; pass = t > 2.4, positive at +1¢, positive without top 5 wins).
 Diagnostics (no trading decision): proxy check (Binance-TWAP outcome vs World result; median $ error of open and close), World calibration in the final minute, Brier score World vs TWAP fair value at seconds 660, 780, 860, 880.
 Deployment note: a passing variant would need the existing ≥ 5-minutes-left safeguard relaxed, which is the owner's decision; nothing changes in live execution from this test.
+
+---
+
+# Pre-registration 5 — Final-30-second favourite rule on unseen World series (2026-12-16)
+
+**Origin (post hoc, stated plainly):** Pre-registration 4's diagnostic showed WXBTC15M favourites priced 60–90¢ at second 870 winning more often than their price in both periods (e.g. 75¢ → 85%, 65¢ → 75%). That pattern was found by looking, so WXBTC15M cannot test it. It is tested here only on series whose final seconds have not been examined: **WXBTC5M, WXETH5M, WXBTC60M** (all settle on a Chainlink 60-second TWAP), 1 Aug – 14 Dec 2026.
+
+Rule (fixed, no tuning): 30 s before close, if the World favourite's price f is in [0.60, 0.90], buy the favourite at the World price 25 s before close (5 s latency). Entry = (price + 1¢ + extra)/0.97; per $1 stake net = 1/entry − 1 if it wins, else −1.
+Sampling: every 3rd 5-minute window (15-minute spacing), every 60-minute window.
+Pass, per series: mean net per trade > 0 at +1¢ and day-clustered t > 2.4 (Bonferroni for 3 series). Reported also at +0¢.
+Precondition: a live quote check (research/quote-vs-chart.mjs) must show the chart price in the last 60 s is buyable, i.e. the median favourite ask is within 1¢ of the chart price. If it is not, a pass is void because the backtest price could not have been traded.
+Deployment note: any pass still needs the ≥ 5-minutes-left safeguard relaxed (owner's decision) and goes to live paper only.
