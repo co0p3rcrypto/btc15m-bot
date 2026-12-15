@@ -305,6 +305,37 @@ function Tracker64({live,alts={}}){
   </tbody></table></div>
   <small>Backtest pace = backtest weekly mean × weeks live. "Below backtest" means more than the backtest's lower 95% bound (minimum $2) under that pace.</small></article>`;
 }
+function EndOfWindow(){
+  const o=usePoll('/api/research/open',3600000).data,a=usePoll('/api/research/short',3600000).data,b=usePoll('/api/research/late',3600000).data,c=usePoll('/api/research/final',3600000).data;
+  if(!o?.design||!a?.results||!b?.design||!c?.results)return html`<p>Loading end-of-window tests…</p>`;
+  const pct=x=>num(x*100,1)+'%',q=c.quoteCheck?.['favourite ≥60¢ in last 60 s'];
+  const lateRow=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td>${cashCell(x.ex5)}${extra}</tr>`;
+  const anyPass=[...a.results.filter(x=>x.pass),...b.tests.filter(x=>x.pass),...c.results.filter(x=>x.pass&&x.buyable),...o.tests.filter(x=>x.pass)].length;
+  return html`<article className="glass panel" id="endofwindow"><div className="panel__head"><h3>Old short-only profiles, opening minute and last 5 minutes</h3><span>Pre-registrations 3–6 · committed before results</span></div>
+  <p className=${anyPass?'on':'alarm'}>${anyPass?'Something passed. See the rows marked Pass; live paper only.':'Nothing passed. The old short-only profiles lose at real World prices, and World prices the final minutes better than a Chainlink-TWAP model.'}</p>
+  <h3>Shadow-eval short-only profiles at real World prices</h3>
+  <div className="scroll"><table><thead><tr><th>Profile · period</th><th>Hit rate</th><th>World price</th><th>Old modelled cost</th><th>W/L</th><th>+1¢ /wk</th><th>t</th><th>Result</th></tr></thead><tbody>
+  ${a.results.map(x=>html`<tr key=${x.profile+x.key}><td>${x.profile}${x.reference?' (reference)':''} · ${x.period}</td><td>${pct(x.winRate)}</td><td>${num(x.worldPrice*100,1)}¢</td><td>${num(x.modeledCost*100,1)}¢</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td className=${x.pass?'on':x.pass===false?'alarm':''}>${x.pass===null?'Info':x.pass?'Pass':'Fail'}</td></tr>`)}
+  </tbody></table></div>
+  <small>The old evaluator priced entries about 2.5¢ below what World charged. Its calls are right about 65% of the time, but World already prices them near 68¢.</small>
+  <h3>Last 5 minutes vs the Chainlink 60-second TWAP settlement</h3>
+  <p className="sub">World settles on a 60-second Chainlink average, so the outcome firms up in the final minute. Fair value from Binance seconds, scaled to World's strike, entries up to 95¢ and 5 s before close.</p>
+  <div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
+  ${b.tests.map(x=>lateRow({...x,name:'Test Sep–Dec · '+x.name},html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}
+  ${b.design.map(x=>lateRow({...x,name:'Design · '+x.name},html`<td></td>`))}</tbody></table></div>
+  <dl className="lines"><div><dt>Brier at 860 s · World / TWAP model</dt><dd>${b.brier.map(x=>num(x[860].world,4)+' / '+num(x[860].fair,4)).join(' · ')}</dd></div>
+    <div><dt>Binance-TWAP proxy matches World's result</dt><dd>${b.proxy.map(x=>pct(x.outcomeAgreement)).join(' · ')}</dd></div></dl>
+  <h3>Opening minute vs the TWAP strike</h3>
+  <p className="sub">The strike is the average of the minute before open, so spot can start away from it. ${o.tests.length?o.tests.length+' finalist(s) tested once.':'No variant was positive on Jun–Sep, so nothing was tested.'} World sits a median ${o.gaps.map(g=>num(g[5],1)).join(' / ')} points from fair value 5 s after the open.</p>
+  <div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
+  ${o.tests.map(x=>lateRow({...x,name:'Test Sep–Dec · '+x.name},html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}
+  ${o.design.map(x=>lateRow({...x,name:'Design · '+x.name},html`<td></td>`))}</tbody></table></div>
+  <h3>Final-30-second favourites on unseen series</h3>
+  <p className="sub">Spotted after the fact in BTC 15m (favourites at 60–90¢ won more often than priced), so tested only on BTC 5m, ETH 5m and BTC 60m, ${c.period}. Buy the favourite 25 s before close.</p>
+  <div className="scroll"><table><thead><tr><th>Series</th><th>Trades</th><th>Win rate</th><th>Avg price</th><th>Net per $1 · +0¢</th><th>+1¢</th><th>t</th><th>Result</th></tr></thead><tbody>
+  ${c.results.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${x.c1.trades}</td><td>${pct(x.c1.winRate)}</td><td>${num(x.c1.avgPrice*100,1)}¢</td><td>${pct(x.c0.netPerTrade)}</td><td>${pct(x.c1.netPerTrade)}</td><td>${num(x.c1.t,2)}</td><td className=${x.pass&&x.buyable?'on':'alarm'}>${x.pass?(x.buyable?'Pass':x.buyable===false?'Void: chart not buyable':'Pending quote check'):'Fail'}</td></tr>`)}</tbody></table></div>
+  <small>${q?'Live quote check, last 60 s: favourite ask is '+num(q.favAskMinusChart*100,1)+'¢ above the chart price (median, '+q.n+' samples); chart inside the bid/ask '+pct(q.insideBook)+' of the time.':'Live quote check not available.'} BTC 60m looked like a large edge on the chart but is void: about 25 s before the close World's market maker widens the book to roughly 0.0001 bid / 0.30 ask, the chart shows the midpoint, and the favourite really costs about $1. Any pass would also need the ≥ 5-minutes-left safeguard relaxed, which is your call.</small></article>`;
+}
 function KalshiLead(){
   const r=usePoll('/api/research/kalshi',3600000),d=r.data;
   if(!d?.design)return html`<p>${r.error?'Kalshi lead test unavailable':'Loading Kalshi lead test…'}</p>`;
@@ -512,7 +543,7 @@ function App(){
         <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${EndOfWindow}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>

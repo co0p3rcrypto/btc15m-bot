@@ -109,3 +109,31 @@ test('thin-market test only tests design candidates, top 3 by t',()=>{
   assert.deepEqual(d.tested.map(x=>x.series+x.checkpoint+x.band+x.side),d.candidates.slice(0,3).map(x=>x.series+x.checkpoint+x.band+x.side));
   for(const x of d.tested)assert.equal(x.pass,x.test.t>2.4&&x.test.net>0);
 });
+
+test('short-only profile test: only T1, T2, H1 on Jun–Sep can pass, by the pre-registered bar',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestshort.json',import.meta.url)));
+  for(const x of d.results){
+    if(x.key!=='oos'||x.reference)assert.equal(x.pass,null);
+    else assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
+  }
+  assert.deepEqual([...new Set(d.results.filter(x=>x.pass!==null).map(x=>x.profile))].sort(),['H1','T1','T2']);
+});
+test('late-window TWAP test follows pre-registration 4: 8 variants, top 3 by design t, one test each',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestlate.json',import.meta.url)));
+  assert.equal(d.design.length,8);
+  const top=d.design.filter(x=>x.c1>0).sort((a,b)=>b.t1-a.t1).slice(0,3).map(x=>x.name);
+  assert.deepEqual(d.finalists,top);
+  for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
+});
+test('final-30-second test covers only unseen series and applies its bar',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestfinal.json',import.meta.url)));
+  assert.deepEqual(d.results.map(x=>x.series).sort(),['WXBTC5M','WXBTC60M','WXETH5M']);
+  for(const x of d.results)assert.equal(x.pass,x.c1.netPerTrade>0&&x.c1.t>2.4);
+});
+
+test('opening-minute test follows pre-registration 6: 8 variants, top 3 by design t, one test each',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestopen.json',import.meta.url)));
+  assert.equal(d.design.length,8);
+  assert.deepEqual(d.finalists,d.design.filter(x=>x.c1>0).sort((a,b)=>b.t1-a.t1).slice(0,3).map(x=>x.name));
+  for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
+});
