@@ -77,3 +77,11 @@ test('supply/demand video test is pre-registered: chosen on design weeks, scored
   assert.equal(d.test.k,d.chosen.k);assert.equal(d.test.weekly.length,13);
   assert.equal(d.test.wins+d.test.losses,d.test.trades);
 });
+test('calibration and fair-value test keeps its pre-registered choice and verdict',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestfv.json',import.meta.url)));
+  const best=d.fairValue.design.reduce((b,x)=>x.c1>b.c1?x:b);
+  assert.deepEqual(d.fairValue.chosen,{N:best.N,L:best.L});
+  assert.equal(d.calibration.length,2);
+  for(const x of [d.fairValue.verdict,d.gradeA.verdict,d.underdog.verdict])assert.equal(typeof x.pass,'boolean');
+  assert.equal(d.underdog.snooped,true);
+});
