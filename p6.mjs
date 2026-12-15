@@ -176,7 +176,7 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
       counts:db.prepare('SELECT status,count(*) AS n FROM events GROUP BY status').all(),
       recent:db.prepare('SELECT started,status,data FROM events ORDER BY id DESC LIMIT 10').all().map(r=>({...r,data:JSON.parse(r.data)}))};
   }
-  return {tick,book,report,finalize,entries,health63:()=>labError?'error':lab.health63(),unlabeled:()=>[...new Set([...pending().map(r=>JSON.parse(r.data).ticker),...lab.unlabeled()])],close:()=>db.close()};
+  return {tick,book,report,finalize,entries,health64:()=>labError?'error':lab.health64(),observeAlt:(sym,t,ticks,books)=>lab.observeAlt(sym,t,ticks,books),unlabeled:()=>[...new Set([...pending().map(r=>JSON.parse(r.data).ticker),...lab.unlabeled()])],close:()=>db.close()};
 }
 
 // Retain the first affordable 5B checkpoint before testing lag, even when it fails.

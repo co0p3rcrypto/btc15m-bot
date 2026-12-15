@@ -2946,6 +2946,11 @@ function p5bSignal(strike, now) {
 // Independent sampling and storage. Never pass a wallet to the quote endpoint.
 let p6=null;
 const p6Status={phase:'Disabled (WORLD_SHADOW_6=false)'};
+// ETH/SOL 15m paper accounts: frozen 6.4 rules, public spot prices and World books only.
+const p6Alt={sampled:{},booked:{},health(){
+  const now=Date.now(),st=k=>now-(this.sampled[k]||0)<5000&&now-(this.booked[k]||0)<15000?'sampling':'stale';
+  return p6?{ETH:st('ETH'),SOL:st('SOL')}:'disabled';
+}};
 async function startP6(){
   // Only this Railway service defaults to shadow collection. Explicit settings win.
   const production=process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app';
@@ -2996,6 +3001,57 @@ async function startP6(){
       const win=Math.floor(Date.now()/900000);
       try{p6.book(await market(tickerFor(win)));p6Status.bookError=false;}
       catch{p6Status.bookError=true;}
+    });
+    const {bookFrom}=await import('./world-shadow.mjs');
+    const alt={ETH:{cb:'ETH-USD',ticks:[],books:[]},SOL:{cb:'SOL-USD',ticks:[],books:[]}};
+    let kr={},krBusy=false,altBusy=false,altBooking=false;
+    every(1000,async()=>{
+      if(shuttingDown||CONFIG.worldAutoTrade||altBusy)return;
+      altBusy=true;
+      try{
+        if(!krBusy&&!(Date.now()-(kr.at||0)<2000)){
+          krBusy=true;
+          fetchJson('https://api.kraken.com/0/public/Ticker?pair=ETHUSD,SOLUSD',{timeoutMs:2500}).then(j=>{
+            const at=Date.now();
+            for(const [k,v] of Object.entries(j?.result||{})){
+              const px=Number(v?.c?.[0]),sym=k.includes('ETH')?'ETH':k.includes('SOL')?'SOL':null;
+              if(sym&&px>0)kr[sym]={px,at};
+            }
+            kr.at=at;
+          }).catch(()=>{}).finally(()=>{krBusy=false;});
+        }
+        await Promise.all(Object.entries(alt).map(async([sym,a])=>{
+          let cb=a.lastCb;
+          try{
+            const j=await fetchJson(CONFIG.coinbaseRest+'/products/'+a.cb+'/ticker',{timeoutMs:900});
+            if(Number(j?.price)>0)cb=a.lastCb={px:Number(j.price),at:Date.now()};
+          }catch{}
+          const t=Date.now(),k=kr[sym];
+          if(!cb||!k)return;
+          a.ticks.push({flow:null,cb:cb.px,cbAt:cb.at,kr:k.px,krAt:k.at,at:t});
+          while(a.ticks[0].at<t-130000)a.ticks.shift();
+          p6.observeAlt(sym,t,a.ticks,a.books);
+          p6Alt.sampled[sym]=t;
+        }));
+      }catch{}finally{altBusy=false;}
+    });
+    every(5000,async()=>{
+      if(shuttingDown||CONFIG.worldAutoTrade||altBooking)return;
+      altBooking=true;
+      try{
+        await Promise.all(Object.entries(alt).map(async([sym,a])=>{
+          try{
+            const t=Date.now(),win=Math.floor(t/900000),x=a.ticks.at(-1);
+            if(!x||t-x.cbAt>5000)return;
+            const raw=await market(tickerFor(win,'WX'+sym+'15M'));
+            const b=bookFrom(raw,win,CONFIG.worldCashMint,(x.cb+x.kr)/2,Date.now(),'WX'+sym+'15M'),prev=a.books.at(-1);
+            if(prev?.close===b.close&&(JSON.stringify(prev.identity)!==JSON.stringify(b.identity)||prev.strike!==b.strike))return;
+            a.books.push(b);
+            while(a.books[0].at<b.at-90000)a.books.shift();
+            p6Alt.booked[sym]=b.at;
+          }catch{}
+        }));
+      }finally{altBooking=false;}
     });
     let settling=false;
     every(60000,async()=>{
@@ -3143,7 +3199,7 @@ function startHttpServer() {
       if (req.method === 'GET' && p === '/health') {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
         sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
-          shadow5b: Boolean(p5b), shadow61: Boolean(p6), shadow62: Boolean(p6), shadow63: p6?.health63()||'disabled',
+          shadow5b: Boolean(p5b), shadow64: p6?.health64()||'disabled', shadow64Alts: p6Alt.health(),
           shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
             (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;

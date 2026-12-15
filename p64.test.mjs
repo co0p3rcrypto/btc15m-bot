@@ -53,8 +53,7 @@ test('live 6.4 records independently of the model, survives restart and settles'
   for(let i=68;i<76;i++)run(i);
   assert.equal(base().pending,1);assert.equal(base().signals,1);
   assert.equal(lab.report().selective.limit,LIMIT64);
-  const vol=lab.report().selective.strategies[1];
-  assert.equal(vol.signals,0);assert.ok(vol.checks['Waiting for 15m history']);
+  assert.deepEqual(lab.report().selective.strategies.map(x=>x.name),['Base','MR + lag','6.1 MR ≥15¢']);
   lab=createLab(db,()=>now,5,70,5);
   for(let i=76;i<90;i++)run(i);
   assert.equal(base().signals,1);
@@ -75,4 +74,26 @@ test('saved 6.4 replay reconciles W/L, weekly totals and reports the in-sample c
   const c=d.strategies.find(a=>a.name==='6.1 MR ≥15¢');
   assert.equal(c.wins,52);assert.equal(c.losses,88);
   assert.equal(d.walk.chosen.length,8);
+});
+test('ETH and SOL accounts use frozen 6.4 rules, separate tables and no Grade A control',t=>{
+  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
+  let now=0;const lab=createLab(db,()=>now,5,70,5);
+  const ticks=[],books=[],raw={ticker:tickerFor(0,'WXETH15M'),openTime:0,closeTime:900,status:'active',
+    accounts:{cash:{isInitialized:true,marketLedger:'L',yesMint:'Y',noMint:'N'}},
+    yesSubTitle:'Price to beat: $100',metadata:{open_price:1e13},noBid:.28,noAsk:.30};
+  for(let i=0;i<80;i++){
+    now=i*1000;
+    ticks.push({at:now,cbAt:now,krAt:now,cb:101+i/100,kr:101+i/100,flow:null});
+    books.push(bookFrom({...raw,yesBid:i<60?.61:.70,yesAsk:i<60?.63:.72},0,'cash',101,now,'WXETH15M'));
+    lab.observeAlt('ETH',now,ticks,books);
+  }
+  const r=lab.report();
+  assert.deepEqual(r.alts.ETH.strategies.map(x=>x.name),['Base','MR + lag']);
+  assert.equal(r.alts.ETH.strategies[0].pending,1);
+  assert.equal(r.alts.SOL.strategies[0].signals,0);
+  assert.equal(r.selective.strategies[0].signals,0);
+  assert.deepEqual(lab.unlabeled(),[]);now=901000;assert.deepEqual(lab.unlabeled(),[raw.ticker]);
+  assert.throws(()=>bookFrom(raw,0,'cash',101,0),/Wrong World contract/);
+  lab.finalize({...raw,status:'finalized',result:'no',yesRedemptionValue:0});
+  assert.equal(lab.report().alts.ETH.strategies[0].wins,1);
 });

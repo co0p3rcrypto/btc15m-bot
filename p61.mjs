@@ -1,6 +1,4 @@
 // Chart and World book proxies only. No DFlow inputs, signing or execution.
-import {variants,filters,dailyLimit,usesLag} from './p62.mjs';
-import {create63} from './p63.mjs';
 import {create64} from './p64.mjs';
 import {finalSide} from './world-shadow.mjs';
 const W=604800000,D=86400000;
@@ -76,15 +74,13 @@ export function createLab(db,clock,limit,cap,minMinutes){
     CREATE TABLE IF NOT EXISTS start61(t INTEGER PRIMARY KEY);`);
   if(!db.prepare('SELECT t FROM start61').get())db.prepare('INSERT INTO start61 VALUES(?)').run(Math.ceil(clock()/900000)*900000);
   const start=db.prepare('SELECT t FROM start61').get().t;
-  db.exec('CREATE TABLE IF NOT EXISTS start62(t INTEGER PRIMARY KEY)');
-  if(!db.prepare('SELECT t FROM start62').get())db.prepare('INSERT INTO start62 VALUES(?)').run(Math.ceil(clock()/900000)*900000);
-  const start62=db.prepare('SELECT t FROM start62').get().t;
-  const independent=create63(db,clock,cap,minMinutes);
+  // 6.1 Mean reversion (Grade A) is kept only as the 6.4 control. 6.1 other rules, 6.2 and 6.3 were retired
+  // on 2026-12-15 after the 13-week review; their stored rows and replays remain.
   const selective=create64(db,clock,cap,minMinutes);
+  const alts={ETH:create64(db,clock,cap,minMinutes,{tag:'eth',control:false}),SOL:create64(db,clock,cap,minMinutes,{tag:'sol',control:false})};
   const held=new Map();
   let last=0;
   function observe(t,ticks,books,model){
-    independent.observe(t,ticks,books);
     selective.observe(t,ticks,books);
     const win=t-t%900000,b=books.at(-1),x=ticks.at(-1);
     if(win<start||t-win>900000-Math.max(5,minMinutes)*60000||t<=last)return;
@@ -110,11 +106,9 @@ export function createLab(db,clock,limit,cap,minMinutes){
     const inputs={...f,priorMove:fresh(z,t-120000)?sign*((y.cb-z.cb)+(y.kr-z.kr))/2:null,
       regime:a.regime,mid:(book.bid+book.ask)/2,prob:sign>0?a.modelUpProb/100:1-a.modelUpProb/100,
       fadePrice:(fadeBook.ask+.005)/.97};
-    const extra=win>=start62?filters(inputs):{};
-    for(const [name,active] of Object.entries({...rules(f),...extra})){
+    for(const [name,active] of Object.entries({'Mean reversion':rules(f)['Mean reversion']})){
       if(!active){held.delete(name);continue;}
-      const lagLeg=usesLag(name)&&f.change<=0;
-      const fade=name==='Mean reversion'||(variants.includes(name)&&!lagLeg);
+      const lagLeg=false,fade=true;
       const up=(sign>0)!==fade,side=up?'UP':'DOWN';
       const q=up?b.yes:b.no,price=(q.ask+.005)/.97,p=up?a.modelUpProb/100:1-a.modelUpProb/100;
       const reason=priceReason(lagLeg?'Market lag':name,price,p,cap);
@@ -142,11 +136,9 @@ export function createLab(db,clock,limit,cap,minMinutes){
   function report(){
     const t=clock();
     const groups=Object.groupBy(db.prepare('SELECT name,data,label FROM lab61 LEFT JOIN final61 USING(ticker) ORDER BY id').all(),r=>r.name);
-    const summaries=(list,from)=>list.map(name=>{
-      const rows=(groups[name]||[]).map(r=>({...JSON.parse(r.data),label:JSON.parse(r.label)}));
-      return {name,signals:rows.length,...account(rows,from,t+1,t,Math.min(limit,dailyLimit(name)))};
-    });
-    return {start,independent:independent.report(groups,account,limit),selective:selective.report(groups,account,limit),strategies:summaries(names,start),study:{start:start62,strategies:summaries(variants,start62)}};
+    return {start,selective:selective.report(groups,account,limit),
+      alts:Object.fromEntries(Object.entries(alts).map(([k,v])=>[k,v.report(groups,account,limit)]))};
   }
-  return {observe,finalize,unlabeled,report,health63:independent.health};
+  const observeAlt=(sym,t,ticks,books)=>alts[sym].observe(t,ticks,books);
+  return {observe,observeAlt,finalize,unlabeled,report,health64:selective.health};
 }

@@ -43,16 +43,16 @@ test('synthetic World books log sustained signals, rejects and final outcomes wi
   for(let i=0;i<80;i++){
     now=start+i*1000;
     ticks.push({at:now,cbAt:now,krAt:now,cb:101+i/100,kr:101+i/100});
-    books.push(bookFrom(raw,start/900000,'cash',101,now));
+    books.push(bookFrom(i<60?raw:{...raw,yesBid:.58,yesAsk:.62},start/900000,'cash',101,now));
     lab.observe(now,ticks,books,model);
   }
-  assert.equal(lab.report().strategies[0].pending,1);
+  const control=()=>lab.report().selective.strategies.find(x=>x.name==='6.1 MR ≥15¢');
+  // Only Mean reversion is still recorded from the Grade A path (retired 2026-12-15: others).
+  assert.deepEqual(db.prepare('SELECT DISTINCT name FROM lab61').all().map(r=>r.name).filter(n=>!n.startsWith('64')),['Mean reversion']);
+  assert.equal(control().pending,1);
   now=start+901000;assert.deepEqual(lab.unlabeled(),[raw.ticker]);
   lab.finalize({...raw,status:'finalized',result:'yes',yesRedemptionValue:10000});
-  const [mom,,flow,lag]=lab.report().strategies;
-  assert.equal(mom.wins,1);assert.equal(flow.wins,1);
-  assert.equal(lag.trades,0);assert.equal(lag.recent[0].outcome,'UP');
-  assert.equal(lag.recent[0].status,'edge below 3 pp');
+  assert.equal(control().losses,1);
   assert.equal(rules({move:1,change:.1})['Mean reversion'],true);
   assert.throws(()=>bookFrom({...raw,yesSubTitle:'Price to beat: $102'},start/900000,'cash',101,start),/disagree/);
 });

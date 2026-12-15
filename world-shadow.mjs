@@ -5,18 +5,20 @@ const interval = 900000;
 const pad = n => String(n).padStart(2, '0');
 const months = 'JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ');
 
-export function tickerFor(win) {
+export const SERIES = ['WXBTC15M','WXETH15M','WXSOL15M'];
+export function tickerFor(win, series = 'WXBTC15M') {
+  check(SERIES.includes(series), 'Unsupported World series');
   const start = new Date(win * interval);
   const date = pad(start.getUTCFullYear() % 100) + months[start.getUTCMonth()] + pad(start.getUTCDate());
-  return 'WXBTC15M-' + date + pad(start.getUTCHours()) + pad(start.getUTCMinutes()) + '-15';
+  return series + '-' + date + pad(start.getUTCHours()) + pad(start.getUTCMinutes()) + '-15';
 }
 
 function check(ok, message) {
   if (!ok) throw Error(message);
 }
 
-function marketIdentity(raw, win, cash) {
-  const ticker = tickerFor(win);
+function marketIdentity(raw, win, cash, series = 'WXBTC15M') {
+  const ticker = tickerFor(win, series);
   const accounts = raw?.accounts?.[cash];
   check(raw?.ticker === ticker && raw.openTime * 1000 === win * interval &&
     raw.closeTime * 1000 === (win + 1) * interval, 'Wrong World contract');
@@ -36,8 +38,8 @@ function pricePair(bidValue, askValue) {
   return {bid,ask};
 }
 
-export function bookFrom(raw, win, cash, spot, at) {
-  const identity = marketIdentity(raw, win, cash);
+export function bookFrom(raw, win, cash, spot, at, series = 'WXBTC15M') {
+  const identity = marketIdentity(raw, win, cash, series);
   check(raw.status === 'active' && !raw.result && Math.floor(at / interval) === win, 'World market inactive');
   const yes = pricePair(raw.yesBid, raw.yesAsk);
   const no = pricePair(raw.noBid, raw.noAsk);
@@ -54,7 +56,7 @@ export function bookFrom(raw, win, cash, spot, at) {
 }
 
 export function finalSide(raw, win, identity) {
-  const resolved = marketIdentity(raw, win, identity.cash);
+  const resolved = marketIdentity(raw, win, identity.cash, String(identity.ticker).split('-')[0]);
   check(sameMarket(identity, resolved), 'Settlement identity changed');
   if (raw.status !== 'finalized') return null;
   check(['yes','no'].includes(raw.result), 'No binary World outcome');

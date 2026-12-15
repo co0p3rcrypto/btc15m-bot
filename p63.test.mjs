@@ -16,31 +16,6 @@ test('engines choose their own side and reject incompatible opportunities',()=>{
   assert.ok(evaluate63({...f,down:.41}).Mix.reason);
   assert.ok(evaluate63({...f,flow:null}).Flow.reason);
 });
-test('no model or quote key required, continuous hold resets, restart and finality',t=>{
-  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
-  let now=0,lab=createLab(db,()=>now,5,70,5);
-  const ticks=[],books=[],raw={ticker:tickerFor(0),openTime:0,closeTime:900,status:'active',
-    accounts:{cash:{isInitialized:true,marketLedger:'L',yesMint:'Y',noMint:'N'}},
-    yesSubTitle:'Price to beat: $100',metadata:{open_price:1e13},noBid:.28,noAsk:.30};
-  const run=i=>{
-    now=i*1000;
-    ticks.push({at:now,cbAt:i===66?0:now,krAt:now,cb:101+i/100,kr:101+i/100,flow:null});
-    books.push(bookFrom({...raw,yesBid:i<60?.61:.70,yesAsk:i<60?.63:.72},0,'cash',101,now));
-    lab.observe(now,ticks,books,()=>null);
-  };
-  const reversal=()=>lab.report().independent.strategies[1];
-  for(let i=0;i<75;i++)run(i);
-  assert.equal(reversal().pending,0);run(75);
-  assert.equal(reversal().pending,1);
-  assert.equal(lab.report().study.strategies[0].pending,0);
-  lab=createLab(db,()=>now,5,70,5);
-  for(let i=76;i<90;i++)run(i);
-  assert.equal(reversal().signals,1);
-  assert.ok(reversal().checks['BTC feeds stale or diverging']);
-  now=901000;
-  lab.finalize({...raw,status:'finalized',result:'no',yesRedemptionValue:0});
-  assert.equal(reversal().wins,1);
-});
 test('pauses only start after finality and uncapped diagnostic retains daily limit',()=>{
   const rows=Array.from({length:96*9},(_,i)=>({win:i*900000,at:i*900000+70000,price:.5,side:'UP',reason:'eligible',
     label:{side:'DOWN',finalized:true,settledAt:(i+1)*900000+100}}));

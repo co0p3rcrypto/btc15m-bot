@@ -26,26 +26,6 @@ test('6.2 combination shares window and fee-inclusive daily budget',()=>{
     assert.equal(a.losses,n);assert.equal(a.wins,0);assert.equal(a.blocked,5-n);
   }
 });
-test('6.2 paper lab fades a sustained overreaction with no DFlow and keeps first finality',t=>{
-  const db=new DatabaseSync(':memory:');t.after(()=>db.close());
-  let now=0;
-  const lab=createLab(db,()=>now,5,70,5),ticks=[],books=[];
-  const raw={ticker:tickerFor(0),openTime:0,closeTime:900,status:'active',
-    accounts:{cash:{isInitialized:true,marketLedger:'ledger',yesMint:'Y',noMint:'N'}},
-    yesSubTitle:'Price to beat: $100',metadata:{open_price:1e13},noBid:.28,noAsk:.3};
-  for(let i=0;i<80;i++){
-    now=i*1000;
-    ticks.push({at:now,cbAt:now,krAt:now,cb:101+i/100,kr:101+i/100});
-    books.push(bookFrom({...raw,yesBid:i<60?.61:.70,yesAsk:i<60?.63:.72},0,'cash',101,now));
-    lab.observe(now,ticks,books,()=>({grade:'A',gateArmed:true,direction:'LONG',modelUpProb:63,regime:'CHOP'}));
-  }
-  const read=()=>lab.report().study.strategies.find(s=>s.name==='Lower limit');
-  assert.equal(read().pending,1);assert.equal(read().recent[0].side,'DOWN');
-  now=901000;
-  lab.finalize({...raw,status:'finalized',result:'no',yesRedemptionValue:0});
-  assert.equal(read().wins,1);
-  assert.equal(createLab(db,()=>now,5,70,5).report().study.start,0);
-});
 test('6.2 historical control matches 6.1 and W/L reconciles at every week',()=>{
   const load=n=>JSON.parse(readFileSync(new URL('./backtest'+n+'.json',import.meta.url)));
   const d=load(62),old=load(61).strategies.find(s=>s.name==='Mean reversion');

@@ -3,6 +3,8 @@
 // Every rule below was chosen after inspecting the same 13 chart-proxy weeks
 // used for 6.1–6.3, so results are in-sample and may be overfit.
 export const rules64=['Base','Vol-normalized','Confirmed','Calm','Confirmed + calm','MR + lag'];
+// Rules kept running live after the 13-week review; the rest stay in the replay only.
+export const live64=['Base','MR + lag'];
 export const LIMIT64=1.25; // one $1.01 loss ends the UTC day, including open reservations
 export const BAND64=[.15,.70];
 
@@ -53,16 +55,18 @@ export function sigmaBp(closes){
 
 // Live paper observer. Independent of the trained model, alerts, quote adapters and wallets.
 // Records at most one signal per rule per window into lab61 as '64/<rule>'.
-export function create64(db,clock,cap,minMinutes){
-  db.exec(`CREATE TABLE IF NOT EXISTS run64(start INTEGER PRIMARY KEY);
-    CREATE TABLE IF NOT EXISTS minutes64(end INTEGER PRIMARY KEY,close REAL,flow REAL);
-    CREATE TABLE IF NOT EXISTS checks64(win INTEGER PRIMARY KEY,data TEXT);`);
-  if(!db.prepare('SELECT start FROM run64').get())db.prepare('INSERT INTO run64 VALUES(?)').run(Math.ceil(clock()/900000)*900000);
-  const start=db.prepare('SELECT start FROM run64').get().start;
+// tag '' = BTC (with the Grade A control), 'eth'/'sol' = frozen rules on other World 15m markets.
+export function create64(db,clock,cap,minMinutes,{tag='',control=true}={}){
+  const T=x=>x+'64'+tag,prefix='64'+tag+'/';
+  db.exec(`CREATE TABLE IF NOT EXISTS ${T('run')}(start INTEGER PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS ${T('minutes')}(end INTEGER PRIMARY KEY,close REAL,flow REAL);
+    CREATE TABLE IF NOT EXISTS ${T('checks')}(win INTEGER PRIMARY KEY,data TEXT);`);
+  if(!db.prepare(`SELECT start FROM ${T('run')}`).get())db.prepare(`INSERT INTO ${T('run')} VALUES(?)`).run(Math.ceil(clock()/900000)*900000);
+  const start=db.prepare(`SELECT start FROM ${T('run')}`).get().start;
   const insert=db.prepare('INSERT INTO lab61(win,ticker,name,data) VALUES(?,?,?,?)');
-  const saveMinute=db.prepare('INSERT OR IGNORE INTO minutes64 VALUES(?,?,?)');
-  const save=db.prepare('INSERT OR REPLACE INTO checks64 VALUES(?,?)');
-  const minutes=new Map(db.prepare('SELECT * FROM minutes64 WHERE end>=?').all(clock()-1200000).map(r=>[r.end,r]));
+  const saveMinute=db.prepare(`INSERT OR IGNORE INTO ${T('minutes')} VALUES(?,?,?)`);
+  const save=db.prepare(`INSERT OR REPLACE INTO ${T('checks')} VALUES(?,?)`);
+  const minutes=new Map(db.prepare(`SELECT * FROM ${T('minutes')} WHERE end>=?`).all(clock()-1200000).map(r=>[r.end,r]));
   let heartbeat=null,windowId=null,stats={},last=0,saved=0;
   const held=new Map();
   const flush=()=>{if(windowId!==null)save.run(windowId,JSON.stringify(stats));};
@@ -83,8 +87,8 @@ export function create64(db,clock,cap,minMinutes){
     const win=t-t%900000;
     if(win!==windowId){
       flush();held.clear();windowId=win;
-      const prior=db.prepare('SELECT data FROM checks64 WHERE win=?').get(win);
-      stats=prior?JSON.parse(prior.data):Object.fromEntries(rules64.map(k=>[k,{counts:{}}]));
+      const prior=db.prepare(`SELECT data FROM ${T('checks')} WHERE win=?`).get(win);
+      stats=prior?JSON.parse(prior.data):Object.fromEntries(live64.map(k=>[k,{counts:{}}]));
     }
     let changed=false;
     const y=ticks.findLast(p=>p.at<=t-60000),z=ticks.findLast(p=>p.at<=t-120000);
@@ -103,7 +107,7 @@ export function create64(db,clock,cap,minMinutes){
       change:bookHistory?mid(b)-mid(old):NaN,flow:minutes.get(edge)?.flow??NaN,priorFlow:minutes.get(edge-60000)?.flow??NaN,
       up:(b.yes.ask+.005)/.97,down:(b.no.ask+.005)/.97};
     const choices=f&&evaluate64(f,cap);
-    for(const name of rules64){
+    for(const name of live64){
       const s=stats[name],v=choices?.[name];
       let reason=issue||v.reason;
       if(reason)held.delete(name);
@@ -113,7 +117,7 @@ export function create64(db,clock,cap,minMinutes){
         h.last=t;reason='Holding for 8s';
         if(t-h.since>=8000){
           if(!s.recorded){
-            insert.run(win,b.ticker,'64/'+name,JSON.stringify({tier:'world_book_proxy',win,at:t,side:v.side,price:v.price,
+            insert.run(win,b.ticker,prefix+name,JSON.stringify({tier:'world_book_proxy',win,at:t,side:v.side,price:v.price,
               reason:'eligible',identity:b.identity,bookAt:b.at,heldSince:h.since,...f,leg:v.leg}));
             s.recorded=true;changed=true;
           }
@@ -128,16 +132,20 @@ export function create64(db,clock,cap,minMinutes){
   function report(groups,account,limit){
     const t=clock(),strategies=[];
     const lim=Math.min(limit,LIMIT64);
-    for(const name of [...rules64,'6.1 MR ≥15¢']){
-      const control=name==='6.1 MR ≥15¢';
-      const rows=(groups[control?'Mean reversion':'64/'+name]||[]).map(r=>({...JSON.parse(r.data),label:JSON.parse(r.label)}))
-        .filter(r=>r.win>=start&&(!control||r.price>=BAND64[0]-1e-12));
+    for(const name of [...live64,...(control?['6.1 MR ≥15¢']:[])]){
+      const isControl=name==='6.1 MR ≥15¢';
+      const rows=(groups[isControl?'Mean reversion':prefix+name]||[]).map(r=>({...JSON.parse(r.data),label:JSON.parse(r.label)}))
+        .filter(r=>r.win>=start&&(!isControl||r.price>=BAND64[0]-1e-12));
       const a=account(rows,start,t+1,t,lim);
       const status=a.recent[0]?.at>=windowId?a.recent[0].status:stats[name]?.last;
-      strategies.push({name,signals:rows.length,status:status||(control?'Grade A control':'Waiting for next full window'),checks:stats[name]?.counts,...a});
+      strategies.push({name,signals:rows.length,status:status||(isControl?'Grade A control':'Waiting for next full window'),checks:stats[name]?.counts,...a});
     }
     return {start,last,limit:lim,history15:[...minutes.keys()].filter(k=>k>=t-t%60000-900000).length,strategies,
-      history:db.prepare('SELECT * FROM checks64 ORDER BY win DESC LIMIT 5').all().map(r=>({win:r.win,stats:JSON.parse(r.data)}))};
+      history:db.prepare(`SELECT * FROM ${T('checks')} ORDER BY win DESC LIMIT 5`).all().map(r=>({win:r.win,stats:JSON.parse(r.data)}))};
   }
-  return {observe,report};
+  function health(){
+    if(heartbeat===null||clock()-heartbeat>=5000)return 'stale';
+    return clock()<start?'waiting for full window':'sampling';
+  }
+  return {observe,report,health};
 }
