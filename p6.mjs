@@ -1,4 +1,5 @@
 // P6 v1. Shadow only. No wallet, trading ledger, or order callback.
+import {createLab} from './p61.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {bookFrom,finalSide} from './world-shadow.mjs';
 import {normalize} from './p5b-collector.mjs';
@@ -90,6 +91,8 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
   const start=db.prepare('SELECT start FROM run').get().start;
   const coverage=db.prepare(`INSERT INTO coverage VALUES(?,1,?,?) ON CONFLICT(win) DO UPDATE SET
     samples=samples+1,missing=missing+excluded.missing,last=excluded.last WHERE excluded.last>last`);
+  const lab=createLab(db,clock,limit,cap,minMinutes);
+  let labError=false;
   const ticks=[],books=[];
   let hold=null,busy=false,phase='warming',lastTick=null,checked=0;
   const entries=()=>db.prepare("SELECT data FROM events WHERE status='entry' ORDER BY id").all().map(r=>JSON.parse(r.data));
@@ -101,8 +104,8 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
     books.push(b);
     while(books[0].at<t-90000)books.shift();
   }
-  function evaluate(t){
-    const row=candidate(t,ticks,books,model);
+  function evaluate(t,getModel=model){
+    const row=candidate(t,ticks,books,getModel);
     if(row.reason||row.close-t<Math.max(5,minMinutes)*60000){
       hold=null;phase=row.reason||'cutoff';return null;
     }
@@ -122,9 +125,12 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
     const missing=!fresh(sample.cbAt,t,5000)||!fresh(sample.krAt,t,5000)||
       !fresh(books.at(-1)?.at,t,15000)||books.at(-1)?.close!==win+windowMs;
     if(t-win<600000)coverage.run(win,Number(missing),Math.floor(t/1000));
+    let analysis;
+    const snapshot=(strike,time)=>analysis??=(model(strike,time)||false);
+    try{lab.observe(t,ticks,books,snapshot);labError=false;}catch{labError=true;}
     if(db.prepare("SELECT 1 FROM events WHERE win=? AND status='entry'").get(win)){phase='window_used';return;}
     if(win<start){phase='waiting_for_full_window';return;}
-    const row=evaluate(t);
+    const row=evaluate(t,snapshot);
     if(!row||busy)return;
     const last=db.prepare('SELECT started FROM events ORDER BY id DESC LIMIT 1').get();
     if(last&&t-last.started<30000){phase='cooldown';return;}
@@ -153,6 +159,7 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
     return db.prepare("SELECT id,data FROM events WHERE status='entry' AND json_extract(data,'$.label') IS NULL AND json_extract(data,'$.close')<=?").all(clock());
   }
   function finalize(raw){
+    lab.finalize(raw);
     for(const r of pending()){
       const row=JSON.parse(r.data);
       if(row.ticker!==raw.ticker)continue;
@@ -164,12 +171,12 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
   }
   function report(){
     const rows=entries(),at=clock();
-    return {start,at,phase,checked,lastTick,account:paper(rows,Math.ceil(start/windowMs)*windowMs,at,.01,limit),
+    return {start,at,phase,checked,lastTick,lab:lab.report(),labError,account:paper(rows,Math.ceil(start/windowMs)*windowMs,at,.01,limit),
       coverage:db.prepare('SELECT win,samples,missing FROM coverage ORDER BY win DESC LIMIT 96').all(),
       counts:db.prepare('SELECT status,count(*) AS n FROM events GROUP BY status').all(),
       recent:db.prepare('SELECT started,status,data FROM events ORDER BY id DESC LIMIT 10').all().map(r=>({...r,data:JSON.parse(r.data)}))};
   }
-  return {tick,book,report,finalize,entries,unlabeled:()=>pending().map(r=>JSON.parse(r.data).ticker),close:()=>db.close()};
+  return {tick,book,report,finalize,entries,unlabeled:()=>[...new Set([...pending().map(r=>JSON.parse(r.data).ticker),...lab.unlabeled()])],close:()=>db.close()};
 }
 
 // Retain the first affordable 5B checkpoint before testing lag, even when it fails.

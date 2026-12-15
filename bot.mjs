@@ -3017,7 +3017,7 @@ async function p6Report(){
 }
 
 async function startP5B() {
-  if (!envBool('WORLD_SHADOW_5B', false)) return;
+  if (!envBool('WORLD_SHADOW_5B', process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app')) return;
   if (!CONFIG.worldEnabled || CONFIG.worldAutoTrade) { p5bStatus = {phase:'Requires World dry-run mode'}; return; }
   try {
     invariant(DATA_DIR === CONFIG.dataDir, 'Persistent 5B storage unavailable');
@@ -3139,6 +3139,7 @@ function startHttpServer() {
       if (req.method === 'GET' && p === '/health') {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
         sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
+          shadow5b: Boolean(p5b), shadow61: Boolean(p6),
           shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
             (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;
@@ -3187,6 +3188,10 @@ function startHttpServer() {
         const before = url.searchParams.get('before');
         sendJson(res, 200, {ok:true, status:shadow.info(),
           ...shadow.exportData(before === null ? undefined : Number(before))});
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/research/61') {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL('./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {

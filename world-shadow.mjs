@@ -44,9 +44,10 @@ export function bookFrom(raw, win, cash, spot, at) {
   check(yes && no, 'Incomplete World book');
   const display = /price to beat:\s*\$([\d,.]+)/i.exec(raw.yesSubTitle || '');
   const strike = Number(raw.metadata?.open_price) / 1e11;
-  check(display && Math.abs(strike - Number(display[1].replaceAll(',', ''))) < .011 &&
-    strike > 0 && Number.isFinite(spot) && Math.abs(spot / strike - 1) < .05,
-    'World strike unavailable or inconsistent');
+  check(display && strike>0 && Number.isFinite(strike), 'Waiting for World opening strike and display price');
+  check(Math.abs(strike-Number(display[1].replaceAll(',', '')))<.011,'World display and metadata strikes disagree');
+  check(Number.isFinite(spot)&&spot>0,'Waiting for a fresh BTC reference price');
+  check(Math.abs(spot/strike-1)<.05,'World strike differs from BTC by at least 5%');
   const amount = value => value != null && Number.isFinite(+value) && +value >= 0 ? +value : null;
   return {identity, ticker:identity.ticker, at, close:raw.closeTime*1000, strike, spot, yes, no,
     openInterest:amount(raw.openInterest), volume:amount(raw.volume)};
