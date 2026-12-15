@@ -3,138 +3,239 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="theme-color" content="#05060a" />
-<title>Spotter · BTC 15m Research</title>
+<meta name="description" content="Spotter research dashboard for 15-minute Bitcoin windows: live status, quote collectors and safety limits." />
+<meta name="theme-color" content="#14161d" />
+<title>Spotter: BTC 15-minute research</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb547'/%3E%3Cstop offset='1' stop-color='%23e8590c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='white'/%3E%3C/svg%3E" />
+<link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@500&family=Wix+Madefor+Text:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23a9b0ec'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23191c2b' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23191c2b'/%3E%3C/svg%3E" />
 <style>
-:root{
-  color-scheme:dark;
-  --bg:#05070a;--text:#eef0f6;--muted:#949cb0;--dim:#7d859a;
-  --glass:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
-  --stroke:rgba(255,255,255,.09);--stroke-hi:rgba(255,255,255,.16);
-  --amber:#f7931a;--amber-hi:#ffb547;--teal:#2dd4bf;
-  --up:#34d399;--down:#fb7185;--warn:#fbbf24;
-  --grad:linear-gradient(135deg,#ffc061 0%,#f7931a 55%,#e8590c 100%);
-  --radius:22px;
-  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dusk (by request) · redesign: full
+ * nav: kept, a top bar: wordmark, four section links, two live status chips · signature: the 15-minute window as a strip of minutes · states: loading, error, disconnected, stale, disabled, empty, full · dusk: fog/periwinkle-apricot/glass
+ * axes: dark/grotesk-sans/cool · posture: committed · contrast: pass · imagery: library 1 (Vallee-brouillard, Thomas Bresson) · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a status board reads like any bot panel; led with the window itself as a strip of minutes, the 5B checkpoints and the entry cut-off drawn on it */
+/* Hallmark · dropped the "Research" tag beside the wordmark · 66 names a badge beside the wordmark; the footer still says research */
+/* Hallmark · dismissed 29 · the glass is Dusk's own product surface, blurred over a real photograph with its lit edge, never glass on glass */
+/* Hallmark · answered F7 · the top bar is Dusk's nav pill and the minute marks are its slim rounded bars; boxes keep the card radius */
+/* Hallmark · dropped ids g, rg, sl · gradient ids of the old favicon, ring and sparkline, read by nothing else */
+/* Hallmark · dropped the countdown ring · the minute strip and the countdown figure carry the same time, the ring drew it twice */
+
+:root {
+  color-scheme: dark;
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-xs: 0.75rem; --text-sm: 0.875rem; --text-md: 1rem; --text-lg: 1.2rem; --text-xl: 1.44rem; --text-2xl: 1.728rem; --text-3xl: 2.074rem;
+  --text-display: 1.728rem; --text-section: 1.2rem; --text-title: 1rem;
+  --text-figure: 2.75rem; --text-figure-s: 2.074rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms; --dur-short: 220ms;
+  --color-error: oklch(72% 0.15 27);
+  --container: 1360px; --gutter: 64px; --gap-columns: 32px;
+  --z-sticky-nav: 300;
+  --color-paper: oklch(17.5% 0.014 268); --color-paper-2: oklch(21% 0.016 268);
+  --color-ink: oklch(96% 0.006 75); --color-ink-2: oklch(85% 0.010 262); --color-muted: oklch(70% 0.016 262);
+  --color-rule: oklch(30% 0.016 266); --color-light: oklch(100% 0 0);
+  --color-accent: oklch(77% 0.10 274); --color-accent-ink: oklch(19% 0.035 274); --color-accent-hi: oklch(84% 0.085 274);
+  --color-accent-deep: oklch(44% 0.13 274); --color-focus: oklch(80% 0.10 274);
+  --color-accent-2: oklch(83% 0.095 62); --color-accent-2-deep: oklch(50% 0.12 55);
+  --color-day-ink: oklch(20% 0.022 268); --color-day-muted: oklch(31% 0.022 266); --color-day-on: oklch(36% 0.15 274); --color-day-open: oklch(44% 0.12 55); --color-fog: oklch(94% 0.012 70);
+  --glass: oklch(22% 0.018 268 / 0.58); --glass-blur: 22px;
+  --glass-hi: inset 0 1px 0 oklch(100% 0 0 / 0.10), inset 0 0 0 1px oklch(100% 0 0 / 0.06);
+  --shadow-card: 0 1px 0 oklch(100% 0 0 / 0.06) inset, 0 40px 80px -32px oklch(8% 0.02 268 / 0.7);
+  --row-split: oklch(100% 0 0 / 0.07); --inner: oklch(100% 0 0 / 0.05); --ghost: oklch(100% 0 0 / 0.04);
+  --fog-strong: oklch(94% 0.012 70 / 0.88); --fog-none: oklch(94% 0.012 70 / 0);
+  --paper-clear: oklch(17.5% 0.014 268 / 0); --open-wash: oklch(83% 0.095 62 / 0.12); --open-edge: oklch(83% 0.095 62 / 0.32);
+  --alarm-wash: oklch(72% 0.15 27 / 0.14); --alarm-edge: oklch(72% 0.15 27 / 0.4);
+  --on-wash: oklch(77% 0.10 274 / 0.14); --on-edge: oklch(77% 0.10 274 / 0.35); --late: oklch(31% 0.022 266 / 0.3);
+  --font-display: "Wix Madefor Display", ui-sans-serif, system-ui, sans-serif; --font-body: "Wix Madefor Text", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 18px; --radius-inner: 10px; --radius-pill: 999px; --rule-hair: 1px;
+  --tracking-display: -0.022em; --display-weight: 500;
 }
-*{box-sizing:border-box}
-html{background:var(--bg)}
-body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
-.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.num{font-variant-numeric:tabular-nums}
 
-/* Ambient gradient lighting */
-.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
-.aurora i:nth-child(1){width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,#9a4a0a 0%,transparent 70%);opacity:.42}
-.aurora i:nth-child(2){width:560px;height:560px;right:-180px;top:120px;background:radial-gradient(circle,#0f766e 0%,transparent 70%);animation-duration:32s;opacity:.45}
-.aurora i:nth-child(3){width:520px;height:520px;left:30%;bottom:-260px;background:radial-gradient(circle,#1e3a5f 0%,transparent 70%);animation-duration:38s;opacity:.5}
-.aurora::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,transparent 40%,rgba(5,6,10,.85) 100%)}
-@keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(60px,40px,0) scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.aurora i,.pulse::before,.skeleton{animation:none!important}*{transition:none!important}}
-:focus-visible{outline:2px solid var(--amber-hi);outline-offset:2px;border-radius:6px}
-::selection{background:rgba(247,147,26,.35)}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { overflow-x: clip; }
+html { background: var(--color-paper); scrollbar-color: var(--color-muted) var(--color-paper); scroll-padding-top: var(--space-3xl); }
+body { margin: 0; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-body); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; caret-color: var(--color-accent); }
+::selection { background: var(--on-wash); color: var(--color-ink); }
+:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.16em; }
+h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: var(--display-weight); font-synthesis: none; letter-spacing: var(--tracking-display); line-height: 1.1; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: var(--text-display); } h2 { font-size: var(--text-section); } h3 { font-size: var(--text-title); line-height: 1.25; }
+p { margin: 0; text-wrap: pretty; max-width: 65ch; }
+ol, ul, dl, dd { margin: 0; padding: 0; }
+svg { display: block; }
+button, input { font: inherit; }
+.num { font-variant-numeric: tabular-nums; }
+.c, .muted { color: var(--color-muted); }
+.on { color: var(--color-accent); } .open { color: var(--color-accent-2); } .alarm { color: var(--color-error); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.container { width: 100%; max-width: var(--container); margin-inline: auto; padding-inline: var(--gutter); }
 
-/* Liquid glass */
-.glass{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
-  backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(255,255,255,.02),0 24px 60px -28px rgba(0,0,0,.75)}
-.panel{position:relative;min-width:0;background:rgba(255,255,255,.028);border:1px solid var(--stroke);border-radius:var(--radius)}
-.hero>*,.kpis>*,.grid2>*,section>div>*{min-width:0}
-.glass{min-width:0}
-.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  background:linear-gradient(140deg,rgba(255,255,255,.10),transparent 32%,transparent 70%,rgba(255,255,255,.03));mix-blend-mode:overlay}
+/* The hour: one photograph behind the top of the screen */
+.hour { position: relative; isolation: isolate; padding-block: var(--space-sm) var(--space-2xl); }
+.hour__photo { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.hour__photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 62%; filter: contrast(1.04) saturate(1.03); transform-origin: 40% 60%; animation: drift 48s var(--ease-in-out) infinite alternate; }
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.06) translate3d(-1%, 0, 0); } }
+.hour__scrim { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 52% 80% at 22% 50%, var(--fog-strong) 45%, var(--fog-none) 85%), linear-gradient(to bottom, var(--paper-clear) 70%, var(--color-paper)); }
 
-.shell{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px 40px}
-nav.top{position:sticky;top:12px;z-index:20;margin:12px 0 22px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:14px;border-radius:18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
-.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 18px -8px rgba(247,147,26,.55)}
-.tag{font-size:12px;font-weight:600;color:var(--muted);padding:3px 8px;border-radius:999px;border:1px solid var(--stroke)}
-.links{display:flex;gap:4px;margin-left:8px}
-.links a{color:var(--muted);text-decoration:none;font-weight:500;padding:7px 12px;border-radius:10px;transition:color .2s,background-color .2s}
-.links a:hover,.links a:focus-visible{color:var(--text);background:rgba(255,255,255,.06)}
-.spacer{flex:1}
-.pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--stroke);background:rgba(255,255,255,.04);white-space:nowrap}
-.pill.ok{color:var(--up);border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.08)}
-.pill.bad{color:var(--down);border-color:rgba(251,113,133,.32);background:rgba(251,113,133,.09)}
-.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.3);background:rgba(251,191,36,.08)}
-.pulse{position:relative;width:7px;height:7px;border-radius:50%;background:currentColor}
-.pulse::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:currentColor;opacity:.35;animation:ping 1.8s ease-out infinite}
-@keyframes ping{0%{transform:scale(.4);opacity:.5}100%{transform:scale(1.8);opacity:0}}
-.iconbtn{background:none;border:1px solid var(--stroke);color:var(--muted);border-radius:10px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
-.iconbtn:hover,.iconbtn:focus-visible{color:var(--text);border-color:var(--stroke-hi)}
+/* Top bar */
+.bar { position: sticky; top: var(--space-sm); z-index: var(--z-sticky-nav); display: flex; align-items: center; gap: var(--space-md); margin-block: 0 var(--space-xl); min-width: 0; padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-md); border-radius: var(--radius-pill); background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35); backdrop-filter: blur(var(--glass-blur)) saturate(1.35); box-shadow: var(--glass-hi), var(--shadow-card); }
+.mark { display: flex; align-items: center; gap: var(--space-xs); font-family: var(--font-display); font-weight: 500; font-size: var(--text-lg); letter-spacing: var(--tracking-display); white-space: nowrap; }
+.mark svg { width: 26px; height: 26px; }
+.mark .m-fill { fill: var(--color-accent); } .mark .m-ink { stroke: var(--color-accent-ink); } .mark .m-dot { fill: var(--color-accent-ink); }
+.bar nav { display: flex; gap: var(--space-2xs); margin-inline-start: var(--space-sm); }
+.bar nav a { display: inline-flex; align-items: center; min-height: 36px; padding-inline: var(--space-sm); border-radius: var(--radius-pill); color: var(--color-ink-2); text-decoration: none; font-size: var(--text-sm); font-weight: 500; transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out); }
+.bar nav a:hover { background: var(--ghost); color: var(--color-ink); }
+.bar nav a:active { background: var(--inner); }
+.bar .spacer { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 32px; padding-inline: var(--space-sm); border-radius: var(--radius-pill); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; background: var(--ghost); color: var(--color-ink-2); box-shadow: inset 0 0 0 1px var(--row-split); }
+.chip.on { background: var(--on-wash); color: var(--color-accent-hi); box-shadow: inset 0 0 0 1px var(--on-edge); }
+.chip.open { background: var(--open-wash); color: var(--color-accent-2); box-shadow: inset 0 0 0 1px var(--open-edge); }
+.chip.alarm { background: var(--alarm-wash); color: var(--color-error); box-shadow: inset 0 0 0 1px var(--alarm-edge); }
+.breath { width: 7px; height: 7px; border-radius: 50%; background: currentColor; animation: breathe 2.4s var(--ease-in-out) infinite; }
+@keyframes breathe { 50% { opacity: 0.35; } }
 
-/* Layout */
-.hero{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-section{scroll-margin-top:90px;margin-bottom:28px}
-.sechead{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 12px}
-.sechead h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
-.sechead p{margin:0;color:var(--muted);font-size:13px}
-.card{padding:20px}
-.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.price{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(38px,5.6vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
-.asof{font-size:12px;color:var(--warn);margin-top:6px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--stroke)}
-.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.muted{color:var(--muted)}.dim{color:var(--dim)}
-.signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
-.sig{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
-.sig .k{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
-.sig .v{font-weight:600}
-.meter{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
-.meter>i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--grad);transform-origin:left;transition:transform .6s ease}
-.ringwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px}
-.kpi .v{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:24px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
-.kpi .s{color:var(--muted);font-size:12px;margin-top:4px}
-.rows .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
-.rows .row:last-child{border:0}
-.rows .k{color:var(--muted)}.rows .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
-.stat{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
-.stat .k{font-size:12px;color:var(--muted);font-weight:600}
-.stat .v{font-size:17px;font-weight:700;margin-top:3px}
-.tablewrap{overflow-x:auto;border-radius:14px;border:1px solid var(--stroke);background:rgba(0,0,0,.18);margin-top:12px}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{text-align:left;padding:10px 12px;white-space:nowrap}
-th{color:var(--muted);font-weight:600;font-size:12px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--stroke)}
-td{border-bottom:1px solid rgba(255,255,255,.04)}
-tr:last-child td{border-bottom:0}
-tbody tr:hover td{background:rgba(255,255,255,.025)}
-.badge{display:inline-block;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:600;background:rgba(255,255,255,.06);color:var(--muted)}
-.badge.ok{background:rgba(52,211,153,.12);color:var(--up)}
-.badge.bad{background:rgba(251,113,133,.12);color:var(--down)}
-.badge.warn{background:rgba(251,191,36,.12);color:var(--warn)}
-.note{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:12.5px;background:rgba(251,191,36,.07);border:1px solid rgba(251,191,36,.2);color:#fcd34d}
-.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.steps li{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--stroke)}
-.steps .n{flex:none;width:24px;height:24px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--grad);color:#0b0d14}
-.steps .t{font-weight:600}.steps .d{color:var(--muted);font-size:12.5px;margin-top:2px}
-.verdict{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;color:var(--dim);font-size:12px;padding:18px 4px 0;border-top:1px solid rgba(255,255,255,.05)}
-footer a{color:var(--muted);text-decoration:none;display:inline-block;padding:6px 2px}footer a:hover,footer a:focus-visible{color:var(--text)}
-.gate{min-height:100vh;display:grid;place-items:center;padding:20px}
-.gate .card{width:100%;max-width:420px;padding:30px}
-label.fl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
-input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);background:rgba(0,0,0,.3);color:var(--text);transition:border-color .2s,box-shadow .2s}
-input:focus-visible{outline:none;border-color:rgba(247,147,26,.7);box-shadow:0 0 0 4px rgba(247,147,26,.18)}
-.btn{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px 14px;border-radius:12px;border:0;cursor:pointer;color:#0b0d14;background:var(--grad);box-shadow:0 10px 28px -12px rgba(247,147,26,.6)}
-.skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.4s infinite}
-@keyframes sh{to{background-position:-200% 0}}
+/* The window, on the photograph */
+.window { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--gap-columns); align-items: start; }
+.reading { color: var(--color-day-ink); padding-block-start: var(--space-lg); }
+.reading .label { color: var(--color-day-muted); font-size: var(--text-sm); font-weight: 500; }
+.price { margin-block: var(--space-2xs) var(--space-xs); font-family: var(--font-display); font-weight: 500; font-size: var(--text-figure); letter-spacing: var(--tracking-display); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.delta { font-weight: 600; }
+.delta.on { color: var(--color-day-on); } .delta.open { color: var(--color-day-open); }
+.strike { color: var(--color-day-muted); font-size: var(--text-sm); margin-block-start: var(--space-2xs); }
+.strike b { color: var(--color-day-ink); font-weight: 600; }
+.strike .c { color: var(--color-day-muted); }
+.stale-note { margin-block-start: var(--space-xs); font-size: var(--text-sm); font-weight: 600; color: var(--color-day-open); }
 
-@media (max-width:980px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.shell{padding:0 14px 32px}.links{display:none}.signals{grid-template-columns:1fr 1fr}.signals .sig:first-child{grid-column:1/-1}.sechead{flex-direction:column;gap:2px}.ringwrap{padding:6px 0}.verdict{grid-template-columns:1fr}.kpi .v{font-size:20px}.card{padding:16px}nav.top .hide-sm{display:none}}
+.strip { margin-block-start: var(--space-xl); }
+.strip__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); font-size: var(--text-sm); font-weight: 500; color: var(--color-day-muted); }
+.strip__head strong { font-family: var(--font-display); font-weight: 500; font-size: var(--text-2xl); color: var(--color-day-ink); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; }
+.minutes { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: var(--space-2xs); height: 72px; margin-block: var(--space-sm) var(--space-xs); }
+.minute { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.minute i { display: block; width: min(100%, 10px); height: 52px; border-radius: var(--radius-pill); background: var(--late); }
+.minute.late i { height: 26px; }
+.minute.past i { background: var(--color-day-on); }
+.minute.now i { background: var(--color-day-open); }
+.minute.check::before { content: ""; position: absolute; top: 0; left: 50%; width: 6px; height: 6px; translate: -50% 0; border-radius: 50%; background: var(--color-day-open); }
+.strip__foot { display: flex; justify-content: space-between; gap: var(--space-sm); font-size: var(--text-xs); font-weight: 500; color: var(--color-day-muted); }
+.strip__key { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); margin-block-start: var(--space-sm); font-size: var(--text-xs); font-weight: 500; color: var(--color-day-muted); }
+.strip__key span { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.k-dot { display: inline-block; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--color-day-open); }
+.k-short { display: inline-block; flex: none; width: 4px; height: 10px; border-radius: var(--radius-pill); background: var(--color-day-muted); }
+
+/* Glass: the product's surface */
+.glass { position: relative; min-width: 0; border-radius: var(--radius-card); background: var(--glass); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35); backdrop-filter: blur(var(--glass-blur)) saturate(1.35); box-shadow: var(--glass-hi), var(--shadow-card); }
+.panel { padding: var(--space-lg); }
+.panel__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); flex-wrap: wrap; margin-block-end: var(--space-sm); }
+.panel__head .chip { white-space: normal; }
+.panel__head > p, .panel__head time { color: var(--color-muted); font-size: var(--text-sm); }
+.rows > li { list-style: none; display: grid; grid-template-columns: 36px minmax(0, 1fr) auto minmax(72px, auto); align-items: center; gap: var(--space-sm); padding-block: var(--space-sm); border-block-start: var(--rule-hair) solid var(--row-split); }
+.initial { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); background: var(--inner); }
+.rows .t { font-weight: 500; }
+.rows .s { color: var(--color-muted); font-size: var(--text-sm); }
+.rows .st { font-size: var(--text-sm); white-space: nowrap; }
+.rows .v { text-align: end; font-variant-numeric: tabular-nums; font-weight: 500; }
+.word { display: inline-flex; align-items: center; gap: var(--space-2xs); }
+.word svg { width: 14px; height: 14px; flex: none; }
+.ic { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark { margin-block-end: var(--space-xs); }
+.spark svg { width: 100%; height: 64px; }
+.spark .sp-line { fill: none; stroke: var(--color-accent); stroke-width: 2; }
+.spark .sp-top { stop-color: var(--color-accent); stop-opacity: 0.22; } .spark .sp-bot { stop-color: var(--color-accent); stop-opacity: 0; }
+.spark .sp-end { fill: var(--color-ink); }
+.spark p { font-size: var(--text-xs); color: var(--color-muted); margin-block-start: var(--space-2xs); }
+.owed { display: flex; align-items: center; justify-content: space-between; gap: var(--space-sm); margin-block-start: var(--space-sm); padding: var(--space-sm) var(--space-md); border-radius: var(--radius-inner); background: var(--open-wash); color: var(--color-accent-2); font-size: var(--text-sm); }
+.owed.alarm { background: var(--alarm-wash); color: var(--color-error); }
+.owed a { font-weight: 600; white-space: nowrap; text-decoration: none; display: inline-flex; align-items: center; min-height: 32px; }
+.owed a:hover { text-decoration: underline; }
+
+/* The ruled tally */
+.tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block-start: var(--space-2xl); border-block: var(--rule-hair) solid var(--color-rule); }
+.tally > div { padding: var(--space-lg) var(--space-lg) var(--space-lg) 0; }
+.tally > div + div { padding-inline-start: var(--space-lg); border-inline-start: var(--rule-hair) solid var(--color-rule); }
+.tally dt { color: var(--color-muted); font-size: var(--text-sm); font-weight: 500; }
+.tally dd { margin-block-start: var(--space-2xs); font-family: var(--font-display); font-weight: 500; font-size: var(--text-figure-s); letter-spacing: var(--tracking-display); font-variant-numeric: tabular-nums; line-height: 1.15; }
+.tally dd small { display: block; margin-block-start: var(--space-2xs); font-family: var(--font-body); font-size: var(--text-sm); letter-spacing: 0; color: var(--color-muted); }
+
+/* Sections on slate */
+main section { margin-block-start: var(--space-3xl); scroll-margin-top: var(--space-3xl); }
+.sechead { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md); flex-wrap: wrap; margin-block-end: var(--space-lg); }
+.sechead h2 { font-size: var(--text-2xl); }
+.sechead p { color: var(--color-muted); }
+.stack { display: grid; gap: var(--space-lg); grid-template-columns: minmax(0, 1fr); }
+.pair { display: grid; gap: var(--space-lg); grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-md); padding-block: var(--space-md); border-block: var(--rule-hair) solid var(--row-split); margin-block: var(--space-sm) var(--space-md); }
+.facts dt { color: var(--color-muted); font-size: var(--text-sm); }
+.facts dd { font-weight: 500; font-variant-numeric: tabular-nums; }
+.sub { color: var(--color-muted); font-size: var(--text-sm); margin-block-start: var(--space-2xs); }
+.lines > div { display: flex; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-sm); border-block-start: var(--rule-hair) solid var(--row-split); }
+.lines dt { color: var(--color-muted); }
+.lines dd { text-align: end; font-weight: 500; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; margin-block-start: var(--space-md); }
+table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+th, td { text-align: start; padding: var(--space-sm) var(--space-sm) var(--space-sm) 0; white-space: nowrap; border-block-end: var(--rule-hair) solid var(--row-split); }
+th { color: var(--color-muted); font-weight: 500; }
+td.num, th.num { text-align: end; }
+tr:last-child td { border-block-end: 0; }
+.empty { color: var(--color-muted); padding-block: var(--space-lg); }
+.steps li { list-style: none; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: var(--space-sm); padding-block: var(--space-sm); border-block-start: var(--rule-hair) solid var(--row-split); }
+.steps .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: var(--text-xs); font-weight: 600; color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--on-edge); }
+.steps .t { font-weight: 500; }
+.note-p { color: var(--color-muted); font-size: var(--text-sm); margin-block-start: var(--space-md); }
+.skeleton { height: 14px; border-radius: var(--radius-pill); background: var(--inner); animation: shimmer 1.6s var(--ease-in-out) infinite; }
+.skeleton + .skeleton { margin-block-start: var(--space-sm); }
+.skeleton.tall { height: 44px; }
+@keyframes shimmer { 50% { opacity: 0.45; } }
+
+footer { margin-block-start: var(--space-3xl); padding-block: var(--space-lg) var(--space-xl); border-block-start: var(--rule-hair) solid var(--color-rule); display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-sm) var(--space-lg); color: var(--color-muted); font-size: var(--text-sm); }
+footer nav { display: flex; gap: var(--space-md); }
+footer nav a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; color: var(--color-ink-2); }
+footer nav a:hover { text-decoration: underline; }
+footer [data-credits] { flex-basis: 100%; font-size: var(--text-xs); }
+
+/* Sign-in */
+.gate { min-height: 100dvh; display: grid; place-items: center; padding: var(--space-lg); position: relative; isolation: isolate; }
+.gate .glass { width: 100%; max-width: 440px; padding: var(--space-xl); }
+.gate h1 { margin-block: var(--space-lg) var(--space-xs); }
+.gate p { color: var(--color-ink-2); }
+.gate label { display: block; margin-block: var(--space-lg) var(--space-xs); font-size: var(--text-sm); font-weight: 500; color: var(--color-ink-2); }
+.field { display: flex; gap: var(--space-2xs); padding: var(--space-2xs); border-radius: var(--radius-pill); background: var(--glass); box-shadow: inset 0 0 0 1px var(--color-muted); }
+.field:focus-within { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.field input { flex: 1; min-width: 0; min-height: 40px; padding-inline: var(--space-md); border: 0; background: transparent; color: var(--color-ink); font-size: var(--text-md); }
+.field input:focus-visible { outline: none; }
+.btn { min-height: 40px; padding-inline: var(--space-lg); border: 0; border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: inset 0 1px 0 var(--row-split); transition: background-color var(--dur-micro) var(--ease-out); }
+.btn:hover { background: var(--color-accent-hi); }
+.btn:active { translate: 0 1px; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+@media (max-width: 60rem) {
+  :root { --gutter: 24px; }
+  .window, .pair { grid-template-columns: minmax(0, 1fr); }
+  .tally { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tally > div:nth-child(3) { border-inline-start: 0; padding-inline-start: 0; }
+  .tally > div:nth-child(n+3) { border-block-start: var(--rule-hair) solid var(--color-rule); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar nav { display: none; }
+  .hour__scrim { background: radial-gradient(ellipse 95% 38% at 30% 24%, var(--fog-strong), var(--fog-none) 82%), linear-gradient(to bottom, var(--paper-clear) 70%, var(--color-paper)); }
+}
+@media (max-width: 40rem) {
+  :root { --gutter: 16px; --gap-columns: 16px; --text-figure: 2.25rem; --text-figure-s: 1.728rem; }
+  .bar .hide-sm { display: none; }
+  .panel { padding: var(--space-md); }
+  .rows > li { grid-template-columns: 32px minmax(0, 1fr) auto; }
+  .rows .st { display: none; }
+  .tally > div, .tally > div + div { padding: var(--space-md) var(--space-sm) var(--space-md) 0; }
+  .tally > div:nth-child(even) { padding-inline-start: var(--space-sm); }
+  .sechead h2 { font-size: var(--text-xl); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 </style>
 <script type="importmap">{"imports":{"react":"https://esm.sh/react@19.1.0","react-dom/client":"https://esm.sh/react-dom@19.1.0/client","htm":"https://esm.sh/htm@3.1.1"}}</script>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-<div id="root"></div>
+<div id="root"><noscript><p class="container">Spotter needs JavaScript to show live status.</p></noscript></div>
 <script type="module">
 import React,{useEffect,useRef,useState} from 'react';
 import {createRoot} from 'react-dom/client';
@@ -159,198 +260,213 @@ function usePoll(path,ms){
     run();const id=setInterval(run,ms);return()=>{live=false;clearInterval(id)}},[path,ms]);
   return s;
 }
-const usd=(x,d=2)=>x==null||!Number.isFinite(+x)?'—':(x<0?'−':'')+'$'+Math.abs(+x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
-const num=(x,d=0)=>x==null||!Number.isFinite(+x)?'—':(+x).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
-const ago=s=>s==null?'—':s<60?s+'s':Math.round(s/60)+'m';
+const NA='n/a';
+const fin=x=>x!=null&&Number.isFinite(+x);
+const usd=(x,d=2)=>!fin(x)?NA:(x<0?'−':'')+'$'+Math.abs(+x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
+const num=(x,d=0)=>!fin(x)?NA:(+x).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
+// Money with muted cents at the same size
+const Money=({x})=>{if(!fin(x))return NA;const s=usd(x,2),i=s.lastIndexOf('.');return html`<span className="num">${s.slice(0,i)}<span className="c">${s.slice(i)}</span></span>`};
+const ago=s=>s==null?NA:s<60?s+'s':Math.round(s/60)+'m';
 const utc=ms=>new Date(ms).toISOString().slice(11,19);
+const hm=ms=>utc(ms).slice(0,5);
 const day=ms=>new Date(ms).toISOString().slice(5,10);
-const Row=({k,v,cls})=>html`<div className="row"><span className="k">${k}</span><span className=${'v '+(cls||'')}>${v}</span></div>`;
-const Logo=({size=30})=>html`<div className="logo" style=${{width:size+'px',height:size+'px'}}><svg width=${size*.55} height=${size*.55} viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="7.5" stroke="white" strokeWidth="2.4"/><circle cx="12" cy="12" r="2.4" fill="white"/></svg></div>`;
+const dir=d=>d==='LONG'?'UP':'DOWN';
+const noRecord=r=>!r||/^0W-0L/.test(r);
+
+const ICONS={on:'M3.5 8.5l3 3 6-7',alarm:'M8 3.5v5.5M8 12v.5'};
+const Word=({kind,children})=>html`<span className=${'word '+kind}><svg viewBox="0 0 16 16" aria-hidden="true">${kind==='open'?html`<circle className="ic" cx="8" cy="8" r="5"/>`:html`<path className="ic" d=${ICONS[kind]}/>`}</svg>${children}</span>`;
+const Mark=()=>html`<span className="mark"><svg viewBox="0 0 32 32" aria-hidden="true"><rect className="m-fill" width="32" height="32" rx="9"/><circle className="m-ink" cx="16" cy="16" r="6.5" fill="none" strokeWidth="2.6"/><circle className="m-dot" cx="16" cy="16" r="2"/></svg>Spotter</span>`;
+const PHOTO='https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Vallee-brouillard.jpg/';
+const Photo=()=>html`<div className="hour__photo" aria-hidden="true"><img src=${PHOTO+'1920px-Vallee-brouillard.jpg'} srcSet=${[960,1280,1920].map(w=>`${PHOTO}${w}px-Vallee-brouillard.jpg ${w}w`).join(', ')} sizes="100vw" alt="" fetchPriority="high"/></div><div className="hour__scrim" aria-hidden="true"></div>`;
 
 function useClock(){const[n,setN]=useState(Date.now());useEffect(()=>{const i=setInterval(()=>setN(Date.now()),1000);return()=>clearInterval(i)},[]);return n}
 
 function TokenGate({onSave}){
   const[t,setT]=useState('');
-  return html`<div className="gate"><div className="glass card">
-    <div className="brand" style=${{marginBottom:'22px'}}><${Logo} size=${36}/><div><div>Spotter</div><div className="muted" style=${{fontSize:'12px',fontWeight:500}}>BTC 15m research terminal</div></div></div>
-    <div style=${{fontSize:'20px',fontWeight:700,letterSpacing:'-.02em'}}>Sign in to your bot</div>
-    <p className="muted" style=${{margin:'6px 0 18px'}}>Enter your BOT_API_TOKEN. It is stored only in this browser.</p>
-    <form onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}}>
-      <label className="fl" htmlFor="tok">Bot API token</label>
-      <input id="tok" type="password" value=${t} onInput=${e=>setT(e.target.value)} autocomplete="current-password" autoFocus/>
-      <button className="btn">Continue</button></form></div></div>`;
+  return html`<div className="gate"><${Photo}/>
+    <form className="glass" onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}}>
+      <${Mark}/>
+      <h1>Sign in to your bot</h1>
+      <p>Enter your BOT_API_TOKEN. It is stored only in this browser.</p>
+      <label htmlFor="tok">Bot API token</label>
+      <div className="field"><input id="tok" type="password" value=${t} onInput=${e=>setT(e.target.value)} autocomplete="current-password" autoFocus/><button className="btn" disabled=${!t.trim()}>Continue</button></div>
+    </form></div>`;
 }
 
 function Spark({points}){
-  if(points.length<2)return html`<div className="skeleton" style=${{height:'84px',marginTop:'18px',borderRadius:'14px'}}></div>`;
-  const W=600,H=84,vals=points.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals),rng=hi-lo||1;
-  const xy=points.map((p,i)=>[i/(points.length-1)*W,H-6-((p.v-lo)/rng)*(H-12)]);
+  const cap=html`<p>Price seen by this tab since it opened, every 5s</p>`;
+  if(points.length<2)return html`<div className="spark"><div className="skeleton tall"></div>${cap}</div>`;
+  const W=600,H=64,vals=points.map(p=>p.v),lo=Math.min(...vals),hi=Math.max(...vals),rng=hi-lo||1;
+  const xy=points.map((p,i)=>[i/(points.length-1)*W,H-5-((p.v-lo)/rng)*(H-10)]);
   const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
-  const up=vals.at(-1)>=vals[0];
-  return html`<div><div aria-hidden="true"><svg viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" style=${{width:'100%',height:'84px',marginTop:'18px',display:'block'}}>
-    <defs><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor=${up?'#34d399':'#fb7185'} stopOpacity=".28"/><stop offset="1" stopColor=${up?'#34d399':'#fb7185'} stopOpacity="0"/></linearGradient>
-    <linearGradient id="sl" x1="0" x2="1"><stop offset="0" stopColor="#f7931a" stopOpacity=".55"/><stop offset="1" stopColor=${up?'#34d399':'#fb7185'}/></linearGradient></defs>
+  return html`<div className="spark"><svg className="chart" viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img" aria-label=${`BTC price chart, ${points.length} readings from ${usd(lo,0)} to ${usd(hi,0)}`}>
+    <defs><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="sp-top"/><stop offset="1" className="sp-bot"/></linearGradient></defs>
     <path d=${line+` L ${W} ${H} L 0 ${H} Z`} fill="url(#sf)"/>
-    <path d=${line} fill="none" stroke="url(#sl)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>
-    <circle cx=${xy.at(-1)[0]} cy=${xy.at(-1)[1]} r="3.5" fill="#fff"/></svg></div>
-    <div className="dim" style=${{fontSize:'12px',marginTop:'4px'}}>Price seen by this tab since it opened, every 5s</div></div>`;
+    <path className="sp-line" d=${line} vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>
+    <circle className="sp-end" cx=${xy.at(-1)[0]} cy=${xy.at(-1)[1]} r="3"/></svg>${cap}</div>`;
 }
 
-function Ring({frac,label,sub,color}){
-  const r=62,c=2*Math.PI*r;
-  return html`<div style=${{position:'relative',width:'160px',height:'160px'}}>
-    <svg width="160" height="160" viewBox="0 0 160 160" style=${{transform:'rotate(-90deg)'}}>
-      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc061"/><stop offset=".6" stopColor="#f7931a"/><stop offset="1" stopColor="#e8590c"/></linearGradient></defs>
-      <circle cx="80" cy="80" r=${r} stroke="rgba(255,255,255,.07)" strokeWidth="10" fill="none"/>
-      <circle cx="80" cy="80" r=${r} stroke=${color||'url(#rg)'} strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray=${c} strokeDashoffset=${c*(1-Math.max(0,Math.min(1,frac)))} style=${{transition:'stroke-dashoffset 1s linear'}}/>
-    </svg>
-    <div style=${{position:'absolute',inset:0,display:'grid',placeItems:'center',textAlign:'center'}}><div>
-      <div className="mono" style=${{fontSize:'30px',fontWeight:600,letterSpacing:'-.02em'}}>${label}</div>
-      <div className="muted" style=${{fontSize:'12px',fontWeight:600}}>${sub}</div></div></div></div>`;
-}
-
-function Hero({s,now,spark,stale}){
-  const close=(s.windowId+1)*900*1000, left=Math.max(0,close-now), m=Math.floor(left/60000), sec=Math.floor(left/1000)%60;
-  const p=s.lastPred||{}, call=s.activeCall, hold=s.pendingHold, open=left>=5*60000;
-  const dist=s.btc&&s.ptb?(s.btc-s.ptb):null, pct=dist!=null?dist/s.ptb*100:null;
-  const signal=call?{v:`${call.direction==='LONG'?'UP':'DOWN'} · Grade ${call.grade}`,cls:call.direction==='LONG'?'up':'down',k:'Armed call'}
-    :hold?{v:`${hold.direction==='LONG'?'UP':'DOWN'} holding ${hold.holdSecs}/${hold.holdReq}s`,cls:'warn',k:'Signal hold'}
-    :{v:p.blockReason||(p.direction?`${p.direction==='LONG'?'UP':'DOWN'} · Grade ${p.grade}`:'No signal'),cls:'',k:'Signal'};
-  const pu=p.modelUpProb;
-  return html`<div className="hero">
-    <div className="glass card">
-      <div className="eyebrow"><span>Bitcoin · USD</span><span className="dim">•</span><span>Window ${utc(s.windowId*900000).slice(0,5)}–${utc(close).slice(0,5)} UTC</span></div>
-      <div style=${{display:'flex',flexWrap:'wrap',alignItems:'flex-end',gap:'14px'}}>
-        <div className="price">${usd(s.btc,0)}</div>
-        ${dist!=null?html`<span className=${'chip '+(dist>=0?'up':'down')}>${dist>=0?'▲':'▼'} ${usd(Math.abs(dist),0)} · ${num(Math.abs(pct),2)}% ${dist>=0?'above':'below'} strike</span>`:null}
-      </div>
-      ${stale?html`<div className="asof">Connection lost · last update ${utc(stale)} UTC</div>`:null}
-      <div className="muted" style=${{marginTop:'8px'}}>Price to beat <span className="num" style=${{color:'var(--text)'}}>${usd(s.ptb,2)}</span> <span className="dim">· ${s.ptbSource||'—'}</span></div>
-      <${Spark} points=${spark}/>
-      <div className="signals">
-        <div className="sig"><div className="k">${signal.k}</div><div className=${'v '+signal.cls}>${signal.v}</div></div>
-        <div className="sig"><div className="k">Model P(UP)</div><div className="v num">${pu!=null?num(pu,0)+'%':'—'}</div><div className="meter"><i style=${{transform:`scaleX(${(pu??0)/100})`}}></i></div></div>
-        <div className="sig"><div className="k">Regime</div><div className="v">${p.regime||'—'}</div></div>
-      </div>
+// Signature: the 15-minute window as a strip of minutes
+const CHECKS=[2,3,4,6];
+function Strip({start,now}){
+  const left=Math.max(0,start+900000-now), m=Math.floor(left/60000), sec=Math.floor(left/1000)%60, open=left>=5*60000;
+  const cur=Math.max(0,Math.min(14,Math.floor((now-start)/60000)));
+  return html`<div className="strip">
+    <div className="strip__head"><span>${open?'Entry open, 5 min or more left':'Entry closed, no new entries'}</span><strong aria-label=${`${m} minutes ${sec} seconds left`}>${m}:${String(sec).padStart(2,'0')}</strong></div>
+    <div className="minutes chart" role="img" aria-label=${`Minute ${cur+1} of 15. Entry closes after minute 10. 5B checks at minutes 2, 3, 4 and 6.`}>
+      ${Array.from({length:15},(_,i)=>html`<div key=${i} className=${'minute'+(i<cur?' past':i===cur?' now':'')+(i>=10?' late':'')+(CHECKS.includes(i)?' check':'')}><i></i></div>`)}
     </div>
-    <div className="glass card"><div className="ringwrap">
-      <div className="eyebrow" style=${{margin:0}}>Time remaining</div>
-      <${Ring} frac=${left/900000} label=${`${m}:${String(sec).padStart(2,'0')}`} sub=${open?'Entry open':'Entry closed'}/>
-      <span className=${'pill '+(open?'ok':'warn')}>${open?'≥ 5 min left · eligible':'< 5 min · no new entries'}</span>
-    </div></div>
+    <div className="strip__foot"><span>${hm(start)}</span><span>Entry closes ${hm(start+600000)}</span><span>${hm(start+900000)} UTC</span></div>
+    <div className="strip__key"><span><i className="k-dot"></i>5B quote check</span><span><i className="k-short"></i>No new entries</span></div>
   </div>`;
 }
 
-function Kpis({s,w,p5}){
-  const world=w||s.world||{}, used=(world.dailyLossUsd||0)+(world.openReservationsUsd||0), limit=world.maxDailyLossUsd??5;
-  const f=s.feeds||{}, m=s.model||{}, c=p5?.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
-  const tile=(k,v,sub,extra)=>html`<div className="panel card kpi"><div className="eyebrow" style=${{marginBottom:'6px'}}>${k}</div><div className="v num">${v}</div><div className="s">${sub}</div>${extra||null}</div>`;
-  return html`<div className="kpis">
-    ${tile('Daily risk used',usd(used),`of ${usd(limit)} gross limit`,html`<div className="meter"><i style=${{transform:`scaleX(${Math.min(1,used/limit)})`}}></i></div>`)}
-    ${tile('Market data',s.isStale?html`<span className="down">Stale</span>`:html`<span className="up">Live</span>`,`Coinbase ${ago(f.cbAgeSec)} · Kraken ${ago(f.krakenAgeSec)}`)}
-    ${tile('Model',m.training?'Training':m.trained?'Ready':'Untrained',m.training?(m.stage||'…'):m.oosWinPct?`OOS ${num(m.oosWinPct,1)}% · BE ${num((m.oosBreakEven||0)*100,1)}%`:'—')}
-    ${tile('Quotes logged (5B)',num(total),`${c.observed||0} observed signals`)}
+function Window({s,now,spark,stale,w,lost}){
+  const start=s.windowId*900000, p=s.lastPred||{}, call=s.activeCall, hold=s.pendingHold;
+  const dist=fin(s.btc)&&fin(s.ptb)?(s.btc-s.ptb):null, pct=dist!=null?dist/s.ptb*100:null;
+  const signal=call?{t:'Armed call',v:`${dir(call.direction)}, grade ${call.grade}`,k:'on',st:'Armed'}
+    :hold?{t:'Signal hold',v:`${dir(hold.direction)}, ${hold.holdSecs} of ${hold.holdReq}s`,k:'open',st:'Holding'}
+    :{t:'Signal',v:p.blockReason||(p.direction?`${dir(p.direction)}, grade ${p.grade}`:'No signal'),k:p.direction&&!p.blockReason?'on':'open',st:p.blockReason?'Blocked':p.direction?'Read':'Waiting'};
+  const f=s.feeds||{}, m=s.model||{}, pu=p.modelUpProb;
+  const owed=lost?{k:'alarm',t:`Connection lost. Last update ${utc(stale)} UTC.`}
+    :s.isStale?{k:'open',t:'Price feeds are stale.'}
+    :w&&!w.hasDflowKey?{k:'open',t:'DFLOW_API_KEY is missing. 5B quotes record as errors until it is set.',a:'#collectors',al:'Collectors'}
+    :null;
+  return html`<div className="window">
+    <div className="reading">
+      <p className="label">Bitcoin in US dollars, window ${hm(start)} to ${hm(start+900000)} UTC</p>
+      <p className="price">${usd(s.btc,0)}</p>
+      ${dist!=null?html`<p className=${'delta '+(dist>=0?'on':'open')}>${dist>=0?'▲':'▼'} ${usd(Math.abs(dist),0)} ${dist>=0?'above':'below'} strike (${num(Math.abs(pct),2)}%)</p>`:null}
+      <p className="strike">Price to beat <b><${Money} x=${s.ptb}/></b> from ${s.ptbSource||NA}</p>
+      ${stale?html`<p className="stale-note">Connection lost. Last update ${utc(stale)} UTC</p>`:null}
+      <${Strip} start=${start} now=${now}/>
+    </div>
+    <div className="glass panel">
+      <div className="panel__head"><h2>This window</h2><p>Ends ${hm(start+900000)} UTC</p></div>
+      <${Spark} points=${spark}/>
+      <ul className="rows">
+        <li><span className="initial" aria-hidden="true">S</span><div><div className="t">${signal.t}</div><div className="s">Regime ${p.regime||NA}</div></div><span className="st"><${Word} kind=${signal.k}>${signal.st}<//></span><span className="v">${signal.v}</span></li>
+        <li><span className="initial" aria-hidden="true">P</span><div><div className="t">Model P(UP)</div></div><span className="st"></span><span className="v">${fin(pu)?num(pu,0)+'%':NA}</span></li>
+        <li><span className="initial" aria-hidden="true">D</span><div><div className="t">Market data</div><div className="s">Coinbase ${ago(f.cbAgeSec)}, Kraken ${ago(f.krakenAgeSec)}</div></div><span className="st"><${Word} kind=${s.isStale?'open':'on'}>${s.isStale?'Stale':'Live'}<//></span><span className="v"></span></li>
+        <li><span className="initial" aria-hidden="true">M</span><div><div className="t">Model</div><div className="s">${m.training?(m.stage||'Training…'):m.oosWinPct?`OOS ${num(m.oosWinPct,1)}%, break-even ${num((m.oosBreakEven||0)*100,1)}%`:NA}</div></div><span className="st"><${Word} kind=${m.trained&&!m.training?'on':'open'}>${m.training?'Training':m.trained?'Ready':'Untrained'}<//></span><span className="v"></span></li>
+      </ul>
+      ${owed?html`<div className=${'owed'+(owed.k==='alarm'?' alarm':'')} role="status"><span>${owed.t}</span>${owed.a?html`<a href=${owed.a}>${owed.al}</a>`:null}</div>`:null}
+    </div>
   </div>`;
+}
+
+function Tally({s,w,p5}){
+  const world=w||s.world||{}, used=(world.dailyLossUsd||0)+(world.openReservationsUsd||0), limit=world.maxDailyLossUsd??5;
+  const c=p5?.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
+  return html`<dl className="tally">
+    <div><dt>Daily risk used</dt><dd><${Money} x=${used}/><small>of ${usd(limit)} gross limit</small></dd></div>
+    <div><dt>Remaining risk today</dt><dd><${Money} x=${world.remainingRiskUsd}/><small>of ${usd(limit)} today</small></dd></div>
+    <div><dt>Quotes logged (5B)</dt><dd className="num">${num(total)}<small>${num(c.observed||0)} observed signals</small></dd></div>
+    <div><dt>Signal record</dt><dd className="num">${noRecord(s.record)?'None yet':s.record}<small>not P&L</small></dd></div>
+  </dl>`;
 }
 
 function Safety({s,w}){
   const world=w||s.world||{}, auto=world.autoTradeFlag??false, armed=world.autoTrade===true;
-  return html`<div className="panel card">
-    <div className="eyebrow">Execution safety</div>
-    <div style=${{marginBottom:'12px'}}>${armed?html`<span className="pill bad"><span className="pulse"></span>LIVE TRADING ARMED</span>`:auto?html`<span className="pill warn">Auto-trade flag on · locked: ${world.executionLock||'?'}</span>`:html`<span className="pill ok">Auto-trade off · shadow only</span>`}</div>
-    <div className="rows">
-      <${Row} k="Daily gross loss + reservations" v=${usd((world.dailyLossUsd||0)+(world.openReservationsUsd||0))+' / '+usd(world.maxDailyLossUsd??5)}/>
-      <${Row} k="Remaining risk today" v=${usd(world.remainingRiskUsd)}/>
-      <${Row} k="Stake · price cap · min time" v=${usd(world.betUsd??1)+' · '+(world.maxShareCents??s.maxShareCents)+'¢ · '+s.minRemMins+' min'}/>
-      <${Row} k="Execution ledger" v=${world.ledgerError?'Error':'Healthy'} cls=${world.ledgerError?'down':'up'}/>
-      <${Row} k="Wallet" v=${world.walletPubkey||world.wallet?'Loaded':'Not loaded'} cls=${world.walletPubkey||world.wallet?'warn':''}/>
-    </div></div>`;
+  return html`<div className="glass panel">
+    <div className="panel__head"><h3>Execution safety</h3>${armed?html`<span className="chip alarm" role="status">Live trading armed</span>`:auto?html`<span className="chip open" role="status">Auto-trade flag on, locked: ${world.executionLock||'unknown'}</span>`:html`<span className="chip on" role="status">Auto-trade off, shadow only</span>`}</div>
+    <dl className="lines">
+      <div><dt>Daily gross loss and reservations</dt><dd><${Money} x=${(world.dailyLossUsd||0)+(world.openReservationsUsd||0)}/> of ${usd(world.maxDailyLossUsd??5)}</dd></div>
+      <div><dt>Stake</dt><dd><${Money} x=${world.betUsd??1}/></dd></div>
+      <div><dt>Price cap</dt><dd>${(world.maxShareCents??s.maxShareCents)}¢</dd></div>
+      <div><dt>Minimum time left</dt><dd>${s.minRemMins} min</dd></div>
+      <div><dt>Execution ledger</dt><dd>${world.ledgerError?html`<${Word} kind="alarm">Error<//>`:html`<${Word} kind="on">Healthy<//>`}</dd></div>
+      <div><dt>Wallet</dt><dd>${world.walletPubkey||world.wallet?html`<${Word} kind="open">Loaded<//>`:'Not loaded'}</dd></div>
+    </dl></div>`;
 }
 
 function Health({s,w}){
-  const m=s.model||{};
-  return html`<div className="panel card">
-    <div className="eyebrow">System</div>
-    <div className="rows">
-      <${Row} k="World market" v=${html`<span className="mono" style=${{fontSize:'12px'}}>${w?.currentMarket?.ticker||s.world?.currentMarket||'—'}</span>`}/>
-      <${Row} k="DFlow API key" v=${w?(w.hasDflowKey?'Present':'Missing'):'—'} cls=${w&&!w.hasDflowKey?'warn':'up'}/>
-      <${Row} k="Model last trained" v=${m.lastTrainMs?day(m.lastTrainMs)+' '+utc(m.lastTrainMs).slice(0,5)+' UTC':'—'}/>
-      <${Row} k="Signal record (not P&L)" v=${!s.record||/^0W-0L/.test(s.record)?'No signals settled yet':s.record}/>
-      <${Row} k="Version · uptime · memory" v=${`${s.version} · ${Math.floor(s.uptimeSec/3600)}h ${Math.floor(s.uptimeSec%3600/60)}m · ${s.memMb} MB`}/>
-    </div></div>`;
+  const m=s.model||{}, up=s.uptimeSec||0;
+  return html`<div className="glass panel">
+    <div className="panel__head"><h3>System</h3></div>
+    <dl className="lines">
+      <div><dt>World market</dt><dd>${w?.currentMarket?.ticker||s.world?.currentMarket||NA}</dd></div>
+      <div><dt>DFlow API key</dt><dd>${w?(w.hasDflowKey?html`<${Word} kind="on">Present<//>`:html`<${Word} kind="open">Missing<//>`):NA}</dd></div>
+      <div><dt>Model last trained</dt><dd>${m.lastTrainMs?day(m.lastTrainMs)+' '+hm(m.lastTrainMs)+' UTC':NA}</dd></div>
+      <div><dt>Version</dt><dd>${s.version}</dd></div>
+      <div><dt>Uptime</dt><dd>${Math.floor(up/3600)}h ${Math.floor(up%3600/60)}m</dd></div>
+      <div><dt>Memory</dt><dd>${s.memMb} MB</dd></div>
+    </dl></div>`;
 }
 
-const statusBadge=st=>{const map={observed:'ok',ineligible:'',missing_book:'warn',missing_history:'warn',interrupted:'bad',identity_changed:'bad'};return html`<span className=${'badge '+(map[st]??'')}>${String(st).replace('_',' ')}</span>`};
-const quoteCell=x=>!x?html`<span className="dim">—</span>`:x.status==='ok'?html`<span className=${'mono '+(x.reason==='above_cap'?'warn':'')}>${num(x.worstCents,1)}¢</span>`:html`<span className="badge bad">${x.status.replace('_',' ')}</span>`;
+const STATUS={observed:'on',missing_book:'open',missing_history:'open',interrupted:'alarm',identity_changed:'alarm'};
+const statusWord=st=>{const k=STATUS[st];const t=String(st).replace('_',' ');return k?html`<${Word} kind=${k}>${t}<//>`:html`<span className="muted">${t}</span>`};
+const quoteCell=x=>!x?html`<span className="muted">${NA}</span>`:x.status==='ok'?html`<span className=${'num '+(x.reason==='above_cap'?'open':'')}>${num(x.worstCents,1)}¢</span>`:html`<${Word} kind="alarm">${x.status.replace('_',' ')}<//>`;
+const pnl=v=>html`<td className=${'num '+(v<0?'open':'')}><${Money} x=${v}/></td>`;
+const side=x=>x?`${x==='UP'?'▲':'▼'} ${x}`:NA;
 
 function P5B({r}){
-  const head=html`<div className="eyebrow">Proposal 5B · two-sided quote collector <span className="badge">Turbo 2/3/4/6</span><span className="badge">quote-only</span></div>`;
-  if(!r.data)return html`<div className="panel card">${head}${r.error?html`<p className="muted">${String(r.error.message)}</p>`:html`<div className="skeleton"></div>`}</div>`;
+  const head=html`<div className="panel__head"><div><h3>Proposal 5B: two-sided quote collector</h3><p className="sub">Turbo minutes 2, 3, 4 and 6. Quote-only.</p></div></div>`;
+  if(!r.data)return html`<div className="glass panel">${head}${r.error?html`<p className="muted">${String(r.error.message)}</p>`:html`<div className="skeleton"></div><div className="skeleton"></div>`}</div>`;
   const d=r.data, st=d.status||{};
-  if(!d.ok)return html`<div className="panel card">${head}<p className="muted">${st.phase||'Disabled'}${st.error?' · '+st.error:''}</p></div>`;
+  if(!d.ok)return html`<div className="glass panel">${head}<p className="muted">${st.phase||'Disabled'}${st.error?'. '+st.error:''}</p></div>`;
   const c=d.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
-  const acct=(name,tag,a)=>a&&!a.error?html`<tr><td><b>${name}</b> <span className="badge">${tag}</span></td><td className="num">${a.trades}</td><td className="num">${a.pending}</td><td className=${'num '+(a.pnl>0?'up':a.pnl<0?'down':'')}>${usd(a.pnl)}</td><td className="num">${usd(a.drawdown)}</td><td className="num">${a.blocked}</td></tr>`:html`<tr><td>${name}</td><td colSpan="5" className="muted">${a?.error||'—'}</td></tr>`;
+  const acct=(name,tag,a)=>a&&!a.error?html`<tr><td>${name} <span className="muted">${tag}</span></td><td className="num">${a.trades}</td><td className="num">${a.pending}</td>${pnl(a.pnl)}<td className="num"><${Money} x=${a.drawdown}/></td><td className="num">${a.blocked}</td></tr>`:html`<tr><td>${name}</td><td colSpan="5" className="muted">${a?.error||NA}</td></tr>`;
   const errs=[st.bookError,st.settleError,st.error].filter(Boolean);
-  return html`<div className="panel card">${head}
-    <div className="stats">
-      <div className="stat"><div className="k">Status</div><div className="v">${st.phase}</div></div>
-      <div className="stat"><div className="k">DFlow key</div><div className=${'v '+(st.hasKey?'up':'warn')}>${st.hasKey?'Present':'Missing'}</div></div>
-      <div className="stat"><div className="k">Checkpoints</div><div className="v num">${num(total)}</div></div>
-      <div className="stat"><div className="k">Observed signals</div><div className="v num">${num(c.observed||0)}</div></div>
-    </div>
-    ${!st.hasKey?html`<div className="note">Waiting for DFLOW_API_KEY. Checkpoints are logged, but quotes record as errors until the key is set.</div>`:null}
-    ${errs.length?html`<div className="note">${errs.join(' · ')}</div>`:null}
-    <div className="tablewrap"><table><thead><tr><th>Frozen rule · $23.50 · $1 stakes</th><th>Trades</th><th>Pending</th><th>P&L</th><th>Max DD</th><th>Blocked</th></tr></thead>
+  return html`<div className="glass panel">${head}
+    <dl className="facts">
+      <div><dt>Status</dt><dd>${st.phase}</dd></div>
+      <div><dt>DFlow key</dt><dd>${st.hasKey?html`<${Word} kind="on">Present<//>`:html`<${Word} kind="open">Missing<//>`}</dd></div>
+      <div><dt>Checkpoints</dt><dd>${num(total)}</dd></div>
+      <div><dt>Observed signals</dt><dd>${num(c.observed||0)}</dd></div>
+    </dl>
+    ${!st.hasKey?html`<div className="owed" role="status"><span>Waiting for DFLOW_API_KEY. Checkpoints are logged, but quotes record as errors until the key is set.</span></div>`:null}
+    ${errs.length?html`<div className="owed alarm" role="status"><span>${errs.join('; ')}</span></div>`:null}
+    <div className="scroll"><table><caption className="visually-hidden">Frozen rule accounts</caption><thead><tr><th>Frozen rule ($23.50, $1 stakes)</th><th className="num">Trades</th><th className="num">Pending</th><th className="num">P&L</th><th className="num">Max DD</th><th className="num">Blocked</th></tr></thead>
       <tbody>${acct('lag3','primary',d.lag3)}${acct('edge3','control',d.edge3)}</tbody></table></div>
-    <div className="tablewrap"><table><thead><tr><th>Time (UTC)</th><th>Min</th><th>Status</th><th>Signal</th><th>UP worst</th><th>DOWN worst</th></tr></thead><tbody>
-      ${(d.recent||[]).slice(0,12).map(x=>html`<tr key=${x.id}><td className="mono">${day(x.started)} ${utc(x.started)}</td><td className="num">${x.checkpoint}</td>
-        <td>${statusBadge(x.status)}</td><td className=${x.side==='UP'?'up':x.side==='DOWN'?'down':'dim'}>${x.side||'—'}</td><td>${quoteCell(x.quotes?.UP)}</td><td>${quoteCell(x.quotes?.DOWN)}</td></tr>`)}
-      ${(d.recent||[]).length?null:html`<tr><td colSpan="6" className="muted" style=${{textAlign:'center',padding:'22px'}}>No checkpoints yet. The first appears at minute 2 of the next window.</td></tr>`}</tbody></table></div>
+    <div className="scroll"><table><caption className="visually-hidden">Recent checkpoints</caption><thead><tr><th>Time (UTC)</th><th className="num">Min</th><th>Status</th><th>Signal</th><th className="num">UP worst</th><th className="num">DOWN worst</th></tr></thead><tbody>
+      ${(d.recent||[]).slice(0,12).map(x=>html`<tr key=${x.id}><td className="num">${day(x.started)} ${utc(x.started)}</td><td className="num">${x.checkpoint}</td>
+        <td>${statusWord(x.status)}</td><td>${side(x.side)}</td><td className="num">${quoteCell(x.quotes?.UP)}</td><td className="num">${quoteCell(x.quotes?.DOWN)}</td></tr>`)}
+      ${(d.recent||[]).length?null:html`<tr><td colSpan="6" className="empty">No checkpoints yet. The first appears at minute 2 of the next window.</td></tr>`}</tbody></table></div>
   </div>`;
 }
 
 function Shadow({sh}){
-  const head=html`<div className="eyebrow">Proposal 5A · market-aware shadow model <span className="badge">executable quotes · no fills</span></div>`;
-  if(!sh.data)return html`<div className="panel card">${head}${sh.error?html`<p className="muted">${String(sh.error.message)}. Enable with WORLD_SHADOW_5A=true in dry-run mode.</p>`:html`<div className="skeleton"></div>`}</div>`;
+  const head=html`<div className="panel__head"><div><h3>Proposal 5A: market-aware shadow model</h3><p className="sub">Executable quotes, no fills.</p></div></div>`;
+  if(!sh.data)return html`<div className="glass panel">${head}${sh.error?html`<p className="muted">${String(sh.error.message)}. Enable with WORLD_SHADOW_5A=true in dry-run mode.</p>`:html`<div className="skeleton"></div><div className="skeleton"></div>`}</div>`;
   const st=sh.data.status||{}, c=st.comparison||{}, b=c.brier||{};
-  const acct=(name,a)=>a?html`<tr><td>${name}</td><td className="num">${a.count}</td><td className="num">${a.wins}</td><td className=${'num '+(a.pnlUSD>0?'up':a.pnlUSD<0?'down':'')}>${usd(a.pnlUSD)}</td><td className="num">${usd(a.drawdownUSD)}</td><td className="num">${a.blocked}</td><td className="num">${a.pending}</td></tr>`:null;
-  const rows=(sh.data.attempts||[]).slice(0,10), prog=Math.min(100,100*(st.settled||0)/(st.warmup||100));
-  return html`<div className="panel card">${head}
-    <div className="stats">
-      <div className="stat"><div className="k">Status</div><div className="v">${st.phase||'—'}</div></div>
-      <div className="stat"><div className="k">Observations</div><div className="v num">${st.sampleCount??0}<span className="muted" style=${{fontSize:'12px',fontWeight:500}}> · ${st.pending??0} pending</span></div></div>
-      <div className="stat"><div className="k">Training labels</div><div className="v num">${st.settled??0} / ${st.warmup??100}</div><div className="meter"><i style=${{transform:`scaleX(${prog/100})`}}></i></div></div>
-      <div className="stat"><div className="k">Brier W · S · 5A</div><div className="v mono" style=${{fontSize:'14px'}}>${[b.world,b.spotter,b.marketAware].map(x=>x==null?'—':x.toFixed(3)).join(' · ')}</div></div>
-    </div>
-    ${(st.sampleError||st.settlementError)?html`<div className="note">${[st.sampleError,st.settlementError].filter(Boolean).join(' · ')}</div>`:null}
-    <div className="tablewrap"><table><thead><tr><th>Shadow account · $23.50 · $1</th><th>Trades</th><th>Wins</th><th>P&L</th><th>Max DD</th><th>Blocked</th><th>Pending</th></tr></thead>
+  const acct=(name,a)=>a?html`<tr><td>${name}</td><td className="num">${a.count}</td><td className="num">${a.wins}</td>${pnl(a.pnlUSD)}<td className="num"><${Money} x=${a.drawdownUSD}/></td><td className="num">${a.blocked}</td><td className="num">${a.pending}</td></tr>`:null;
+  const rows=(sh.data.attempts||[]).slice(0,10), br=x=>x==null?NA:x.toFixed(3);
+  return html`<div className="glass panel">${head}
+    <dl className="facts">
+      <div><dt>Status</dt><dd>${st.phase||NA}</dd></div>
+      <div><dt>Observations</dt><dd>${st.sampleCount??0}, ${st.pending??0} pending</dd></div>
+      <div><dt>Training labels</dt><dd>${st.settled??0} of ${st.warmup??100}</dd></div>
+      <div><dt>Brier (World, Spotter, 5A)</dt><dd>${br(b.world)}, ${br(b.spotter)}, ${br(b.marketAware)}</dd></div>
+    </dl>
+    ${(st.sampleError||st.settlementError)?html`<div className="owed alarm" role="status"><span>${[st.sampleError,st.settlementError].filter(Boolean).join('; ')}</span></div>`:null}
+    <div className="scroll"><table><caption className="visually-hidden">Shadow accounts</caption><thead><tr><th>Shadow account ($23.50, $1 stakes)</th><th className="num">Trades</th><th className="num">Wins</th><th className="num">P&L</th><th className="num">Max DD</th><th className="num">Blocked</th><th className="num">Pending</th></tr></thead>
       <tbody>${acct('All qualifying',c.all)}${acct('Spotter edge ≥ 3pp',c.spotter)}${acct('5A edge ≥ 3pp',c.marketAware)}</tbody></table></div>
-    <div className="tablewrap"><table><thead><tr><th>Time (UTC)</th><th>Side</th><th>Status</th><th>Worst</th><th>Spotter</th><th>5A</th></tr></thead><tbody>
-      ${rows.length?rows.map(r=>html`<tr key=${r.at}><td className="mono">${day(r.at)} ${utc(r.at)}</td>
-        <td className=${r.side==='UP'?'up':'down'}>${r.side||'—'}</td><td>${r.error?html`<span className="badge bad">${r.error}</span>`:r.accepted?html`<span className="badge ok">recorded</span>`:html`<span className="badge warn">above cap</span>`}</td>
-        <td className="mono">${r.worst!=null?num(r.worst*100,1)+'¢':'—'}</td><td className="num">${r.base!=null?num(r.base*100,0)+'%':'—'}</td><td className="num">${r.prediction!=null?num(r.prediction*100,0)+'%':'—'}</td></tr>`)
-      :html`<tr><td colSpan="6" className="muted" style=${{textAlign:'center',padding:'22px'}}>No attempts yet.</td></tr>`}</tbody></table></div>
+    <div className="scroll"><table><caption className="visually-hidden">Recent attempts</caption><thead><tr><th>Time (UTC)</th><th>Side</th><th>Status</th><th className="num">Worst</th><th className="num">Spotter</th><th className="num">5A</th></tr></thead><tbody>
+      ${rows.length?rows.map(r=>html`<tr key=${r.at}><td className="num">${day(r.at)} ${utc(r.at)}</td>
+        <td>${side(r.side)}</td><td>${r.error?html`<${Word} kind="alarm">${r.error}<//>`:r.accepted?html`<${Word} kind="on">recorded<//>`:html`<${Word} kind="open">above cap<//>`}</td>
+        <td className="num">${r.worst!=null?num(r.worst*100,1)+'¢':NA}</td><td className="num">${r.base!=null?num(r.base*100,0)+'%':NA}</td><td className="num">${r.prediction!=null?num(r.prediction*100,0)+'%':NA}</td></tr>`)
+      :html`<tr><td colSpan="6" className="empty">No attempts yet.</td></tr>`}</tbody></table></div>
   </div>`;
 }
 
 function Plan(){
-  const v=(k,val,cls)=>html`<div className="stat"><div className="k">${k}</div><div className=${'v '+(cls||'')} style=${{fontSize:'15px'}}>${val}</div></div>`;
-  return html`<div className="grid2">
-    <div className="panel card"><div className="eyebrow">Where the evidence stands <span className="badge">frozen 15 Dec 2026</span></div>
-      <div className="verdict">
-        ${v('Decision','No-go for live trading','down')}
-        ${v('Walk-forward (chart proxy)','+$0.37/wk · CI −0.39…+1.12')}
-        ${v('lag3, all 13 weeks','+$0.86/wk · not significant')}
-        ${v('Weekly target','$6 · not yet validated','warn')}
-      </div>
-      <p className="muted" style=${{margin:'14px 2px 0',fontSize:'12.5px'}}>Historical figures use World chart prices with modelled costs. Only the collectors above record real executable quotes. Fills are a separate, higher evidence tier.</p>
+  return html`<div className="pair">
+    <div className="glass panel"><div className="panel__head"><h3>Where the evidence stands</h3><time dateTime="2026-12-15">Frozen 15 Dec 2026</time></div>
+      <dl className="lines">
+        <div><dt>Decision</dt><dd><${Word} kind="open">No-go for live trading<//></dd></div>
+        <div><dt>Walk-forward (chart proxy)</dt><dd>+$0.37/wk, CI −0.39 to +1.12</dd></div>
+        <div><dt>lag3, all 13 weeks</dt><dd>+$0.86/wk, not significant</dd></div>
+        <div><dt>Weekly target</dt><dd>$6, not yet validated</dd></div>
+      </dl>
+      <p className="note-p">Historical figures use World chart prices with modelled costs. Only the collectors above record real executable quotes. Fills are a separate, higher evidence tier.</p>
     </div>
-    <div className="panel card"><div className="eyebrow">Roadmap</div>
+    <div className="glass panel"><div className="panel__head"><h3>Roadmap</h3></div>
       <ol className="steps">
-        <li><span className="n">1</span><div><div className="t">Collect two-sided quotes</div><div className="d">5B collector at Turbo minutes 2, 3, 4 and 6. Needs DFLOW_API_KEY.</div></div></li>
-        <li><span className="n">2</span><div><div className="t">Verify fees</div><div className="d">Confirm World and DFlow per-contract and route costs.</div></div></li>
-        <li><span className="n">3</span><div><div className="t">Single pre-registered readout</div><div className="d">Score lag3 against edge3 once, at a fixed horizon.</div></div></li>
-        <li><span className="n">4</span><div><div className="t">Harden the executor</div><div className="d">Apply the validated filter before auto-trade is ever considered.</div></div></li>
+        <li><span className="n">1</span><div><div className="t">Collect two-sided quotes</div><p className="sub">5B collector at Turbo minutes 2, 3, 4 and 6. Needs DFLOW_API_KEY.</p></div></li>
+        <li><span className="n">2</span><div><div className="t">Verify fees</div><p className="sub">Confirm World and DFlow per-contract and route costs.</p></div></li>
+        <li><span className="n">3</span><div><div className="t">Single pre-registered readout</div><p className="sub">Score lag3 against edge3 once, at a fixed horizon.</p></div></li>
+        <li><span className="n">4</span><div><div className="t">Harden the executor</div><p className="sub">Apply the validated filter before auto-trade is ever considered.</p></div></li>
       </ol></div>
   </div>`;
 }
@@ -364,26 +480,35 @@ function App(){
   if(st.error?.auth)return html`<${TokenGate} onSave=${()=>setK(x=>x+1)}/>`;
   const world=w.data||s?.world||{}, armed=world.autoTrade===true, lost=!!(st.error&&s);
   const forget=e=>{e.preventDefault();try{localStorage.removeItem('spotterToken')}catch{};setK(x=>x+1)};
-  return html`<div className="shell">
-    <h1 className="sr-only">Spotter dashboard</h1>
-    <nav className="glass top">
-      <div className="brand"><${Logo}/>Spotter<span className="tag hide-sm">Research</span></div>
-      <div className="links"><a href="#overview">Overview</a><a href="#collectors">Collectors</a><a href="#safety">Safety</a><a href="#research">Research</a></div>
-      <div className="spacer"></div>
-      ${st.error&&!s?html`<span className="pill bad">${st.error.message}</span>`:null}
-      <span className=${'pill '+(armed?'bad':'ok')+' hide-sm'}>${armed?'Live trading':'Shadow mode'}</span>
-      ${lost?html`<span className="pill bad">Disconnected</span>`:html`<span className=${'pill '+(s&&!s.isStale?'ok':'warn')}>${s&&!s.isStale?html`<span className="pulse"></span>`:null}${s?(s.isStale?'Feeds stale':'Live'):'Connecting'}</span>`}
-    </nav>
-    ${s?html`
-      <section id="overview"><${Hero} s=${s} now=${now} spark=${spark.current} stale=${lost?st.at:null}/><${Kpis} s=${s} w=${w.data} p5=${p5.data}/></section>
-      <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>Real DFlow quotes · no orders are ever sent</p></div>
-        <div style=${{display:'grid',gap:'16px',gridTemplateColumns:'minmax(0,1fr)'}}><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
-      <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side</p></div>
-        <div className="grid2"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 5B</p></div><${Plan}/></section>`
-    :html`<div className="glass card" style=${{display:'grid',gap:'12px'}}><div className="skeleton" style=${{width:'40%'}}></div><div className="skeleton"></div><div className="skeleton" style=${{width:'70%'}}></div></div>`}
-    <footer><span>© ${new Date().getUTCFullYear()} Spotter · Independent BTC 15-minute research · Not affiliated with World.xyz or DFlow</span>
-      <span style=${{display:'flex',gap:'16px'}}><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></span></footer>
+  return html`<div>
+    <h1 className="visually-hidden">Spotter dashboard</h1>
+    <header className="hour"><${Photo}/>
+      <div className="container">
+        <div className="bar">
+          <${Mark}/>
+          <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#collectors">Collectors</a><a href="#safety">Safety</a><a href="#research">Research</a></nav>
+          <span className="spacer"></span>
+          ${st.error&&!s?html`<span className="chip alarm" role="status">${st.error.message}</span>`:null}
+          <span className=${'chip hide-sm '+(armed?'alarm':'on')} role="status">${armed?'Live trading':'Shadow mode'}</span>
+          ${lost?html`<span className="chip alarm" role="status">Disconnected</span>`:html`<span className=${'chip '+(s&&!s.isStale?'on':'open')} role="status">${s&&!s.isStale?html`<span className="breath" aria-hidden="true"></span>`:null}${s?(s.isStale?'Feeds stale':'Live'):'Connecting'}</span>`}
+        </div>
+        <section id="overview" aria-label="Overview">
+          ${s?html`<${Window} s=${s} now=${now} spark=${spark.current} stale=${lost?st.at:null} w=${w.data} lost=${lost}/>`
+            :html`<div className="window"><div className="reading"><div className="skeleton"></div><div className="skeleton tall"></div><div className="skeleton"></div></div><div className="glass panel"><div className="skeleton"></div><div className="skeleton"></div><div className="skeleton"></div></div></div>`}
+        </section>
+      </div>
+    </header>
+    <main className="container">
+      ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
+      <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>Real DFlow quotes. No orders are ever sent.</p></div>
+        <div className="stack"><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+      <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
+        <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 5B</p></div><${Plan}/></section>`:null}
+      <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
+        <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
+        <p data-credits>Photograph: <a href="https://commons.wikimedia.org/wiki/File:Vallee-brouillard.jpg">Thomas Bresson</a> (CC BY 3.0, Wikimedia Commons)</p></footer>
+    </main>
   </div>`;
 }
 createRoot(document.getElementById('root')).render(html`<${App}/>`);
