@@ -8,16 +8,16 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='white'/%3E%3C/svg%3E" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ffb547'/%3E%3Cstop offset='1' stop-color='%23e8590c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='6' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='1.8' fill='white'/%3E%3C/svg%3E" />
 <style>
 :root{
   color-scheme:dark;
-  --bg:#05060a;--text:#eef0f6;--muted:#8b93a7;--dim:#5b6275;
+  --bg:#05070a;--text:#eef0f6;--muted:#949cb0;--dim:#7d859a;
   --glass:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02));
   --stroke:rgba(255,255,255,.09);--stroke-hi:rgba(255,255,255,.16);
-  --violet:#8b5cf6;--blue:#3b82f6;--cyan:#22d3ee;
+  --amber:#f7931a;--amber-hi:#ffb547;--teal:#2dd4bf;
   --up:#34d399;--down:#fb7185;--warn:#fbbf24;
-  --grad:linear-gradient(135deg,#a78bfa 0%,#60a5fa 50%,#22d3ee 100%);
+  --grad:linear-gradient(135deg,#ffc061 0%,#f7931a 55%,#e8590c 100%);
   --radius:22px;
   font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
 }
@@ -30,17 +30,21 @@ body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:
 /* Ambient gradient lighting */
 .aurora{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
 .aurora i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.55;animation:drift 26s ease-in-out infinite alternate}
-.aurora i:nth-child(1){width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,#6d28d9 0%,transparent 70%)}
-.aurora i:nth-child(2){width:560px;height:560px;right:-180px;top:120px;background:radial-gradient(circle,#0e7490 0%,transparent 70%);animation-duration:32s}
-.aurora i:nth-child(3){width:520px;height:520px;left:30%;bottom:-260px;background:radial-gradient(circle,#1d4ed8 0%,transparent 70%);animation-duration:38s;opacity:.4}
+.aurora i:nth-child(1){width:620px;height:620px;left:-160px;top:-200px;background:radial-gradient(circle,#9a4a0a 0%,transparent 70%);opacity:.42}
+.aurora i:nth-child(2){width:560px;height:560px;right:-180px;top:120px;background:radial-gradient(circle,#0f766e 0%,transparent 70%);animation-duration:32s;opacity:.45}
+.aurora i:nth-child(3){width:520px;height:520px;left:30%;bottom:-260px;background:radial-gradient(circle,#1e3a5f 0%,transparent 70%);animation-duration:38s;opacity:.5}
 .aurora::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,transparent 40%,rgba(5,6,10,.85) 100%)}
 @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(60px,40px,0) scale(1.12)}}
-@media (prefers-reduced-motion:reduce){.aurora i,.pulse::before{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.aurora i,.pulse::before,.skeleton{animation:none!important}*{transition:none!important}}
+:focus-visible{outline:2px solid var(--amber-hi);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(247,147,26,.35)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* Liquid glass */
 .glass{position:relative;background:var(--glass);border:1px solid var(--stroke);border-radius:var(--radius);
   backdrop-filter:blur(26px) saturate(170%);-webkit-backdrop-filter:blur(26px) saturate(170%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.09),inset 0 -1px 0 rgba(255,255,255,.02),0 24px 60px -28px rgba(0,0,0,.75)}
+.panel{position:relative;min-width:0;background:rgba(255,255,255,.028);border:1px solid var(--stroke);border-radius:var(--radius)}
 .hero>*,.kpis>*,.grid2>*,section>div>*{min-width:0}
 .glass{min-width:0}
 .glass::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
@@ -49,11 +53,11 @@ body{margin:0;background:var(--bg);color:var(--text);font-size:14px;line-height:
 .shell{position:relative;z-index:1;max-width:1240px;margin:0 auto;padding:0 20px 40px}
 nav.top{position:sticky;top:12px;z-index:20;margin:12px 0 22px;padding:10px 12px 10px 14px;display:flex;align-items:center;gap:14px;border-radius:18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
-.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px -6px rgba(139,92,246,.7)}
-.tag{font-size:11px;font-weight:600;color:var(--muted);padding:3px 8px;border-radius:999px;border:1px solid var(--stroke)}
+.logo{width:30px;height:30px;border-radius:9px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 18px -8px rgba(247,147,26,.55)}
+.tag{font-size:12px;font-weight:600;color:var(--muted);padding:3px 8px;border-radius:999px;border:1px solid var(--stroke)}
 .links{display:flex;gap:4px;margin-left:8px}
-.links a{color:var(--muted);text-decoration:none;font-weight:500;padding:7px 12px;border-radius:10px;transition:.2s}
-.links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+.links a{color:var(--muted);text-decoration:none;font-weight:500;padding:7px 12px;border-radius:10px;transition:color .2s,background-color .2s}
+.links a:hover,.links a:focus-visible{color:var(--text);background:rgba(255,255,255,.06)}
 .spacer{flex:1}
 .pill{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid var(--stroke);background:rgba(255,255,255,.04);white-space:nowrap}
 .pill.ok{color:var(--up);border-color:rgba(52,211,153,.28);background:rgba(52,211,153,.08)}
@@ -63,7 +67,7 @@ nav.top{position:sticky;top:12px;z-index:20;margin:12px 0 22px;padding:10px 12px
 .pulse::before{content:"";position:absolute;inset:-4px;border-radius:50%;background:currentColor;opacity:.35;animation:ping 1.8s ease-out infinite}
 @keyframes ping{0%{transform:scale(.4);opacity:.5}100%{transform:scale(1.8);opacity:0}}
 .iconbtn{background:none;border:1px solid var(--stroke);color:var(--muted);border-radius:10px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
-.iconbtn:hover{color:var(--text);border-color:var(--stroke-hi)}
+.iconbtn:hover,.iconbtn:focus-visible{color:var(--text);border-color:var(--stroke-hi)}
 
 /* Layout */
 .hero{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-bottom:16px}
@@ -74,34 +78,35 @@ section{scroll-margin-top:90px;margin-bottom:28px}
 .sechead h2{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em}
 .sechead p{margin:0;color:var(--muted);font-size:13px}
 .card{padding:20px}
-.eyebrow{font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:8px}
-.price{font-size:clamp(40px,6vw,64px);font-weight:800;letter-spacing:-.04em;line-height:1;background:linear-gradient(180deg,#fff,#b9c2d9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:var(--muted);margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.price{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:clamp(38px,5.6vw,60px);font-weight:600;letter-spacing:-.04em;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.asof{font-size:12px;color:var(--warn);margin-top:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(255,255,255,.05);border:1px solid var(--stroke)}
 .up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.muted{color:var(--muted)}.dim{color:var(--dim)}
 .signals{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 .sig{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
-.sig .k{font-size:11px;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.sig .k{font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:600}
 .sig .v{font-weight:600}
 .meter{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:8px}
-.meter>i{display:block;height:100%;border-radius:inherit;background:var(--grad);transition:width .6s ease}
+.meter>i{display:block;width:100%;height:100%;border-radius:inherit;background:var(--grad);transform-origin:left;transition:transform .6s ease}
 .ringwrap{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:14px}
-.kpi .v{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:2px}
+.kpi .v{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:24px;font-weight:600;letter-spacing:-.03em;margin-top:2px}
 .kpi .s{color:var(--muted);font-size:12px;margin-top:4px}
 .rows .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.05)}
 .rows .row:last-child{border:0}
 .rows .k{color:var(--muted)}.rows .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
 .stat{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid var(--stroke)}
-.stat .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.stat .k{font-size:12px;color:var(--muted);font-weight:600}
 .stat .v{font-size:17px;font-weight:700;margin-top:3px}
 .tablewrap{overflow-x:auto;border-radius:14px;border:1px solid var(--stroke);background:rgba(0,0,0,.18);margin-top:12px}
 table{width:100%;border-collapse:collapse;font-size:12.5px}
 th,td{text-align:left;padding:10px 12px;white-space:nowrap}
-th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;background:rgba(255,255,255,.03);border-bottom:1px solid var(--stroke)}
+th{color:var(--muted);font-weight:600;font-size:12px;background:rgba(255,255,255,.03);border-bottom:1px solid var(--stroke)}
 td{border-bottom:1px solid rgba(255,255,255,.04)}
 tr:last-child td{border-bottom:0}
 tbody tr:hover td{background:rgba(255,255,255,.025)}
-.badge{display:inline-block;padding:2px 8px;border-radius:7px;font-size:11px;font-weight:600;background:rgba(255,255,255,.06);color:var(--muted)}
+.badge{display:inline-block;padding:2px 8px;border-radius:7px;font-size:12px;font-weight:600;background:rgba(255,255,255,.06);color:var(--muted)}
 .badge.ok{background:rgba(52,211,153,.12);color:var(--up)}
 .badge.bad{background:rgba(251,113,133,.12);color:var(--down)}
 .badge.warn{background:rgba(251,191,36,.12);color:var(--warn)}
@@ -112,17 +117,18 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 .steps .t{font-weight:600}.steps .d{color:var(--muted);font-size:12.5px;margin-top:2px}
 .verdict{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
 footer{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center;color:var(--dim);font-size:12px;padding:18px 4px 0;border-top:1px solid rgba(255,255,255,.05)}
-footer a{color:var(--muted);text-decoration:none}footer a:hover{color:var(--text)}
+footer a{color:var(--muted);text-decoration:none;display:inline-block;padding:6px 2px}footer a:hover,footer a:focus-visible{color:var(--text)}
 .gate{min-height:100vh;display:grid;place-items:center;padding:20px}
 .gate .card{width:100%;max-width:420px;padding:30px}
-input{width:100%;font:inherit;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);background:rgba(0,0,0,.3);color:var(--text);outline:none;transition:.2s}
-input:focus{border-color:rgba(139,92,246,.6);box-shadow:0 0 0 4px rgba(139,92,246,.15)}
-.btn{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px 14px;border-radius:12px;border:0;cursor:pointer;color:#0b0d14;background:var(--grad);box-shadow:0 10px 30px -10px rgba(96,165,250,.6)}
+label.fl{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:6px}
+input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--stroke);background:rgba(0,0,0,.3);color:var(--text);transition:border-color .2s,box-shadow .2s}
+input:focus-visible{outline:none;border-color:rgba(247,147,26,.7);box-shadow:0 0 0 4px rgba(247,147,26,.18)}
+.btn{width:100%;margin-top:12px;font:inherit;font-weight:600;padding:12px 14px;border-radius:12px;border:0;cursor:pointer;color:#0b0d14;background:var(--grad);box-shadow:0 10px 28px -12px rgba(247,147,26,.6)}
 .skeleton{height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.09),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.4s infinite}
 @keyframes sh{to{background-position:-200% 0}}
 
 @media (max-width:980px){.hero{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:640px){.shell{padding:0 14px 32px}.links{display:none}.signals{grid-template-columns:1fr 1fr}.signals .sig:first-child{grid-column:1/-1}.sechead{flex-direction:column;gap:2px}.ringwrap{padding:6px 0}.verdict{grid-template-columns:1fr}.kpi .v{font-size:22px}.card{padding:16px}nav.top .hide-sm{display:none}}
+@media (max-width:640px){.shell{padding:0 14px 32px}.links{display:none}.signals{grid-template-columns:1fr 1fr}.signals .sig:first-child{grid-column:1/-1}.sechead{flex-direction:column;gap:2px}.ringwrap{padding:6px 0}.verdict{grid-template-columns:1fr}.kpi .v{font-size:20px}.card{padding:16px}nav.top .hide-sm{display:none}}
 </style>
 <script type="importmap">{"imports":{"react":"https://esm.sh/react@19.1.0","react-dom/client":"https://esm.sh/react-dom@19.1.0/client","htm":"https://esm.sh/htm@3.1.1"}}</script>
 </head>
@@ -149,7 +155,7 @@ async function api(path){
 function usePoll(path,ms){
   const [s,set]=useState({data:null,error:null});
   useEffect(()=>{let live=true;
-    const run=()=>api(path).then(data=>live&&set({data,error:null}),error=>live&&set(p=>({data:p.data,error})));
+    const run=()=>api(path).then(data=>live&&set({data,error:null,at:Date.now()}),error=>live&&set(p=>({...p,error})));
     run();const id=setInterval(run,ms);return()=>{live=false;clearInterval(id)}},[path,ms]);
   return s;
 }
@@ -170,7 +176,8 @@ function TokenGate({onSave}){
     <div style=${{fontSize:'20px',fontWeight:700,letterSpacing:'-.02em'}}>Sign in to your bot</div>
     <p className="muted" style=${{margin:'6px 0 18px'}}>Enter your BOT_API_TOKEN. It is stored only in this browser.</p>
     <form onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}}>
-      <input type="password" value=${t} onInput=${e=>setT(e.target.value)} placeholder="Access token" autocomplete="off" autoFocus/>
+      <label className="fl" htmlFor="tok">Bot API token</label>
+      <input id="tok" type="password" value=${t} onInput=${e=>setT(e.target.value)} autocomplete="current-password" autoFocus/>
       <button className="btn">Continue</button></form></div></div>`;
 }
 
@@ -180,28 +187,29 @@ function Spark({points}){
   const xy=points.map((p,i)=>[i/(points.length-1)*W,H-6-((p.v-lo)/rng)*(H-12)]);
   const line=xy.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
   const up=vals.at(-1)>=vals[0];
-  return html`<svg viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" style=${{width:'100%',height:'84px',marginTop:'18px',display:'block'}}>
+  return html`<div><div aria-hidden="true"><svg viewBox=${`0 0 ${W} ${H}`} preserveAspectRatio="none" style=${{width:'100%',height:'84px',marginTop:'18px',display:'block'}}>
     <defs><linearGradient id="sf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor=${up?'#34d399':'#fb7185'} stopOpacity=".28"/><stop offset="1" stopColor=${up?'#34d399':'#fb7185'} stopOpacity="0"/></linearGradient>
-    <linearGradient id="sl" x1="0" x2="1"><stop offset="0" stopColor="#a78bfa"/><stop offset="1" stopColor=${up?'#34d399':'#fb7185'}/></linearGradient></defs>
+    <linearGradient id="sl" x1="0" x2="1"><stop offset="0" stopColor="#f7931a" stopOpacity=".55"/><stop offset="1" stopColor=${up?'#34d399':'#fb7185'}/></linearGradient></defs>
     <path d=${line+` L ${W} ${H} L 0 ${H} Z`} fill="url(#sf)"/>
     <path d=${line} fill="none" stroke="url(#sl)" strokeWidth="2.2" vectorEffect="non-scaling-stroke" strokeLinejoin="round"/>
-    <circle cx=${xy.at(-1)[0]} cy=${xy.at(-1)[1]} r="3.5" fill="#fff"/></svg>`;
+    <circle cx=${xy.at(-1)[0]} cy=${xy.at(-1)[1]} r="3.5" fill="#fff"/></svg></div>
+    <div className="dim" style=${{fontSize:'12px',marginTop:'4px'}}>Price seen by this tab since it opened, every 5s</div></div>`;
 }
 
 function Ring({frac,label,sub,color}){
   const r=62,c=2*Math.PI*r;
   return html`<div style=${{position:'relative',width:'160px',height:'160px'}}>
     <svg width="160" height="160" viewBox="0 0 160 160" style=${{transform:'rotate(-90deg)'}}>
-      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#a78bfa"/><stop offset=".55" stopColor="#60a5fa"/><stop offset="1" stopColor="#22d3ee"/></linearGradient></defs>
+      <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#ffc061"/><stop offset=".6" stopColor="#f7931a"/><stop offset="1" stopColor="#e8590c"/></linearGradient></defs>
       <circle cx="80" cy="80" r=${r} stroke="rgba(255,255,255,.07)" strokeWidth="10" fill="none"/>
       <circle cx="80" cy="80" r=${r} stroke=${color||'url(#rg)'} strokeWidth="10" fill="none" strokeLinecap="round" strokeDasharray=${c} strokeDashoffset=${c*(1-Math.max(0,Math.min(1,frac)))} style=${{transition:'stroke-dashoffset 1s linear'}}/>
     </svg>
     <div style=${{position:'absolute',inset:0,display:'grid',placeItems:'center',textAlign:'center'}}><div>
       <div className="mono" style=${{fontSize:'30px',fontWeight:600,letterSpacing:'-.02em'}}>${label}</div>
-      <div className="muted" style=${{fontSize:'11px',textTransform:'uppercase',letterSpacing:'.08em',fontWeight:600}}>${sub}</div></div></div></div>`;
+      <div className="muted" style=${{fontSize:'12px',fontWeight:600}}>${sub}</div></div></div></div>`;
 }
 
-function Hero({s,now,spark}){
+function Hero({s,now,spark,stale}){
   const close=(s.windowId+1)*900*1000, left=Math.max(0,close-now), m=Math.floor(left/60000), sec=Math.floor(left/1000)%60;
   const p=s.lastPred||{}, call=s.activeCall, hold=s.pendingHold, open=left>=5*60000;
   const dist=s.btc&&s.ptb?(s.btc-s.ptb):null, pct=dist!=null?dist/s.ptb*100:null;
@@ -213,14 +221,15 @@ function Hero({s,now,spark}){
     <div className="glass card">
       <div className="eyebrow"><span>Bitcoin · USD</span><span className="dim">•</span><span>Window ${utc(s.windowId*900000).slice(0,5)}–${utc(close).slice(0,5)} UTC</span></div>
       <div style=${{display:'flex',flexWrap:'wrap',alignItems:'flex-end',gap:'14px'}}>
-        <div className="price num">${usd(s.btc,0)}</div>
+        <div className="price">${usd(s.btc,0)}</div>
         ${dist!=null?html`<span className=${'chip '+(dist>=0?'up':'down')}>${dist>=0?'▲':'▼'} ${usd(Math.abs(dist),0)} · ${num(Math.abs(pct),2)}% ${dist>=0?'above':'below'} strike</span>`:null}
       </div>
+      ${stale?html`<div className="asof">Connection lost · last update ${utc(stale)} UTC</div>`:null}
       <div className="muted" style=${{marginTop:'8px'}}>Price to beat <span className="num" style=${{color:'var(--text)'}}>${usd(s.ptb,2)}</span> <span className="dim">· ${s.ptbSource||'—'}</span></div>
       <${Spark} points=${spark}/>
       <div className="signals">
         <div className="sig"><div className="k">${signal.k}</div><div className=${'v '+signal.cls}>${signal.v}</div></div>
-        <div className="sig"><div className="k">Model P(UP)</div><div className="v num">${pu!=null?num(pu,0)+'%':'—'}</div><div className="meter"><i style=${{width:(pu??0)+'%'}}></i></div></div>
+        <div className="sig"><div className="k">Model P(UP)</div><div className="v num">${pu!=null?num(pu,0)+'%':'—'}</div><div className="meter"><i style=${{transform:`scaleX(${(pu??0)/100})`}}></i></div></div>
         <div className="sig"><div className="k">Regime</div><div className="v">${p.regime||'—'}</div></div>
       </div>
     </div>
@@ -235,9 +244,9 @@ function Hero({s,now,spark}){
 function Kpis({s,w,p5}){
   const world=w||s.world||{}, used=(world.dailyLossUsd||0)+(world.openReservationsUsd||0), limit=world.maxDailyLossUsd??5;
   const f=s.feeds||{}, m=s.model||{}, c=p5?.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
-  const tile=(k,v,sub,extra)=>html`<div className="glass card kpi"><div className="eyebrow" style=${{marginBottom:'6px'}}>${k}</div><div className="v num">${v}</div><div className="s">${sub}</div>${extra||null}</div>`;
+  const tile=(k,v,sub,extra)=>html`<div className="panel card kpi"><div className="eyebrow" style=${{marginBottom:'6px'}}>${k}</div><div className="v num">${v}</div><div className="s">${sub}</div>${extra||null}</div>`;
   return html`<div className="kpis">
-    ${tile('Daily risk used',usd(used),`of ${usd(limit)} gross limit`,html`<div className="meter"><i style=${{width:Math.min(100,100*used/limit)+'%'}}></i></div>`)}
+    ${tile('Daily risk used',usd(used),`of ${usd(limit)} gross limit`,html`<div className="meter"><i style=${{transform:`scaleX(${Math.min(1,used/limit)})`}}></i></div>`)}
     ${tile('Market data',s.isStale?html`<span className="down">Stale</span>`:html`<span className="up">Live</span>`,`Coinbase ${ago(f.cbAgeSec)} · Kraken ${ago(f.krakenAgeSec)}`)}
     ${tile('Model',m.training?'Training':m.trained?'Ready':'Untrained',m.training?(m.stage||'…'):m.oosWinPct?`OOS ${num(m.oosWinPct,1)}% · BE ${num((m.oosBreakEven||0)*100,1)}%`:'—')}
     ${tile('Quotes logged (5B)',num(total),`${c.observed||0} observed signals`)}
@@ -246,9 +255,9 @@ function Kpis({s,w,p5}){
 
 function Safety({s,w}){
   const world=w||s.world||{}, auto=world.autoTradeFlag??false, armed=world.autoTrade===true;
-  return html`<div className="glass card">
+  return html`<div className="panel card">
     <div className="eyebrow">Execution safety</div>
-    <div style=${{marginBottom:'12px'}}>${armed?html`<span className="pill bad"><span className="pulse"></span>LIVE TRADING ARMED</span>`:auto?html`<span className="pill warn">Auto-trade flag on · locked: ${world.executionLock||'?'}</span>`:html`<span className="pill ok"><span className="pulse"></span>Auto-trade off · shadow only</span>`}</div>
+    <div style=${{marginBottom:'12px'}}>${armed?html`<span className="pill bad"><span className="pulse"></span>LIVE TRADING ARMED</span>`:auto?html`<span className="pill warn">Auto-trade flag on · locked: ${world.executionLock||'?'}</span>`:html`<span className="pill ok">Auto-trade off · shadow only</span>`}</div>
     <div className="rows">
       <${Row} k="Daily gross loss + reservations" v=${usd((world.dailyLossUsd||0)+(world.openReservationsUsd||0))+' / '+usd(world.maxDailyLossUsd??5)}/>
       <${Row} k="Remaining risk today" v=${usd(world.remainingRiskUsd)}/>
@@ -260,13 +269,13 @@ function Safety({s,w}){
 
 function Health({s,w}){
   const m=s.model||{};
-  return html`<div className="glass card">
+  return html`<div className="panel card">
     <div className="eyebrow">System</div>
     <div className="rows">
       <${Row} k="World market" v=${html`<span className="mono" style=${{fontSize:'12px'}}>${w?.currentMarket?.ticker||s.world?.currentMarket||'—'}</span>`}/>
       <${Row} k="DFlow API key" v=${w?(w.hasDflowKey?'Present':'Missing'):'—'} cls=${w&&!w.hasDflowKey?'warn':'up'}/>
       <${Row} k="Model last trained" v=${m.lastTrainMs?day(m.lastTrainMs)+' '+utc(m.lastTrainMs).slice(0,5)+' UTC':'—'}/>
-      <${Row} k="Signal record (not P&L)" v=${s.record}/>
+      <${Row} k="Signal record (not P&L)" v=${!s.record||/^0W-0L/.test(s.record)?'No signals settled yet':s.record}/>
       <${Row} k="Version · uptime · memory" v=${`${s.version} · ${Math.floor(s.uptimeSec/3600)}h ${Math.floor(s.uptimeSec%3600/60)}m · ${s.memMb} MB`}/>
     </div></div>`;
 }
@@ -276,13 +285,13 @@ const quoteCell=x=>!x?html`<span className="dim">—</span>`:x.status==='ok'?htm
 
 function P5B({r}){
   const head=html`<div className="eyebrow">Proposal 5B · two-sided quote collector <span className="badge">Turbo 2/3/4/6</span><span className="badge">quote-only</span></div>`;
-  if(!r.data)return html`<div className="glass card">${head}${r.error?html`<p className="muted">${String(r.error.message)}</p>`:html`<div className="skeleton"></div>`}</div>`;
+  if(!r.data)return html`<div className="panel card">${head}${r.error?html`<p className="muted">${String(r.error.message)}</p>`:html`<div className="skeleton"></div>`}</div>`;
   const d=r.data, st=d.status||{};
-  if(!d.ok)return html`<div className="glass card">${head}<p className="muted">${st.phase||'Disabled'}${st.error?' · '+st.error:''}</p></div>`;
+  if(!d.ok)return html`<div className="panel card">${head}<p className="muted">${st.phase||'Disabled'}${st.error?' · '+st.error:''}</p></div>`;
   const c=d.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
   const acct=(name,tag,a)=>a&&!a.error?html`<tr><td><b>${name}</b> <span className="badge">${tag}</span></td><td className="num">${a.trades}</td><td className="num">${a.pending}</td><td className=${'num '+(a.pnl>0?'up':a.pnl<0?'down':'')}>${usd(a.pnl)}</td><td className="num">${usd(a.drawdown)}</td><td className="num">${a.blocked}</td></tr>`:html`<tr><td>${name}</td><td colSpan="5" className="muted">${a?.error||'—'}</td></tr>`;
   const errs=[st.bookError,st.settleError,st.error].filter(Boolean);
-  return html`<div className="glass card">${head}
+  return html`<div className="panel card">${head}
     <div className="stats">
       <div className="stat"><div className="k">Status</div><div className="v">${st.phase}</div></div>
       <div className="stat"><div className="k">DFlow key</div><div className=${'v '+(st.hasKey?'up':'warn')}>${st.hasKey?'Present':'Missing'}</div></div>
@@ -302,15 +311,15 @@ function P5B({r}){
 
 function Shadow({sh}){
   const head=html`<div className="eyebrow">Proposal 5A · market-aware shadow model <span className="badge">executable quotes · no fills</span></div>`;
-  if(!sh.data)return html`<div className="glass card">${head}${sh.error?html`<p className="muted">${String(sh.error.message)}. Enable with WORLD_SHADOW_5A=true in dry-run mode.</p>`:html`<div className="skeleton"></div>`}</div>`;
+  if(!sh.data)return html`<div className="panel card">${head}${sh.error?html`<p className="muted">${String(sh.error.message)}. Enable with WORLD_SHADOW_5A=true in dry-run mode.</p>`:html`<div className="skeleton"></div>`}</div>`;
   const st=sh.data.status||{}, c=st.comparison||{}, b=c.brier||{};
   const acct=(name,a)=>a?html`<tr><td>${name}</td><td className="num">${a.count}</td><td className="num">${a.wins}</td><td className=${'num '+(a.pnlUSD>0?'up':a.pnlUSD<0?'down':'')}>${usd(a.pnlUSD)}</td><td className="num">${usd(a.drawdownUSD)}</td><td className="num">${a.blocked}</td><td className="num">${a.pending}</td></tr>`:null;
   const rows=(sh.data.attempts||[]).slice(0,10), prog=Math.min(100,100*(st.settled||0)/(st.warmup||100));
-  return html`<div className="glass card">${head}
+  return html`<div className="panel card">${head}
     <div className="stats">
       <div className="stat"><div className="k">Status</div><div className="v">${st.phase||'—'}</div></div>
       <div className="stat"><div className="k">Observations</div><div className="v num">${st.sampleCount??0}<span className="muted" style=${{fontSize:'12px',fontWeight:500}}> · ${st.pending??0} pending</span></div></div>
-      <div className="stat"><div className="k">Training labels</div><div className="v num">${st.settled??0} / ${st.warmup??100}</div><div className="meter"><i style=${{width:prog+'%'}}></i></div></div>
+      <div className="stat"><div className="k">Training labels</div><div className="v num">${st.settled??0} / ${st.warmup??100}</div><div className="meter"><i style=${{transform:`scaleX(${prog/100})`}}></i></div></div>
       <div className="stat"><div className="k">Brier W · S · 5A</div><div className="v mono" style=${{fontSize:'14px'}}>${[b.world,b.spotter,b.marketAware].map(x=>x==null?'—':x.toFixed(3)).join(' · ')}</div></div>
     </div>
     ${(st.sampleError||st.settlementError)?html`<div className="note">${[st.sampleError,st.settlementError].filter(Boolean).join(' · ')}</div>`:null}
@@ -327,7 +336,7 @@ function Shadow({sh}){
 function Plan(){
   const v=(k,val,cls)=>html`<div className="stat"><div className="k">${k}</div><div className=${'v '+(cls||'')} style=${{fontSize:'15px'}}>${val}</div></div>`;
   return html`<div className="grid2">
-    <div className="glass card"><div className="eyebrow">Where the evidence stands <span className="badge">frozen 15 Dec 2026</span></div>
+    <div className="panel card"><div className="eyebrow">Where the evidence stands <span className="badge">frozen 15 Dec 2026</span></div>
       <div className="verdict">
         ${v('Decision','No-go for live trading','down')}
         ${v('Walk-forward (chart proxy)','+$0.37/wk · CI −0.39…+1.12')}
@@ -336,7 +345,7 @@ function Plan(){
       </div>
       <p className="muted" style=${{margin:'14px 2px 0',fontSize:'12.5px'}}>Historical figures use World chart prices with modelled costs. Only the collectors above record real executable quotes. Fills are a separate, higher evidence tier.</p>
     </div>
-    <div className="glass card"><div className="eyebrow">Roadmap</div>
+    <div className="panel card"><div className="eyebrow">Roadmap</div>
       <ol className="steps">
         <li><span className="n">1</span><div><div className="t">Collect two-sided quotes</div><div className="d">5B collector at Turbo minutes 2, 3, 4 and 6. Needs DFLOW_API_KEY.</div></div></li>
         <li><span className="n">2</span><div><div className="t">Verify fees</div><div className="d">Confirm World and DFlow per-contract and route costs.</div></div></li>
@@ -353,19 +362,20 @@ function App(){
   const s=st.data;
   if(s?.btc&&spark.current.at(-1)?.t!==s.uptimeSec){spark.current=[...spark.current,{t:s.uptimeSec,v:s.btc}].slice(-180)}
   if(st.error?.auth)return html`<${TokenGate} onSave=${()=>setK(x=>x+1)}/>`;
-  const world=w.data||s?.world||{}, armed=world.autoTrade===true;
+  const world=w.data||s?.world||{}, armed=world.autoTrade===true, lost=!!(st.error&&s);
   const forget=e=>{e.preventDefault();try{localStorage.removeItem('spotterToken')}catch{};setK(x=>x+1)};
   return html`<div className="shell">
+    <h1 className="sr-only">Spotter dashboard</h1>
     <nav className="glass top">
       <div className="brand"><${Logo}/>Spotter<span className="tag hide-sm">Research</span></div>
       <div className="links"><a href="#overview">Overview</a><a href="#collectors">Collectors</a><a href="#safety">Safety</a><a href="#research">Research</a></div>
       <div className="spacer"></div>
-      ${st.error?html`<span className="pill bad">${st.error.message}</span>`:null}
+      ${st.error&&!s?html`<span className="pill bad">${st.error.message}</span>`:null}
       <span className=${'pill '+(armed?'bad':'ok')+' hide-sm'}>${armed?'Live trading':'Shadow mode'}</span>
-      <span className=${'pill '+(s&&!s.isStale?'ok':'warn')}><span className="pulse"></span>${s?(s.isStale?'Feeds stale':'Live'):'Connecting'}</span>
+      ${lost?html`<span className="pill bad">Disconnected</span>`:html`<span className=${'pill '+(s&&!s.isStale?'ok':'warn')}>${s&&!s.isStale?html`<span className="pulse"></span>`:null}${s?(s.isStale?'Feeds stale':'Live'):'Connecting'}</span>`}
     </nav>
     ${s?html`
-      <section id="overview"><${Hero} s=${s} now=${now} spark=${spark.current}/><${Kpis} s=${s} w=${w.data} p5=${p5.data}/></section>
+      <section id="overview"><${Hero} s=${s} now=${now} spark=${spark.current} stale=${lost?st.at:null}/><${Kpis} s=${s} w=${w.data} p5=${p5.data}/></section>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>Real DFlow quotes · no orders are ever sent</p></div>
         <div style=${{display:'grid',gap:'16px',gridTemplateColumns:'minmax(0,1fr)'}}><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side</p></div>
