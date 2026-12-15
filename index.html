@@ -265,9 +265,9 @@ const phases={
 const wl=a=>a.wins+"W / "+(a.trades-a.wins)+"L";
 const rate=a=>a.trades?num(100*a.wins/a.trades,1)+'%':NA;
 const cashCell=v=>html`<td className=${v>0?'on':v<0?'alarm':''}>${usd(v)}</td>`;
-function Lab({lab}){
+function Lab({lab,study=false}){
   const [idx,pick]=useState(0),a=lab.strategies[idx];
-  return html`<article className="glass panel"><div className="panel__head"><h3>6.1 / World book paper accounts</h3><span>Since ${day(lab.start)} ${hm(lab.start)} UTC</span></div>
+  return html`<article className="glass panel"><div className="panel__head"><h3>${study?'6.2 / Mean reversion paper accounts':'6.1 / World book paper accounts'}</h3><span>Since ${day(lab.start)} ${hm(lab.start)} UTC</span></div>
   <p className="sub">Independent $23.50 accounts. World ask + 0.5¢, 3% fewer shares, 1¢ fee. No DFlow key required. Select a strategy for its signals.</p>
   <div className="scroll"><table><thead><tr><th>Strategy</th><th>Signals</th><th>Settled</th><th>Pending</th><th>W/L</th><th>Win rate</th><th>Net</th><th>Per trade</th><th>Drawdown</th><th>Blocked</th></tr></thead><tbody>
   ${lab.strategies.map((r,i)=>html`<tr key=${r.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${r.name}</button></td><td>${r.signals}</td><td>${r.trades}</td><td>${r.pending}</td><td>${wl(r)}</td><td>${rate(r)}</td>${cashCell(r.pnl)}${cashCell(r.ev)}<td>${usd(r.drawdown)}</td><td>${r.blocked}</td></tr>`)}
@@ -275,6 +275,43 @@ function Lab({lab}){
   <div className="line"><strong>${a.name}</strong><span>Available ${usd(a.available)} / current week ${usd(a.weekly.at(-1))}</span></div>
   ${a.recent.length?a.recent.map(r=>html`<div className="line check" key=${r.at}><span>${day(r.at)} ${utc(r.at)} UTC / ${r.side}</span><span>${r.status} · World ${r.outcome||'pending'}</span></div>`):html`<p className="sub">No sustained signals recorded yet.</p>`}
   <details><summary>Weekly paper P&L</summary>${a.weekly.map((v,i)=>html`<div className="line check" key=${i}>From ${day(lab.start+i*604800000)} UTC · ${a.counts[i]} settled <b>${usd(v)}</b></div>`)}</details>
+  </article>`;
+}
+function Study62(){
+  const r=usePoll('/api/research/62',3600000),[idx,pick]=useState(0);
+  const d=r.data;
+  if(!d?.strategies)return html`<p>${r.error?'6.2 report unavailable':'Loading 6.2…'}</p>`;
+  const a=d.strategies[idx],scale=Math.max(...a.weekly.map(Math.abs),1);
+  const group=(title,list)=>html`<div><h3>${title}</h3><div className="scroll"><table><thead><tr><th>Group</th><th>W/L</th><th>Net</th></tr></thead><tbody>
+    ${list.map(x=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.n-x.wins}L</td>${cashCell(x.pnl)}</tr>`)}
+    </tbody></table></div></div>`;
+  return html`<article className="glass panel" id="study62">
+    <div className="panel__head"><h3>6.2 / Mean reversion stress test</h3><span>14 Sep – 14 Dec 2026 · Chart proxies</span></div>
+    <p className="sub">Select a rule to inspect weekly results, sensitivity and large wins. MR = mean reversion. All accounts start at $23.50 with $1 stakes. No live fills.</p>
+    <div className="scroll"><table><thead><tr><th>Rule</th><th>W/L</th><th>Win rate</th><th>Net/wk</th><th>+1¢ / wk</th><th>Net total</th><th>Drawdown</th><th>Low balance</th><th>$6 weeks</th></tr></thead>
+    <tbody>${d.strategies.map((v,i)=>html`<tr key=${v.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${v.name}</button></td><td>${wl(v)}</td><td>${rate(v)}</td>${cashCell(v.mean)}${cashCell(v.curve[4].mean)}${cashCell(v.pnl)}<td>${usd(v.drawdown)}</td><td>${usd(v.low)}</td><td>${v.target}/13</td></tr>`)}</tbody></table></div>
+    <div className="line"><strong>${a.name} / weekly net</strong><span>Approx. 95% weekly mean interval ${usd(a.ci[0])} to ${usd(a.ci[1])}</span></div>
+    <div className="weeks">${a.weekly.map((v,i)=>html`<div key=${i}><small>${day(d.start+i*604800000)}</small><div className="barbox"><i style=${{height:Math.abs(v)*50/scale+'%',bottom:v>=0?'50%':'auto',top:v<0?'50%':'auto',background:v<0?'#ff9296':'#61d9a7'}}></i></div><small>${usd(v)}</small><small>${a.weeklyWins[i]}W ${a.counts[i]-a.weeklyWins[i]}L</small></div>`)}</div>
+    <p>${a.trades} trades · ${a.losing} losing weeks · ${a.zero} inactive · ${a.blocked} blocked · ${usd(a.ev)} per trade</p>
+    <dl className="lines">
+      <div><dt>Total without best 1 / 3 / 5 wins</dt><dd>${a.without.map(x=>usd(x)).join(' / ')}</dd></div>
+      <div><dt>Unable to fund $1.01 in 1,000 resampled paths · base / +1¢</dt><dd>${a.depletion.map(x=>num(x*100,1)+'%').join(' / ')}</dd></div>
+      <div><dt>Weekly mean · weeks 1–5 / weeks 6–13 (fresh accounts)</dt><dd>${usd(a.early)} / ${usd(a.later)}</dd></div>
+    </dl>
+    <div className="scroll"><table><tbody><tr><th>Extra price</th>${d.costs.map(x=>html`<th key=${x}>+${num(x,2)}¢</th>`)}</tr>
+      <tr><th>Net/week</th>${a.curve.map(x=>cashCell(x.mean))}</tr>
+      <tr><th>Trades</th>${a.curve.map((x,i)=>html`<td key=${i}>${x.trades}</td>`)}</tr></tbody></table></div>
+    <details><summary>Entry prices and regimes</summary><div className="pair">${group('Modeled entry',a.bands)}${group('Regime',a.regimes)}</div></details>
+    <details><summary>Walk-forward selection across rules · 8 weeks</summary>
+      <p>Weekly mean ${usd(d.walk.base.mean)} · +1¢ ${usd(d.walk.stress.mean)} · base drawdown ${usd(d.walk.base.drawdown)}</p>
+      ${d.walk.chosen.map((v,i)=>html`<div className="line check" key=${i}><span>${day(d.start+(5+i)*604800000)} / ${v}</span><span>${usd(d.walk.base.weekly[i])} / ${usd(d.walk.stress.weekly[i])}</span></div>`)}
+      <p>Pick the highest positive total after +1¢ among the first seven rules using at least 30 settled trades before each week. Otherwise skip. This period informed the rules.</p></details>
+    <details><summary>Definitions and limits</summary>
+      <p>Control fades a rising side when BTC and World move together. Individual tests restrict price to 10–40¢, require World to exceed the model by 5 points, require a slower move than the preceding minute, or exclude TREND.</p>
+      <p>Filtered combines the price and regime screens with either overreaction or slowing. Filtered + lag also takes lag signals with 3 points of edge, first qualifying entry only. Lower limit repeats that mix with a $2.50 daily cap instead of $5.</p>
+      <p>Midpoint + 1¢ before 3% share haircut and a 1¢ fee. Recorded checkpoints only. Cost changes can alter eligibility. Large-win removal keeps all other trades fixed. Resampling repeats opportunity weeks with replacement and reruns guards. Depletion measures a settled balance below $1.01. It is not a forecast.</p>
+    </details>
+    <p className="open">Exploratory only. Every mean interval includes zero. These 13 weeks have already influenced the rules.</p>
   </article>`;
 }
 function History61(){
@@ -341,10 +378,10 @@ function App(){
     <main className="container">
       ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>World paper simulations and separate DFlow quotes.</p></div>
-        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`${p6.data.lab.study?html`<${Lab} lab=${p6.data.lab.study} study=${true}/>`:null}<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.1</p></div><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.2</p></div><${Study62}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>

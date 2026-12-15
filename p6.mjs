@@ -119,7 +119,7 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
     const t=clock();
     lastTick=t;checked++;
     ticks.push({cb:sample.cb,kr:sample.kr,cbAt:sample.cbAt,krAt:sample.krAt,at:t});
-    while(ticks[0].at<t-90000)ticks.shift();
+    while(ticks[0].at<t-130000)ticks.shift();
     const win=t-t%windowMs;
     // One heartbeat per distinct sampled second, including inactive periods.
     const missing=!fresh(sample.cbAt,t,5000)||!fresh(sample.krAt,t,5000)||

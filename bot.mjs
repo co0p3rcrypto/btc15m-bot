@@ -3139,7 +3139,7 @@ function startHttpServer() {
       if (req.method === 'GET' && p === '/health') {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
         sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
-          shadow5b: Boolean(p5b), shadow61: Boolean(p6),
+          shadow5b: Boolean(p5b), shadow61: Boolean(p6), shadow62: Boolean(p6),
           shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
             (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;
@@ -3190,8 +3190,8 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && p === '/api/research/61') {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL('./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {
