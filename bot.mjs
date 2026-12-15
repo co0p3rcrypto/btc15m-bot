@@ -2982,7 +2982,11 @@ async function startP6(){
     every(1000,async()=>{
       if(shuttingDown||CONFIG.worldAutoTrade)return;
       try{
-        await p6.tick({cb:state.cbSpot,cbAt:state.cbSpotMs,kr:state.krakenSpot,krAt:state.krakenSpotMs});
+        const asOf=Date.now(),buf=state.wsTrades;
+        const recent=buf.filter(x=>x.t<=asOf&&x.t>asOf-60000);
+        const flow=buf[0]?.t<=asOf-60000&&recent.length&&asOf-recent.at(-1).t<=5000?
+          recent.reduce((sum,x)=>sum+x.s,0):null;
+        await p6.tick({flow,cb:state.cbSpot,cbAt:state.cbSpotMs,kr:state.krakenSpot,krAt:state.krakenSpotMs});
         p6Status.sampleError=false;
         p6Status.sampledAt=Date.now();
       }catch{p6Status.sampleError=true;}
@@ -3139,7 +3143,7 @@ function startHttpServer() {
       if (req.method === 'GET' && p === '/health') {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
         sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
-          shadow5b: Boolean(p5b), shadow61: Boolean(p6), shadow62: Boolean(p6),
+          shadow5b: Boolean(p5b), shadow61: Boolean(p6), shadow62: Boolean(p6), shadow63: p6?.health63()||'disabled',
           shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
             (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;
@@ -3190,8 +3194,8 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62')) {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {

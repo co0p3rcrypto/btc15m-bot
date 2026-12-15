@@ -1,5 +1,6 @@
 // Chart and World book proxies only. No DFlow inputs, signing or execution.
 import {variants,filters,dailyLimit,usesLag} from './p62.mjs';
+import {create63} from './p63.mjs';
 import {finalSide} from './world-shadow.mjs';
 const W=604800000,D=86400000;
 export const names=['Momentum','Mean reversion','Order flow','Market lag','Combined'];
@@ -22,7 +23,10 @@ export function priceReason(name,price,p,cap=70){
 }
 
 // Integer micro-CASH. Labels release reservations only at first observed finality.
-export function account(rows,start,end,asOf,limit=5,onSettle=null){
+export function account(rows,start,end,asOf,limit=5,onSettle=null,{policy='Standard',unlimited=false}={}){
+  if(policy==='Half limit')limit=Math.min(limit,2.5);
+  let pauseUntil=0,streak=0,anchor=23500000;
+  const blocks={funding:0,daily:0,pause:0};
   const n=Math.max(1,Math.ceil((end-start)/W)),weekly=Array(n).fill(0),counts=weekly.slice(),weeklyWins=weekly.slice();
   const open=[],loss=new Map(),used=new Set(),statuses=new Map();
   let best=0,low=23500000,cash=23500000,peak=cash,dd=0,wins=0,trades=0,blocked=0;
@@ -34,6 +38,10 @@ export function account(rows,start,end,asOf,limit=5,onSettle=null){
       if(profit<0)loss.set(day,(loss.get(day)||0)-profit);
       if(onSettle)onSettle(r,profit/1e6);
       weekly[i]+=profit;counts[i]++;cash+=profit;peak=Math.max(peak,cash);dd=Math.max(dd,peak-cash);
+      streak=win?0:streak+1;
+      anchor=Math.max(anchor,cash);
+      if(policy==='Loss cooldown'&&streak>=2){pauseUntil=at+3600000;streak=0;}
+      if(policy==='Drawdown pause'&&anchor-cash>=4000000){pauseUntil=at+D;anchor=cash;}
       best=Math.max(best,profit);low=Math.min(low,cash);trades++;if(win){wins++;weeklyWins[i]++;}
     }
   }
@@ -44,9 +52,9 @@ export function account(rows,start,end,asOf,limit=5,onSettle=null){
     if(used.has(r.win)){statuses.set(r,'window used');continue;}
     used.add(r.win);
     const reserved=(open.length+1)*stake;
-    if(cash<reserved||(loss.get(Math.floor(r.at/D))||0)+reserved>Math.min(5,limit)*1e6){
-      blocked++;statuses.set(r,'risk blocked');continue;
-    }
+    const block=r.at<pauseUntil?'pause':!unlimited&&cash<reserved?'funding':
+      (loss.get(Math.floor(r.at/D))||0)+reserved>Math.min(5,limit)*1e6?'daily':null;
+    if(block){blocks[block]++;blocked++;statuses.set(r,block+' blocked');continue;}
     statuses.set(r,'paper entry');
     const l=r.label,known=l?.finalized===true&&['UP','DOWN'].includes(l.side)&&Number.isSafeInteger(l.settledAt)&&l.settledAt>=r.win+900000;
     open.push({at:known?l.settledAt:Infinity,r,i:Math.floor((r.at-start)/W)});
@@ -54,7 +62,7 @@ export function account(rows,start,end,asOf,limit=5,onSettle=null){
   }
   settle(asOf);
   const pnl=(cash-23500000)/1e6;
-  return {weeklyWins,losses:trades-wins,best:best/1e6,low:low/1e6,trades,wins,blocked,pending:open.length,available:(cash-open.length*stake)/1e6,pnl,
+  return {blocks,weeklyWins,losses:trades-wins,best:best/1e6,low:low/1e6,trades,wins,blocked,pending:open.length,available:(cash-open.length*stake)/1e6,pnl,
     weekly:weekly.map(x=>x/1e6),counts,drawdown:dd/1e6,ev:trades?pnl/trades:null,
     recent:rows.slice(-4).reverse().map(r=>({at:r.at,side:r.side,status:statuses.get(r)||r.reason,
       outcome:r.label?.settledAt<=asOf?r.label.side:null}))};
@@ -70,9 +78,11 @@ export function createLab(db,clock,limit,cap,minMinutes){
   db.exec('CREATE TABLE IF NOT EXISTS start62(t INTEGER PRIMARY KEY)');
   if(!db.prepare('SELECT t FROM start62').get())db.prepare('INSERT INTO start62 VALUES(?)').run(Math.ceil(clock()/900000)*900000);
   const start62=db.prepare('SELECT t FROM start62').get().t;
+  const independent=create63(db,clock,cap,minMinutes);
   const held=new Map();
   let last=0;
   function observe(t,ticks,books,model){
+    independent.observe(t,ticks,books);
     const win=t-t%900000,b=books.at(-1),x=ticks.at(-1);
     if(win<start||t-win>900000-Math.max(5,minMinutes)*60000||t<=last)return;
     last=t;
@@ -133,7 +143,7 @@ export function createLab(db,clock,limit,cap,minMinutes){
       const rows=(groups[name]||[]).map(r=>({...JSON.parse(r.data),label:JSON.parse(r.label)}));
       return {name,signals:rows.length,...account(rows,from,t+1,t,Math.min(limit,dailyLimit(name)))};
     });
-    return {start,strategies:summaries(names,start),study:{start:start62,strategies:summaries(variants,start62)}};
+    return {start,independent:independent.report(groups,account,limit),strategies:summaries(names,start),study:{start:start62,strategies:summaries(variants,start62)}};
   }
-  return {observe,finalize,unlabeled,report};
+  return {observe,finalize,unlabeled,report,health63:independent.health};
 }

@@ -118,7 +118,7 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
   async function tick(sample){
     const t=clock();
     lastTick=t;checked++;
-    ticks.push({cb:sample.cb,kr:sample.kr,cbAt:sample.cbAt,krAt:sample.krAt,at:t});
+    ticks.push({flow:sample.flow,cb:sample.cb,kr:sample.kr,cbAt:sample.cbAt,krAt:sample.krAt,at:t});
     while(ticks[0].at<t-130000)ticks.shift();
     const win=t-t%windowMs;
     // One heartbeat per distinct sampled second, including inactive periods.
@@ -176,7 +176,7 @@ export function createP6({autoTrade,file,clock=Date.now,cash,model,quoteOnly,cap
       counts:db.prepare('SELECT status,count(*) AS n FROM events GROUP BY status').all(),
       recent:db.prepare('SELECT started,status,data FROM events ORDER BY id DESC LIMIT 10').all().map(r=>({...r,data:JSON.parse(r.data)}))};
   }
-  return {tick,book,report,finalize,entries,unlabeled:()=>[...new Set([...pending().map(r=>JSON.parse(r.data).ticker),...lab.unlabeled()])],close:()=>db.close()};
+  return {tick,book,report,finalize,entries,health63:()=>labError?'error':lab.health63(),unlabeled:()=>[...new Set([...pending().map(r=>JSON.parse(r.data).ticker),...lab.unlabeled()])],close:()=>db.close()};
 }
 
 // Retain the first affordable 5B checkpoint before testing lag, even when it fails.

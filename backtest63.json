@@ -1,0 +1,1674 @@
+{
+  "tier": "chart_proxy",
+  "start": 1789374600000,
+  "end": 1797237000000,
+  "costs": [
+    0,
+    0.25,
+    0.5,
+    0.75,
+    1,
+    1.25,
+    1.5,
+    1.75,
+    2
+  ],
+  "strategies": [
+    {
+      "name": "Momentum",
+      "blocks": {
+        "funding": 0,
+        "daily": 38,
+        "pause": 0
+      },
+      "weeklyWins": [
+        6,
+        8,
+        3,
+        5,
+        5,
+        7,
+        2,
+        6,
+        4,
+        15,
+        18,
+        12,
+        19
+      ],
+      "losses": 163,
+      "best": 10.683897,
+      "low": 19.46,
+      "trades": 273,
+      "wins": 110,
+      "blocked": 38,
+      "pending": 0,
+      "available": 26.786708,
+      "pnl": 3.286708,
+      "weekly": [
+        -1.255105,
+        15.277735,
+        -8.498518,
+        2.958645,
+        -2.244844,
+        7.497082,
+        -9.853557,
+        -2.496733,
+        -0.865864,
+        8.417655,
+        5.745759,
+        -8.074795,
+        -3.320752
+      ],
+      "counts": [
+        18,
+        12,
+        19,
+        12,
+        15,
+        13,
+        14,
+        19,
+        9,
+        31,
+        39,
+        34,
+        38
+      ],
+      "drawdown": 23.766532,
+      "ev": 0.012039,
+      "curve": [
+        {
+          "mean": 0.252824,
+          "n": 273,
+          "unlimited": 0.252824,
+          "unlimitedN": 273,
+          "missed": 0
+        },
+        {
+          "mean": 0.031442,
+          "n": 269,
+          "unlimited": 0.031442,
+          "unlimitedN": 269,
+          "missed": 0
+        },
+        {
+          "mean": -0.471892,
+          "n": 264,
+          "unlimited": -0.471892,
+          "unlimitedN": 264,
+          "missed": 0
+        },
+        {
+          "mean": -0.788811,
+          "n": 260,
+          "unlimited": -0.788811,
+          "unlimitedN": 260,
+          "missed": 0
+        },
+        {
+          "mean": -0.970883,
+          "n": 260,
+          "unlimited": -0.970883,
+          "unlimitedN": 260,
+          "missed": 0
+        },
+        {
+          "mean": -0.947362,
+          "n": 256,
+          "unlimited": -0.947362,
+          "unlimitedN": 256,
+          "missed": 0
+        },
+        {
+          "mean": -1.234413,
+          "n": 249,
+          "unlimited": -1.234413,
+          "unlimitedN": 249,
+          "missed": 0
+        },
+        {
+          "mean": -1.510158,
+          "n": 249,
+          "unlimited": -1.510158,
+          "unlimitedN": 249,
+          "missed": 0
+        },
+        {
+          "mean": -1.797376,
+          "n": 246,
+          "unlimited": -1.735422,
+          "unlimitedN": 247,
+          "missed": 1
+        }
+      ],
+      "mean": 0.252824,
+      "ci": [
+        -4.231005,
+        4.736653
+      ],
+      "late": -0.368901,
+      "target": 3,
+      "zero": 0,
+      "losing": 8
+    },
+    {
+      "name": "Reversal",
+      "blocks": {
+        "funding": 706,
+        "daily": 125,
+        "pause": 0
+      },
+      "weeklyWins": [
+        13,
+        5,
+        3,
+        5,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "losses": 112,
+      "best": 9.116107,
+      "low": 0.963249,
+      "trades": 138,
+      "wins": 26,
+      "blocked": 831,
+      "pending": 0,
+      "available": 0.963249,
+      "pnl": -22.536751,
+      "weekly": [
+        3.457082,
+        -3.048902,
+        -8.529087,
+        -8.355844,
+        -6.06,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        44,
+        30,
+        28,
+        30,
+        6,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drawdown": 32.053833,
+      "ev": -0.16331,
+      "curve": [
+        {
+          "mean": -1.733596,
+          "n": 138,
+          "unlimited": 0.701578,
+          "unlimitedN": 427,
+          "missed": 706
+        },
+        {
+          "mean": -1.775824,
+          "n": 137,
+          "unlimited": 0.200599,
+          "unlimitedN": 427,
+          "missed": 707
+        },
+        {
+          "mean": -1.73666,
+          "n": 135,
+          "unlimited": -0.282401,
+          "unlimitedN": 427,
+          "missed": 716
+        },
+        {
+          "mean": -1.771681,
+          "n": 134,
+          "unlimited": -0.748553,
+          "unlimitedN": 427,
+          "missed": 717
+        },
+        {
+          "mean": -1.803374,
+          "n": 133,
+          "unlimited": -1.198883,
+          "unlimitedN": 427,
+          "missed": 718
+        },
+        {
+          "mean": -1.754212,
+          "n": 131,
+          "unlimited": -1.634322,
+          "unlimitedN": 427,
+          "missed": 723
+        },
+        {
+          "mean": -1.753105,
+          "n": 112,
+          "unlimited": -2.055724,
+          "unlimitedN": 427,
+          "missed": 752
+        },
+        {
+          "mean": -1.757254,
+          "n": 111,
+          "unlimited": -2.463869,
+          "unlimitedN": 427,
+          "missed": 753
+        },
+        {
+          "mean": -1.78583,
+          "n": 108,
+          "unlimited": -2.859474,
+          "unlimitedN": 427,
+          "missed": 756
+        }
+      ],
+      "mean": -1.733596,
+      "ci": [
+        -3.950446,
+        0.483254
+      ],
+      "late": 5.794028,
+      "target": 0,
+      "zero": 8,
+      "losing": 4
+    },
+    {
+      "name": "Flow",
+      "blocks": {
+        "funding": 484,
+        "daily": 548,
+        "pause": 0
+      },
+      "weeklyWins": [
+        22,
+        21,
+        17,
+        11,
+        16,
+        21,
+        16,
+        9,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "losses": 232,
+      "best": 11.402891,
+      "low": 0.328374,
+      "trades": 366,
+      "wins": 134,
+      "blocked": 1032,
+      "pending": 0,
+      "available": 0.328374,
+      "pnl": -23.171626,
+      "weekly": [
+        -0.029303,
+        2.456888,
+        -1.252625,
+        -11.010247,
+        5.807535,
+        9.859057,
+        -5.251451,
+        -19.124453,
+        -4.627027,
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        54,
+        46,
+        47,
+        39,
+        42,
+        49,
+        45,
+        38,
+        6,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drawdown": 33.218441,
+      "ev": -0.06331,
+      "curve": [
+        {
+          "mean": -1.782433,
+          "n": 366,
+          "unlimited": -2.978636,
+          "unlimitedN": 553,
+          "missed": 484
+        },
+        {
+          "mean": -1.804048,
+          "n": 348,
+          "unlimited": -3.615912,
+          "unlimitedN": 544,
+          "missed": 513
+        },
+        {
+          "mean": -1.745873,
+          "n": 341,
+          "unlimited": -2.21066,
+          "unlimitedN": 544,
+          "missed": 540
+        },
+        {
+          "mean": -1.738197,
+          "n": 186,
+          "unlimited": -2.664611,
+          "unlimitedN": 542,
+          "missed": 892
+        },
+        {
+          "mean": -1.794834,
+          "n": 184,
+          "unlimited": -3.074481,
+          "unlimitedN": 541,
+          "missed": 904
+        },
+        {
+          "mean": -1.771475,
+          "n": 181,
+          "unlimited": -3.566706,
+          "unlimitedN": 537,
+          "missed": 895
+        },
+        {
+          "mean": -1.777694,
+          "n": 177,
+          "unlimited": -4.082436,
+          "unlimitedN": 532,
+          "missed": 891
+        },
+        {
+          "mean": -1.794874,
+          "n": 176,
+          "unlimited": -4.545799,
+          "unlimitedN": 529,
+          "missed": 891
+        },
+        {
+          "mean": -1.732576,
+          "n": 174,
+          "unlimited": -4.911871,
+          "unlimitedN": 528,
+          "missed": 890
+        }
+      ],
+      "mean": -1.782433,
+      "ci": [
+        -6.172407,
+        2.607542
+      ],
+      "late": -2.822368,
+      "target": 1,
+      "zero": 4,
+      "losing": 6
+    },
+    {
+      "name": "Lag",
+      "blocks": {
+        "funding": 0,
+        "daily": 0,
+        "pause": 0
+      },
+      "weeklyWins": [
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        2,
+        0,
+        2,
+        2,
+        6,
+        7
+      ],
+      "losses": 33,
+      "best": 6.742047,
+      "low": 18.255607,
+      "trades": 56,
+      "wins": 23,
+      "blocked": 0,
+      "pending": 0,
+      "available": 27.241855,
+      "pnl": 3.741855,
+      "weekly": [
+        4.25079,
+        -1.01,
+        -1.01,
+        -1.01,
+        -2.02,
+        -3.03,
+        -0.763557,
+        2.573259,
+        -1.01,
+        5.882374,
+        -4.739663,
+        -1.079461,
+        6.708113
+      ],
+      "counts": [
+        3,
+        1,
+        1,
+        1,
+        2,
+        3,
+        5,
+        4,
+        1,
+        5,
+        8,
+        12,
+        10
+      ],
+      "drawdown": 10.505183,
+      "ev": 0.066819,
+      "curve": [
+        {
+          "mean": 0.287835,
+          "n": 56,
+          "unlimited": 0.287835,
+          "unlimitedN": 56,
+          "missed": 0
+        },
+        {
+          "mean": 0.244386,
+          "n": 56,
+          "unlimited": 0.244386,
+          "unlimitedN": 56,
+          "missed": 0
+        },
+        {
+          "mean": 0.202005,
+          "n": 56,
+          "unlimited": 0.202005,
+          "unlimitedN": 56,
+          "missed": 0
+        },
+        {
+          "mean": 0.160646,
+          "n": 56,
+          "unlimited": 0.160646,
+          "unlimitedN": 56,
+          "missed": 0
+        },
+        {
+          "mean": 0.120266,
+          "n": 56,
+          "unlimited": 0.120266,
+          "unlimitedN": 56,
+          "missed": 0
+        },
+        {
+          "mean": 0.048655,
+          "n": 55,
+          "unlimited": 0.048655,
+          "unlimitedN": 55,
+          "missed": 0
+        },
+        {
+          "mean": 0.088208,
+          "n": 54,
+          "unlimited": 0.088208,
+          "unlimitedN": 54,
+          "missed": 0
+        },
+        {
+          "mean": 0.050931,
+          "n": 54,
+          "unlimited": 0.050931,
+          "unlimitedN": 54,
+          "missed": 0
+        },
+        {
+          "mean": -0.017556,
+          "n": 53,
+          "unlimited": -0.017556,
+          "unlimitedN": 53,
+          "missed": 0
+        }
+      ],
+      "mean": 0.287835,
+      "ci": [
+        -1.811265,
+        2.386935
+      ],
+      "late": 0.567633,
+      "target": 1,
+      "zero": 0,
+      "losing": 9
+    },
+    {
+      "name": "Mix",
+      "blocks": {
+        "funding": 580,
+        "daily": 107,
+        "pause": 0
+      },
+      "weeklyWins": [
+        14,
+        5,
+        5,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "losses": 120,
+      "best": 7.737232,
+      "low": 0.746436,
+      "trades": 149,
+      "wins": 29,
+      "blocked": 687,
+      "pending": 0,
+      "available": 0.746436,
+      "pnl": -22.753564,
+      "weekly": [
+        9.228731,
+        -1.028902,
+        -3.894595,
+        -9.71706,
+        -17.341738,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        43,
+        28,
+        26,
+        26,
+        26,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drawdown": 37.032295,
+      "ev": -0.152708,
+      "curve": [
+        {
+          "mean": -1.750274,
+          "n": 149,
+          "unlimited": 1.448834,
+          "unlimitedN": 416,
+          "missed": 580
+        },
+        {
+          "mean": -1.73909,
+          "n": 164,
+          "unlimited": 1.69635,
+          "unlimitedN": 417,
+          "missed": 565
+        },
+        {
+          "mean": -1.754302,
+          "n": 153,
+          "unlimited": 0.427077,
+          "unlimitedN": 417,
+          "missed": 584
+        },
+        {
+          "mean": -1.731568,
+          "n": 151,
+          "unlimited": -0.362536,
+          "unlimitedN": 416,
+          "missed": 590
+        },
+        {
+          "mean": -1.782628,
+          "n": 150,
+          "unlimited": -0.76347,
+          "unlimitedN": 416,
+          "missed": 591
+        },
+        {
+          "mean": -1.765683,
+          "n": 128,
+          "unlimited": -1.261814,
+          "unlimitedN": 414,
+          "missed": 629
+        },
+        {
+          "mean": -1.791273,
+          "n": 127,
+          "unlimited": -1.563012,
+          "unlimitedN": 416,
+          "missed": 630
+        },
+        {
+          "mean": -1.736265,
+          "n": 125,
+          "unlimited": -1.940576,
+          "unlimitedN": 416,
+          "missed": 643
+        },
+        {
+          "mean": -1.75618,
+          "n": 124,
+          "unlimited": -2.339782,
+          "unlimitedN": 415,
+          "missed": 642
+        }
+      ],
+      "mean": -1.750274,
+      "ci": [
+        -5.478685,
+        1.978137
+      ],
+      "late": 5.498953,
+      "target": 1,
+      "zero": 8,
+      "losing": 4
+    },
+    {
+      "name": "Mix / Half limit",
+      "blocks": {
+        "funding": 0,
+        "daily": 607,
+        "pause": 0
+      },
+      "weeklyWins": [
+        11,
+        1,
+        1,
+        2,
+        2,
+        3,
+        11,
+        4,
+        1,
+        8,
+        3,
+        6,
+        9
+      ],
+      "losses": 167,
+      "best": 8.309573,
+      "low": 9.633974,
+      "trades": 229,
+      "wins": 62,
+      "blocked": 607,
+      "pending": 0,
+      "available": 69.889021,
+      "pnl": 46.389021,
+      "weekly": [
+        14.427292,
+        -4.369691,
+        -8.317597,
+        -7.354292,
+        -6.231738,
+        3.315398,
+        29.012627,
+        -4.206025,
+        0.078984,
+        15.20811,
+        -2.383946,
+        5.431915,
+        11.777984
+      ],
+      "counts": [
+        27,
+        12,
+        13,
+        15,
+        15,
+        16,
+        22,
+        20,
+        7,
+        22,
+        17,
+        20,
+        23
+      ],
+      "drawdown": 31.323318,
+      "ev": 0.202572,
+      "curve": [
+        {
+          "mean": 3.568386,
+          "n": 229,
+          "unlimited": 3.568386,
+          "unlimitedN": 229,
+          "missed": 0
+        },
+        {
+          "mean": 3.074296,
+          "n": 228,
+          "unlimited": 3.074296,
+          "unlimitedN": 228,
+          "missed": 0
+        },
+        {
+          "mean": 3.010618,
+          "n": 229,
+          "unlimited": 3.010618,
+          "unlimitedN": 229,
+          "missed": 0
+        },
+        {
+          "mean": 2.74506,
+          "n": 229,
+          "unlimited": 2.74506,
+          "unlimitedN": 229,
+          "missed": 0
+        },
+        {
+          "mean": 2.487065,
+          "n": 229,
+          "unlimited": 2.487065,
+          "unlimitedN": 229,
+          "missed": 0
+        },
+        {
+          "mean": 2.813663,
+          "n": 230,
+          "unlimited": 2.813663,
+          "unlimitedN": 230,
+          "missed": 0
+        },
+        {
+          "mean": 2.473358,
+          "n": 231,
+          "unlimited": 2.473358,
+          "unlimitedN": 231,
+          "missed": 0
+        },
+        {
+          "mean": 2.218252,
+          "n": 231,
+          "unlimited": 2.218252,
+          "unlimitedN": 231,
+          "missed": 0
+        },
+        {
+          "mean": 1.93826,
+          "n": 230,
+          "unlimited": 1.93826,
+          "unlimitedN": 230,
+          "missed": 0
+        }
+      ],
+      "mean": 3.568386,
+      "ci": [
+        -3.187116,
+        10.323888
+      ],
+      "late": 7.026881,
+      "target": 4,
+      "zero": 0,
+      "losing": 6
+    },
+    {
+      "name": "Mix / Loss cooldown",
+      "blocks": {
+        "funding": 609,
+        "daily": 84,
+        "pause": 17
+      },
+      "weeklyWins": [
+        12,
+        5,
+        4,
+        2,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "losses": 102,
+      "best": 6.740309,
+      "low": 0.365012,
+      "trades": 126,
+      "wins": 24,
+      "blocked": 710,
+      "pending": 0,
+      "available": 0.365012,
+      "pnl": -23.134988,
+      "weekly": [
+        7.068941,
+        0.991098,
+        -8.706998,
+        -17.454292,
+        -5.033737,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        39,
+        26,
+        26,
+        25,
+        10,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drawdown": 35.253929,
+      "ev": -0.183611,
+      "curve": [
+        {
+          "mean": -1.779614,
+          "n": 126,
+          "unlimited": -0.485035,
+          "unlimitedN": 406,
+          "missed": 609
+        },
+        {
+          "mean": -1.801831,
+          "n": 141,
+          "unlimited": -0.527465,
+          "unlimitedN": 405,
+          "missed": 587
+        },
+        {
+          "mean": -1.773227,
+          "n": 128,
+          "unlimited": -1.525255,
+          "unlimitedN": 406,
+          "missed": 612
+        },
+        {
+          "mean": -1.802479,
+          "n": 127,
+          "unlimited": -1.904585,
+          "unlimitedN": 406,
+          "missed": 614
+        },
+        {
+          "mean": -1.732842,
+          "n": 120,
+          "unlimited": -2.35089,
+          "unlimitedN": 407,
+          "missed": 633
+        },
+        {
+          "mean": -1.751495,
+          "n": 119,
+          "unlimited": -2.099732,
+          "unlimitedN": 409,
+          "missed": 645
+        },
+        {
+          "mean": -1.76744,
+          "n": 118,
+          "unlimited": -2.459867,
+          "unlimitedN": 412,
+          "missed": 647
+        },
+        {
+          "mean": -1.780805,
+          "n": 117,
+          "unlimited": -2.819292,
+          "unlimitedN": 412,
+          "missed": 651
+        },
+        {
+          "mean": -1.791705,
+          "n": 116,
+          "unlimited": -3.200946,
+          "unlimitedN": 411,
+          "missed": 650
+        }
+      ],
+      "mean": -1.779614,
+      "ci": [
+        -5.336125,
+        1.776896
+      ],
+      "late": 3.008909,
+      "target": 1,
+      "zero": 8,
+      "losing": 3
+    },
+    {
+      "name": "Mix / Drawdown pause",
+      "blocks": {
+        "funding": 599,
+        "daily": 14,
+        "pause": 125
+      },
+      "weeklyWins": [
+        10,
+        4,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "losses": 81,
+      "best": 6.740309,
+      "low": 0.238997,
+      "trades": 98,
+      "wins": 17,
+      "blocked": 738,
+      "pending": 0,
+      "available": 0.238997,
+      "pnl": -23.261003,
+      "weekly": [
+        3.444827,
+        2.836467,
+        -14.09029,
+        -11.42827,
+        -4.023737,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "counts": [
+        35,
+        21,
+        17,
+        16,
+        9,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drawdown": 33.582297,
+      "ev": -0.237357,
+      "curve": [
+        {
+          "mean": -1.789308,
+          "n": 98,
+          "unlimited": -1.180446,
+          "unlimitedN": 322,
+          "missed": 599
+        },
+        {
+          "mean": -1.78307,
+          "n": 97,
+          "unlimited": -0.797355,
+          "unlimitedN": 323,
+          "missed": 605
+        },
+        {
+          "mean": -1.801409,
+          "n": 95,
+          "unlimited": -1.528191,
+          "unlimitedN": 319,
+          "missed": 612
+        },
+        {
+          "mean": -1.775636,
+          "n": 89,
+          "unlimited": -1.670607,
+          "unlimitedN": 316,
+          "missed": 632
+        },
+        {
+          "mean": -1.766258,
+          "n": 83,
+          "unlimited": -2.202446,
+          "unlimitedN": 314,
+          "missed": 645
+        },
+        {
+          "mean": -1.786386,
+          "n": 98,
+          "unlimited": -1.262723,
+          "unlimitedN": 320,
+          "missed": 619
+        },
+        {
+          "mean": -1.742797,
+          "n": 77,
+          "unlimited": -1.243439,
+          "unlimitedN": 321,
+          "missed": 675
+        },
+        {
+          "mean": -1.788913,
+          "n": 77,
+          "unlimited": -1.541082,
+          "unlimitedN": 321,
+          "missed": 678
+        },
+        {
+          "mean": -1.756257,
+          "n": 76,
+          "unlimited": -1.830341,
+          "unlimitedN": 321,
+          "missed": 677
+        }
+      ],
+      "mean": -1.789308,
+      "ci": [
+        -4.927755,
+        1.34914
+      ],
+      "late": 3.189348,
+      "target": 0,
+      "zero": 8,
+      "losing": 3
+    },
+    {
+      "name": "6.1 MR",
+      "blocks": {
+        "funding": 0,
+        "daily": 1682,
+        "pause": 0
+      },
+      "weeklyWins": [
+        11,
+        12,
+        9,
+        7,
+        9,
+        12,
+        15,
+        9,
+        1,
+        11,
+        13,
+        15,
+        7
+      ],
+      "losses": 352,
+      "best": 17.952953,
+      "low": 5.121045,
+      "trades": 483,
+      "wins": 131,
+      "blocked": 1682,
+      "pending": 0,
+      "available": 86.433596,
+      "pnl": 62.933596,
+      "weekly": [
+        -7.031456,
+        13.897473,
+        -1.829704,
+        -12.030275,
+        -7.344993,
+        34.480464,
+        15.463962,
+        4.948779,
+        -9.470075,
+        8.560792,
+        9.780698,
+        19.821292,
+        -6.313361
+      ],
+      "counts": [
+        43,
+        40,
+        37,
+        35,
+        37,
+        40,
+        41,
+        39,
+        13,
+        39,
+        41,
+        43,
+        35
+      ],
+      "drawdown": 34.053238,
+      "ev": 0.130297,
+      "curve": [
+        {
+          "mean": 4.841046,
+          "n": 483,
+          "unlimited": 4.841046,
+          "unlimitedN": 483,
+          "missed": 0
+        },
+        {
+          "mean": 4.235679,
+          "n": 483,
+          "unlimited": 4.235679,
+          "unlimitedN": 483,
+          "missed": 0
+        },
+        {
+          "mean": -1.75629,
+          "n": 196,
+          "unlimited": 3.654911,
+          "unlimitedN": 483,
+          "missed": 1252
+        },
+        {
+          "mean": -1.762661,
+          "n": 194,
+          "unlimited": 3.096741,
+          "unlimitedN": 483,
+          "missed": 1254
+        },
+        {
+          "mean": -1.763348,
+          "n": 192,
+          "unlimited": 2.559422,
+          "unlimitedN": 483,
+          "missed": 1269
+        },
+        {
+          "mean": -1.758767,
+          "n": 190,
+          "unlimited": 2.04142,
+          "unlimitedN": 483,
+          "missed": 1271
+        },
+        {
+          "mean": -1.766878,
+          "n": 160,
+          "unlimited": 1.541372,
+          "unlimitedN": 483,
+          "missed": 1391
+        },
+        {
+          "mean": -1.734557,
+          "n": 158,
+          "unlimited": 1.058072,
+          "unlimitedN": 483,
+          "missed": 1414
+        },
+        {
+          "mean": -1.775964,
+          "n": 157,
+          "unlimited": 0.590436,
+          "unlimitedN": 483,
+          "missed": 1415
+        }
+      ],
+      "mean": 4.841046,
+      "ci": [
+        -3.496302,
+        13.178394
+      ],
+      "late": 9.580722,
+      "target": 6,
+      "zero": 0,
+      "losing": 6
+    },
+    {
+      "name": "6.1 MR / Half limit",
+      "blocks": {
+        "funding": 0,
+        "daily": 1918,
+        "pause": 0
+      },
+      "weeklyWins": [
+        5,
+        8,
+        6,
+        5,
+        7,
+        5,
+        11,
+        0,
+        0,
+        6,
+        6,
+        7,
+        5
+      ],
+      "losses": 176,
+      "best": 15.015807,
+      "low": 15.132392,
+      "trades": 247,
+      "wins": 71,
+      "blocked": 1918,
+      "pending": 0,
+      "available": 52.307829,
+      "pnl": 28.807829,
+      "weekly": [
+        -2.602283,
+        16.861006,
+        -1.45618,
+        -2.467469,
+        3.305343,
+        8.591073,
+        15.886258,
+        -14.14,
+        -6.06,
+        0.004975,
+        5.422318,
+        4.7615,
+        0.701288
+      ],
+      "counts": [
+        21,
+        22,
+        20,
+        19,
+        21,
+        19,
+        25,
+        14,
+        6,
+        20,
+        20,
+        21,
+        19
+      ],
+      "drawdown": 26.602606,
+      "ev": 0.116631,
+      "curve": [
+        {
+          "mean": 2.215987,
+          "n": 247,
+          "unlimited": 2.215987,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 1.948034,
+          "n": 247,
+          "unlimited": 1.948034,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 1.689265,
+          "n": 247,
+          "unlimited": 1.689265,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 1.439035,
+          "n": 247,
+          "unlimited": 1.439035,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 1.196773,
+          "n": 247,
+          "unlimited": 1.196773,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 0.96197,
+          "n": 247,
+          "unlimited": 0.96197,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 0.734169,
+          "n": 247,
+          "unlimited": 0.734169,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 0.51296,
+          "n": 247,
+          "unlimited": 0.51296,
+          "unlimitedN": 247,
+          "missed": 0
+        },
+        {
+          "mean": 0.29797,
+          "n": 247,
+          "unlimited": 0.29797,
+          "unlimitedN": 247,
+          "missed": 0
+        }
+      ],
+      "mean": 2.215987,
+      "ci": [
+        -2.905436,
+        7.337409
+      ],
+      "late": 1.643426,
+      "target": 3,
+      "zero": 0,
+      "losing": 5
+    },
+    {
+      "name": "6.1 MR / Loss cooldown",
+      "blocks": {
+        "funding": 0,
+        "daily": 1521,
+        "pause": 156
+      },
+      "weeklyWins": [
+        15,
+        12,
+        10,
+        7,
+        10,
+        10,
+        15,
+        11,
+        2,
+        10,
+        13,
+        15,
+        6
+      ],
+      "losses": 352,
+      "best": 17.952953,
+      "low": 10.167959,
+      "trades": 488,
+      "wins": 136,
+      "blocked": 1677,
+      "pending": 0,
+      "available": 78.945687,
+      "pnl": 55.445687,
+      "weekly": [
+        5.914181,
+        0.977218,
+        1.096276,
+        -12.030275,
+        -5.249441,
+        23.734396,
+        15.463962,
+        11.702025,
+        -6.601288,
+        6.124297,
+        8.536707,
+        17.770645,
+        -11.993016
+      ],
+      "counts": [
+        47,
+        40,
+        38,
+        35,
+        38,
+        38,
+        41,
+        41,
+        14,
+        38,
+        41,
+        43,
+        34
+      ],
+      "drawdown": 34.350767,
+      "ev": 0.113618,
+      "curve": [
+        {
+          "mean": 4.265053,
+          "n": 488,
+          "unlimited": 4.265053,
+          "unlimitedN": 488,
+          "missed": 0
+        },
+        {
+          "mean": 3.709938,
+          "n": 488,
+          "unlimited": 3.709938,
+          "unlimitedN": 488,
+          "missed": 0
+        },
+        {
+          "mean": 3.175185,
+          "n": 488,
+          "unlimited": 3.175185,
+          "unlimitedN": 488,
+          "missed": 0
+        },
+        {
+          "mean": 2.65925,
+          "n": 488,
+          "unlimited": 2.65925,
+          "unlimitedN": 488,
+          "missed": 0
+        },
+        {
+          "mean": 2.160781,
+          "n": 488,
+          "unlimited": 2.160781,
+          "unlimitedN": 488,
+          "missed": 0
+        },
+        {
+          "mean": -1.732939,
+          "n": 202,
+          "unlimited": 1.678586,
+          "unlimitedN": 488,
+          "missed": 1250
+        },
+        {
+          "mean": -1.787402,
+          "n": 201,
+          "unlimited": 1.211602,
+          "unlimitedN": 488,
+          "missed": 1251
+        },
+        {
+          "mean": -1.761345,
+          "n": 199,
+          "unlimited": 0.758882,
+          "unlimitedN": 488,
+          "missed": 1255
+        },
+        {
+          "mean": -1.732567,
+          "n": 197,
+          "unlimited": 0.319573,
+          "unlimitedN": 488,
+          "missed": 1270
+        }
+      ],
+      "mean": 4.265053,
+      "ci": [
+        -2.549869,
+        11.079975
+      ],
+      "late": 8.013869,
+      "target": 6,
+      "zero": 0,
+      "losing": 4
+    },
+    {
+      "name": "6.1 MR / Drawdown pause",
+      "blocks": {
+        "funding": 0,
+        "daily": 635,
+        "pause": 1138
+      },
+      "weeklyWins": [
+        8,
+        14,
+        7,
+        9,
+        7,
+        9,
+        11,
+        7,
+        1,
+        8,
+        10,
+        12,
+        5
+      ],
+      "losses": 284,
+      "best": 15.015807,
+      "low": 10.348167,
+      "trades": 392,
+      "wins": 108,
+      "blocked": 1773,
+      "pending": 0,
+      "available": 68.642309,
+      "pnl": 45.142309,
+      "weekly": [
+        -6.759735,
+        22.21709,
+        4.244266,
+        -3.555897,
+        -3.665022,
+        14.05548,
+        10.657253,
+        7.107409,
+        -5.430075,
+        0.318941,
+        3.375277,
+        9.10858,
+        -6.531258
+      ],
+      "counts": [
+        33,
+        37,
+        28,
+        31,
+        28,
+        34,
+        31,
+        32,
+        9,
+        30,
+        36,
+        37,
+        26
+      ],
+      "drawdown": 23.092948,
+      "ev": 0.115159,
+      "curve": [
+        {
+          "mean": 3.472485,
+          "n": 392,
+          "unlimited": 3.472485,
+          "unlimitedN": 392,
+          "missed": 0
+        },
+        {
+          "mean": 3.014806,
+          "n": 392,
+          "unlimited": 3.014806,
+          "unlimitedN": 392,
+          "missed": 0
+        },
+        {
+          "mean": 2.651772,
+          "n": 391,
+          "unlimited": 2.651772,
+          "unlimitedN": 391,
+          "missed": 0
+        },
+        {
+          "mean": 2.226777,
+          "n": 391,
+          "unlimited": 2.226777,
+          "unlimitedN": 391,
+          "missed": 0
+        },
+        {
+          "mean": 1.860692,
+          "n": 396,
+          "unlimited": 1.860692,
+          "unlimitedN": 396,
+          "missed": 0
+        },
+        {
+          "mean": 1.46081,
+          "n": 396,
+          "unlimited": 1.46081,
+          "unlimitedN": 396,
+          "missed": 0
+        },
+        {
+          "mean": 1.073775,
+          "n": 396,
+          "unlimited": 1.073775,
+          "unlimitedN": 396,
+          "missed": 0
+        },
+        {
+          "mean": 0.6988,
+          "n": 396,
+          "unlimited": 0.6988,
+          "unlimitedN": 396,
+          "missed": 0
+        },
+        {
+          "mean": 0.335171,
+          "n": 396,
+          "unlimited": 0.335171,
+          "unlimitedN": 396,
+          "missed": 0
+        }
+      ],
+      "mean": 3.472485,
+      "ci": [
+        -1.918515,
+        8.863485
+      ],
+      "late": 2.568855,
+      "target": 5,
+      "zero": 0,
+      "losing": 5
+    }
+  ]
+}

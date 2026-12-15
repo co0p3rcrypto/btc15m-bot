@@ -277,6 +277,41 @@ function Lab({lab,study=false}){
   <details><summary>Weekly paper P&L</summary>${a.weekly.map((v,i)=>html`<div className="line check" key=${i}>From ${day(lab.start+i*604800000)} UTC · ${a.counts[i]} settled <b>${usd(v)}</b></div>`)}</details>
   </article>`;
 }
+function Monitor63({data}){
+  const [idx,pick]=useState(0),a=data.strategies[idx],key=a.name.split(' / ')[0];
+  const reasons=counts=>Object.entries(counts||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' ('+n+')').join(', ')||'No checks recorded';
+  return html`<article className="glass panel"><div className="panel__head"><h3>6.3 / Independent paper signals</h3><span>From ${day(data.start)} ${hm(data.start)} UTC</span></div>
+  <p className="sub">World ask simulation · $23.50 each · $1 stake + 1¢ fee · no DFlow key required. Only the 6.1 controls require Grade A.</p>
+  <div className="scroll"><table><thead><tr><th>Engine</th><th>Current window</th><th>W/L</th><th>Pending</th><th>Net</th><th>Available</th><th>Drawdown</th><th>Blocked</th></tr></thead><tbody>
+  ${data.strategies.map((s,i)=>html`<tr key=${s.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${s.name}</button></td><td>${s.status}</td><td>${wl(s)}</td><td>${s.pending}</td>${cashCell(s.pnl)}<td>${usd(s.available)}</td><td>${usd(s.drawdown)}</td><td>${s.blocked}</td></tr>`)}
+  </tbody></table></div>
+  <div className="line"><strong>${a.name}</strong><span>Blocks · daily ${a.blocks.daily} / funding ${a.blocks.funding} / pause ${a.blocks.pause}</span></div>
+  ${a.checks?html`<p>Current window checks: ${reasons(a.checks)}</p>
+  <details><summary>Recent window checks · sample counts</summary>${data.history.map(h=>html`<p key=${h.win}>${hm(h.win)} UTC / ${reasons(h.stats[key]?.counts)}</p>`)}</details>`:null}
+  ${a.recent.map(v=>html`<div className="line check" key=${v.at}>${day(v.at)} ${utc(v.at)} · ${v.side} <span>${v.status} · World ${v.outcome||'pending'}</span></div>`)}
+  </article>`;
+}
+function Study63(){
+  const r=usePoll('/api/research/63',3600000),[idx,pick]=useState(0);
+  if(!r.data?.strategies)return html`<p>${r.error?'6.3 unavailable':'Loading 6.3…'}</p>`;
+  const d=r.data,a=d.strategies[idx],scale=Math.max(1,...a.weekly.map(Math.abs));
+  return html`<article className="glass panel" id="study63"><div className="panel__head"><h3>6.3 / Entry and bankroll tests</h3><span>14 Sep – 14 Dec 2026 · 13 weeks</span></div>
+  <p className="open">Historical chart estimates only. The archive sampled old model candidates at minutes 2, 3, 4 and 6. Only fresh paper records can test independent scanning across all windows.</p>
+  <div className="scroll"><table><thead><tr><th>Rule</th><th>W/L</th><th>Win rate</th><th>Net/wk</th><th>+1¢ / wk</th><th>Net total</th><th>Drawdown</th><th>Cash low</th><th>$6 weeks</th></tr></thead><tbody>
+  ${d.strategies.map((v,i)=>html`<tr key=${v.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${v.name}</button></td><td>${wl(v)}</td><td>${rate(v)}</td>${cashCell(v.mean)}${cashCell(v.curve[4].mean)}${cashCell(v.pnl)}<td>${usd(v.drawdown)}</td><td>${usd(v.low)}</td><td>${v.target}/13</td></tr>`)}
+  </tbody></table></div>
+  <div className="line"><strong>${a.name} / weekly net</strong><span>Approx. 95% mean interval ${usd(a.ci[0])} to ${usd(a.ci[1])}</span></div>
+  <div className="weeks">${a.weekly.map((v,i)=>html`<div key=${i}><small>${day(d.start+i*604800000)}</small><div className="barbox"><i style=${{height:Math.abs(v)*50/scale+'%',bottom:v>=0?'50%':'auto',top:v<0?'50%':'auto',background:v<0?'#ff9296':'#61d9a7'}}></i></div><small>${usd(v)}</small><small>${a.weeklyWins[i]}W ${a.counts[i]-a.weeklyWins[i]}L</small></div>`)}</div>
+  <p>${a.trades} trades · ${a.losing} losing weeks · ${a.zero} inactive · weeks 6–13 starting fresh ${usd(a.late)}/wk</p>
+  <h3>Funding sensitivity / weekly average</h3>
+  <div className="scroll"><table><tbody><tr><th>Added price</th>${d.costs.map(x=>html`<th key=${x}>${num(x,2)}¢</th>`)}</tr>
+  ${[['$23.50 account','mean'],['Trades','n'],['No funding cap','unlimited'],['Trades without cap','unlimitedN']].map(([label,k])=>html`<tr key=${k}><th>${label}</th>${a.curve.map((v,i)=>html`<td key=${i}>${k==='n'||k==='unlimitedN'?v[k]:usd(v[k])}</td>`)}</tr>`)}
+  </tbody></table></div>
+  <small>Uncapped results are diagnostic only. They permit negative cash while retaining daily limits. Base pricing assumes chart midpoint + 1¢, 3% fewer shares and a 1¢ fee.</small>
+  <details><summary>Entry rules and pauses</summary>
+  <p>Momentum follows a 60s move of at least 5 basis points. Reversal fades it when World rises 5 points in the same direction. Lag follows it if World stays flat or falls. Mix takes lag or a reversal priced 10–40¢. Flow follows signed taker volume (Binance proxy in replay, Coinbase in paper). The 6.1 control keeps the old Grade A filter.</p>
+  <p>Half limit uses $2.50 daily. Loss cooldown waits one hour after two consecutive finalized losses. Drawdown pause waits 24 hours after a $4 fall from the running peak, then measures from a reset reference. Risk controls run separately. Start with $23.50, $1 entries and one per market. This is exploratory, with no historical fills or adjustment for rule selection.</p></details></article>`;
+}
 function Study62(){
   const r=usePoll('/api/research/62',3600000),[idx,pick]=useState(0);
   const d=r.data;
@@ -378,10 +413,10 @@ function App(){
     <main className="container">
       ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>World paper simulations and separate DFlow quotes.</p></div>
-        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`${p6.data.lab.study?html`<${Lab} lab=${p6.data.lab.study} study=${true}/>`:null}<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?html`${p6.data.lab.independent?html`<${Monitor63} data=${p6.data.lab.independent}/>`:null}${p6.data.lab.study?html`<${Lab} lab=${p6.data.lab.study} study=${true}/>`:null}<${Lab} lab=${p6.data.lab}/>`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.2</p></div><${Study62}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Proposal 6.3</p></div><${Study63}/><${Study62}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>
