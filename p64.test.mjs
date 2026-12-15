@@ -93,3 +93,19 @@ test('edge search follows its pre-registration: 43 variants, top 3 by design t, 
   assert.deepEqual(d.tests.map(x=>x.name),top);
   for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
 });
+
+test('Kalshi lead test follows pre-registration 2: 12 variants, top 3 by design t, one test each',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestkalshi.json',import.meta.url)));
+  assert.equal(d.design.length,12);
+  const top=d.design.filter(x=>x.c1>0).sort((a,b)=>b.t1-a.t1).slice(0,3).map(x=>x.name);
+  assert.deepEqual(d.finalists,top);
+  assert.deepEqual(d.tests.map(x=>x.name),top);
+  for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
+});
+test('thin-market test only tests design candidates, top 3 by t',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestthin.json',import.meta.url)));
+  assert.ok(d.calibration.length>=6);
+  for(const c of d.candidates)assert.ok(c.design.net>0&&c.design.t>2);
+  assert.deepEqual(d.tested.map(x=>x.series+x.checkpoint+x.band+x.side),d.candidates.slice(0,3).map(x=>x.series+x.checkpoint+x.band+x.side));
+  for(const x of d.tested)assert.equal(x.pass,x.test.t>2.4&&x.test.net>0);
+});

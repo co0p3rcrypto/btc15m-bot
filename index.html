@@ -305,6 +305,41 @@ function Tracker64({live,alts={}}){
   </tbody></table></div>
   <small>Backtest pace = backtest weekly mean × weeks live. "Below backtest" means more than the backtest's lower 95% bound (minimum $2) under that pace.</small></article>`;
 }
+function KalshiLead(){
+  const r=usePoll('/api/research/kalshi',3600000),d=r.data;
+  if(!d?.design)return html`<p>${r.error?'Kalshi lead test unavailable':'Loading Kalshi lead test…'}</p>`;
+  const passed=d.tests.filter(x=>x.pass);
+  const row=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td>${usd(x.drawdown)}</td>${cashCell(x.ex5)}${extra}</tr>`;
+  const [a,b]=d.periods.map((_,i)=>d.coverage[i?'is':'oos']);
+  return html`<article className="glass panel" id="kalshi"><div className="panel__head"><h3>Kalshi as a lead signal · trades on World only</h3><span>12 pre-registered variants · 5 s latency</span></div>
+  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' variant(s) passed the one-shot test. Live paper only, no stake change.':d.tests.length?'No variant passed. '+d.tests.length+' finalist(s) tested once on Sep–Dec; none reached t > 2.4.':'No variant was positive at +1¢ on Jun–Sep, so nothing was tested.'}</p>
+  <p className="sub">Kalshi KXBTC15M public minute quotes, read only. Kalshi's probability is shifted to World's strike, then compared with World's price. Gap rules buy World when Kalshi is 3, 5 or 8 points away; lead-lag rules buy when Kalshi moved that much more than World in the last minute. Plan: research/PREREG-EDGE.md, pre-registration 2.</p>
+  <dl className="lines"><div><dt>Matched windows · Jun–Sep / Sep–Dec</dt><dd>${a.windows} / ${b.windows}</dd></div>
+    <div><dt>Same outcome on Kalshi and World</dt><dd>${num(a.outcomeAgreement*100,1)}% / ${num(b.outcomeAgreement*100,1)}%</dd></div>
+    <div><dt>Median strike difference</dt><dd>${usd(a.medianStrikeGap)} / ${usd(b.medianStrikeGap)}</dd></div>
+    <div><dt>World move over the next minute per point of gap (after 5 s)</dt><dd>${d.diag.map(x=>num(x.slope,3)+' (t '+num(x.t,1)+')').join(' / ')}</dd></div>
+    ${d.disagree.map(x=>html`<div key=${x.period}><dt>When they disagree by 5+ points · ${x.period}</dt><dd>Kalshi higher: World ${num(x.kalshiHigher.world*100,0)}¢, Kalshi ${num(x.kalshiHigher.kalshi*100,0)}¢, UP won ${num(x.kalshiHigher.up*100,0)}% · Kalshi lower: World ${num(x.kalshiLower.world*100,0)}¢, Kalshi ${num(x.kalshiLower.kalshi*100,0)}¢, UP won ${num(x.kalshiLower.up*100,0)}%</dd></div>`)}
+    <div><dt>Reading</dt><dd>When the two venues disagree, World's own price matches World's outcome. World closes only 2–3% of the gap toward Kalshi within a minute, far less than the cost of trading it.</dd></div></dl>
+  ${d.tests.length?html`<h3>One-shot test · 14 Sep – 14 Dec</h3><div className="scroll"><table><thead><tr><th>Finalist</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
+  ${d.tests.map(x=>row(x,html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}</tbody></table></div>`:null}
+  <details><summary>All 12 design results · 15 Jun – 14 Sep</summary><div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th></tr></thead><tbody>
+  ${d.design.map(x=>row(x,null))}</tbody></table></div></details>
+  <small>Polymarket was not tested: its public price history keeps only the last few days, so there is no Jun–Dec record to test against.</small></article>`;
+}
+function ThinMarkets(){
+  const r=usePoll('/api/research/thin',3600000),d=r.data;
+  if(!d?.calibration)return html`<p>${r.error?'Thin-market test unavailable':'Loading thin-market test…'}</p>`;
+  const passed=d.tested.filter(x=>x.pass),pct=x=>num(x*100,1)+'%';
+  return html`<article className="glass panel" id="thin"><div className="panel__head"><h3>Thinner World markets</h3><span>ETH, SOL, XRP, HYPE 15m · BTC, ETH 5m · BTC 60m</span></div>
+  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' price band(s) passed. Live paper only.':d.tested.length?'No price band passed. '+d.tested.length+' design candidate(s) tested once; none held up.':'No price band beat its spread on the design period, so nothing was tested.'}</p>
+  <p className="sub">Windows every 45 minutes, World price at 20%, 40% and 60% of the window. Cost = price + half the live spread + 1¢, ÷ 0.97. Design ${d.design}, test ${d.test}. ${d.cells} cells screened.</p>
+  <div className="scroll"><table><thead><tr><th>Series</th><th>Windows</th><th>Half-spread</th><th>Brier</th><th>Price → actual (40% checkpoint)</th></tr></thead><tbody>
+  ${d.calibration.map(c=>html`<tr key=${c.series}><td>${c.series}</td><td>${c.n}</td><td>${num(c.halfSpread*100,1)}¢</td><td>${num(c.brier,3)}</td>
+    <td>${c.bins.filter(b=>b.n>=30&&b.price>.1&&b.price<.9).map(b=>num(b.price*100,0)+'→'+num(b.rate*100,0)).join(' · ')}</td></tr>`)}</tbody></table></div>
+  ${d.tested.length?html`<div className="scroll"><table><thead><tr><th>Candidate</th><th>Design net</th><th>Design t</th><th>Test net</th><th>Test t</th><th>Result</th></tr></thead><tbody>
+  ${d.tested.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td><td>${pct(x.test.net)}</td><td>${num(x.test.t,2)}</td><td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td></tr>`)}</tbody></table></div>`:null}
+  <small>Net is per $1 staked. Limit orders: DFlow documents only immediate swap-style orders (quote, then sign), with no resting limit or maker orders, so every entry pays the spread. Worth confirming with DFlow or World.</small></article>`;
+}
 function EdgeSearch(){
   const r=usePoll('/api/research/edge',3600000),d=r.data;
   if(!d?.design)return html`<p>${r.error?'Edge search unavailable':'Loading edge search…'}</p>`;
@@ -477,7 +512,7 @@ function App(){
         <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>

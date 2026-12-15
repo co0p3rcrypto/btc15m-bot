@@ -30,3 +30,28 @@ Total: 43 variants.
 4. A passing variant goes to live paper trading only. No stake increase before live confirmation.
 
 Diagnostic (no trading decision): cross-correlation of future World changes with past BTC changes at 1–60 s lags.
+
+---
+
+# Pre-registration 2 — Kalshi lead signal and thinner World markets (2026-12-15)
+
+Written before any Kalshi-vs-World or thin-market result was computed. Kalshi and Polymarket are used only as read-only public price data; every trade in these tests is on World.
+
+## A. Kalshi KXBTC15M as a lead signal for World WXBTC15M
+Data: Kalshi public historical markets (strike, result) and 1-minute candlesticks (yes bid/ask close at each minute end); World 1-second percentages (seconds 0–600); Binance 1 s closes for σ.
+Strike adjustment: Kalshi settles on CF Benchmarks with its own strike K_k; World strike K_w. Adjusted Kalshi probability p_adj = Φ(Φ⁻¹(p_k) + ln(K_k/K_w)/(σ√τ)), p_k = Kalshi mid, σ = stdev of the previous 30 one-minute Binance log returns, τ = minutes left. Skip if Kalshi spread > 5¢ or either quote missing.
+Account and costs as Pre-registration 1 (L = 5 s; fills at the World price at minute end + 5 s; entry ≤ 600 s).
+Families:
+1. **Gap.** At minute end m, gap = p_adj − World price. |gap| ≥ g ∈ {3, 5, 8} points → buy World on Kalshi's side. Minutes {1–4}, {5–9}, {1–9}. 9 variants.
+2. **Lead-lag.** Change in p_adj over the last minute minus change in World over the same minute ≥ g ∈ {3, 5, 8} points → buy Kalshi's direction. Minutes 2–9. 3 variants.
+Total 12 variants. Selection and pass rule exactly as Pre-registration 1 (design 15 Jun – 14 Sep, top 3 by weekly t that are positive at +1¢, single test on 14 Sep – 14 Dec, pass = t > 2.4, positive at +1¢, positive without top 5 wins).
+Diagnostic: regression of the next-minute World change on the current Kalshi-minus-World gap.
+
+## B. Thinner World markets
+Series: WXETH15M, WXSOL15M, WXXRP15M, WXHYPE15M, WXBTC5M, WXETH5M, WXBTC60M (first available about 1 Aug 2026). To limit requests, windows starting every 45 minutes (every 3rd 15-minute, every 9th 5-minute, every hourly window).
+Price: World percentage at 20%, 40% and 60% of the window. Cost: entry = (price + half-spread + 1¢)/0.97, half-spread = median from live order-book snapshots of each series taken before results (recorded in the output).
+Design 1 Aug – 22 Oct 2026, test 22 Oct – 14 Dec 2026.
+Rule: for each series × checkpoint × 10-point price band (15–25 … 65–70¢, using the side bought) × side (favourite, underdog), net P&L per $1 stake. Candidates: design net > 0 with t > 2 (window-level). The top 3 candidates by design t are tested once; pass = test t > 2.4 and net > 0. Calibration (outcome rate vs price) is reported for every series as a diagnostic.
+
+## C. Limit (maker) orders
+Documentation check only: whether World/DFlow offers resting limit orders that would avoid paying the spread.
