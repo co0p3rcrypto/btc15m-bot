@@ -95,3 +95,13 @@ Sampling: every 3rd 5-minute window (15-minute spacing), every 60-minute window.
 Pass, per series: mean net per trade > 0 at +1¢ and day-clustered t > 2.4 (Bonferroni for 3 series). Reported also at +0¢.
 Precondition: a live quote check (research/quote-vs-chart.mjs) must show the chart price in the last 60 s is buyable, i.e. the median favourite ask is within 1¢ of the chart price. If it is not, a pass is void because the backtest price could not have been traded.
 Deployment note: any pass still needs the ≥ 5-minutes-left safeguard relaxed (owner's decision) and goes to live paper only.
+
+---
+
+# Pre-registration 6 — Opening minute vs the TWAP strike (2026-12-16)
+
+Committed before any opening-minute result. The strike is the Chainlink 60-second TWAP ending at open, so spot can already sit away from it at second 0. All earlier families started at second 60.
+Data: World 1-second percentages (seconds 0–600, already cached), World open price (strike) from market metadata, Binance 1-second closes with the basis and σ of Pre-registration 4.
+Fair value at second s: P = Φ(ln(S_s/K) / (σ·√(900 − s − 40))).
+Variants: |P − World price at s| ≥ g ∈ {3, 5, 8, 12} points, s in 5–30 or 31–59 (checked every second), buy the side P favours at the World price at s + 5. 8 variants.
+Account: standard (p61 account, band 15–70¢, $1.25 daily limit). Selection and pass rule identical to Pre-registration 1 (design 15 Jun – 14 Sep, top 3 positive at +1¢ by weekly t, single test on 14 Sep – 14 Dec; pass = t > 2.4, positive at +1¢, positive without top 5 wins).
