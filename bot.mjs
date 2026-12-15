@@ -3195,8 +3195,8 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga')) {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga'||p === '/api/research/zones')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('zones')?'./backtestzones.json':p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {

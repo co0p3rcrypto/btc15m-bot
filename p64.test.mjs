@@ -70,3 +70,10 @@ test('rebuilt Grade A check reproduces the archive and reports both periods',()=
   assert.equal(d.periods.length,2);
   for(const p of d.periods){assert.equal(p.weekly.length,13);assert.ok(Math.abs(p.weekly.reduce((a,b)=>a+b,0)/13-p.mean)<1e-3);}
 });
+test('supply/demand video test is pre-registered: chosen on design weeks, scored once',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestzones.json',import.meta.url)));
+  const best=d.design.reduce((b,x)=>x.c1>b.c1?x:b);
+  assert.deepEqual(d.chosen,{k:best.k,w:best.w});
+  assert.equal(d.test.k,d.chosen.k);assert.equal(d.test.weekly.length,13);
+  assert.equal(d.test.wins+d.test.losses,d.test.trades);
+});
