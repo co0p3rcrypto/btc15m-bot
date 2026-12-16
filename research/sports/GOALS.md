@@ -10,3 +10,12 @@ A soccer goal is a sudden jump in win probability. If World's quotes are slow to
 * **Split:** design = kickoff before 1 Nov; later = from 1 Nov.
 * **Gates:** design ≥ 100 bets with base and stress mean > 0. Later: ≥ 100 bets, stress mean > 0, t > 2.4, sign-flip p ≤ .05/k.
 * **Diagnostic (no trading):** how much of the move has happened by W + 60 s, from the scoring team's ask at W − 60 s, W + 60 s and W + 300 s.
+
+## Result (17 Dec 2026) — FAIL
+* **Matches:** 1,042 World matches, 982 matched to ESPN; 850 have goal counts and results that agree; 2,600 goals.
+* **Speed:** by goal + 60 s, World has already made a median **98%** of the move it shows by goal + 300 s.
+* **Design (to 1 Nov):**
+  * D = 60 s: 619 bets, −4.6¢ per $1 (stress −5.6¢, t −3.1);
+  * D = 120 s: 616 bets, −4.5¢.
+
+World reprices goals within the minute. A public score feed is too slow, and buying after the jump pays the ~3% overround.
