@@ -11,3 +11,15 @@ Two World markets that share a close but have strikes K_low < K_high form the **
 * **Fill:** +5 s cost, refused if above c + 1¢. Stress: +1¢ per leg, refused if above c + 3¢. Slow: +10 s. Pay = 1 + 1[between], from the real World results of both markets.
 * **Account (pre-reg 24 replay, unchanged):** one pair per signal, $23.50 start, $5 gross daily cap with reservations held until settlement.
 * **Gates:** Protocol 9 design screen (≥ 60 fills, base and stress mean > 0, ex5 > 0). Then up to 3 finalists, ranked by design stress t. Later (from 14 Sep) pass: ≥ 60 fills, stress and slow mean > 0, stress t > 2.4, ex5 > 0, sign-flip p ≤ .05/3, never exhausted.
+
+## Result (17 Dec 2026) — FAIL (no finalist)
+| variant | signals | design fills | wins | $/wk base | +1¢ | +10 s |
+|---|---|---|---|---|---|---|
+| hour15 ≤ 1.02 | 63 | 7 | 1 | +0.07 | +0.06 | −0.00 |
+| hour15 ≤ 1.04 | 98 | 6 | 0 | −0.01 | −0.02 | −0.01 |
+| hour5 ≤ 1.02 | 66 | 5 | 0 | −0.00 | −0.01 | +0.02 |
+| hour5 ≤ 1.04 | 94 | 8 | 2 | +0.07 | +0.05 | +0.01 |
+| quarter ≤ 1.02 | 134 | 4 | 3 | +0.08 | +0.07 | +0.08 |
+| quarter ≤ 1.04 | 305 | 8 | 1 | +0.07 | +0.05 | +0.07 |
+
+Near-floor prices last about as briefly as floors: the +5 s cost moves more than 1¢ in most signals, so no variant reaches 60 design fills. The between bonus can't be measured at a tradable size.
