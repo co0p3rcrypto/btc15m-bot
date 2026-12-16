@@ -105,3 +105,22 @@ Data: World 1-second percentages (seconds 0–600, already cached), World open p
 Fair value at second s: P = Φ(ln(S_s/K) / (σ·√(900 − s − 40))).
 Variants: |P − World price at s| ≥ g ∈ {3, 5, 8, 12} points, s in 5–30 or 31–59 (checked every second), buy the side P favours at the World price at s + 5. 8 variants.
 Account: standard (p61 account, band 15–70¢, $1.25 daily limit). Selection and pass rule identical to Pre-registration 1 (design 15 Jun – 14 Sep, top 3 positive at +1¢ by weekly t, single test on 14 Sep – 14 Dec; pass = t > 2.4, positive at +1¢, positive without top 5 wins).
+
+---
+
+# Pre-registration 7 — Untested World up-or-down series (2026-12-16)
+
+Committed before any outcome or price history of these series was fetched. The only facts used were the series list (`/series`) and the date each series' first market exists.
+
+## A. Established series not yet tested
+Series: WXSOL5M, WXXRP5M, WXHYPE5M, WXETH60M, WXSOL60M, WXXRP60M, WXHYPE60M (first markets 8–10 Jul 2026).
+Method identical to Pre-registration 2, section B: windows starting every 45 minutes for 5-minute series and every hourly window for 60-minute series; World percentage at 20%, 40% and 60% of the window; entry = (price + half-spread + 1¢)/0.97; half-spread = median of 40 live snapshots per series taken on 16 Dec before results (5¢ if none, flagged); cells = series × checkpoint × 10-point band (15–25 … 65–70¢, side bought) × favourite/underdog, at least 30 trades.
+Design: first market – 22 Oct 2026. Test: 22 Oct – 14 Dec 2026. Candidates: design net > 0 with t > 2. The top 3 by design t are tested once. Pass = test t > 2.4 and net > 0. Calibration is reported for every series.
+
+## B. New series (too young for a held-out test)
+Series: WXANT5M (first market 8 Dec 2026), WXNVDA5M, WXZEC5M (12 Dec 2026). Every 5-minute window from launch to 16 Dec 2026 00:00 UTC.
+Diagnostic only; nothing here can pass. Reported: calibration at the 40% checkpoint, the same cell table as A, and for WXANT5M and WXNVDA5M calibration split into US regular session (14:30–21:00 UTC, Mon–Fri) vs other hours.
+Any cell with net > 0 and t > 2 goes on a watch list with a forward test fixed now: the same cell, priced at the World ask recorded by the live quote recorder, over the first 2,000 windows of that series after 17 Dec 2026 00:00 UTC. Pass = t > 2.4 and net > 0.
+
+## C. Quote recorder
+From this deploy the live service records World top-of-book (YES/NO bid and ask) for all up-or-down series and each market's settlement, for research only. No result from it is used here except the forward test in B.
