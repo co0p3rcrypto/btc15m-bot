@@ -1,0 +1,205 @@
+{
+ "prereg": "research/books/OPENING.md",
+ "hour15": {
+  "n": 3816,
+  "same": 3816,
+  "doubleLoss": 0,
+  "skippedPrior": 10,
+  "events": [],
+  "summary": {
+   "events": 0,
+   "at5": 0,
+   "profit5": 0,
+   "at10": 0,
+   "profit10": 0,
+   "sinceOct": 0,
+   "losses5": 0,
+   "notSameAt5": 0,
+   "last": null,
+   "pass": false
+  }
+ },
+ "hour5": {
+  "n": 3688,
+  "same": 3520,
+  "doubleLoss": 0,
+  "skippedPrior": 17,
+  "events": [
+   {
+    "id": 1790280000,
+    "second": 6,
+    "cost": 0.9981319381443299,
+    "cost5": null,
+    "cost10": 1.049613381443299,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   }
+  ],
+  "summary": {
+   "events": 1,
+   "at5": 0,
+   "profit5": 0,
+   "at10": 0,
+   "profit10": 0,
+   "sinceOct": 0,
+   "losses5": 0,
+   "notSameAt5": 0,
+   "last": 1790280000,
+   "pass": false
+  }
+ },
+ "quarter": {
+  "n": 14750,
+  "same": 14078,
+  "doubleLoss": 0,
+  "skippedPrior": 12,
+  "events": [
+   {
+    "id": 1784963700,
+    "second": 3,
+    "cost": 0.9211829278350516,
+    "cost5": null,
+    "cost10": null,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1785645000,
+    "second": 1,
+    "cost": 0.9771281443298969,
+    "cost5": 1.111568762886598,
+    "cost10": 1.0819275051546393,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1786062600,
+    "second": 1,
+    "cost": 0.9667569381443298,
+    "cost5": 1.049343556701031,
+    "cost10": 1.0965847422680413,
+    "pay": 1,
+    "same": false,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1786096800,
+    "second": 1,
+    "cost": 0.9770998659793815,
+    "cost5": 1.0905008041237114,
+    "cost10": 1.0964854226804124,
+    "pay": 1,
+    "same": false,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1786221000,
+    "second": 1,
+    "cost": 0.9978319587628867,
+    "cost5": 1.0759413092783505,
+    "cost10": 1.0597149896907216,
+    "pay": 1,
+    "same": false,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1786335300,
+    "second": 1,
+    "cost": 0.9772377525773196,
+    "cost5": 0.9978295773195878,
+    "cost10": 1.0244426082474227,
+    "pay": 1,
+    "same": false,
+    "profit5": 0.0021704226804122317,
+    "profit10": null
+   },
+   {
+    "id": 1788756300,
+    "second": 2,
+    "cost": 0.9773816391752578,
+    "cost5": 1.1577960103092784,
+    "cost10": 1.1400933298969074,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1791089100,
+    "second": 1,
+    "cost": 0.9588378247422682,
+    "cost5": 1.1134691752577321,
+    "cost10": 1.1134691752577321,
+    "pay": 2,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1792264500,
+    "second": 1,
+    "cost": 0.9920073917525773,
+    "cost5": 1.1131056907216497,
+    "cost10": 1.1224275567010311,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1792897200,
+    "second": 6,
+    "cost": 0.9967510103092785,
+    "cost5": 1.1647334845360824,
+    "cost10": 1.1228914742268041,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1792951200,
+    "second": 2,
+    "cost": 0.9996230824742269,
+    "cost5": 1.0951450206185567,
+    "cost10": 1.105091855670103,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   },
+   {
+    "id": 1793148300,
+    "second": 1,
+    "cost": 0.9375257835051547,
+    "cost5": 1.0927359484536083,
+    "cost10": 1.0924065979381443,
+    "pay": 1,
+    "same": true,
+    "profit5": null,
+    "profit10": null
+   }
+  ],
+  "summary": {
+   "events": 12,
+   "at5": 1,
+   "profit5": 0.0021704226804122317,
+   "at10": 0,
+   "profit10": 0,
+   "sinceOct": 0,
+   "losses5": 0,
+   "notSameAt5": 1,
+   "last": 1793148300,
+   "pass": false
+  }
+ }
+}
