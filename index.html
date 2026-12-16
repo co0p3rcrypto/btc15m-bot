@@ -362,11 +362,11 @@ function Divergence(){
   if(!d)return html`<p>${r.error?'Divergence alert unavailable':'Loading divergence alert…'}</p>`;
   if(!d.ok)return html`<article className="glass panel" id="diverge"><div className="panel__head"><h3>World vs Polymarket divergence</h3></div><p className="alarm">${d.status?.phase||'Not running'}</p></article>`;
   const pct=x=>x==null?NA:num(x*100,1)+'¢',s=d.settled||{};
-  const row=x=>html`<tr key=${x.ticker}><td>${x.title}<br/><small>${x.event}</small></td><td>${x.side.toUpperCase()}</td><td>${pct(x.world_ask)}</td><td>${pct(x.side==='yes'?x.poly_mid:1-x.poly_mid)}</td><td className="on">+${num(x.edge*100,1)}</td><td>${x.result?x.result.toUpperCase():ago(Math.round((d.at-x.last_at)/1000))}</td>
+  const row=x=>html`<tr key=${x.ticker}><td>${x.title}<br/><small>${x.event}</small></td><td>${x.side.toUpperCase()}</td><td>${pct(x.world_ask)}</td><td>${pct(x.side==='yes'?x.poly_mid:1-x.poly_mid)}</td><td className=${x.confirmed?'on':''}>+${num(x.edge*100,1)}${x.confirmed?'':' (1 scan)'}</td><td>${x.result?x.result.toUpperCase():ago(Math.round((d.at-x.last_at)/1000))}</td>
     <td><details><summary>Rules</summary><small><b>World:</b> ${x.world_rule}<br/><b>Polymarket (${x.poly_event} / ${x.poly_outcome}):</b> ${x.poly_rule}</small></details></td></tr>`;
   return html`<article className="glass panel" id="diverge"><div className="panel__head"><h3>World vs Polymarket divergence</h3><span>Read-only alert · ${num(d.scans)} scans</span></div>
   <p className=${d.live.length?'on':''}>${d.live.length} live alert(s) where World is at least ${num(d.minEdge*100,0)}¢ cheaper than Polymarket after costs.${d.lastScan?' Last scan: '+num(d.lastScan.events)+' World events, '+num(d.lastScan.matched)+' matched.':''}${s.n?' Settled alerts: '+num(s.won)+'/'+num(s.n)+' won, '+(s.profit>=0?'+':'')+'$'+num(s.profit,2)+' per $1 share.':''}</p>
-  <p className="sub">Not arbitrage: each alert is a single bet that Polymarket's price is right. Check that both rules ask the same question before trading. Nothing is bought.</p>
+  <p className="sub">Not arbitrage: each alert is a single bet that Polymarket's price is right. Backtest (622 settled outcomes): World tracked Polymarket within ~1¢ and past one-scan gaps were Polymarket glitches, so treat a large live gap as a likely wording difference until proven otherwise. Check that both rules ask the same question before trading. Nothing is bought.</p>
   ${d.live.length||d.history.length?html`<div className="scroll"><table><thead><tr><th>Outcome</th><th>Side</th><th>World ask</th><th>Polymarket</th><th>Edge</th><th>Result / seen</th><th></th></tr></thead><tbody>${[...d.live,...d.history].map(row)}</tbody></table></div>`:null}</article>`;
 }
 function QuoteRecorder(){

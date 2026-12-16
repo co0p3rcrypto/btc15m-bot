@@ -45,7 +45,8 @@ test('scan logs World outcomes cheaper than Polymarket after costs, skips nomine
   assert.ok(!by['O-ODY']&&!by['O-DUNE']);
   assert.match(by['V-MAD'].world_rule,/Nicolas Maduro is head of state/);
   // Seen again: the scan count rises and nothing is duplicated.
-  now+=3600000;await d.scan();assert.equal(d.report().live.find(x=>x.ticker==='V-MAD').scans,2);
+  assert.equal(by['V-MAD'].confirmed,false);
+  now+=3600000;await d.scan();const again=d.report().live.find(x=>x.ticker==='V-MAD');assert.equal(again.scans,2);assert.equal(again.confirmed,true);
   // Later the markets close; the next scan records World's results.
   world['markets?eventTicker=WXVENLEADER-26YE&limit=100']={markets:[]};now+=7*3600000;await d.scan();
   const done=d.report();assert.equal(done.live.length,0);assert.equal(done.settled.n,2);assert.equal(done.settled.won,2);

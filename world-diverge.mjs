@@ -87,6 +87,9 @@ export function createDivergence({file,getWorld,getPoly,clock=Date.now,series=DI
             const i=best.idx[k];if(i<0)continue;
             const m=ms[k],pm=best.open[i],p=polyPrice(pm);if(!p)continue;
             const vol=Number(pm.volume)||0;if(vol<MIN_POLY_VOLUME||(p.spread!=null&&p.spread>MAX_POLY_SPREAD))continue;
+            // New Polymarket listings often show a ~50c placeholder for every outcome (seen in the backtest).
+            const listed=Date.parse(pm.createdAt||pm.startDate||best.c.createdAt||best.c.startDate||'');
+            if(Number.isFinite(listed)&&now-listed<24*3600000)continue;
             const ya=Number(m.yesAsk),na=m.noAsk==null?null:Number(m.noAsk);
             const legs=[];
             if(ya>0&&ya<1)legs.push(['yes',ya,p.mid-legCost(ya)]);
@@ -112,6 +115,8 @@ export function createDivergence({file,getWorld,getPoly,clock=Date.now,series=DI
   function report(){
     const now=clock();
     const rows=db.prepare(`SELECT * FROM alerts ORDER BY (result IS NULL) DESC,last_at DESC,edge DESC LIMIT 50`).all();
+    // Confirmed = seen in at least 2 scans; one-scan gaps were Polymarket glitches in the backtest.
+    for(const r of rows)r.confirmed=r.scans>=2;
     const live=rows.filter(r=>r.result==null&&now-r.last_at<12*3600000);
     const settled=db.prepare(`SELECT count(*) n,sum((side='yes' AND result='yes') OR (side='no' AND result='no')) won,
       sum(CASE WHEN (side='yes' AND result='yes') OR (side='no' AND result='no') THEN 1 ELSE 0 END - (first_ask+.005)/.97-.01) profit

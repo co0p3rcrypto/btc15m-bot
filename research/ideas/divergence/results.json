@@ -1,0 +1,262 @@
+{
+ "coverage": {
+  "outcomes": 622,
+  "withWorld": 558,
+  "withPoly": 622,
+  "withBoth": 558,
+  "snaps": 13270
+ },
+ "mismatch": {
+  "pairs": 622,
+  "mismatched": 0,
+  "list": []
+ },
+ "results": {
+  "0.08": {
+   "all": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "early": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "late": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "alertSeries": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "stress2c": {
+    "n": 6,
+    "events": 1,
+    "total": -0.257,
+    "mean": -0.043,
+    "win": 0.167,
+    "meanCost": 0.21,
+    "meanEdge": 0.305,
+    "tNaive": -0.252,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "byEvent": {
+    "WXF1-26NED": {
+     "n": 6,
+     "events": 1,
+     "total": -0.137,
+     "mean": -0.023,
+     "win": 0.167,
+     "meanCost": 0.19,
+     "meanEdge": 0.305,
+     "tNaive": -0.135,
+     "tEvent": null,
+     "yesBets": 6,
+     "noBets": 0
+    }
+   }
+  },
+  "0.04": {
+   "all": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "early": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "late": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "alertSeries": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "stress2c": {
+    "n": 6,
+    "events": 1,
+    "total": -0.257,
+    "mean": -0.043,
+    "win": 0.167,
+    "meanCost": 0.21,
+    "meanEdge": 0.305,
+    "tNaive": -0.252,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "byEvent": {
+    "WXF1-26NED": {
+     "n": 6,
+     "events": 1,
+     "total": -0.137,
+     "mean": -0.023,
+     "win": 0.167,
+     "meanCost": 0.19,
+     "meanEdge": 0.305,
+     "tNaive": -0.135,
+     "tEvent": null,
+     "yesBets": 6,
+     "noBets": 0
+    }
+   }
+  },
+  "0.12": {
+   "all": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "early": {
+    "n": 6,
+    "events": 1,
+    "total": -0.137,
+    "mean": -0.023,
+    "win": 0.167,
+    "meanCost": 0.19,
+    "meanEdge": 0.305,
+    "tNaive": -0.135,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "late": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "alertSeries": {
+    "n": 0,
+    "events": 0,
+    "total": 0,
+    "mean": null,
+    "win": null,
+    "meanCost": null,
+    "meanEdge": null,
+    "tNaive": null,
+    "tEvent": null,
+    "yesBets": 0,
+    "noBets": 0
+   },
+   "stress2c": {
+    "n": 6,
+    "events": 1,
+    "total": -0.257,
+    "mean": -0.043,
+    "win": 0.167,
+    "meanCost": 0.21,
+    "meanEdge": 0.305,
+    "tNaive": -0.252,
+    "tEvent": null,
+    "yesBets": 6,
+    "noBets": 0
+   },
+   "byEvent": {
+    "WXF1-26NED": {
+     "n": 6,
+     "events": 1,
+     "total": -0.137,
+     "mean": -0.023,
+     "win": 0.167,
+     "meanCost": 0.19,
+     "meanEdge": 0.305,
+     "tNaive": -0.135,
+     "tEvent": null,
+     "yesBets": 6,
+     "noBets": 0
+    }
+   }
+  }
+ }
+}
