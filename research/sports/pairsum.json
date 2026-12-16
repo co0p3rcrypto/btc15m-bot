@@ -1,0 +1,15 @@
+{
+ "games": 372,
+ "minutes": 47362,
+ "rawSum": {
+  "min": 0.98508547,
+  "p01": 1.00515759,
+  "p05": 1.01503184,
+  "median": 1.0158652400000001
+ },
+ "signals": 0,
+ "fillProfit": 0,
+ "since8Dec": 0,
+ "pass": false,
+ "events": []
+}
