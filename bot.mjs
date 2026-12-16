@@ -3054,6 +3054,25 @@ async function startQuotes(){
   }catch(e){quotesStatus.phase='Recorder startup failed';quotesStatus.detail=String(e?.message||e).slice(0,200);}
 }
 
+// World vs Polymarket divergence alert (research only). Public World pages + Polymarket's public search. No orders.
+let diverge=null;
+const divergeStatus={phase:'Disabled (WORLD_DIVERGE_ALERT=false)'};
+async function startDiverge(){
+  const production=process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app';
+  if(!envBool('WORLD_DIVERGE_ALERT',production))return;
+  if(!CONFIG.worldEnabled||DATA_DIR!==CONFIG.dataDir){divergeStatus.phase='Requires World data and persistent storage';return;}
+  try{
+    const {createDivergence}=await import('./world-diverge.mjs');
+    const base=new URL(CONFIG.worldMarketsUrl);base.search='';
+    diverge=createDivergence({file:path.join(DATA_DIR,'world-diverge.sqlite'),
+      getWorld:p=>fetchJson(new URL(p,base),{timeoutMs:8000,headers:WORLD_PROXY_HEADERS}),
+      getPoly:q=>fetchJson('https://gamma-api.polymarket.com/public-search?limit_per_type=6&q='+encodeURIComponent(q),{timeoutMs:8000})});
+    divergeStatus.phase='Scanning every 3 hours';
+    const run=async()=>{if(shuttingDown)return;try{divergeStatus.last=await diverge.scan();divergeStatus.error=false;}catch{divergeStatus.error=true;}};
+    setTimeout(run,60000);every(3*3600000,run);
+  }catch(e){divergeStatus.phase='Divergence startup failed';divergeStatus.detail=String(e?.message||e).slice(0,200);}
+}
+
 async function p6Report(){
   if(!p6)return {ok:false,status:p6Status};
   const {controlRows,paper}=await import('./p6.mjs');
@@ -3245,6 +3264,10 @@ function startHttpServer() {
       }
       if (req.method === 'GET' && p === '/api/world/quotes') {
         sendJson(res,200,quotes?{ok:true,status:quotesStatus,...quotes.report()}:{ok:false,status:quotesStatus});
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/world/diverge') {
+        sendJson(res,200,diverge?{ok:true,status:divergeStatus,...diverge.report()}:{ok:false,status:divergeStatus});
         return;
       }
       if (req.method === 'GET' && p === '/api/world/quotes/export') {
@@ -3455,6 +3478,7 @@ async function main() {
   await startP5B();
   await startP6();
   await startQuotes();
+  await startDiverge();
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));
