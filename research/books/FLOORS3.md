@@ -43,3 +43,14 @@ The opposite pairing buys YES at the **higher** strike and NO at the **lower** s
 * **Design screen** (before 14 Sep 08:30 UTC): ≥ 60 fills, positive mean at base and at +1¢, positive ex-best-5.
 * **Later:** ≥ 60 fills, positive +1¢ and 10 s means, +1¢ weekly t > 2.4, ex-best-5 > 0, exact sign-flip p ≤ 0.05/3, and no exhaustion. At most three finalists.
 * Windows whose two markets did not share a close count as they settled.
+
+## Result (scored 17 Dec)
+
+* **Hour-end floor (BTC60M + final BTC5M): pass.**
+  * 65 events, 27 still under $1 at +5 s: +$4.90 (+$3.55 at +10 s), no losing fill.
+  * 14 at +5 s since 1 Oct, last on 22 Nov.
+  * 0 double losses. Same close in 3520 of 3688 hours; the exceptions are the 7–13 Aug feed week.
+  * One fill (8 Aug, +$0.21) fell in that week and still paid. Without it: +$4.69.
+  * 13 of the 27 fills came at the first scanned second (5m second 10), so the new 5-minute market opens out of line with the hourly one.
+* **Quarter floor (final BTC5M + BTC15M): fail.** 117 events but only 9 at +5 s (+$0.59), 2 since 1 Oct. 0 double losses; same close in 14078 of 14750.
+* **Between bet: fail.** All four variants lose about $1.80 a week in design (wins 51–58%, below cost), so there are no finalists.
