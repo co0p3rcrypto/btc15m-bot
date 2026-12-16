@@ -14,3 +14,6 @@ Pass, for a live read-only watcher only:
 * at least 5 games on or after 8 Dec.
 
 Diagnostics: the minutes from end to the last quote, the median winner ask in the first post-game minute, and depth.
+
+## Result (17 Dec 2026) — FAIL
+Of 376 games, only 54 still had a winner quote after the last play. Quotes stop a median 0.7 minutes after the end. The first post-game ask (≥ 60 s after the end) had a median of $0.99. There were 2 signals and 1 fill (+$0.04). World pulls or reprices the book as soon as the game ends.

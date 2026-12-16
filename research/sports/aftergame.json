@@ -1,0 +1,44 @@
+{
+ "games": 376,
+ "withEnd": 376,
+ "postQuotes": 54,
+ "firstAsk": {
+  "n": 24,
+  "median": 0.99,
+  "min": 0.92397695
+ },
+ "lastQuoteMin": {
+  "median": 0.6833333333333333,
+  "max": 52.733333333333334
+ },
+ "signals": 2,
+ "filled": 1,
+ "profit": 0.03891955670103098,
+ "since8Dec": 0,
+ "medianDepth": 10.001846960353198,
+ "pass": false,
+ "events": [
+  {
+   "event": "WXNBA-26DEC08GSNO",
+   "start": 1796691600,
+   "end": 1796701406,
+   "ts": 1796701499,
+   "minAfter": 1.55,
+   "ask": 0.92397695,
+   "depth": 10.0024699692853,
+   "fillAsk": 0.98394206,
+   "profit": null
+  },
+  {
+   "event": "WXNBA-26NOV01BOSORL",
+   "start": 1793565000,
+   "end": 1793570543,
+   "ts": 1793570639,
+   "minAfter": 1.6,
+   "ask": 0.92754735,
+   "depth": 10.001846960353198,
+   "fillAsk": 0.91754803,
+   "profit": 0.03891955670103098
+  }
+ ]
+}
