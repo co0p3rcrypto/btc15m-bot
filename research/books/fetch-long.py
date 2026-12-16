@@ -8,23 +8,27 @@ from datetime import datetime, timezone
 from pathlib import Path
 import numpy as np
 
-ROOT = Path('research/data/long'); ROOT.mkdir(parents=True, exist_ok=True)
-ORIGIN = int(datetime(2021, 1, 1, tzinfo=timezone.utc).timestamp())
-END = int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp())
+import sys
+RECENT = sys.argv[1:] == ['recent']  # World period: Jun 2026 monthly files plus daily files for December
+ROOT = Path('research/data/long' + ('-recent' if RECENT else '')); ROOT.mkdir(parents=True, exist_ok=True)
+ORIGIN = int(datetime(2026, 5, 1, tzinfo=timezone.utc).timestamp()) if RECENT else int(datetime(2021, 1, 1, tzinfo=timezone.utc).timestamp())
+END = int(datetime(2026, 12, 15, tzinfo=timezone.utc).timestamp()) if RECENT else int(datetime(2026, 6, 1, tzinfo=timezone.utc).timestamp())
 N = (END - ORIGIN) // 60
 SOURCES = {
     'btc_spot': 'https://data.binance.vision/data/spot/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-',
     'eth_spot': 'https://data.binance.vision/data/spot/monthly/klines/ETHUSDT/1m/ETHUSDT-1m-',
     'btc_perp': 'https://data.binance.vision/data/futures/um/monthly/klines/BTCUSDT/1m/BTCUSDT-1m-',
 }
-MONTHS = [f'{y}-{m:02d}' for y in range(2021, 2027) for m in range(1, 13) if (y, m) < (2026, 6)]
+MONTHS = ([f'2026-{m:02d}' for m in range(5, 12)] + [f'2026-12-{d:02d}' for d in range(1, 15)]) if RECENT else \
+    [f'{y}-{m:02d}' for y in range(2021, 2027) for m in range(1, 13) if (y, m) < (2026, 6)]
 
 def get(url):
     return subprocess.check_output(['curl', '-fsSL', '--retry', '4', '--max-time', '120', url])
 
 def month(args):
     name, ym = args
-    url = SOURCES[name] + ym + '.zip'
+    src = SOURCES[name] if len(ym) == 7 else SOURCES[name].replace('/monthly/', '/daily/')
+    url = src + ym + '.zip'
     blob = get(url)
     sha = get(url + '.CHECKSUM').decode().split()[0]
     if hashlib.sha256(blob).hexdigest() != sha:
