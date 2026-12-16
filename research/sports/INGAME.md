@@ -26,3 +26,10 @@ Frozen before reading any in-game World book or ESPN win-probability series. S1 
   * positive in both halves split at the median game date.
 
 ESPN's win probability is a model, not a price. A pass would show World lagging or disagreeing with ESPN in a way that pays.
+
+## Result (scored 17 Dec, 372 games)
+
+**Fail.**
+* E = 5¢: 234 trades, +4.2¢ base but +1.7¢ at +1¢ (t 0.23). Halves −12.8¢ and +13.5¢.
+* E = 10¢: −9.0¢, t −1.22.
+* ESPN's probability sat 12–17 points above World's ask on the chosen side, yet that side won only 48–53% at an average price of about 50¢. World's in-game prices beat ESPN's model.
