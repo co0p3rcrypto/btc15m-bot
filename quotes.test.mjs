@@ -129,3 +129,20 @@ test('hour-end floor rotates BTC with the alt 60m + final 5m pairs in minutes 55
   const f=r.report().floors;assert.equal(f.recent.at(-1).pair,'5m');assert.equal(f.recent.at(-1).s,10);assert.equal(f.all.hours,5);
   r.close();
 });
+
+test('floor legs are quoted once per hour, priced per share, and stay off without a quoter',async()=>{
+  const hour=Date.UTC(2026,11,16,3);let now=hour+3300000+10000;const asked=[];
+  const book=t=>/^WX[A-Z]+60M/.test(t)?{ticker:t,status:'active',result:'',metadata:{open_price:100e11},yesAsk:.3,noAsk:.71,accounts:{C:{yesMint:'Y60',noMint:'N60'}}}
+    :{ticker:t,status:'active',result:'',metadata:{open_price:101e11},yesAsk:.61,noAsk:.4,accounts:{C:{yesMint:'Y5',noMint:'N5'}}};
+  const quoteLeg=async({market,side})=>{asked.push(market.accounts.C[side+'Mint']);
+    return side==='yes'?{inAmount:'1000000',outAmount:'3125000',outputDecimals:6}:{inAmount:'1000000',outAmount:'2380952000',outputDecimals:9};};
+  const r=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>book(t),quoteLeg});
+  await r.floorTick();now+=2000;await r.floorTick();now+=1000;await r.floorTick();
+  assert.deepEqual(asked.slice(0,2),['Y60','N5']);
+  const q=r.report().floors.quotes;assert.equal(q.enabled,true);assert.equal(q.n,2); // BTC and ETH, once each
+  const btc=q.recent.find(x=>x.coin==='BTC');assert.ok(Math.abs(btc.p1-.32)<1e-9);assert.ok(Math.abs(btc.p2-.42)<1e-6);
+  assert.ok(Math.abs(btc.total-.74)<1e-6);assert.equal(btc.status,'ok');
+  r.close();
+  const off=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>book(t)});
+  await off.floorTick();assert.equal(off.report().floors.quotes.enabled,false);assert.equal(off.report().floors.quotes.n,0);off.close();
+});

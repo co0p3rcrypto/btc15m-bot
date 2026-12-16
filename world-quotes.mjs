@@ -16,7 +16,7 @@ export function tickerAt(series,ms){
 const prob=v=>{const x=Number(v);return v!=null&&v!==''&&Number.isFinite(x)&&x>=0&&x<=1?x:null;};
 const KEEP_MS=180*86400000,HEARTBEAT_MS=60000;
 
-export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFAULT_SERIES}){
+export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFAULT_SERIES,quoteLeg=null}){
   if(!file||typeof fetchMarket!=='function')throw Error('Recorder needs a file and a market fetcher');
   const db=new DatabaseSync(file);
   db.exec(`CREATE TABLE IF NOT EXISTS quotes(ticker TEXT,at INTEGER,yb REAL,ya REAL,nb REAL,na REAL);
@@ -27,7 +27,9 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     CREATE INDEX IF NOT EXISTS markets_series ON markets(series,open);
     CREATE TABLE IF NOT EXISTS run(start INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS floors(at INTEGER,hour INTEGER,s INTEGER,side TEXT,a1 REAL,a2 REAL,gross REAL,total REAL);
-    CREATE INDEX IF NOT EXISTS floors_at ON floors(at);`);
+    CREATE INDEX IF NOT EXISTS floors_at ON floors(at);
+    CREATE TABLE IF NOT EXISTS floor_quotes(at INTEGER,hour INTEGER,coin TEXT,pair TEXT,s INTEGER,side TEXT,a1 REAL,a2 REAL,
+      p1 REAL,p2 REAL,total REAL,ms INTEGER,status TEXT,UNIQUE(hour,coin,pair));`);
   // Older files predate the coin column; their rows are BTC.
   const floorCols=db.prepare('PRAGMA table_info(floors)').all().map(c=>c.name);
   if(!floorCols.includes('coin'))db.exec('ALTER TABLE floors ADD COLUMN coin TEXT');
@@ -86,7 +88,26 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     if(!f||f.gross>=1)return f;
     db.prepare('INSERT INTO floors(at,hour,s,side,a1,a2,gross,total,coin,pair) VALUES(?,?,?,?,?,?,?,?,?,?)')
       .run(now,outerT.open,s,f.side,f.a1,f.a2,f.gross,f.total,coin,pair);
+    if(f.total<1&&quoteLeg)await quoteFloor(f,a,b,outerT.open,s,now);
     return f;
+  }
+  // Quote-only check of a floor (needs the DFlow key; nothing is signed or sent). Once per coin, pair and hour:
+  // ask DFlow what $1 buys on each leg right now. Per-share price = cash in / shares out, so the pair is real
+  // when p1 + p2 < 1. Records what execution would actually pay, including slippage, without trading.
+  async function quoteFloor(f,outer,inner,hour,s,now){
+    const seen=db.prepare('SELECT 1 FROM floor_quotes WHERE hour=? AND coin=? AND pair=?').get(hour,f.coin,f.pair);
+    if(seen)return;
+    const legs=[[outer,f.side],[inner,f.side==='yes'?'no':'yes']];
+    let p=[null,null],status='ok';
+    try{
+      const q=await Promise.all(legs.map(([market,side])=>quoteLeg({market,side})));
+      p=q.map(x=>{const i=Number(x?.inAmount)/10**(x?.inputDecimals??6),o=Number(x?.outAmount)/10**(x?.outputDecimals??6);
+        return i>0&&o>0?i/o:null;});
+      if(p.some(v=>v==null))status=q.find(x=>x?.status&&x.status!=='ok')?.status||'no_quote';
+    }catch{status='error';}
+    const total=p.every(v=>v!=null)?p[0]+p[1]:null;
+    db.prepare('INSERT OR IGNORE INTO floor_quotes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(now,hour,f.coin,f.pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status);
   }
   // One call per second: the primary series every 5th call, the others in turn.
   async function tick(){
@@ -134,7 +155,9 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       gross:db.prepare('SELECT count(*) n FROM floors').get().n,
       coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,count(*) seconds,count(DISTINCT hour) hours,min(total) best
         FROM floors WHERE total<1 GROUP BY 1,2 ORDER BY 1,2`).all(),
-      recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all()};
+      recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all(),
+      quotes:{enabled:!!quoteLeg,...db.prepare(`SELECT count(*) n,sum(total<1) real,min(total) best,avg(total-a1-a2) slip FROM floor_quotes`).get(),
+        recent:db.prepare('SELECT at,coin,pair,s,side,a1,a2,p1,p2,total,ms,status FROM floor_quotes ORDER BY at DESC LIMIT 10').all()}};
     return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
   }
