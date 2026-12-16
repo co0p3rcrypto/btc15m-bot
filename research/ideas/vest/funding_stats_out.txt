@@ -1,0 +1,8 @@
+BTC: n=2152h  HL mean   8.00%/yr  BN mean   4.84%/yr  HL-BN mean   3.16%/yr  |HL-BN| hourly median  4.88%/yr  daily-sign flips 23/89  pos days 70/90  weekly means %/yr: [5.3, 4.6, 8.3, 3.1, 2.9, 2.8, -0.1, 2.3, 3.7, -1.3, -0.3, 7.4]
+     HL share of hours at baseline 0.00125%/h: 0.63; BN share at 0.01%/8h baseline: 0.14
+ETH: n=2152h  HL mean   6.75%/yr  BN mean   3.73%/yr  HL-BN mean   3.03%/yr  |HL-BN| hourly median  5.16%/yr  daily-sign flips 24/89  pos days 74/90  weekly means %/yr: [4.8, 5.1, 7.1, 3.2, 2.6, 0.9, 4.4, 2.6, -0.5, -1.9, 2.0, 4.6]
+     HL share of hours at baseline 0.00125%/h: 0.54; BN share at 0.01%/8h baseline: 0.07
+SOL: n=2152h  HL mean   5.20%/yr  BN mean   3.52%/yr  HL-BN mean   1.68%/yr  |HL-BN| hourly median  5.07%/yr  daily-sign flips 31/89  pos days 56/90  weekly means %/yr: [4.1, 6.5, 5.1, 1.8, 1.8, 1.8, -0.2, -3.6, 3.1, -1.6, 1.1, 1.0]
+     HL share of hours at baseline 0.00125%/h: 0.46; BN share at 0.01%/8h baseline: 0.22
+HYPE: n=2156h  HL mean  10.21%/yr  BN mean   6.88%/yr  HL-BN mean   3.32%/yr  |HL-BN| hourly median  1.59%/yr  daily-sign flips 33/90  pos days 57/91  weekly means %/yr: [4.2, 9.1, 0.1, 6.7, 2.0, 1.4, 13.3, -1.8, 0.1, 2.2, 0.5, 4.2, 0.4]
+     HL share of hours at baseline 0.00125%/h: 0.75; BN share at 0.01%/8h baseline: 0.53

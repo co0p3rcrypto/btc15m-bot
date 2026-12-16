@@ -1,0 +1,73 @@
+samples 2099 (35.0 min), vest REST ticker snapshots 35
+
+== BTC  n=2098
+  spread bps  Vest median 1.14  HL 0.23  Binance 0.02
+  half-spread incl. impact $10k: Vest median 0.57 bps (fill 2098/2098)  HL 0.11 bps
+  half-spread incl. impact $50k: Vest median 0.73 bps (fill 2098/2098)  HL 0.19 bps
+  Vest mid - HL mid (bps): p1=-9.94 p5=-8.52 p50=-6.03 p95=-1.51 p99=+1.18  mean -5.66
+    best crossing edge gross: p1=-0.66 p5=+0.68 p50=+5.31 p95=+7.80 p99=+8.81 ; >0 in 96.9% s; net of takers (Vest 1.0+HL 4.5) >0 in 974 s, max net +7.77
+    |basis - median basis| p50 1.23 p95 4.64 p99 7.26 max 15.30; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+4.5bp: 23
+    corr(Vest ret_t, HL ret_t-L): L0=0.38 L1=0.02 L2=0.01 L3=0.04 L5=-0.03  | reverse (ref lags Vest): L1=0.65 L2=0.18
+  Vest mid - Binance mid (bps): p1=-4.73 p5=-3.80 p50=-2.29 p95=+3.35 p99=+4.76  mean -1.75
+    best crossing edge gross: p1=-0.52 p5=+0.07 p50=+1.92 p95=+3.40 p99=+4.38 ; >0 in 95.7% s; net of takers (Vest 1.0+Binance 5.0) >0 in 6 s, max net +3.78
+    |basis - median basis| p50 0.82 p95 5.66 p99 7.06 max 13.57; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+5.0bp: 14
+    corr(Vest ret_t, Binance ret_t-L): L0=0.83 L1=0.28 L2=0.03 L3=0.02 L5=-0.04  | reverse (ref lags Vest): L1=0.05 L2=0.01
+
+== ETH  n=2098
+  spread bps  Vest median 1.40  HL 0.74  Binance 0.07
+  half-spread incl. impact $10k: Vest median 0.70 bps (fill 2098/2098)  HL 0.37 bps
+  half-spread incl. impact $50k: Vest median 1.24 bps (fill 2098/2098)  HL 0.37 bps
+  Vest mid - HL mid (bps): p1=-8.49 p5=-7.57 p50=-5.73 p95=-2.51 p99=-0.33  mean -5.48
+    best crossing edge gross: p1=-0.67 p5=+1.40 p50=+4.67 p95=+6.45 p99=+7.24 ; >0 in 98.0% s; net of takers (Vest 1.0+HL 4.5) >0 in 452 s, max net +7.97
+    |basis - median basis| p50 0.85 p95 3.36 p99 5.62 max 12.55; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+4.5bp: 7
+    corr(Vest ret_t, HL ret_t-L): L0=0.41 L1=0.01 L2=0.03 L3=0.03 L5=-0.03  | reverse (ref lags Vest): L1=0.64 L2=0.14
+  Vest mid - Binance mid (bps): p1=-6.81 p5=-5.81 p50=-4.84 p95=-1.63 p99=-0.67  mean -4.56
+    best crossing edge gross: p1=-0.15 p5=+0.82 p50=+4.08 p95=+5.11 p99=+6.07 ; >0 in 98.9% s; net of takers (Vest 1.0+Binance 5.0) >0 in 23 s, max net +2.58
+    |basis - median basis| p50 0.38 p95 3.21 p99 4.17 max 10.01; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+5.0bp: 1
+    corr(Vest ret_t, Binance ret_t-L): L0=0.82 L1=0.32 L2=0.01 L3=0.04 L5=-0.02  | reverse (ref lags Vest): L1=0.06 L2=0.03
+
+== SOL  n=2098
+  spread bps  Vest median 5.95  HL 0.19  Binance 1.86
+  half-spread incl. impact $10k: Vest median 2.97 bps (fill 2098/2098)  HL 0.32 bps
+  half-spread incl. impact $50k: Vest median 3.53 bps (fill 2098/2098)  HL 1.05 bps
+  Vest mid - HL mid (bps): p1=-2.52 p5=-1.30 p50=+0.46 p95=+2.70 p99=+4.63  mean +0.60
+    best crossing edge gross: p1=-3.72 p5=-3.16 p50=-2.42 p95=-0.37 p99=+1.30 ; >0 in 3.2% s; net of takers (Vest 1.0+HL 4.5) >0 in 2 s, max net +8.81
+    |basis - median basis| p50 0.74 p95 2.70 p99 4.55 max 19.39; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+4.5bp: 1
+    corr(Vest ret_t, HL ret_t-L): L0=0.43 L1=-0.04 L2=0.01 L3=0.01 L5=-0.05  | reverse (ref lags Vest): L1=0.62 L2=0.02
+  Vest mid - Binance mid (bps): p1=+0.00 p5=+1.12 p50=+2.32 p95=+3.71 p99=+4.45  mean +2.37
+    best crossing edge gross: p1=-4.09 p5=-2.97 p50=-1.67 p95=-0.19 p99=+0.37 ; >0 in 2.2% s; net of takers (Vest 1.0+Binance 5.0) >0 in 0 s, max net -0.81
+    |basis - median basis| p50 0.47 p95 1.67 p99 2.60 max 6.77; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+5.0bp: 0
+    corr(Vest ret_t, Binance ret_t-L): L0=0.85 L1=0.16 L2=-0.06 L3=0.01 L5=-0.02  | reverse (ref lags Vest): L1=0.04 L2=-0.01
+
+== HYPE  n=2096
+  spread bps  Vest median 1.74  HL 0.16  Binance 0.16
+  half-spread incl. impact $10k: Vest median 0.87 bps (fill 2096/2096)  HL 1.09 bps
+  half-spread incl. impact $50k: Vest median 1.55 bps (fill 2096/2096)  HL 2.38 bps
+  Vest mid - HL mid (bps): p1=+3.08 p5=+4.50 p50=+6.87 p95=+10.95 p99=+12.50  mean +7.28
+    best crossing edge gross: p1=+1.11 p5=+3.01 p50=+5.84 p95=+9.84 p99=+11.39 ; >0 in 99.5% s; net of takers (Vest 1.0+HL 4.5) >0 in 1187 s, max net +12.56
+    |basis - median basis| p50 1.40 p95 4.24 p99 6.06 max 13.56; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+4.5bp: 9
+    corr(Vest ret_t, HL ret_t-L): L0=0.52 L1=0.05 L2=0.04 L3=0.03 L5=-0.00  | reverse (ref lags Vest): L1=0.49 L2=0.07
+  Vest mid - Binance mid (bps): p1=-3.00 p5=-2.05 p50=-0.87 p95=+2.13 p99=+3.40  mean -0.58
+    best crossing edge gross: p1=-1.59 p5=-0.95 p50=+0.16 p95=+1.42 p99=+2.69 ; >0 in 52.2% s; net of takers (Vest 1.0+Binance 5.0) >0 in 3 s, max net +1.90
+    |basis - median basis| p50 0.63 p95 3.08 p99 4.36 max 8.93; seconds with deviation > Vest half-spread+1.0bp+ref half-spread+5.0bp: 2
+    corr(Vest ret_t, Binance ret_t-L): L0=0.78 L1=0.29 L2=0.04 L3=0.03 L5=-0.00  | reverse (ref lags Vest): L1=0.06 L2=0.04
+
+== Vest funding during window
+  BTC: oneHrFundingRate min -0.00140% max -0.00104% last -0.00140%/h => annualised last -12.2%/yr ; mark-index median -6.37 bps ; cumFunding 11263.5118 -> 11262.9958
+  ETH: oneHrFundingRate min -0.00320% max -0.00298% last -0.00312%/h => annualised last -27.3%/yr ; mark-index median -9.92 bps ; cumFunding 301.4812 -> 301.4386
+  SOL: oneHrFundingRate min -0.00165% max -0.00131% last -0.00147%/h => annualised last -12.9%/yr ; mark-index median -3.53 bps ; cumFunding 10.8385 -> 10.8376
+  HYPE: oneHrFundingRate min +0.00086% max +0.00125% last +0.00086%/h => annualised last +7.5%/yr ; mark-index median +5.22 bps ; cumFunding 4.6031 -> 4.6038
+
+== Vest-only lag trade (signal: Binance mid 1 s return; payoff: Vest executable round trip over next k s)
+  BTC |bn move|>=2bp: n=219  net bps/trade exit+1s mean -2.82 (win 5%)  exit+3s mean -2.51 (win 14%)
+  BTC |bn move|>=4bp: n=35  net bps/trade exit+1s mean -2.15 (win 11%)  exit+3s mean -1.87 (win 17%)
+  BTC |bn move|>=6bp: n=9  net bps/trade exit+1s mean -1.33 (win 22%)  exit+3s mean -0.45 (win 22%)
+  ETH |bn move|>=2bp: n=174  net bps/trade exit+1s mean -2.70 (win 9%)  exit+3s mean -2.33 (win 18%)
+  ETH |bn move|>=4bp: n=21  net bps/trade exit+1s mean -1.91 (win 19%)  exit+3s mean -1.73 (win 19%)
+  ETH |bn move|>=6bp: n=5  net bps/trade exit+1s mean -2.81 (win 0%)  exit+3s mean -2.25 (win 20%)
+  SOL |bn move|>=2bp: n=99  net bps/trade exit+1s mean -8.17 (win 0%)  exit+3s mean -8.10 (win 4%)
+  SOL |bn move|>=4bp: n=23  net bps/trade exit+1s mean -9.14 (win 0%)  exit+3s mean -7.88 (win 9%)
+  SOL |bn move|>=6bp: n=9  net bps/trade exit+1s mean -11.72 (win 0%)  exit+3s mean -11.06 (win 0%)
+  HYPE |bn move|>=2bp: n=297  net bps/trade exit+1s mean -3.45 (win 5%)  exit+3s mean -3.22 (win 13%)
+  HYPE |bn move|>=4bp: n=54  net bps/trade exit+1s mean -3.34 (win 15%)  exit+3s mean -2.19 (win 28%)
+  HYPE |bn move|>=6bp: n=16  net bps/trade exit+1s mean -4.46 (win 12%)  exit+3s mean -3.82 (win 19%)

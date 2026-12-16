@@ -1,0 +1,41 @@
+## kycRequired | Is identity verification (KYC) required? 
+ Not to get started. You can buy and trade Funded Accounts up to $50,000 without verification. $100,000 accounts, and some higher account limits, require you to complete your profile (identity verification) first. Vest may ask for verification at any time. 
+
+## restrictedCountries | Is Vest available in my country? 
+ In most countries, yes. The exceptions are below.\\n\\nYour Primary Account on the Vest exchange isn't available to citizens or residents of the United States (including all U.S. territories, such as Puerto Rico, American Samoa, Guam, the Northern Mariana Islands and the U.S. Virgin Islands), the United Kingdom, Cuba, North Korea, Iran, Russia or Syria.\\n\\nVest Capital Funded Accounts aren't available to citizens or residents of Cuba, North Korea, Iran, Iraq, Russia, Somalia, Syria or the Philippines.\\n\\nNeither is available to the Government of Venezuela or anyone on a sanctions list, and using a VPN to get around these restrictions isn't allowed. In some regions, trading and deposits on the Primary Account may be blocked based on your IP address, and the app shows Trading Blocked In Your Region or Deposits Locked In Your Region.\\n\\nThis list can change. The Terms of Service and the Prop Trading Terms of Service are the final word. 
+
+## affiliateCommissions | How do affiliate commissions work? 
+ Each commission is on hold for a set period after the referred purchase, in case of a refund or chargeback. It then becomes Available.\\n\\nAvailable commission is not paid automatically. Request a payout from the Affiliates page and choose how to receive it, to your Vest account or another method shown there. Some methods have a fee or a minimum. Refunds and chargebacks can be deducted from your commission or from a later payout. 
+--
+## apiTradingFunded | Is API trading supported on Funded Accounts? 
+ No. API trading is not available on any Funded Account, including Instant Accounts, in either the Evaluation Phase or the Funded Phase. 
+
+## temporaryLeverageLimit | What is the Temporary Leverage Limit (TLL)? 
+ Around weekends and major US economic releases, maximum leverage on some markets is temporarily reduced on Funded Accounts. The limit applies to each position, not to your whole account.\\n\\nWeekends. From Friday 4:10 PM ET until the market reopens, index perps (NAS100-PERP, SP500-PERP, RUS2000-PERP and DJ30-PERP) and FX are limited to 5x, and GOLD-PERP and SILVER-PERP to 3x.\\n\\nEconomic releases. The same limits apply from 5 minutes before to 1 minute after NFP, CPI, PPI, FOMC and NVIDIA earnings. A single stock is also limited to 1x from 5 minutes before to 1 minute after its own earnings. When a company reports after the close, that window starts at 3:55 PM ET.\\n\\nDuring these windows, open limit orders more than 2% above the reduced limit are cancelled, and positions more than 2% above it are reduced to it. Positions within 2% of the limit, or below it, stay as they are. If your account is not in drawdown and can cover the margin your positions need under the new limit, nothing is reduced. If your account value, including unrealized PnL, is more than 1% below starting capital, positions more than 2% above the reduced limit are closed in full instead.\\n\\nWhen the window ends, normal leverage returns. Cancelled orders are not restored, and reduced positions keep their new size. To avoid a reduction, reduce or close positions before the window starts.\\n\\nDetails at https://docs.vestmarkets.com/trading/temporary-leverage-limits-tll 
+--
+## tradingFees | What are the trading fees on Vest? 
+ Maker fees are 0% on all markets. Taker fees vary by market and are shown in the order form before you place an order. For example, 0.0025% on NAS100-PERP, SP500-PERP and GOLD-PERP, 0.0015% on FX, and 0.01% on crypto. 
+
+## midMarkPrice | What is the difference between Mid Price and Mark Price? 
+ Mid Price is the midpoint between the best bid and ask. Charts, unrealized PnL, account values and TP/SL triggers use it. Orders fill at the bid or ask, so fills can differ slightly from the chart.\\n\\nMark Price is used for liquidations only. 
+
+## liquidation | How do liquidations work? 
+ A position is liquidated when account equity falls below maintenance margin. Liquidations use Mark Price. 
+--
+## primaryWithdrawalLimits | Are there limits on withdrawals from my Primary Account? 
+ There is currently a 24-hour processing period for all withdrawals from your Primary Account to an external wallet. You get an email when a withdrawal completes.\\n\\nA $50,000 rolling 24-hour limit also applies. Any withdrawal that takes your rolling total over $50,000 is subject to a 24-hour processing period. For example, if you withdraw $50,000 and then request a further $1,000 in the same 24 hours, that second request carries a 24-hour processing period.\\n\\nThese limits cover funds leaving the platform only, so they do not apply to Claim Profit. If you have an issue with a withdrawal, contact support. 
+
+## specifyWithdrawalDestination | How do I specify where my withdrawal is sent? 
+ Enter the destination address, chain, and amount manually in the withdraw flow. The platform does not automatically route funds to the address you deposited from.\\n\\nOnce a withdrawal is sent it cannot be reversed or recovered. 
+--
+## apiTradingFunded | Funded Account 支持 API 交易吗？ 
+ 不支持。评估阶段与 Funded Phase 的账户均不支持 API 交易，即时账户也不例外。 
+
+## temporaryLeverageLimit | 什么是临时杠杆限制（TLL）？ 
+ 在周末及美国重大经济数据发布前后，Funded Account 上部分市场的最高杠杆会被临时下调。该限制针对每个仓位，而不是整个账户。\\n\\n周末：自美东时间周五 16:10 起至市场重新开盘，指数永续合约（NAS100-PERP、SP500-PERP、RUS2000-PERP 和 DJ30-PERP）和外汇的最高杠杆为 5 倍，GOLD-PERP 和 SILVER-PERP 为 3 倍。\\n\\n经济数据发布：在非农就业（NFP）、CPI、PPI、FOMC 及英伟达财报发布前 5 分钟至发布后 1 分钟，适用相同的限制。个股在其自身财报发布前 5 分钟至发布后 1 分钟内，最高杠杆也限制为 1 倍。如公司在收盘后公布财报，该时段从美东时间 15:55 开始。\\n\\n在上述时段内，超过下调后上限 2% 以上的未成交限价单会被撤销，超过上限 2% 以上的仓位会被减至上限。处于上限 2% 以内或低于上限的仓位保持不变。如果账户未处于回撤状态，且足以覆盖新上限下所有仓位所需的保证金，则不会减仓。如果您的账户价值（含未实现盈亏）低于初始资金 1% 以上，超过下调上限 2% 以上的仓位将被全部平仓。\\n\\n时段结束后，恢复正常杠杆。被撤销的订单不会恢复，被减仓的仓位保持新的规模。如需避免被减仓，请在时段开始前减仓或平仓。\\n\\n详情：https://docs.vestmarkets.com/trading/temporary-leverage-limits-tll 
+--
+## tradingFees | Vest 的交易手续费是多少？ 
+ 所有市场的挂单（Maker）手续费均为 0%。吃单（Taker）手续费因市场而异，并在下单前显示于下单表单中。例如 NAS100-PERP、SP500-PERP 和 GOLD-PERP 为 0.0025%，外汇为 0.0015%，加密货币为 0.01%。 
+
+## liquidation | 强平如何运作？ 
+ 当账户净值低于维持保证金要求时，仓位会被强平。强平使用标记价格。 
