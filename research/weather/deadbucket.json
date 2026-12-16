@@ -1,0 +1,120 @@
+{
+ "prereg": "research/weather/DEADBUCKET.md",
+ "events": 190,
+ "variants": {
+  "margin0": {
+   "base": {
+    "n": 1,
+    "wins": 1,
+    "losses": [],
+    "mean": 0.029374999999999936,
+    "total": 0.029374999999999936,
+    "first": 0.029374999999999936,
+    "second": 0,
+    "medianAsk": 0.92825269,
+    "trades": [
+     {
+      "event": "WXHIGHTEMP-YYZ-26DEC07",
+      "bucket": "B13",
+      "dead": 1796626080,
+      "at": 1796626199,
+      "ask": 0.92825269,
+      "price": 0.962116175257732,
+      "win": true,
+      "profit": 0.029374999999999936,
+      "date": "2026-12-07"
+     }
+    ]
+   },
+   "stress": {
+    "n": 1,
+    "wins": 1,
+    "losses": [],
+    "mean": 0.033018999999999916,
+    "total": 0.033018999999999916,
+    "first": 0.033018999999999916,
+    "second": 0,
+    "medianAsk": 0.91499258,
+    "trades": [
+     {
+      "event": "WXHIGHTEMP-YYZ-26DEC07",
+      "bucket": "B13",
+      "dead": 1796626080,
+      "at": 1796626259,
+      "ask": 0.91499258,
+      "price": 0.9587552371134022,
+      "win": true,
+      "profit": 0.033018999999999916,
+      "date": "2026-12-07"
+     }
+    ]
+   },
+   "late": {
+    "n": 1,
+    "wins": 1,
+    "losses": [],
+    "mean": 7.055595,
+    "total": 7.055595,
+    "first": 7.055595,
+    "second": 0,
+    "medianAsk": 0.1152639,
+    "trades": [
+     {
+      "event": "WXHIGHTEMP-YYZ-26DEC07",
+      "bucket": "B13",
+      "dead": 1796626080,
+      "at": 1796626799,
+      "ask": 0.1152639,
+      "price": 0.12398340206185568,
+      "win": true,
+      "profit": 7.055595,
+      "date": "2026-12-07"
+     }
+    ]
+   },
+   "pass": false
+  },
+  "margin1": {
+   "base": {
+    "n": 0,
+    "wins": 0,
+    "losses": [],
+    "mean": 0,
+    "total": 0,
+    "first": 0,
+    "second": 0,
+    "medianAsk": null,
+    "trades": []
+   },
+   "stress": {
+    "n": 0,
+    "wins": 0,
+    "losses": [],
+    "mean": 0,
+    "total": 0,
+    "first": 0,
+    "second": 0,
+    "medianAsk": null,
+    "trades": []
+   },
+   "late": {
+    "n": 0,
+    "wins": 0,
+    "losses": [],
+    "mean": 0,
+    "total": 0,
+    "first": 0,
+    "second": 0,
+    "medianAsk": null,
+    "trades": []
+   },
+   "pass": false
+  }
+ },
+ "lagMinutes": {
+  "n": 775,
+  "neverReached": 761,
+  "median": 0.9833333333333333,
+  "q90": 0.9833333333333333
+ }
+}

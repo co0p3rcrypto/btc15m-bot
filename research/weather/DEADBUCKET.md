@@ -38,3 +38,11 @@ A day's high can only rise. Once the station has reported a temperature above a 
   * zero or one loss;
   * mean profit ≥ +2¢ per trade after +1¢ stress;
   * positive in both halves of the event dates (2–8 Dec and 9–15 Dec).
+
+## Result (scored 16 Dec, 190 settled events)
+
+**Fail:** 1 trade at margin 0 and none at margin 1, against the 40-trade gate.
+* 775 buckets became dead under the margin-0 rule. In 761 of them World's market maker withdrew the NO quote instead of leaving it stale, leaving only a ~6¢ stub ask on the losing side.
+* One genuine lag: Toronto, 7 Dec, 13°C bucket. Overnight readings had already passed 13°C, but the NO ask fell to 11–20¢ for about 40 minutes, and NO won.
+* Market scale: about $37 traded in total across all 190 events, about $10 of displayed depth, and 15–20¢ spreads. Some asks exceed $1.
+* Settlement matched the local-day METAR maximum in 185 of 190 events (`settle-check.mjs`).
