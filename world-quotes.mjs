@@ -29,7 +29,10 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     CREATE TABLE IF NOT EXISTS floors(at INTEGER,hour INTEGER,s INTEGER,side TEXT,a1 REAL,a2 REAL,gross REAL,total REAL);
     CREATE INDEX IF NOT EXISTS floors_at ON floors(at);`);
   // Older files predate the coin column; their rows are BTC.
-  if(!db.prepare('PRAGMA table_info(floors)').all().some(c=>c.name==='coin'))db.exec('ALTER TABLE floors ADD COLUMN coin TEXT');
+  const floorCols=db.prepare('PRAGMA table_info(floors)').all().map(c=>c.name);
+  if(!floorCols.includes('coin'))db.exec('ALTER TABLE floors ADD COLUMN coin TEXT');
+  // Older rows are the 60m + final 15m pair.
+  if(!floorCols.includes('pair'))db.exec('ALTER TABLE floors ADD COLUMN pair TEXT');
   if(!db.prepare('SELECT start FROM run').get())db.prepare('INSERT INTO run VALUES(?)').run(clock());
   const start=db.prepare('SELECT start FROM run').get().start;
   const insQuote=db.prepare('INSERT INTO quotes VALUES(?,?,?,?,?,?)');
@@ -60,20 +63,27 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
   // strike is lower (mirror when higher) pays at least $1. Logs seconds where both asks sum below $1.
   // One pair per call (2 requests): BTC every other call, then ETH, SOL, XRP and HYPE in turn
   // (pre-registration X2), so the request rate stays what the BTC-only watcher used.
+  // Pre-registration 24 adds the hour-end pair: BTC60M with the final BTC5M (5m seconds 10-280),
+  // checked every call in minutes 55-60, after the 15m window, so the request rate is unchanged.
   let floorErrors=0,floorChecks=0,floorTurn=0;
   async function floorTick(){
     const now=clock(),intoHour=now%3600000;
-    if(intoHour<2700000+30000||intoHour>2700000+594000)return null;
-    const turn=floorTurn++,coin=turn%2===0?'BTC':FLOOR_ALTS[(turn>>1)%FLOOR_ALTS.length];
-    const outerT=tickerAt(`WX${coin}60M`,now),innerT=tickerAt(`WX${coin}15M`,now);
+    let coin,inner,pair,s;
+    if(intoHour>=2700000+30000&&intoHour<=2700000+594000){
+      const turn=floorTurn++;coin=turn%2===0?'BTC':FLOOR_ALTS[(turn>>1)%FLOOR_ALTS.length];
+      inner=`WX${coin}15M`;pair='15m';s=Math.floor((intoHour-2700000)/1000);
+    }else if(intoHour>=3300000+10000&&intoHour<=3300000+280000){
+      coin='BTC';inner='WXBTC5M';pair='5m';s=Math.floor((intoHour-3300000)/1000);
+    }else return null;
+    const outerT=tickerAt(`WX${coin}60M`,now),innerT=tickerAt(inner,now);
     let a,b;
     try{[a,b]=await Promise.all([fetchMarket(outerT.ticker),fetchMarket(innerT.ticker)]);}catch{floorErrors++;return null;}
     floorChecks++;
     const f=floorCheck(a,b,outerT.ticker,innerT.ticker);
-    if(f)f.coin=coin;
+    if(f){f.coin=coin;f.pair=pair;}
     if(!f||f.gross>=1)return f;
-    db.prepare('INSERT INTO floors(at,hour,s,side,a1,a2,gross,total,coin) VALUES(?,?,?,?,?,?,?,?,?)')
-      .run(now,outerT.open,Math.floor((intoHour-2700000)/1000),f.side,f.a1,f.a2,f.gross,f.total,coin);
+    db.prepare('INSERT INTO floors(at,hour,s,side,a1,a2,gross,total,coin,pair) VALUES(?,?,?,?,?,?,?,?,?,?)')
+      .run(now,outerT.open,s,f.side,f.a1,f.a2,f.gross,f.total,coin,pair);
     return f;
   }
   // One call per second: the primary series every 5th call, the others in turn.
@@ -116,13 +126,13 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
         markets:mk.n,settled:mk.settled||0,errors:errors.get(s)||0};
     });
     const total=db.prepare('SELECT count(*) n,min(at) first FROM quotes').get();
-    const fl=since=>db.prepare(`SELECT count(*) seconds,count(DISTINCT COALESCE(coin,'BTC')||':'||hour) hours,min(total) best
+    const fl=since=>db.prepare(`SELECT count(*) seconds,count(DISTINCT COALESCE(coin,'BTC')||':'||COALESCE(pair,'15m')||':'||hour) hours,min(total) best
       FROM floors WHERE total<1 AND at>=?`).get(since);
     const floors={checks:floorChecks,errors:floorErrors,day:fl(day),all:fl(0),
       gross:db.prepare('SELECT count(*) n FROM floors').get().n,
-      coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,count(*) seconds,count(DISTINCT hour) hours,min(total) best
-        FROM floors WHERE total<1 GROUP BY 1 ORDER BY 1`).all(),
-      recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all()};
+      coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,count(*) seconds,count(DISTINCT hour) hours,min(total) best
+        FROM floors WHERE total<1 GROUP BY 1,2 ORDER BY 1,2`).all(),
+      recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all()};
     return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
   }
