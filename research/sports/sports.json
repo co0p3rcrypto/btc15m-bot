@@ -1,0 +1,349 @@
+{
+ "prereg": "research/sports/SPORTS.md",
+ "games": 1096,
+ "skip": {
+  "markets": 32,
+  "unsettled": 2,
+  "unmatched": 4,
+  "noLine": 0,
+  "noBook": 0
+ },
+ "variants": {
+  "E3": {
+   "base": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.5043826619859022,
+     "t": 0,
+     "total": 0.5043826619859022
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.5043826619859022,
+      "t": 0,
+      "total": 0.5043826619859022
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.5043826619859022,
+     "t": 0,
+     "total": 0.5043826619859022
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552503,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.5043826619859022
+     }
+    ]
+   },
+   "stress": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.48110327084570437,
+     "t": 0,
+     "total": 0.48110327084570437
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.48110327084570437,
+      "t": 0,
+      "total": 0.48110327084570437
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.48110327084570437,
+     "t": 0,
+     "total": 0.48110327084570437
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552503,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.48110327084570437
+     }
+    ]
+   },
+   "slow": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.5043826147002368,
+     "t": 0,
+     "total": 0.5043826147002368
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.5043826147002368,
+      "t": 0,
+      "total": 0.5043826147002368
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.5043826147002368,
+     "t": 0,
+     "total": 0.5043826147002368
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552505,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.5043826147002368
+     }
+    ]
+   },
+   "pass": false
+  },
+  "E6": {
+   "base": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.5043826619859022,
+     "t": 0,
+     "total": 0.5043826619859022
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.5043826619859022,
+      "t": 0,
+      "total": 0.5043826619859022
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.5043826619859022,
+     "t": 0,
+     "total": 0.5043826619859022
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552503,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.5043826619859022
+     }
+    ]
+   },
+   "stress": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.48110327084570437,
+     "t": 0,
+     "total": 0.48110327084570437
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.48110327084570437,
+      "t": 0,
+      "total": 0.48110327084570437
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.48110327084570437,
+     "t": 0,
+     "total": 0.48110327084570437
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552503,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.48110327084570437
+     }
+    ]
+   },
+   "slow": {
+    "pooled": {
+     "n": 1,
+     "mean": 0.5043826147002368,
+     "t": 0,
+     "total": 0.5043826147002368
+    },
+    "byLeague": {
+     "WXNBA": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNHL": {
+      "n": 0,
+      "mean": 0,
+      "t": 0,
+      "total": 0
+     },
+     "WXNFL": {
+      "n": 1,
+      "mean": 0.5043826147002368,
+      "t": 0,
+      "total": 0.5043826147002368
+     }
+    },
+    "first": {
+     "n": 1,
+     "mean": 0.5043826147002368,
+     "t": 0,
+     "total": 0.5043826147002368
+    },
+    "second": {
+     "n": 0,
+     "mean": 0,
+     "t": 0,
+     "total": 0
+    },
+    "meanAbsGap": 0.008043475819220375,
+    "medianAbsGap": 0.006643165840576115,
+    "trades": [
+     {
+      "event": "WXNFL-26OCT11LVNE",
+      "series": "WXNFL",
+      "start": 1791738000,
+      "side": "home",
+      "fair": 0.7508125677139762,
+      "ask": 0.63552505,
+      "edge": 0.08047748523974929,
+      "win": true,
+      "profit": 0.5043826147002368
+     }
+    ]
+   },
+   "pass": false
+  }
+ }
+}
