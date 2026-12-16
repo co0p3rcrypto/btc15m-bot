@@ -40,3 +40,12 @@ Adapted feature (5-minute data):
 * Require bars at L, L−5, L−10 and L−15, and ≥ 20 of the 24 bars.
 
 Signal (±0.80), execution and pass criteria are unchanged, with the fill minimum scaled to the shorter sample: **≥ 100 fills**. This is a weaker test than Test 1 (one month, coarser bars), and it will be reported as such.
+
+## Result — Test 1b (17 Dec 2026): FAIL
+* **Data:** Yahoo ES=F 5-minute bars, 18 Oct – 17 Nov (independent of the discovery sample). 1,881 WXBTC15M windows have x.
+* **Diagnostic:** r(x, residual at s = 300) = **−0.059 (t = −2.56)**. The sign replicates at about half the discovery size.
+* **Rule (±0.80, Protocol 9 replay, weeks 12 Oct – 30 Nov):**
+  * 893 signals, 325 refused at entry, 147 fills, 53 won;
+  * **−$1.01/wk base, −$2.76/wk +1¢, −$3.25/wk at 10 s**;
+  * t(+1¢) −0.96, p 0.81, ex-best-5 −$3.81.
+* **Verdict:** the ES–BTC mispricing link looks real but small. Fading it at World's asks buys the cheap side and does not cover costs. No forward tracker is built. Test 1 (Dukascopy, Jun–Nov) was not run because the source blocked every request.

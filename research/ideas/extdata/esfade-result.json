@@ -1,0 +1,189 @@
+{
+ "replay": [
+  "2026-10-12",
+  "2026-11-30"
+ ],
+ "windowsWithX": 1881,
+ "r": -0.05897226842172945,
+ "tR": -2.560753170074911,
+ "signals": 893,
+ "refused": 325,
+ "fills": 147,
+ "wins": 53,
+ "weekly": {
+  "base": -1.005615857142857,
+  "stress": -2.7574357142857138,
+  "slow": -3.245968285714285
+ },
+ "tStress": -0.9615163555383712,
+ "signP": 0.8125,
+ "ex5": -3.809733571428571,
+ "pass": false,
+ "detail": {
+  "base": {
+   "weekly": [
+    4.454675,
+    11.023736,
+    -6.007808,
+    -8.191853,
+    -3.415754,
+    -3.892307,
+    -1.01
+   ],
+   "counts": [
+    3,
+    45,
+    28,
+    25,
+    19,
+    26,
+    1
+   ],
+   "mean": -1.005615857142857,
+   "median": -3.415754,
+   "worstWeek": -8.191853,
+   "t": -0.40009859868514996,
+   "signP": 0.6484375,
+   "ci95": null,
+   "losing": 5,
+   "zero": 0,
+   "target": 1,
+   "ex5": -3.809733571428571,
+   "net": -7.039311,
+   "signals": 568,
+   "refused": {
+    "noQuote": 3,
+    "depth": 0,
+    "price": 8,
+    "drift": 66,
+    "late": 0,
+    "scenario": 0
+   },
+   "blocks": {
+    "daily": 344,
+    "funding": 0,
+    "side": 0
+   },
+   "trades": 147,
+   "wins": 53,
+   "losses": 94,
+   "sales": 0,
+   "missedSales": 0,
+   "drawdown": 27.4427,
+   "low": 14.720327,
+   "availableLow": 13.710327,
+   "averagePrice": 0.3567990762325547,
+   "endingCash": 16.460689
+  },
+  "stress": {
+   "weekly": [
+    4.255657,
+    9.464234,
+    -12.045473,
+    -8.733652,
+    -3.960668,
+    -7.272148,
+    -1.01
+   ],
+   "counts": [
+    3,
+    45,
+    25,
+    25,
+    19,
+    25,
+    1
+   ],
+   "mean": -2.7574357142857138,
+   "median": -3.960668,
+   "worstWeek": -12.045473,
+   "t": -0.9615163555383712,
+   "signP": 0.8125,
+   "ci95": null,
+   "losing": 5,
+   "zero": 0,
+   "target": 1,
+   "ex5": -5.386063714285713,
+   "net": -19.302049999999998,
+   "signals": 568,
+   "refused": {
+    "noQuote": 3,
+    "depth": 0,
+    "price": 6,
+    "drift": 61,
+    "late": 0,
+    "scenario": 0
+   },
+   "blocks": {
+    "daily": 355,
+    "funding": 0,
+    "side": 0
+   },
+   "trades": 143,
+   "wins": 49,
+   "losses": 94,
+   "sales": 0,
+   "missedSales": 0,
+   "drawdown": 36.241753,
+   "low": 4.19795,
+   "availableLow": 4.19795,
+   "averagePrice": 0.3627336249008724,
+   "endingCash": 4.19795
+  },
+  "slow": {
+   "weekly": [
+    4.267068,
+    6.004125,
+    -11.898233,
+    -18.486389,
+    -2.608349,
+    0,
+    0
+   ],
+   "counts": [
+    3,
+    43,
+    26,
+    22,
+    4,
+    0,
+    0
+   ],
+   "mean": -3.245968285714285,
+   "median": 0,
+   "worstWeek": -18.486389,
+   "t": -0.9696905464438782,
+   "signP": 0.8125,
+   "ci95": null,
+   "losing": 3,
+   "zero": 2,
+   "target": 1,
+   "ex5": -5.0963267142857145,
+   "net": -22.721777999999997,
+   "signals": 568,
+   "refused": {
+    "noQuote": 4,
+    "depth": 0,
+    "price": 9,
+    "drift": 54,
+    "late": 0,
+    "scenario": 0
+   },
+   "blocks": {
+    "daily": 221,
+    "funding": 182,
+    "side": 0
+   },
+   "trades": 98,
+   "wins": 33,
+   "losses": 65,
+   "sales": 0,
+   "missedSales": 0,
+   "drawdown": 35.956775,
+   "low": 0.778222,
+   "availableLow": 0.356571,
+   "averagePrice": 0.35776527161792554,
+   "endingCash": 0.778222
+  }
+ }
+}
