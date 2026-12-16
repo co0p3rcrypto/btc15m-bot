@@ -1,0 +1,97 @@
+{
+ "pairs": 11,
+ "pairWeeks": 9,
+ "weeks": 9,
+ "firstWeek": "2026-09-28",
+ "meanNetPctWeek": 0.7637777777777779,
+ "tWeekClustered": 1.8900371965257559,
+ "half1": 0.95125,
+ "half2": 0.6138,
+ "negativeShare": 0.2222222222222222,
+ "meanTrailingPctYr": 74.02222222222221,
+ "meanRealisedPctYr": 54.27644444444445,
+ "pass": false,
+ "rows": [
+  {
+   "base": "SKHX",
+   "short": "io:SKHX",
+   "long": "xyz:SKHX",
+   "week": "2026-11-30",
+   "trailingPctYr": 43.5,
+   "realisedPctWeek": 0.177,
+   "netPctWeek": -0.103
+  },
+  {
+   "base": "UNITREE",
+   "short": "para:UNITREE",
+   "long": "xyz:UNITREE",
+   "week": "2026-09-28",
+   "trailingPctYr": 34.7,
+   "realisedPctWeek": 1.409,
+   "netPctWeek": 1.129
+  },
+  {
+   "base": "UNITREE",
+   "short": "para:UNITREE",
+   "long": "xyz:UNITREE",
+   "week": "2026-10-05",
+   "trailingPctYr": 73.5,
+   "realisedPctWeek": -0.923,
+   "netPctWeek": -1.203
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-10-12",
+   "trailingPctYr": 48.1,
+   "realisedPctWeek": 2.413,
+   "netPctWeek": 2.133
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-10-19",
+   "trailingPctYr": 125.8,
+   "realisedPctWeek": 2.026,
+   "netPctWeek": 1.746
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-10-26",
+   "trailingPctYr": 105.6,
+   "realisedPctWeek": 2.462,
+   "netPctWeek": 2.182
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-11-02",
+   "trailingPctYr": 128.4,
+   "realisedPctWeek": 1.557,
+   "netPctWeek": 1.277
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-11-09",
+   "trailingPctYr": 81.2,
+   "realisedPctWeek": 0.486,
+   "netPctWeek": 0.206
+  },
+  {
+   "base": "UNITREE",
+   "short": "xyz:UNITREE",
+   "long": "para:UNITREE",
+   "week": "2026-11-16",
+   "trailingPctYr": 25.4,
+   "realisedPctWeek": -0.213,
+   "netPctWeek": -0.493
+  }
+ ]
+}
