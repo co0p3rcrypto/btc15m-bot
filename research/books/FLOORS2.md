@@ -1,0 +1,26 @@
+# Pre-registration X2 • hourly payout floor in ETH, SOL, XRP and HYPE • 16 December 2026
+
+Frozen before reading any ETH/SOL/XRP/HYPE 60-minute or 15-minute order book. It extends the only structural BTC finding (protocol 9 item 1, `floor-events.mjs`): 3816 of 3816 BTC pairs closed on the same price, with 18 hours under $1 after costs at a 5 s delay.
+
+## Idea
+
+The 60-minute market and the final 15-minute market of the same hour settle on the same closing price. Buying YES at the lower strike and NO at the higher strike pays at least $1. Thin coins have wide, separately quoted books, so the pair may be offered below $1 more often than in BTC.
+
+## Rules
+
+* **Series and hours:**
+  * WX{ETH,SOL,XRP,HYPE}60M and the WX{coin}15M window starting at hour + 45 min;
+  * every hour from 1 Aug 2026 00:00 to 14 Dec 2026 08:00 UTC;
+  * a 1 s book from 15-minute second 30 to 599 in both markets.
+* **Pair cost:** a second qualifies when both books are fresh at that second, not crossed, with depth ≥ $1 on the legs used. Pair cost = Σ over legs of [(ask + 0.5¢)/0.97 + 1¢]. A candidate is the first second where either pairing costs < $1.
+* **Valid pairing:**
+  * Determined only afterwards from market metadata (open price): YES on the lower-strike market and NO on the higher one.
+  * Candidates on the other pairing are discarded and counted, because that pairing can lose both legs.
+  * Equal strikes are excluded.
+* **Fill:** both legs repriced 5 s later (and 10 s as stress). The trade is taken only if the pair still costs < $1 then. No assumption of atomic execution.
+* **Settlement check:** report how often the two close prices match and any double losses, per coin.
+* **Report per coin and pooled:** hours scanned, valid events, events still under $1 at +5 s, profit at $1 per leg, last event date, and losses.
+* **Pass (to justify a live read-only watcher for these coins, not trading):**
+  * ≥ 10 valid events at +5 s since 1 Oct 2026;
+  * zero double losses;
+  * total profit > 0 at +10 s.
