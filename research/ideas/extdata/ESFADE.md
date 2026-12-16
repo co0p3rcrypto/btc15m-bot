@@ -1,0 +1,32 @@
+# ES fade — frozen rule for an independent test (17 Dec 2026, before any Dukascopy or forward data is read)
+
+**Origin (post hoc, stated plainly):** after the PREREG.md variants failed, a descriptive look at Yahoo ES=F 1-minute bars (18 Nov – 15 Dec, after the split, ~1,380 windows) found that the S&P futures' 15-minute move predicts the WXBTC15M residual (1[up] − World mid) with the **opposite** sign:
+* at s = 300, r = −0.12, t = −4.5;
+* top-minus-bottom quintile gap = −12.5 points;
+* negative in all 4 weeks.
+That sample is therefore used up. This sheet fixes one rule and tests it on S&P data nobody has looked at.
+
+## Rule (one variant, no tuning)
+* **Index series:** 1-minute last prices of a US S&P 500 feed, taking the last tick in each minute.
+* **Feature at window t:** L = the last complete minute before second 300 of the window. x = (ln P[L] − ln P[L−15]) / (σ₁ · √15), where σ₁ is the standard deviation of 1-minute log returns over the 120 minutes ending at L.
+* **Validity:** require a price in each of the 16 minutes L−15 … L and at least 100 of the 120 minutes for σ₁.
+* **Signal:**
+  * x ≥ +0.80 → buy WXBTC15M **NO**;
+  * x ≤ −0.80 → buy **YES**.
+  * ±0.80 is the rounded 20/80 quantile of the discovery sample (−0.815, +0.741).
+* **Execution and economics:** Protocol 9, unchanged from extdata/score.mjs:
+  * `intent` at s = 300 (5 s fill, 3% drift refusal, ≥ $1 displayed);
+  * replay with $1 stake, $23.50 start, $5 gross daily cap;
+  * +1¢ stress and 10 s slow fill.
+
+## Test 1 — history (this is the independent test)
+* **Data:** Dukascopy USA500.IDX/USD ticks, 15 Jun – 17 Nov 2026 (START up to the day before the discovery sample). Every window in that range is scored.
+* **Pass:**
+  * ≥ 150 fills;
+  * +1¢ stress mean per week > 0 with t > 2.4;
+  * sign-flip p ≤ 0.05;
+  * the 10 s fill also positive.
+* **Diagnostic:** r(x, residual) at s = 300 on the same windows (expected negative if the effect is real).
+
+## Test 2 — forward
+If Test 1 passes, the same rule runs as a paper tracker on Hyperliquid `xyz:SP500` minute prices. It needs ≥ 150 forward fills before any money is considered.
