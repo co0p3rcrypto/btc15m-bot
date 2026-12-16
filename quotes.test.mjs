@@ -114,15 +114,18 @@ test('floor table from before the coin column migrates and reads as BTC',async()
   r.close();
 });
 
-test('hour-end floor checks BTC 60m with the final 5m every call in minutes 55-60',async()=>{
+test('hour-end floor rotates BTC with the alt 60m + final 5m pairs in minutes 55-60',async()=>{
   const hour=Date.UTC(2026,11,16,3);let now=hour+3300000+10000;const calls=[];
-  const book=t=>t.startsWith('WXBTC60M')?{ticker:t,status:'active',result:'',metadata:{open_price:100e11},yesAsk:.3,noAsk:.71}
+  const book=t=>/^WX[A-Z]+60M/.test(t)?{ticker:t,status:'active',result:'',metadata:{open_price:100e11},yesAsk:.3,noAsk:.71}
     :{ticker:t,status:'active',result:'',metadata:{open_price:101e11},yesAsk:.61,noAsk:.4};
   const r=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>{calls.push(t.split('-')[0]);return book(t);}});
-  for(let i=0;i<3;i++){const f=await r.floorTick();assert.equal(f.coin,'BTC');assert.equal(f.pair,'5m');now+=1000;}
-  assert.deepEqual([...new Set(calls)].sort(),['WXBTC5M','WXBTC60M']);
+  const coins=[];
+  for(let i=0;i<8;i++){const f=await r.floorTick();assert.equal(f.pair,'5m');coins.push(f.coin);now+=1000;}
+  assert.deepEqual(coins,['BTC','ETH','BTC','SOL','BTC','XRP','BTC','HYPE']);
+  assert.ok(calls.includes('WXETH5M')&&calls.includes('WXHYPE60M'));
+  assert.equal(calls.length,16);
   now=hour+3300000+281000;assert.equal(await r.floorTick(),null);
   now=hour+3300000+5000;assert.equal(await r.floorTick(),null);
-  const f=r.report().floors;assert.equal(f.recent[0].pair,'5m');assert.equal(f.recent[0].s,12);assert.equal(f.all.hours,1);
+  const f=r.report().floors;assert.equal(f.recent.at(-1).pair,'5m');assert.equal(f.recent.at(-1).s,10);assert.equal(f.all.hours,5);
   r.close();
 });

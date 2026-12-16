@@ -64,8 +64,9 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
   // One pair per call (2 requests): BTC every other call, then ETH, SOL, XRP and HYPE in turn
   // (pre-registration X2), so the request rate stays what the BTC-only watcher used.
   // Pre-registration 24 adds the hour-end pair: BTC60M with the final BTC5M (5m seconds 10-280),
-  // checked every call in minutes 55-60, after the 15m window, so the request rate is unchanged.
-  let floorErrors=0,floorChecks=0,floorTurn=0;
+  // checked in minutes 55-60, after the 15m window, so the request rate is unchanged. X3 (FLOORS4.md)
+  // adds the alt 60m + final 5m pairs there with the same rotation: BTC every other call, alts in turn.
+  let floorErrors=0,floorChecks=0,floorTurn=0,endTurn=0;
   async function floorTick(){
     const now=clock(),intoHour=now%3600000;
     let coin,inner,pair,s;
@@ -73,7 +74,8 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       const turn=floorTurn++;coin=turn%2===0?'BTC':FLOOR_ALTS[(turn>>1)%FLOOR_ALTS.length];
       inner=`WX${coin}15M`;pair='15m';s=Math.floor((intoHour-2700000)/1000);
     }else if(intoHour>=3300000+10000&&intoHour<=3300000+280000){
-      coin='BTC';inner='WXBTC5M';pair='5m';s=Math.floor((intoHour-3300000)/1000);
+      const turn=endTurn++;coin=turn%2===0?'BTC':FLOOR_ALTS[(turn>>1)%FLOOR_ALTS.length];
+      inner=`WX${coin}5M`;pair='5m';s=Math.floor((intoHour-3300000)/1000);
     }else return null;
     const outerT=tickerAt(`WX${coin}60M`,now),innerT=tickerAt(inner,now);
     let a,b;
