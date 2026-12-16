@@ -25,3 +25,19 @@ The 60-minute market and the final 15-minute market of the same hour settle on t
   * ≥ 10 valid events at +5 s since 1 Oct 2026;
   * zero double losses;
   * total profit > 0 at +10 s.
+
+## Result (scored 16 Dec)
+
+Valid-pairing events, and those still under $1 after the 5 s repricing, at $1 per leg:
+
+| Coin | Hours | Same close | Double losses | Events | At +5 s | Profit +5 s | Profit +10 s | At +5 s since 1 Oct | Last event |
+|---|---|---|---|---|---|---|---|---|---|
+| ETH | 3248 | 2253/2253 | 0 | 23 | 9 | $0.17 | $0.11 | 6 | 8 Nov |
+| SOL | 3248 | 2257/2257 | 0 | 30 | 13 | $0.38 | $0.16 | 5 | 29 Nov |
+| XRP | 3248 | 2165/2165 | 0 | 14 | 5 | $1.22 | $1.19 | 1 | 2 Nov |
+| HYPE | 3248 | 1850/1850 | 0 | 19 | 11 | $2.41 | $2.49 | 3 | 4 Nov |
+| Pooled | 12992 | 8525/8525 | 0 | 86 | 38 | $4.18 | $3.95 | 15 | 29 Nov |
+
+* **Pooled:** passes. 15 events at +5 s since 1 Oct (≥ 10 required), zero double losses, and positive profit at +10 s. No single coin passes on its own.
+* **What this licenses:** a live read-only watcher for these coins, not trading. Together with BTC (18 events at +5 s, $2.27), the floor is the project's only structural, prediction-free finding. It pays roughly $0.35 a week at $1 per leg and has become rarer since early November.
+* **Process note:** the first XRP and HYPE run was overwritten in `floors2.json` by the parallel ETH and SOL run, writing the same file. Their summaries above come from the run log. The script now merges per coin, and they were rerun from cached books.

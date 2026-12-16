@@ -367,8 +367,8 @@ function QuoteRecorder(){
   <p className="sub">Saves World's best buy and sell price for every up-or-down market (BTC 15m every 5 s, the rest about every 18 s) and each market's settlement. Public market pages only: no wallet, no quotes, no orders. Used for future tests on real prices instead of chart midpoints.</p>
   <div className="scroll"><table><thead><tr><th>Series</th><th>Saved, 24h</th><th>Median spread, 24h</th><th>Markets</th><th>Settled</th><th>Last</th></tr></thead><tbody>
   ${d.series.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${num(x.samples24h)}</td><td className=${x.medianSpread>.05?'alarm':''}>${x.medianSpread==null?NA:num(x.medianSpread*100,1)+'¢'}</td><td>${num(x.markets)}</td><td>${num(x.settled)}</td><td>${x.lastAt?ago(Math.round((d.at-x.lastAt)/1000)):NA}</td></tr>`)}</tbody></table></div>
-  ${d.floors?html`<dl className="lines"><div><dt>Hourly payout floor · BTC 60m + last 15m, seconds 30–594 of the final quarter-hour</dt>
-    <dd>${num(d.floors.all.seconds)} second(s) in ${num(d.floors.all.hours)} hour(s) below $1 after costs since start · last 24h ${num(d.floors.day.seconds)} · ${num(d.floors.checks)} checks${d.floors.all.best!=null?' · best $'+num(d.floors.all.best,3):''}</dd></div></dl>`:null}
+  ${d.floors?html`<dl className="lines"><div><dt>Hourly payout floor · 60m + last 15m (BTC every 2 s; ETH, SOL, XRP, HYPE every 8 s), seconds 30–594 of the final quarter-hour</dt>
+    <dd>${num(d.floors.all.seconds)} second(s) in ${num(d.floors.all.hours)} hour(s) below $1 after costs since start · last 24h ${num(d.floors.day.seconds)} · ${num(d.floors.checks)} checks${d.floors.all.best!=null?' · best $'+num(d.floors.all.best,3):''}${(d.floors.coins||[]).length?' · '+d.floors.coins.map(c=>c.coin+' '+num(c.hours)+'h').join(', '):''}</dd></div></dl>`:null}
   <small>Spread = ask − bid on the YES side. Red = wider than 5¢. Floor = 60m and 15m asks on the two sides that together pay at least $1, including 0.5¢ + 3% + 1¢ per leg. Read-only: nothing is bought.</small></article>`;
 }
 function BookTests(){

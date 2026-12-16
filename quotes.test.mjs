@@ -89,3 +89,27 @@ test('floor watcher runs only in the last quarter-hour and logs sub-$1 seconds',
   const f=r.report().floors;assert.equal(f.all.seconds,1);assert.equal(f.all.hours,1);assert.equal(f.recent[0].s,60);
   r.close();
 });
+
+test('floor watcher rotates BTC with ETH, SOL, XRP and HYPE at the BTC-only request rate',async()=>{
+  const hour=Date.UTC(2026,11,16,3);let now=hour+2700000+60000;const calls=[];
+  const book=t=>{const sixty=/60M-/.test(t);return t.startsWith('WXETH')?
+    {ticker:t,status:'active',result:'',metadata:{open_price:(sixty?100:101)*1e11},yesAsk:sixty?.3:.6,noAsk:sixty?.71:.4}:
+    {ticker:t,status:'active',result:'',metadata:{open_price:(sixty?100:101)*1e11},yesAsk:sixty?.6:.6,noAsk:sixty?.41:.5}};
+  const r=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>{calls.push(t.split('-')[0]);return book(t);}});
+  const coins=[];for(let i=0;i<8;i++){const f=await r.floorTick();coins.push(f.coin);now+=1000;}
+  assert.deepEqual(coins,['BTC','ETH','BTC','SOL','BTC','XRP','BTC','HYPE']);
+  assert.equal(calls.length,16);
+  const f=r.report().floors;
+  assert.equal(f.all.hours,1);assert.equal(f.recent[0].coin,'ETH');assert.deepEqual(f.coins.map(c=>c.coin),['ETH']);
+  r.close();
+});
+
+test('floor table from before the coin column migrates and reads as BTC',async()=>{
+  const {DatabaseSync}=await import('node:sqlite');const path=file();
+  const old=new DatabaseSync(path);
+  old.exec('CREATE TABLE floors(at INTEGER,hour INTEGER,s INTEGER,side TEXT,a1 REAL,a2 REAL,gross REAL,total REAL)');
+  old.prepare('INSERT INTO floors VALUES(?,?,?,?,?,?,?,?)').run(1,0,60,'yes',.3,.4,.7,.79);old.close();
+  const r=createQuoteRecorder({file:path,series:[PRIMARY],fetchMarket:async()=>null});
+  const f=r.report().floors;assert.equal(f.recent[0].coin,'BTC');assert.equal(f.coins[0].coin,'BTC');
+  r.close();
+});

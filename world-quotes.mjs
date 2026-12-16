@@ -28,6 +28,8 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     CREATE TABLE IF NOT EXISTS run(start INTEGER PRIMARY KEY);
     CREATE TABLE IF NOT EXISTS floors(at INTEGER,hour INTEGER,s INTEGER,side TEXT,a1 REAL,a2 REAL,gross REAL,total REAL);
     CREATE INDEX IF NOT EXISTS floors_at ON floors(at);`);
+  // Older files predate the coin column; their rows are BTC.
+  if(!db.prepare('PRAGMA table_info(floors)').all().some(c=>c.name==='coin'))db.exec('ALTER TABLE floors ADD COLUMN coin TEXT');
   if(!db.prepare('SELECT start FROM run').get())db.prepare('INSERT INTO run VALUES(?)').run(clock());
   const start=db.prepare('SELECT start FROM run').get().start;
   const insQuote=db.prepare('INSERT INTO quotes VALUES(?,?,?,?,?,?)');
@@ -54,19 +56,24 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     return true;
   }
   // Hourly payout floor (research only). In the 15-minute window that ends with the hour, the
-  // BTC60M and BTC15M markets settle on the same price. Buying 60m YES + 15m NO when the hourly
+  // {coin}60M and {coin}15M markets settle on the same price. Buying 60m YES + 15m NO when the hourly
   // strike is lower (mirror when higher) pays at least $1. Logs seconds where both asks sum below $1.
-  let floorErrors=0,floorChecks=0;
+  // One pair per call (2 requests): BTC every other call, then ETH, SOL, XRP and HYPE in turn
+  // (pre-registration X2), so the request rate stays what the BTC-only watcher used.
+  let floorErrors=0,floorChecks=0,floorTurn=0;
   async function floorTick(){
     const now=clock(),intoHour=now%3600000;
     if(intoHour<2700000+30000||intoHour>2700000+594000)return null;
-    const outerT=tickerAt('WXBTC60M',now),innerT=tickerAt('WXBTC15M',now);
+    const turn=floorTurn++,coin=turn%2===0?'BTC':FLOOR_ALTS[(turn>>1)%FLOOR_ALTS.length];
+    const outerT=tickerAt(`WX${coin}60M`,now),innerT=tickerAt(`WX${coin}15M`,now);
     let a,b;
     try{[a,b]=await Promise.all([fetchMarket(outerT.ticker),fetchMarket(innerT.ticker)]);}catch{floorErrors++;return null;}
     floorChecks++;
     const f=floorCheck(a,b,outerT.ticker,innerT.ticker);
+    if(f)f.coin=coin;
     if(!f||f.gross>=1)return f;
-    db.prepare('INSERT INTO floors VALUES(?,?,?,?,?,?,?,?)').run(now,outerT.open,Math.floor((intoHour-2700000)/1000),f.side,f.a1,f.a2,f.gross,f.total);
+    db.prepare('INSERT INTO floors(at,hour,s,side,a1,a2,gross,total,coin) VALUES(?,?,?,?,?,?,?,?,?)')
+      .run(now,outerT.open,Math.floor((intoHour-2700000)/1000),f.side,f.a1,f.a2,f.gross,f.total,coin);
     return f;
   }
   // One call per second: the primary series every 5th call, the others in turn.
@@ -109,10 +116,13 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
         markets:mk.n,settled:mk.settled||0,errors:errors.get(s)||0};
     });
     const total=db.prepare('SELECT count(*) n,min(at) first FROM quotes').get();
-    const fl=since=>db.prepare(`SELECT count(*) seconds,count(DISTINCT hour) hours,min(total) best FROM floors WHERE total<1 AND at>=?`).get(since);
+    const fl=since=>db.prepare(`SELECT count(*) seconds,count(DISTINCT COALESCE(coin,'BTC')||':'||hour) hours,min(total) best
+      FROM floors WHERE total<1 AND at>=?`).get(since);
     const floors={checks:floorChecks,errors:floorErrors,day:fl(day),all:fl(0),
       gross:db.prepare('SELECT count(*) n FROM floors').get().n,
-      recent:db.prepare('SELECT at,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10').all()};
+      coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,count(*) seconds,count(DISTINCT hour) hours,min(total) best
+        FROM floors WHERE total<1 GROUP BY 1 ORDER BY 1`).all(),
+      recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all()};
     return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
   }
@@ -130,6 +140,7 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
 }
 
 // Two-leg cost per protocol 9: (ask + 0.5¢)/0.97 per leg plus 1¢ per transaction.
+export const FLOOR_ALTS=['ETH','SOL','XRP','HYPE'];
 export const legCost=ask=>(ask+.005)/.97+.01;
 export function floorCheck(outer,inner,outerTicker,innerTicker){
   const ok=(m,t)=>m&&m.ticker===t&&m.status==='active'&&!m.result;
