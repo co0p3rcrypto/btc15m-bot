@@ -30,3 +30,13 @@ That sample is therefore used up. This sheet fixes one rule and tests it on S&P 
 
 ## Test 2 — forward
 If Test 1 passes, the same rule runs as a paper tracker on Hyperliquid `xyz:SP500` minute prices. It needs ≥ 150 forward fills before any money is considered.
+
+## Amendment (17 Dec, before any replacement data is read): Test 1b with Yahoo 5-minute bars
+Dukascopy blocked every request for over 2 hours, so Test 1 could not run (0 files fetched). The replacement independent sample is Yahoo `ES=F` **5-minute** bars, which Yahoo keeps for 60 days. The window is from the first available bar (~18 Oct) to 17 Nov 23:59 UTC, which ends before the discovery sample starts on 18 Nov.
+
+Adapted feature (5-minute data):
+* L = the 5-minute bar ending at window second 300.
+* x = ln(P_L / P_{L−15 min}) / (σ₅ · √3), where σ₅ is the SD of 5-minute log returns over the 24 bars (120 min) ending at L.
+* Require bars at L, L−5, L−10 and L−15, and ≥ 20 of the 24 bars.
+
+Signal (±0.80), execution and pass criteria are unchanged, with the fill minimum scaled to the shorter sample: **≥ 100 fills**. This is a weaker test than Test 1 (one month, coarser bars), and it will be reported as such.
