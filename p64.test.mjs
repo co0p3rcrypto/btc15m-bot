@@ -147,3 +147,12 @@ test('untested-series test follows pre-registration 7: A picks top 3 by design t
   assert.deepEqual(d.b.calibration.map(c=>c.series).sort(),['WXANT5M','WXNVDA5M','WXZEC5M']);
   for(const c of d.b.watch){assert.ok(c.design.net>0&&c.design.t>2);assert.equal(c.pass,undefined);}
 });
+
+test('order-book summary: every family failed unless a later test qualified, floor never double-lost',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestbooks.json',import.meta.url)));
+  assert.equal(d.families.length,8);
+  assert.equal(d.total,d.families.reduce((a,f)=>a+f.variants,0));
+  for(const f of d.families)assert.ok(['Fail','Candidate'].includes(f.result));
+  assert.equal(d.floor.sameClose,d.floor.pairs);
+  assert.ok(d.floor.at5<=d.floor.events);
+});

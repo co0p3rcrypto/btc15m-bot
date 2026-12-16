@@ -25,7 +25,9 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     CREATE TABLE IF NOT EXISTS markets(ticker TEXT PRIMARY KEY,series TEXT,open INTEGER,close INTEGER,strike REAL,
       settle REAL,result TEXT,tries INTEGER DEFAULT 0);
     CREATE INDEX IF NOT EXISTS markets_series ON markets(series,open);
-    CREATE TABLE IF NOT EXISTS run(start INTEGER PRIMARY KEY);`);
+    CREATE TABLE IF NOT EXISTS run(start INTEGER PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS floors(at INTEGER,hour INTEGER,s INTEGER,side TEXT,a1 REAL,a2 REAL,gross REAL,total REAL);
+    CREATE INDEX IF NOT EXISTS floors_at ON floors(at);`);
   if(!db.prepare('SELECT start FROM run').get())db.prepare('INSERT INTO run VALUES(?)').run(clock());
   const start=db.prepare('SELECT start FROM run').get().start;
   const insQuote=db.prepare('INSERT INTO quotes VALUES(?,?,?,?,?,?)');
@@ -50,6 +52,22 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     insQuote.run(ticker,now,...q);
     last.set(ticker,{key,at:now});
     return true;
+  }
+  // Hourly payout floor (research only). In the 15-minute window that ends with the hour, the
+  // BTC60M and BTC15M markets settle on the same price. Buying 60m YES + 15m NO when the hourly
+  // strike is lower (mirror when higher) pays at least $1. Logs seconds where both asks sum below $1.
+  let floorErrors=0,floorChecks=0;
+  async function floorTick(){
+    const now=clock(),intoHour=now%3600000;
+    if(intoHour<2700000+30000||intoHour>2700000+594000)return null;
+    const outerT=tickerAt('WXBTC60M',now),innerT=tickerAt('WXBTC15M',now);
+    let a,b;
+    try{[a,b]=await Promise.all([fetchMarket(outerT.ticker),fetchMarket(innerT.ticker)]);}catch{floorErrors++;return null;}
+    floorChecks++;
+    const f=floorCheck(a,b,outerT.ticker,innerT.ticker);
+    if(!f||f.gross>=1)return f;
+    db.prepare('INSERT INTO floors VALUES(?,?,?,?,?,?,?,?)').run(now,outerT.open,Math.floor((intoHour-2700000)/1000),f.side,f.a1,f.a2,f.gross,f.total);
+    return f;
   }
   // One call per second: the primary series every 5th call, the others in turn.
   async function tick(){
@@ -91,7 +109,11 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
         markets:mk.n,settled:mk.settled||0,errors:errors.get(s)||0};
     });
     const total=db.prepare('SELECT count(*) n,min(at) first FROM quotes').get();
-    return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,
+    const fl=since=>db.prepare(`SELECT count(*) seconds,count(DISTINCT hour) hours,min(total) best FROM floors WHERE total<1 AND at>=?`).get(since);
+    const floors={checks:floorChecks,errors:floorErrors,day:fl(day),all:fl(0),
+      gross:db.prepare('SELECT count(*) n FROM floors').get().n,
+      recent:db.prepare('SELECT at,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10').all()};
+    return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
   }
   // Research export. Bounded so one request cannot dump the whole file.
@@ -104,5 +126,17 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       WHERE ${where}m.close>=? AND m.open<? ORDER BY m.open`).all(...args,Number(from)||0,Number(to)||clock()+1);
     return {quotes,markets,truncated:quotes.length===n};
   }
-  return {tick,sample,settle,report,exportRows,series:list,close:()=>db.close()};
+  return {tick,floorTick,sample,settle,report,exportRows,series:list,close:()=>db.close()};
+}
+
+// Two-leg cost per protocol 9: (ask + 0.5¢)/0.97 per leg plus 1¢ per transaction.
+export const legCost=ask=>(ask+.005)/.97+.01;
+export function floorCheck(outer,inner,outerTicker,innerTicker){
+  const ok=(m,t)=>m&&m.ticker===t&&m.status==='active'&&!m.result;
+  if(!ok(outer,outerTicker)||!ok(inner,innerTicker))return null;
+  const ko=Number(outer.metadata?.open_price)/1e11,ki=Number(inner.metadata?.open_price)/1e11;
+  if(!(ko>0&&ki>0)||ko===ki)return null;
+  const lower=ko<ki,a1=prob(lower?outer.yesAsk:outer.noAsk),a2=prob(lower?inner.noAsk:inner.yesAsk);
+  if(!(a1>0&&a2>0))return null;
+  return {side:lower?'yes':'no',a1,a2,gross:a1+a2,total:legCost(a1)+legCost(a2)};
 }

@@ -64,3 +64,28 @@ test('schedule: primary every 5th call, others in turn, one request per call',as
   assert.ok(calls.includes('WXBTC5M')&&calls.includes('WXETH5M'));
   r.close();
 });
+
+test('hourly payout floor: lower hourly strike buys 60m YES + 15m NO, costs include fees',async()=>{
+  const {floorCheck,legCost}=await import('./world-quotes.mjs');
+  const m=(ticker,open,o)=>({ticker,status:'active',result:'',metadata:{open_price:open*1e11},yesAsk:.5,noAsk:.5,...o});
+  const f=floorCheck(m('H',100,{yesAsk:.30}),m('Q',101,{noAsk:.40}),'H','Q');
+  assert.equal(f.side,'yes');assert.equal(f.gross,.7);
+  assert.ok(Math.abs(f.total-(legCost(.30)+legCost(.40)))<1e-12&&f.total<1);
+  const g=floorCheck(m('H',102,{noAsk:.25}),m('Q',101,{yesAsk:.45}),'H','Q');
+  assert.equal(g.side,'no');assert.equal(g.gross,.7);
+  assert.equal(floorCheck(m('H',101),m('Q',101),'H','Q'),null);
+  assert.equal(floorCheck(m('H',100,{status:'finalized'}),m('Q',101),'H','Q'),null);
+  assert.equal(floorCheck(m('X',100),m('Q',101),'H','Q'),null);
+});
+
+test('floor watcher runs only in the last quarter-hour and logs sub-$1 seconds',async()=>{
+  const hour=Date.UTC(2026,11,16,3);let now=hour+2700000+60000;
+  const book=t=>t.startsWith('WXBTC60M')?{ticker:t,status:'active',result:'',metadata:{open_price:100e11},yesAsk:.3,noAsk:.71}
+    :{ticker:t,status:'active',result:'',metadata:{open_price:101e11},yesAsk:.61,noAsk:.4};
+  const r=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>book(t)});
+  assert.ok((await r.floorTick()).total<1);
+  now=hour+600000;assert.equal(await r.floorTick(),null);
+  now=hour+3500000;assert.equal(await r.floorTick(),null);
+  const f=r.report().floors;assert.equal(f.all.seconds,1);assert.equal(f.all.hours,1);assert.equal(f.recent[0].s,60);
+  r.close();
+});

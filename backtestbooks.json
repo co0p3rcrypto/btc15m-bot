@@ -1,0 +1,74 @@
+{
+ "tier": "historical_displayed_book",
+ "prereg": "research/books/*.md",
+ "total": 107,
+ "finalists": 1,
+ "families": [
+  {
+   "name": "9 · Book signals: funding rank, depth, outside fair value, recovery, stalls",
+   "variants": 24,
+   "best": "funding-first-360-fade: $1.54 ($1.09), 122 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "10 · On-chain flow: large prints, crowd, absorption, repeat buyers",
+   "variants": 20,
+   "best": "crowd-180-fade: $0.53 ($0.18), 115 trades",
+   "finalists": "crowd-180-fade later $0.61/wk, t 0.72",
+   "result": "Fail"
+  },
+  {
+   "name": "11 · Reddit pullback and GitHub momentum on World",
+   "variants": 4,
+   "best": "full: −$0.01 (−$0.05), 7 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "12 · Polymarket (same Chainlink settlement) as a signal",
+   "variants": 12,
+   "best": "agreement-15-0.06: −$2.58 (−$2.50), 136 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "13 · Models of what World missed",
+   "variants": 13,
+   "best": "basket-1-catch: $0.58 ($0.42), 48 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "14 · Short repricing with a sale before expiry",
+   "variants": 8,
+   "best": "repricing-90-hold: $0.44 ($0.39), 23 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "15 · Futures open interest, positioning, peer coins",
+   "variants": 16,
+   "best": "oi-high-360-fade: $1.07 ($0.93), 35 trades",
+   "finalists": "none",
+   "result": "Fail"
+  },
+  {
+   "name": "16 · BTC 5m and 60m prices as a signal for 15m",
+   "variants": 10,
+   "best": "hour-10: $1.39 ($1.49), 156 trades",
+   "finalists": "none",
+   "result": "Fail"
+  }
+ ],
+ "control": "re-selected from the book each window $0.66/wk later (t 0.03); the original chart-picked tickets repriced at real asks $1.64/wk later (t 1.66, p 0.063). Not significant",
+ "floor": {
+  "events": 38,
+  "at5": 18,
+  "profit5": 2.27392405,
+  "lastEvent": "2026-11-08",
+  "sameClose": 3816,
+  "pairs": 3816
+ },
+ "carry": "Long BTC spot + short BTC perp on Hyperliquid, held 26 weeks: funding 4.3¢, fees and slippage 0.2¢, net 4.1¢ per $1 hedged (about 8% a year), 2 losing weeks. Reopening weekly lost 3.0¢. Hyperliquid's $10 minimum order is above this account's stake, and on $23.50 it would earn about $0.02 a week."
+}

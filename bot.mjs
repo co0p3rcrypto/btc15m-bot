@@ -3036,6 +3036,12 @@ async function startQuotes(){
       settling=true;
       try{await quotes.settle();}catch{}finally{settling=false;}
     });
+    let floorBusy=false;
+    every(1000,async()=>{
+      if(floorBusy||shuttingDown)return;
+      floorBusy=true;
+      try{await quotes.floorTick();}catch{}finally{floorBusy=false;}
+    });
   }catch(e){quotesStatus.phase='Recorder startup failed';quotesStatus.detail=String(e?.message||e).slice(0,200);}
 }
 
@@ -3224,8 +3230,8 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga'||p === '/api/research/zones'||p === '/api/research/fv'||p === '/api/research/edge'||p === '/api/research/kalshi'||p === '/api/research/thin'||p === '/api/research/short'||p === '/api/research/late'||p === '/api/research/final'||p === '/api/research/open'||p === '/api/research/new')) {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('/new')?'./backtestnew.json':p.endsWith('open')?'./backtestopen.json':p.endsWith('short')?'./backtestshort.json':p.endsWith('late')?'./backtestlate.json':p.endsWith('final')?'./backtestfinal.json':p.endsWith('kalshi')?'./backtestkalshi.json':p.endsWith('thin')?'./backtestthin.json':p.endsWith('edge')?'./backtestedge.json':p.endsWith('fv')?'./backtestfv.json':p.endsWith('zones')?'./backtestzones.json':p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga'||p === '/api/research/zones'||p === '/api/research/fv'||p === '/api/research/edge'||p === '/api/research/kalshi'||p === '/api/research/thin'||p === '/api/research/short'||p === '/api/research/late'||p === '/api/research/final'||p === '/api/research/open'||p === '/api/research/new'||p === '/api/research/books')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('/books')?'./backtestbooks.json':p.endsWith('/new')?'./backtestnew.json':p.endsWith('open')?'./backtestopen.json':p.endsWith('short')?'./backtestshort.json':p.endsWith('late')?'./backtestlate.json':p.endsWith('final')?'./backtestfinal.json':p.endsWith('kalshi')?'./backtestkalshi.json':p.endsWith('thin')?'./backtestthin.json':p.endsWith('edge')?'./backtestedge.json':p.endsWith('fv')?'./backtestfv.json':p.endsWith('zones')?'./backtestzones.json':p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
         return;
       }
       if (req.method === 'GET' && p === '/api/world/quotes') {

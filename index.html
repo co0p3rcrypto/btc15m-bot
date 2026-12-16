@@ -367,7 +367,24 @@ function QuoteRecorder(){
   <p className="sub">Saves World's best buy and sell price for every up-or-down market (BTC 15m every 5 s, the rest about every 18 s) and each market's settlement. Public market pages only: no wallet, no quotes, no orders. Used for future tests on real prices instead of chart midpoints.</p>
   <div className="scroll"><table><thead><tr><th>Series</th><th>Saved, 24h</th><th>Median spread, 24h</th><th>Markets</th><th>Settled</th><th>Last</th></tr></thead><tbody>
   ${d.series.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${num(x.samples24h)}</td><td className=${x.medianSpread>.05?'alarm':''}>${x.medianSpread==null?NA:num(x.medianSpread*100,1)+'¢'}</td><td>${num(x.markets)}</td><td>${num(x.settled)}</td><td>${x.lastAt?ago(Math.round((d.at-x.lastAt)/1000)):NA}</td></tr>`)}</tbody></table></div>
-  <small>Spread = ask − bid on the YES side. Red = wider than 5¢.</small></article>`;
+  ${d.floors?html`<dl className="lines"><div><dt>Hourly payout floor · BTC 60m + last 15m, seconds 30–594 of the final quarter-hour</dt>
+    <dd>${num(d.floors.all.seconds)} second(s) in ${num(d.floors.all.hours)} hour(s) below $1 after costs since start · last 24h ${num(d.floors.day.seconds)} · ${num(d.floors.checks)} checks${d.floors.all.best!=null?' · best $'+num(d.floors.all.best,3):''}</dd></div></dl>`:null}
+  <small>Spread = ask − bid on the YES side. Red = wider than 5¢. Floor = 60m and 15m asks on the two sides that together pay at least $1, including 0.5¢ + 3% + 1¢ per leg. Read-only: nothing is bought.</small></article>`;
+}
+function BookTests(){
+  const r=usePoll('/api/research/books',3600000),d=r.data;
+  if(!d?.families)return html`<p>${r.error?'Order-book tests unavailable':'Loading order-book tests…'}</p>`;
+  const f=d.floor;
+  return html`<article className="glass panel" id="booktests"><div className="panel__head"><h3>Historical order-book tests</h3><span>Pre-registrations 9–16 · World's recorded bids, asks and sizes · 15 Jun – 14 Dec</span></div>
+  <p className="alarm">No directional strategy passed. ${d.total} variants across ${d.families.length} families; ${d.finalists} reached the one-shot later test and none qualified.</p>
+  <p className="sub">Every trade priced at the displayed ask 5 s after the signal, with size for $1, $1 stake + 1¢, 15–70¢, daily limits and +1¢ / 10 s stress. Grade A on real asks: ${d.control}.</p>
+  <div className="scroll"><table><thead><tr><th>Family</th><th>Variants</th><th>Best design ($/wk, +1¢)</th><th>Finalists</th><th>Result</th></tr></thead><tbody>
+  ${d.families.map(x=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.variants}</td><td>${x.best}</td><td>${x.finalists}</td><td className="alarm">${x.result}</td></tr>`)}</tbody></table></div>
+  <h3>Hourly payout floor (structural, no prediction)</h3>
+  <p className=${f.lastEvent?'on':''}>${f.events} hours since 8 Jul where BTC 60m + the last 15m together cost under $1 after costs; ${f.at5} still under $1 at the bot's 5 s delay, ${usd(f.profit5)} total at $1 per leg. Last seen ${f.lastEvent}.</p>
+  <p className="sub">Both markets settle on the same Chainlink close (${f.sameClose} of ${f.pairs} pairs; never both lost). The two legs are separate orders, so this is not risk-free until fills are confirmed. The live recorder now watches for it every second.</p>
+  <h3>Funding carry (Hyperliquid, hedged BTC)</h3>
+  <p className="sub">${d.carry}</p></article>`;
 }
 function NewSeries(){
   const r=usePoll('/api/research/new',3600000),d=r.data;
@@ -575,7 +592,7 @@ function App(){
         <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${QuoteRecorder}/><${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${EndOfWindow}/><${NewSeries}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${BookTests}/><${EdgeSearch}/><${EndOfWindow}/><${NewSeries}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>
