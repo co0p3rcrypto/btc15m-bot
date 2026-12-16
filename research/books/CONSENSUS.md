@@ -1,0 +1,13 @@
+# Pre-registration 12 • common settlement • 16 December 2026
+
+A weekly check of the public descriptions found the 60-second Chainlink BTC/USD TWAP from the 10 August sample onward. Older contracts can use a different reference. A few availability probes confirmed public taker prints of $10 or more. No trade outcomes were used to choose the rules. World labels overlap earlier research.
+
+Compare 10 August 08:30 UTC to 12 October 08:30 (9 weeks) with 12 October to 14 December 08:30 (9 weeks). Only World is priced for entry. Polymarket's public data is a delayed signal. Require matching market slug, expiry, two outcomes and stated Chainlink 60 s source. Require the opening strike to match within $0.01. Check final price agreement separately, without selecting markets on it. Never use final prices, activity after the decision, total volume or future gaps to choose a side. Ignore account and personal fields.
+
+Every five seconds from second 60 to 590, observe public taker trades with ≥ $10 of consideration from the last 15 or 45 seconds ending 10 seconds ago, clipped to the contract's lifetime. Convert Down prints to their Up equivalent. Use the median across unique seconds, taking a median first within each second. Require three distinct seconds, a print from the final five observable seconds and a synchronized World book with both sides and combined ask premium ≤ 2¢. Reject price increases over 3%, use first eligible intent, no retries and all execution, stake, cap and stress rules from protocol 9.
+
+* **Outside price.** Compare the external median with each World side's worst price. Buy if difference ≥ 3, 6 or 10 points. Two lookbacks, six variants.
+* **Two-market agreement.** Same as above at 3 or 6 points, and an adjusted Kalshi midpoint must also favor that direction by ≥ 3 points versus the World midpoint. Use only the most recent completed Kalshi minute as of 10 seconds earlier, spread ≤ 5¢ and two-sided quotes. Adjust by the log ratio of Kalshi to World strike over trailing 30-minute volatility scaled to remaining time, in normal-score space. Four variants.
+* **Fade the other crowd.** If the market median differs from World midpoint by ≥ 8 points, trade against the external direction. Two variants.
+
+Twelve variants. Use the protocol 9 screen and later criteria (at least 60 trades in each period). At most three finalists. Apply a further joint sign-flip threshold of 0.05/13 across the three systematic searches and the four post/link tests. Report each raw threshold separately. Stress a slower data feed at 20 seconds and reject any candidate whose mean becomes nonpositive. All candidates require prospective confirmation.
