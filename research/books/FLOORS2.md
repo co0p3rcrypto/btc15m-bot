@@ -12,11 +12,12 @@ The 60-minute market and the final 15-minute market of the same hour settle on t
   * WX{ETH,SOL,XRP,HYPE}60M and the WX{coin}15M window starting at hour + 45 min;
   * every hour from 1 Aug 2026 00:00 to 14 Dec 2026 08:00 UTC;
   * a 1 s book from 15-minute second 30 to 599 in both markets.
-* **Pair cost:** a second qualifies when both books are fresh at that second, not crossed, with depth ≥ $1 on the legs used. Pair cost = Σ over legs of [(ask + 0.5¢)/0.97 + 1¢]. A candidate is the first second where either pairing costs < $1.
+* **Pair cost:** a second qualifies when both books are fresh at that second, not crossed, with depth ≥ $1 on the legs used. Pair cost = Σ over legs of [(ask + 0.5¢)/0.97 + 1¢].
 * **Valid pairing:**
-  * Determined only afterwards from market metadata (open price): YES on the lower-strike market and NO on the higher one.
-  * Candidates on the other pairing are discarded and counted, because that pairing can lose both legs.
-  * Equal strikes are excluded.
+  * Known at decision time from the two markets' open prices, which are public once each market opens: YES on the lower-strike market and NO on the higher one. Equal strikes are excluded.
+  * The candidate is the first second where the valid pairing costs < $1.
+  * To save requests, market metadata is fetched only for hours where either pairing has such a second. This gives the same candidates.
+* *Amended before any X2 book was read:* the first version picked the first sub-$1 second of either pairing and discarded it if invalid, which would wrongly skip later valid seconds.
 * **Fill:** both legs repriced 5 s later (and 10 s as stress). The trade is taken only if the pair still costs < $1 then. No assumption of atomic execution.
 * **Settlement check:** report how often the two close prices match and any double losses, per coin.
 * **Report per coin and pooled:** hours scanned, valid events, events still under $1 at +5 s, profit at $1 per leg, last event date, and losses.
