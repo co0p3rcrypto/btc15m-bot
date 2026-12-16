@@ -1,0 +1,155 @@
+{
+ "ATL": {
+  "icao": "KATL",
+  "tz": "America/New_York",
+  "lat": 33.62972,
+  "lon": -84.44223,
+  "city": "Atlanta",
+  "unit": "F",
+  "titles": "56–57°F,58–59°F,60–61°F,62–63°F,64–65°F,66–67°F,68–69°F,70°F or above,Below 56°F"
+ },
+ "BOS": {
+  "icao": "KBOS",
+  "tz": "America/New_York",
+  "lat": 42.36057,
+  "lon": -71.00974,
+  "city": "Boston",
+  "unit": "F",
+  "titles": "37–38°F,39–40°F,41–42°F,43–44°F,45–46°F,47–48°F,49–50°F,51°F or above,Below 37°F"
+ },
+ "CHI": {
+  "icao": "KORD",
+  "tz": "America/Chicago",
+  "lat": 41.96017,
+  "lon": -87.93161,
+  "city": "Chicago",
+  "unit": "F",
+  "titles": "36–37°F,38–39°F,40–41°F,42–43°F,44–45°F,46–47°F,48–49°F,50°F or above,Below 36°F"
+ },
+ "DAL": {
+  "icao": "KDFW",
+  "tz": "America/Chicago",
+  "lat": 32.89744,
+  "lon": -97.02195,
+  "city": "Dallas",
+  "unit": "F",
+  "titles": "62–63°F,64–65°F,66–67°F,68–69°F,70–71°F,72–73°F,74–75°F,76°F or above,Below 62°F"
+ },
+ "DEN": {
+  "icao": "KDEN",
+  "tz": "America/Denver",
+  "lat": 39.84657,
+  "lon": -104.65623,
+  "city": "Denver",
+  "unit": "F",
+  "titles": "49–50°F,51–52°F,53–54°F,55–56°F,57–58°F,59–60°F,61–62°F,63°F or above,Below 49°F"
+ },
+ "HOU": {
+  "icao": "KIAH",
+  "tz": "America/Chicago",
+  "lat": 29.98438,
+  "lon": -95.36072,
+  "city": "Houston",
+  "unit": "F",
+  "titles": "65–66°F,67–68°F,69–70°F,71–72°F,73–74°F,75–76°F,77–78°F,79°F or above,Below 65°F"
+ },
+ "LAS": {
+  "icao": "KLAS",
+  "tz": "America/Los_Angeles",
+  "lat": 36.07188,
+  "lon": -115.16343,
+  "city": "Las Vegas",
+  "unit": "F",
+  "titles": "49–50°F,51–52°F,53–54°F,55–56°F,57–58°F,59–60°F,61–62°F,63°F or above,Below 49°F"
+ },
+ "LAX": {
+  "icao": "KLAX",
+  "tz": "America/Los_Angeles",
+  "lat": 33.93817,
+  "lon": -118.3866,
+  "city": "Los Angeles",
+  "unit": "F",
+  "titles": "59–60°F,61–62°F,63–64°F,65–66°F,67–68°F,69–70°F,71–72°F,73°F or above,Below 59°F"
+ },
+ "MEX": {
+  "icao": "MMMX",
+  "tz": "America/Mexico_City",
+  "lat": 19.436,
+  "lon": -99.072,
+  "city": "Mexico City",
+  "unit": "C",
+  "titles": "18°C,19°C,20°C,21°C,22°C,23°C,24°C,25°C or above,Below 18°C"
+ },
+ "MIA": {
+  "icao": "KMIA",
+  "tz": "America/New_York",
+  "lat": 25.78806,
+  "lon": -80.31692,
+  "city": "Miami",
+  "unit": "F",
+  "titles": "74–75°F,76–77°F,78–79°F,80–81°F,82–83°F,84–85°F,86–87°F,88°F or above,Below 74°F"
+ },
+ "NYC": {
+  "icao": "KJFK",
+  "tz": "America/New_York",
+  "lat": 40.63916,
+  "lon": -73.76394,
+  "city": "New York",
+  "unit": "F",
+  "titles": "41–42°F,43–44°F,45–46°F,47–48°F,49–50°F,51–52°F,53–54°F,55°F or above,Below 41°F"
+ },
+ "PHX": {
+  "icao": "KPHX",
+  "tz": "America/Phoenix",
+  "lat": 33.42779,
+  "lon": -112.00366,
+  "city": "Phoenix",
+  "unit": "F",
+  "titles": "55–56°F,57–58°F,59–60°F,61–62°F,63–64°F,65–66°F,67–68°F,69°F or above,Below 55°F"
+ },
+ "PTY": {
+  "icao": "MPTO",
+  "tz": "America/Panama",
+  "lat": 9.056,
+  "lon": -79.391,
+  "city": "Panama City",
+  "unit": "C",
+  "titles": "28°C,29°C,30°C,31°C,32°C,33°C,34°C,35°C or above,Below 28°C"
+ },
+ "SEA": {
+  "icao": "KSEA",
+  "tz": "America/Los_Angeles",
+  "lat": 47.44467,
+  "lon": -122.31442,
+  "city": "Seattle",
+  "unit": "F",
+  "titles": "40–41°F,42–43°F,44–45°F,46–47°F,48–49°F,50–51°F,52–53°F,54°F or above,Below 40°F"
+ },
+ "SFO": {
+  "icao": "KSFO",
+  "tz": "America/Los_Angeles",
+  "lat": 37.61961,
+  "lon": -122.36561,
+  "city": "San Francisco",
+  "unit": "F",
+  "titles": "55–56°F,57–58°F,59–60°F,61–62°F,63–64°F,65–66°F,67–68°F,69°F or above,Below 55°F"
+ },
+ "WAS": {
+  "icao": "KIAD",
+  "tz": "America/New_York",
+  "lat": 38.93485,
+  "lon": -77.44728,
+  "city": "Washington",
+  "unit": "F",
+  "titles": "45–46°F,47–48°F,49–50°F,51–52°F,53–54°F,55–56°F,57–58°F,59°F or above,Below 45°F"
+ },
+ "YYZ": {
+  "icao": "CYYZ",
+  "tz": "America/Toronto",
+  "lat": 43.679,
+  "lon": -79.629,
+  "city": "Toronto",
+  "unit": "C",
+  "titles": "10°C,4°C,5°C,6°C,7°C,8°C,9°C,11°C or above,Below 4°C"
+ }
+}

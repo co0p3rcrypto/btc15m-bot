@@ -1,0 +1,150 @@
+{
+ "byHour": {
+  "10": {
+   "n": 70,
+   "mkt": {
+    "mae": 1.38,
+    "logScoreWin": -1.339
+   },
+   "om1": {
+    "mae": 2,
+    "logScoreWin": -1.64
+   },
+   "nbs06": {
+    "mae": 1.86,
+    "logScoreWin": -1.619
+   },
+   "om0": {
+    "mae": 1.24,
+    "logScoreWin": -0.926
+   }
+  },
+  "14": {
+   "n": 68,
+   "mkt": {
+    "mae": 1.44,
+    "logScoreWin": -1.658
+   },
+   "om1": {
+    "mae": 2.03,
+    "logScoreWin": -1.655
+   },
+   "nbs06": {
+    "mae": 1.89,
+    "logScoreWin": -1.64
+   },
+   "om0": {
+    "mae": 1.24,
+    "logScoreWin": -0.93
+   }
+  },
+  "18": {
+   "n": 66,
+   "mkt": {
+    "mae": 1.56,
+    "logScoreWin": -1.723
+   },
+   "om1": {
+    "mae": 2.04,
+    "logScoreWin": -1.658
+   },
+   "nbs06": {
+    "mae": 1.93,
+    "logScoreWin": -1.658
+   },
+   "om0": {
+    "mae": 1.24,
+    "logScoreWin": -0.932
+   }
+  },
+  "22": {
+   "n": 65,
+   "mkt": {
+    "mae": 1.54,
+    "logScoreWin": -1.746
+   },
+   "om1": {
+    "mae": 2.03,
+    "logScoreWin": -1.653
+   },
+   "nbs06": {
+    "mae": 1.96,
+    "logScoreWin": -1.673
+   },
+   "om0": {
+    "mae": 1.26,
+    "logScoreWin": -0.942
+   }
+  },
+  "26": {
+   "n": 66,
+   "mkt": {
+    "mae": 1.56,
+    "logScoreWin": -1.77
+   },
+   "om1": {
+    "mae": 2.04,
+    "logScoreWin": -1.658
+   },
+   "nbs06": {
+    "mae": 1.93,
+    "logScoreWin": -1.658
+   },
+   "om0": {
+    "mae": 1.24,
+    "logScoreWin": -0.932
+   }
+  },
+  "30": {
+   "n": 66,
+   "mkt": {
+    "mae": 1.56,
+    "logScoreWin": -1.79
+   },
+   "om1": {
+    "mae": 2.04,
+    "logScoreWin": -1.658
+   },
+   "nbs06": {
+    "mae": 1.93,
+    "logScoreWin": -1.658
+   },
+   "om0": {
+    "mae": 1.24,
+    "logScoreWin": -0.932
+   }
+  },
+  "36": {
+   "n": 63,
+   "mkt": {
+    "mae": 1.57,
+    "logScoreWin": -1.815
+   },
+   "om1": {
+    "mae": 2.04,
+    "logScoreWin": -1.66
+   },
+   "nbs06": {
+    "mae": 1.99,
+    "logScoreWin": -1.681
+   },
+   "om0": {
+    "mae": 1.25,
+    "logScoreWin": -0.928
+   }
+  }
+ },
+ "headToHead": {},
+ "revision": {
+  "n": 66,
+  "slope": -0.22926210939778296,
+  "corr": -0.4568079665558677,
+  "meanAbsDf": 0.42424242424242425,
+  "meanAbsDm": 0.24003490884011505
+ },
+ "residual": {
+  "n": 66,
+  "slope": 0.2921555159898964,
+  "corr": 0.17079421005173198
+ }
+}
