@@ -133,14 +133,14 @@ for D in (2, 5):
         d = res['discovery']; v = res['validation']
         sign = np.sign(d['t'])
         fav = 'high' if sign > 0 else 'low'
-        favmean = lambda r: r[fav] * sign
+        favmean = lambda r: r[fav]  # z of the favourable decile; buying UP at high (t>0) or low (t<0) values
         years = []
         for y in range(2021, 2027):
             m = year == y
             ok = m & np.isfinite(x) & np.isfinite(z) & (np.abs(z) < 10)
             cut = d['cut'][1] if fav == 'high' else d['cut'][0]
             sel = ok & ((x >= cut) if fav == 'high' else (x <= cut))
-            years.append(float(np.mean(z[sel]) * sign) if sel.sum() > 20 else None)
+            years.append(float(np.mean(z[sel])) if sel.sum() > 20 else None)
         survive = (abs(d['t']) >= 3 and abs(v['t']) >= 3 and np.sign(v['t']) == sign and
                    favmean(d) >= .08 and favmean(v) >= .08 and sum(1 for y in years if y and y > 0) >= 4)
         out.append({'D': D, 'feature': name, **{k: res[k] for k in res}, 'favourable': fav, 'years': years, 'survive': bool(survive)})
