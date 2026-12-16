@@ -3011,6 +3011,34 @@ async function startP6(){
     });
   }catch{p6Status.phase='6 startup failed';}
 }
+// World quote recorder (research only, Pre-registration 7 C). Reads public market pages; never quotes or trades.
+let quotes=null;
+const quotesStatus={phase:'Disabled (WORLD_QUOTE_RECORDER=false)'};
+async function startQuotes(){
+  const production=process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app';
+  if(!envBool('WORLD_QUOTE_RECORDER',production))return;
+  if(!CONFIG.worldEnabled||DATA_DIR!==CONFIG.dataDir){quotesStatus.phase='Requires World data and persistent storage';return;}
+  try{
+    const {createQuoteRecorder}=await import('./world-quotes.mjs');
+    const base=new URL(CONFIG.worldMarketsUrl);
+    base.search='';
+    quotes=createQuoteRecorder({file:path.join(DATA_DIR,'world-quotes.sqlite'),
+      fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),{timeoutMs:4500,headers:WORLD_PROXY_HEADERS})});
+    quotesStatus.phase='Recording';
+    let busy=false,settling=false;
+    every(1000,async()=>{
+      if(busy||shuttingDown)return;
+      busy=true;
+      try{await quotes.tick();quotesStatus.sampledAt=Date.now();}catch{quotesStatus.error=true;}finally{busy=false;}
+    });
+    every(60000,async()=>{
+      if(settling||shuttingDown)return;
+      settling=true;
+      try{await quotes.settle();}catch{}finally{settling=false;}
+    });
+  }catch(e){quotesStatus.phase='Recorder startup failed';quotesStatus.detail=String(e?.message||e).slice(0,200);}
+}
+
 async function p6Report(){
   if(!p6)return {ok:false,status:p6Status};
   const {controlRows,paper}=await import('./p6.mjs');
@@ -3145,6 +3173,7 @@ function startHttpServer() {
         if (isAuthorized(req, url)) { sendJson(res, 200, statusPayload()); return; }
         sendJson(res, 200, { ok: true, version: BOT_VERSION, uptimeSec: Math.round(process.uptime()), isStale: state.isStale, modelTrained: state.modelTrained, shuttingDown,
           shadow5b: Boolean(p5b), shadow64: p6?.health64()||'disabled',
+          quotes: quotes ? (Date.now()-(quotesStatus.sampledAt||0)<10000?'recording':'waiting') : 'disabled',
           shadow6: !p6 ? 'inactive' : Date.now()-p6Status.sampledAt<5000 ?
             (CONFIG.dflowApiKey?'sampling':'sampling-only') : 'waiting' });
         return;
@@ -3195,8 +3224,18 @@ function startHttpServer() {
           ...shadow.exportData(before === null ? undefined : Number(before))});
         return;
       }
-      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga'||p === '/api/research/zones'||p === '/api/research/fv'||p === '/api/research/edge'||p === '/api/research/kalshi'||p === '/api/research/thin'||p === '/api/research/short'||p === '/api/research/late'||p === '/api/research/final'||p === '/api/research/open')) {
-        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('open')?'./backtestopen.json':p.endsWith('short')?'./backtestshort.json':p.endsWith('late')?'./backtestlate.json':p.endsWith('final')?'./backtestfinal.json':p.endsWith('kalshi')?'./backtestkalshi.json':p.endsWith('thin')?'./backtestthin.json':p.endsWith('edge')?'./backtestedge.json':p.endsWith('fv')?'./backtestfv.json':p.endsWith('zones')?'./backtestzones.json':p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+      if (req.method === 'GET' && (p === '/api/research/61' || p === '/api/research/62'||p === '/api/research/63'||p === '/api/research/64'||p === '/api/research/64oos'||p === '/api/research/64ga'||p === '/api/research/zones'||p === '/api/research/fv'||p === '/api/research/edge'||p === '/api/research/kalshi'||p === '/api/research/thin'||p === '/api/research/short'||p === '/api/research/late'||p === '/api/research/final'||p === '/api/research/open'||p === '/api/research/new')) {
+        sendJson(res,200,JSON.parse(await fs.promises.readFile(new URL(p.endsWith('/new')?'./backtestnew.json':p.endsWith('open')?'./backtestopen.json':p.endsWith('short')?'./backtestshort.json':p.endsWith('late')?'./backtestlate.json':p.endsWith('final')?'./backtestfinal.json':p.endsWith('kalshi')?'./backtestkalshi.json':p.endsWith('thin')?'./backtestthin.json':p.endsWith('edge')?'./backtestedge.json':p.endsWith('fv')?'./backtestfv.json':p.endsWith('zones')?'./backtestzones.json':p.endsWith('64ga')?'./backtest64ga.json':p.endsWith('64oos')?'./backtest64oos.json':p.endsWith('64')?'./backtest64.json':p.endsWith('63')?'./backtest63.json':p.endsWith('62')?'./backtest62.json':'./backtest61.json',import.meta.url),'utf8')));
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/world/quotes') {
+        sendJson(res,200,quotes?{ok:true,status:quotesStatus,...quotes.report()}:{ok:false,status:quotesStatus});
+        return;
+      }
+      if (req.method === 'GET' && p === '/api/world/quotes/export') {
+        if(!quotes){sendJson(res,503,{ok:false,status:quotesStatus});return;}
+        const q=url.searchParams;
+        sendJson(res,200,{ok:true,...quotes.exportRows({series:q.get('series')||undefined,from:q.get('from'),to:q.get('to'),limit:q.get('limit')})});
         return;
       }
       if (req.method === 'GET' && p === '/api/world/shadow6') {
@@ -3400,6 +3439,7 @@ async function main() {
   await startShadow();
   await startP5B();
   await startP6();
+  await startQuotes();
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));

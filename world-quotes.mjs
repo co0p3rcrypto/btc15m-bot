@@ -1,0 +1,108 @@
+// World quote recorder (Pre-registration 7, section C). Research only.
+// Saves top of book (YES/NO bid and ask) for every up-or-down series and each
+// market's settlement. Read-only: it only GETs public market pages. No wallet, no quotes, no orders.
+import {DatabaseSync} from 'node:sqlite';
+
+const MON=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const pad=n=>String(n).padStart(2,'0');
+export const DEFAULT_SERIES=['WXBTC15M','WXBTC5M','WXBTC60M','WXETH15M','WXETH5M','WXETH60M','WXSOL15M','WXSOL5M','WXSOL60M',
+  'WXXRP15M','WXXRP5M','WXXRP60M','WXHYPE15M','WXHYPE5M','WXHYPE60M','WXANT5M','WXNVDA5M','WXZEC5M'];
+export const PRIMARY='WXBTC15M';
+export const minutesOf=series=>{const m=/(\d+)M$/.exec(series);return m?+m[1]:null;};
+export function tickerAt(series,ms){
+  const len=minutesOf(series),t=Math.floor(ms/(len*60000))*len*60000,d=new Date(t);
+  return {ticker:`${series}-${pad(d.getUTCFullYear()%100)}${MON[d.getUTCMonth()]}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}-${len}`,open:t,close:t+len*60000};
+}
+const prob=v=>{const x=Number(v);return v!=null&&v!==''&&Number.isFinite(x)&&x>=0&&x<=1?x:null;};
+const KEEP_MS=180*86400000,HEARTBEAT_MS=60000;
+
+export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFAULT_SERIES}){
+  if(!file||typeof fetchMarket!=='function')throw Error('Recorder needs a file and a market fetcher');
+  const db=new DatabaseSync(file);
+  db.exec(`CREATE TABLE IF NOT EXISTS quotes(ticker TEXT,at INTEGER,yb REAL,ya REAL,nb REAL,na REAL);
+    CREATE INDEX IF NOT EXISTS quotes_ticker ON quotes(ticker,at);
+    CREATE INDEX IF NOT EXISTS quotes_at ON quotes(at);
+    CREATE TABLE IF NOT EXISTS markets(ticker TEXT PRIMARY KEY,series TEXT,open INTEGER,close INTEGER,strike REAL,
+      settle REAL,result TEXT,tries INTEGER DEFAULT 0);
+    CREATE INDEX IF NOT EXISTS markets_series ON markets(series,open);
+    CREATE TABLE IF NOT EXISTS run(start INTEGER PRIMARY KEY);`);
+  if(!db.prepare('SELECT start FROM run').get())db.prepare('INSERT INTO run VALUES(?)').run(clock());
+  const start=db.prepare('SELECT start FROM run').get().start;
+  const insQuote=db.prepare('INSERT INTO quotes VALUES(?,?,?,?,?,?)');
+  const insMarket=db.prepare('INSERT OR IGNORE INTO markets(ticker,series,open,close,strike) VALUES(?,?,?,?,?)');
+  const setStrike=db.prepare('UPDATE markets SET strike=? WHERE ticker=? AND strike IS NULL');
+  const list=[...new Set(series)].filter(s=>minutesOf(s));
+  const last=new Map(),errors=new Map();
+  let turn=0,ticks=0,lastPrune=0;
+
+  async function sample(s){
+    const now=clock(),{ticker,open,close}=tickerAt(s,now);
+    let raw;
+    try{raw=await fetchMarket(ticker);}catch{errors.set(s,(errors.get(s)||0)+1);return false;}
+    if(!raw||raw.ticker!==ticker||raw.status!=='active'||raw.result)return false;
+    const q=[prob(raw.yesBid),prob(raw.yesAsk),prob(raw.noBid),prob(raw.noAsk)];
+    const strike=Number(raw.metadata?.open_price)/1e11;
+    insMarket.run(ticker,s,open,close,strike>0?strike:null);
+    if(strike>0)setStrike.run(strike,ticker);
+    if(q[0]==null&&q[1]==null)return false;
+    const key=q.join(','),prev=last.get(ticker);
+    if(prev&&prev.key===key&&now-prev.at<HEARTBEAT_MS)return true;
+    insQuote.run(ticker,now,...q);
+    last.set(ticker,{key,at:now});
+    return true;
+  }
+  // One call per second: the primary series every 5th call, the others in turn.
+  async function tick(){
+    ticks++;
+    if(ticks%5===0)return sample(PRIMARY);
+    const others=list.filter(s=>s!==PRIMARY);
+    if(!others.length)return sample(PRIMARY);
+    return sample(others[turn++%others.length]);
+  }
+  async function settle(max=10){
+    const now=clock();
+    const due=db.prepare('SELECT ticker FROM markets WHERE result IS NULL AND close<? AND tries<30 ORDER BY close LIMIT ?').all(now-120000,max);
+    let done=0;
+    for(const {ticker} of due){
+      try{
+        const raw=await fetchMarket(ticker);
+        if(raw?.ticker===ticker&&raw.status==='finalized'&&['yes','no'].includes(raw.result)){
+          const c=Number(raw.metadata?.close_price)/1e11;
+          db.prepare('UPDATE markets SET result=?,settle=? WHERE ticker=?').run(raw.result,c>0?c:null,ticker);done++;continue;
+        }
+      }catch{}
+      db.prepare('UPDATE markets SET tries=tries+1 WHERE ticker=?').run(ticker);
+    }
+    if(now-lastPrune>86400000){
+      lastPrune=now;
+      db.prepare('DELETE FROM quotes WHERE at<?').run(now-KEEP_MS);
+      for(const [t,v] of last)if(now-v.at>3600000)last.delete(t);
+    }
+    return done;
+  }
+  function report(){
+    const now=clock(),day=now-86400000;
+    const rows=list.map(s=>{
+      const q=db.prepare(`SELECT count(*) n,max(q.at) lastAt FROM quotes q JOIN markets m ON m.ticker=q.ticker WHERE m.series=? AND q.at>=?`).get(s,day);
+      const spreads=db.prepare(`SELECT q.ya-q.yb d FROM quotes q JOIN markets m ON m.ticker=q.ticker
+        WHERE m.series=? AND q.at>=? AND q.yb>0 AND q.ya<1 AND q.ya>=q.yb ORDER BY d`).all(s,day).map(r=>r.d);
+      const mk=db.prepare(`SELECT count(*) n,sum(result IS NOT NULL) settled FROM markets WHERE series=?`).get(s);
+      return {series:s,samples24h:q.n,lastAt:q.lastAt,medianSpread:spreads.length?spreads[spreads.length>>1]:null,
+        markets:mk.n,settled:mk.settled||0,errors:errors.get(s)||0};
+    });
+    const total=db.prepare('SELECT count(*) n,min(at) first FROM quotes').get();
+    return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,
+      markets:db.prepare('SELECT count(*) n FROM markets').get().n};
+  }
+  // Research export. Bounded so one request cannot dump the whole file.
+  function exportRows({series:s,from=0,to=clock()+1,limit=50000}={}){
+    const n=Math.max(1,Math.min(200000,Number(limit)||50000));
+    const where=s?'m.series=? AND ':'',args=s?[s]:[];
+    const quotes=db.prepare(`SELECT q.ticker,q.at,q.yb,q.ya,q.nb,q.na FROM quotes q JOIN markets m ON m.ticker=q.ticker
+      WHERE ${where}q.at>=? AND q.at<? ORDER BY q.at LIMIT ?`).all(...args,Number(from)||0,Number(to)||clock()+1,n);
+    const markets=db.prepare(`SELECT ticker,series,open,close,strike,settle,result FROM markets m
+      WHERE ${where}m.close>=? AND m.open<? ORDER BY m.open`).all(...args,Number(from)||0,Number(to)||clock()+1);
+    return {quotes,markets,truncated:quotes.length===n};
+  }
+  return {tick,sample,settle,report,exportRows,series:list,close:()=>db.close()};
+}

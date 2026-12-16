@@ -137,3 +137,13 @@ test('opening-minute test follows pre-registration 6: 8 variants, top 3 by desig
   assert.deepEqual(d.finalists,d.design.filter(x=>x.c1>0).sort((a,b)=>b.t1-a.t1).slice(0,3).map(x=>x.name));
   for(const x of d.tests)assert.equal(x.pass,x.t1>2.4&&x.c1>0&&x.ex5>0);
 });
+
+test('untested-series test follows pre-registration 7: A picks top 3 by design t, B can never pass',()=>{
+  const d=JSON.parse(readFileSync(new URL('./backtestnew.json',import.meta.url)));
+  assert.equal(d.a.calibration.length,7);
+  for(const c of d.a.candidates)assert.ok(c.design.net>0&&c.design.t>2);
+  assert.deepEqual(d.a.tested.map(x=>x.series+x.checkpoint+x.band+x.side),d.a.candidates.slice(0,3).map(x=>x.series+x.checkpoint+x.band+x.side));
+  for(const x of d.a.tested)assert.equal(x.pass,x.test.t>2.4&&x.test.net>0);
+  assert.deepEqual(d.b.calibration.map(c=>c.series).sort(),['WXANT5M','WXNVDA5M','WXZEC5M']);
+  for(const c of d.b.watch){assert.ok(c.design.net>0&&c.design.t>2);assert.equal(c.pass,undefined);}
+});

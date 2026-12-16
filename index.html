@@ -357,6 +357,38 @@ function KalshiLead(){
   ${d.design.map(x=>row(x,null))}</tbody></table></div></details>
   <small>Polymarket was not tested: its public price history keeps only the last few days, so there is no Jun–Dec record to test against.</small></article>`;
 }
+function QuoteRecorder(){
+  const r=usePoll('/api/world/quotes',60000),d=r.data;
+  if(!d)return html`<p>${r.error?'Quote recorder unavailable':'Loading quote recorder…'}</p>`;
+  if(!d.ok)return html`<article className="glass panel" id="quotes"><div className="panel__head"><h3>World quote recorder</h3></div><p className="alarm">${d.status?.phase||'Not running'}</p></article>`;
+  const fresh=d.series.filter(x=>x.lastAt&&d.at-x.lastAt<120000).length;
+  return html`<article className="glass panel" id="quotes"><div className="panel__head"><h3>World quote recorder</h3><span>Top of book · ${d.series.length} series · research only</span></div>
+  <p className=${fresh===d.series.length?'on':'alarm'}>${fresh} of ${d.series.length} series recorded in the last 2 minutes. ${num(d.quotes)} quotes and ${num(d.markets)} markets saved since ${d.firstQuote?day(d.firstQuote)+' '+hm(d.firstQuote)+' UTC':'start'}.</p>
+  <p className="sub">Saves World's best buy and sell price for every up-or-down market (BTC 15m every 5 s, the rest about every 18 s) and each market's settlement. Public market pages only: no wallet, no quotes, no orders. Used for future tests on real prices instead of chart midpoints.</p>
+  <div className="scroll"><table><thead><tr><th>Series</th><th>Saved, 24h</th><th>Median spread, 24h</th><th>Markets</th><th>Settled</th><th>Last</th></tr></thead><tbody>
+  ${d.series.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${num(x.samples24h)}</td><td className=${x.medianSpread>.05?'alarm':''}>${x.medianSpread==null?NA:num(x.medianSpread*100,1)+'¢'}</td><td>${num(x.markets)}</td><td>${num(x.settled)}</td><td>${x.lastAt?ago(Math.round((d.at-x.lastAt)/1000)):NA}</td></tr>`)}</tbody></table></div>
+  <small>Spread = ask − bid on the YES side. Red = wider than 5¢.</small></article>`;
+}
+function NewSeries(){
+  const r=usePoll('/api/research/new',3600000),d=r.data;
+  if(!d?.a)return html`<p>${r.error?'New-series test unavailable':'Loading new-series test…'}</p>`;
+  const pct=x=>num(x*100,1)+'%',a=d.a,b=d.b,passed=a.tested.filter(x=>x.pass);
+  const cal=c=>html`<tr key=${c.series}><td>${c.series}</td><td>${num(c.n)}</td><td>${num(c.halfSpread*100,1)}¢${c.fallback?' *':''}</td><td>${num(c.brier,3)}</td><td>${pct(c.upRate)}</td>
+    <td>${c.bins.filter(x=>x.n>=30&&x.price>.1&&x.price<.9).map(x=>num(x.price*100,0)+'→'+num(x.rate*100,0)).join(' · ')}</td></tr>`;
+  const head=html`<thead><tr><th>Series</th><th>Windows</th><th>Half-spread</th><th>Brier</th><th>Up</th><th>Price → actual (40% checkpoint)</th></tr></thead>`;
+  return html`<article className="glass panel" id="newseries"><div className="panel__head"><h3>Untested World series</h3><span>Pre-registration 7 · SOL, XRP, HYPE 5m · ETH, SOL, XRP, HYPE 60m · Anthropic, NVIDIA, Zcash 5m</span></div>
+  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' price band(s) passed. Live paper only.':a.tested.length?'No price band passed. '+a.tested.length+' design candidate(s) tested once; none held up.':'No price band beat its spread on the design period, so nothing was tested.'}</p>
+  <p className="sub">Same method as the thin-markets test. Windows every 45 minutes (every hour for 60m), World price at 20%, 40% and 60% of the window. Cost = price + half the live spread + 1¢, ÷ 0.97. Design ${a.design}, test ${a.test}. ${a.cells} cells screened.</p>
+  <div className="scroll"><table>${head}<tbody>${a.calibration.map(cal)}</tbody></table></div>
+  ${a.tested.length?html`<div className="scroll"><table><thead><tr><th>Candidate</th><th>Design net</th><th>Design t</th><th>Test net</th><th>Test t</th><th>Result</th></tr></thead><tbody>
+  ${a.tested.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td><td>${pct(x.test.net)}</td><td>${num(x.test.t,2)}</td><td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td></tr>`)}</tbody></table></div>`:null}
+  <h3>New series · diagnostic only (${b.period})</h3>
+  <p className="sub">Too young for a held-out test, so nothing here can pass. ${b.watch.length?b.watch.length+' cell(s) on the watch list, re-tested on recorded World asks: '+b.forward+'.':'No cell beat its spread, so the watch list is empty.'}</p>
+  <div className="scroll"><table>${head}<tbody>${b.calibration.map(cal)}</tbody></table></div>
+  ${b.watch.length?html`<div className="scroll"><table><thead><tr><th>Watch list</th><th>Trades</th><th>Net</th><th>t</th></tr></thead><tbody>
+  ${b.watch.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${x.design.n}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td></tr>`)}</tbody></table></div>`:null}
+  <small>Net is per $1 staked. * = no live spread snapshot, 5¢ assumed.</small></article>`;
+}
 function ThinMarkets(){
   const r=usePoll('/api/research/thin',3600000),d=r.data;
   if(!d?.calibration)return html`<p>${r.error?'Thin-market test unavailable':'Loading thin-market test…'}</p>`;
@@ -540,10 +572,10 @@ function App(){
     <main className="container">
       ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
       <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>World paper simulations and separate DFlow quotes.</p></div>
-        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
+        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${QuoteRecorder}/><${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
       <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
         <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${EndOfWindow}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
+      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${EdgeSearch}/><${EndOfWindow}/><${NewSeries}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
       <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
         <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
 </footer>
