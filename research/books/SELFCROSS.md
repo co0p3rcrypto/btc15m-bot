@@ -10,3 +10,6 @@ The rule is frozen before reading those. Same as the floor rule (X2):
 
 Pass, for a live read-only watcher only: ≥ 10 filled windows at +5 s since 1 Oct, and total profit at +10 s > 0.
 Diagnostics: second-in-window distribution, depth, and the same scan on WXBTC5M and WXBTC60M cached books.
+
+## Result (17 Dec 2026) — FAIL
+WXBTC15M had 26 one-second crossings and WXBTC5M had 9. **None was still crossed at +5 s or +10 s.** The last was 15 Aug, with none since October. These are one-tick glitches, not something that can be traded.
