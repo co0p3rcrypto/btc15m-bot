@@ -124,3 +124,27 @@ Any cell with net > 0 and t > 2 goes on a watch list with a forward test fixed n
 
 ## C. Quote recorder
 From this deploy the live service records World top-of-book (YES/NO bid and ask) for all up-or-down series and each market's settlement, for research only. No result from it is used here except the forward test in B.
+
+---
+
+# Pre-registration 8 — Invented structural strategies (2026-12-16)
+
+Committed before any data for these tests was fetched or analysed. Already checked live and excluded: buying YES and NO together. On 108 live quotes across 18 series, YES ask + NO ask was never below $1, because World runs one book (NO = 1 − YES).
+
+Common rules: entry per leg = (price + half-spread + 1¢)/0.97 per $1 payout, price = World chart percentage. Half-spreads are medians from spreads-live.json taken before results: BTC15M 0.50¢, BTC5M 0.40¢, BTC60M 0.17¢. Window-level net per trade and t-statistic, one trade per window per variant. In each family, candidates are design net > 0 with t > 2; the top 3 by design t are tested once. Pass = test t > 2.4, net > 0, and net still > 0 with 1¢ extra per leg.
+
+## Family 1. Nested-window box (World's version of carry: no direction call)
+Windows that end at the same time settle on the same Chainlink 60 s TWAP, but their strikes differ. If the inner strike K_in is above the outer strike K_out, buying outer YES + inner NO pays $1 whatever happens, and $2 if K_out < close < K_in. Mirror case: outer NO + inner YES. Equal strikes are skipped.
+- Pair A: 15m window t (outer) and 5m window t+600 (inner). Enter at 5m seconds c ∈ {30, 60, 120, 180}.
+- Pair B: 60m window h (outer) and 15m window h+2700 (inner). Enter at 15m seconds c ∈ {60, 180, 300, 480}.
+8 variants. Design 8 Jul – 22 Oct 2026, test 22 Oct – 14 Dec 2026.
+Extra condition for Pair B: a pass is void unless the live quote recorder shows a median BTC60M spread ≤ 2¢ at that point in the hour, measured over its first 3 days of data.
+Diagnostics: average payoff minus the sum of the two mid prices (mispricing before costs), and the count of settlements inconsistent with the nesting.
+
+## Family 2. Volatility shock
+WXBTC15M, minutes m ∈ {3, 5, 7}. R = σ of Binance 1 s log returns over the last 120 s ÷ σ over the 30 minutes before that. Filters: R ≥ 2, R ≥ 3, R ≤ 0.5. Side: favourite or underdog by World price at m·60 s. Filled at the World price at m·60 + 5 s, with the side bought in 15–70¢. 18 variants.
+
+## Family 3. Round-number barrier
+WXBTC15M, minutes m ∈ {3, 5, 7}. Spot = Binance × basis, where basis = World strike ÷ Binance mean over the 60 s ending at the open. If a multiple of L ∈ {$250, $500, $1000} lies strictly between spot and the World strike, at least $5 from each, buy the side spot is on. Filled at m·60 + 5 s, side bought in 15–70¢. 9 variants.
+
+Families 2 and 3: design 15 Jun – 14 Sep 2026, test 14 Sep – 14 Dec 2026.
