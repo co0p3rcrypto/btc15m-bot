@@ -1,0 +1,1 @@
+Post-hoc follow-up to the recrossing replay. Leave the signal unchanged. Refuse any arrival with effective share price greater than its decision effective price, including stress. Keep the original daily limit and chronological gates. The periods overlap the first study, and a pass would only justify future paper observation.

@@ -1,6 +1,6 @@
 import {writeFileSync} from 'node:fs';
 import {priceSeries, outcomes, loadBook} from '../../books/archive.mjs';
-import {START,SPLIT,END,intent,score,screen,qualifies} from '../../books/ledger.mjs';
+import {START,SPLIT,END,intent,score,replay,worst,screen,qualifies} from '../../books/ledger.mjs';
 const px=priceSeries(), labels=outcomes(), rows=[];
 for(let t=START;t<END;t+=900){
   let opening=0;
@@ -19,7 +19,18 @@ for(let t=START;t<END;t+=900){
   const order=intent(loadBook('WXBTC15M',t),300,side>0?'no':'yes');
   if(order)rows.push({t,...order,...labels.get(t)});
 }
-const design=score(rows,START,SPLIT),later=score(rows,SPLIT,END);
+const limit=process.argv.includes('--limit');
+function evaluate(start,end){
+  if(!limit)return score(rows,start,end);
+  function run(delay,extra){
+    return replay(rows,start,end,{delay,extra,exclude:r=>{
+      const arrival=delay===5?r.five:r.ten;
+      return arrival&&worst(arrival.ask,extra)>worst(r.q.ask)+1e-12;
+    }});
+  }
+  return {base:run(5,0),stress:run(5,.01),slow:run(10,0)};
+}
+const design=evaluate(START,SPLIT),later=evaluate(SPLIT,END);
 const result={design,later,pass:screen(design)&&screen(later)&&qualifies(later)};
-writeFileSync('research/ideas/renewal/result.json',JSON.stringify(result,null,2)+'\n');
+writeFileSync(limit?'research/ideas/renewal/limit.json':'research/ideas/renewal/result.json',JSON.stringify(result,null,2)+'\n');
 for(const [name,data] of Object.entries({design,later}))console.log(name,Object.values(data).map(x=>[x.trades,x.mean]));
