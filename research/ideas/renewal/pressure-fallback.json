@@ -1,0 +1,120 @@
+{
+  "early": {
+    "start": 1781183700,
+    "end": 1781512200,
+    "windows": 365,
+    "signals": 9,
+    "missing": 5,
+    "main": {
+      "net": 2.858262,
+      "trades": 1,
+      "log": [
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "alone": {
+      "net": -1.01,
+      "trades": 1,
+      "log": [
+        {
+          "t": 1781336700,
+          "s": 300,
+          "side": "no",
+          "price": 0.56746866,
+          "at": 1781337669,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        }
+      ]
+    },
+    "combined": {
+      "net": 1.848262,
+      "trades": 2,
+      "log": [
+        {
+          "t": 1781336700,
+          "s": 300,
+          "side": "no",
+          "price": 0.56746866,
+          "at": 1781337669,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        },
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "delayed": {
+      "net": 1.848262,
+      "trades": 2,
+      "log": [
+        {
+          "t": 1781336700,
+          "s": 305,
+          "side": "no",
+          "price": 0.56746866,
+          "at": 1781337669,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        },
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    }
+  },
+  "recent": {
+    "start": 1797465600,
+    "end": 1797497100,
+    "windows": 35,
+    "signals": 0,
+    "missing": 0,
+    "main": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "alone": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "combined": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "delayed": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    }
+  }
+}
