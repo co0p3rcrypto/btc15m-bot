@@ -32,3 +32,7 @@ Use Node 24 with the existing local historical archives. Run each script with no
 ## Controls and concentration
 
 Keeping the four-cent discount and timing unchanged, fewer than three changes with a recent excursion lost 0.90 weekly, at least three changes without a recent excursion lost 0.36, and neither condition lost 0.89. Two controls ran into insufficient cash. Different trade counts and market conditions confound the comparison. The selected combination won 32/47 with a mean modeled price of 40.29 cents. Twenty of the 47 trades occurred in the last two weeks. All tests use the same historical sample.
+
+## Reused checkpoint
+
+The additional second-315 quote fetch in reused.mjs matched the stored decision and trigger asks. Of seven discounted triggers, five passed at execution. Three won. Net was +2.226311, or +1.412686 at the full cap. This is the same 63.5-hour sample used in the earlier audit and must not be counted as a new validation.
