@@ -1,0 +1,5 @@
+# Cached identity sensitivity
+
+17 December 21:32 UTC. The first observation had a fresh order book but Gamma returned the event identity from cache with an age of 80 seconds. Its HTTP Date was 33 seconds into the same market. No paper selection, outcome or return has been calculated. The original primary test in the protocol continues to require uncached metadata. This addition is a separate sensitivity and cannot rescue the primary test.
+
+Allow a cached Polymarket identity only under all of these conditions. The event has an opening strike known to match the World strike within one cent, the metadata HTTP Date is after or at the common opening and no later than receipt, Age is a nonnegative integer consistent with local receipt minus HTTP Date within two seconds, and the original slug, token order, source, condition, start, expiry and contract validation passed. The external order book must still be uncached, fresh and attached to exactly that token. All price timing and execution constraints remain unchanged. Do not use any later metadata. Show this sensitivity separately for agreement and Polymarket. Neither is a primary result.

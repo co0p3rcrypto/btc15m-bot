@@ -107,3 +107,16 @@ test('settlement needs the correct market, feed, timestamps and result',()=>{
  assert.throws(()=>settlement(t,{...m,result:'no'}));
  assert.equal(settlement(t,{...m,status:'active'}),null);
 });
+test('identity sensitivity never relaxes the order book or uses pre-open metadata',()=>{
+ const r=sample(),id=r.polyId;
+ id.age='80';id.date=new Date(id.begin-80000).toUTCString();
+ assert.equal(externalError(r,'poly',true),'identity');
+ id.data.strike=42000;
+ assert.equal(externalError(r,'poly'),'identity');
+ assert.equal(externalError(r,'poly',true),null);
+ r.poly.age='1';assert.equal(externalError(r,'poly',true),'cached');
+ r.poly.age=null;id.date=new Date((t-1)*1000).toUTCString();id.age='119';
+ assert.equal(externalError(r,'poly',true),'identity');
+ id.date=new Date(id.begin-80000).toUTCString();id.age='80';id.data.strike=42000.02;
+ assert.equal(externalError(r,'poly',true),'strike');
+});

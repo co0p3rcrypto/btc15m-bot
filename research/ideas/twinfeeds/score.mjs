@@ -39,7 +39,7 @@ export function evaluate(windows,source,asof,opts={}){
   for(const s of times){
    const r=frames[s];
    if(!r)continue;
-   order=intent(r[0],r[5],source);
+   order=intent(r[0],r[5],source,opts.cachedIdentity);
    if(order)break;
   }
   if(!order)continue;
@@ -79,13 +79,13 @@ export function evaluate(windows,source,asof,opts={}){
 }
 // An overlap with the outside estimate counts as zero directional movement.
 // Each 15-minute market contributes at most one average, however many ticks it has.
-export function movement(windows,source){
+export function movement(windows,source,cachedIdentity=false){
  const signed=[],distance=[];
  let pairs=0,directional=0;
  for(const w of windows){
   const m=[],d=[];
   for(const frame of Object.values(w.frames)){
-   const obs=observation(frame[0],source);
+   const obs=observation(frame[0],source,cachedIdentity);
    if(!obs||worldError(frame[30]))continue;
    const later=frame[30].world.data;
    assert(frame[30].t===frame[0].t&&frame[30].s===frame[0].s&&frame[30].j===30);
@@ -102,12 +102,12 @@ export function movement(windows,source){
  return {pairs,directional,markets:signed.length,positive:signed.filter(x=>x>0).length,
   signedChange:avg(signed),distanceReduced:avg(distance)};
 }
-export function score(windows,key,asof){
- const one=opts=>evaluate(windows,key,asof,opts);
+export function score(windows,key,asof,cachedIdentity=false){
+ const one=opts=>evaluate(windows,key,asof,{...opts,cachedIdentity});
  const base=one({}),extra=one({extra:.01}),late=one({delay:15}),limit=one({cap:true}),askOnly=one({ignoreDepth:true});
  const lead=base.resolved>=20&&Math.min(...base.halves)>0&&base.exBestTwo>0&&
    [base,extra,late,limit].every(x=>x.net>0&&!x.outstanding.length&&!x.refused.cash);
- return {key,lead,movement:movement(windows,key),base,extra,late,limit,askOnly};
+ return {key,lead:cachedIdentity?null:lead,movement:movement(windows,key,cachedIdentity),base,extra,late,limit,askOnly};
 }
 export function checkEnd(asof){
  assert(asof>=end*1000,'Observation has not closed');
@@ -132,7 +132,8 @@ export function load(asof){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const asof=Date.now(),{windows,sha256}=load(asof);
  const results=sources.map(key=>score(windows,key,asof));
- const report={start,end,asof,sha256,availability:availability(asof),finalized:windows.filter(w=>w.label).length,results};
+ const identitySensitivity=['agreement','poly'].map(key=>score(windows,key,asof,true));
+ const report={start,end,asof,identitySensitivity,sha256,availability:availability(asof),finalized:windows.filter(w=>w.label).length,results};
  for(const x of results)console.log(x.key,x.lead,x.base.attempted,x.base.resolved,x.base.wins,x.base.refused,
     x.base.net,x.extra.net,x.late.net,x.limit.net,x.askOnly.net,x.movement);
  writeFileSync(new URL('./results.json',import.meta.url),JSON.stringify(report,null,2)+'\n');

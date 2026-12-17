@@ -31,12 +31,19 @@ export function worldError(row){
  if(q.ask+q.noAsk<1-1e-12||q.ask+q.noAsk>1.04+1e-12)return 'premium';
  return null;
 }
-export function externalError(row,key){
+function eligibleIdentity(id,row,key,cachedIdentity){
+ if(uncached(id))return true;
+ if(!cachedIdentity||key!=='poly'||!(id.data.strike>0))return false;
+ const date=Date.parse(id.date),age=Number(id.age);
+ return Number.isSafeInteger(age)&&age>=0&&date>=row.t*1000&&date<=id.received&&
+        Math.abs(id.received-date-age*1000)<=2000;
+}
+export function externalError(row,key,cachedIdentity=false){
  assert(key==='fox'||key==='poly');
  if(!row)return 'missing';
  const id=row[key+'Id'],r=row[key],target=row.target;
  if(!id?.data)return 'id_'+(id?.error??'missing');
- if(!uncached(id)||!(id.begin>=row.t*1000&&id.received>=id.begin&&id.received<target&&
+ if(!eligibleIdentity(id,row,key,cachedIdentity)||!(id.begin>=row.t*1000&&id.received>=id.begin&&id.received<target&&
       id.data.expiry===row.t+900))return 'identity';
  const err=delivery(r,target);
  if(err)return err;
@@ -52,11 +59,11 @@ export function externalError(row,key){
  return null;
 }
 export const sideQuote=(q,side)=>side==='yes'?{bid:q.bid,ask:q.ask}:{bid:q.noBid,ask:q.noAsk};
-export function observation(row,source){
+export function observation(row,source,cachedIdentity=false){
  assert(sources.includes(source));
  if(worldError(row)||row.j!==0)return;
  const keys=source==='agreement'?['fox','poly']:[source];
- if(keys.some(k=>externalError(row,k)))return;
+ if(keys.some(k=>externalError(row,k,cachedIdentity)))return;
  const estimates=keys.map(k=>mid(row[k].data)),q=row.world.data;
  const ready=Math.max(row.world.received,...keys.map(k=>row[k].received));
  const yes=Math.min(...estimates),no=1-Math.max(...estimates);
@@ -64,8 +71,8 @@ export function observation(row,source){
  const direction=yes>wm?1:1-no<wm?-1:0;
  return {yes,no,ready,wm,direction,price:direction===1?yes:direction===-1?1-no:wm};
 }
-export function intent(row,confirm,source){
- const obs=observation(row,source);
+export function intent(row,confirm,source,cachedIdentity=false){
+ const obs=observation(row,source,cachedIdentity);
  if(!obs||worldError(confirm))return;
  const {t,s,world}=row;
  assert(confirm.j===5&&confirm.s===s&&confirm.t===t&&confirm.world.begin>=obs.ready);
