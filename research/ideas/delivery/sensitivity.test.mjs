@@ -21,3 +21,15 @@ test('market overlap requires the same direction',()=>{
  assert.deepEqual(overlap([o(1),o(2),o(3)],[o(1),{t:2,side:'no'},o(4)]),
   {same:1,flipped:1,lost:1,added:1});
 });
+import {agree} from './confirm.mjs';
+test('confirmation requires latest, matching rule and side, and strictest limit',()=>{
+ const row={t:900,s:307,kind:'time',side:'yes',limit:.49,trigger:{ask:.46}};
+ const prior=(s,limit,side='yes',kind='time')=>new Map([[900,{...row,s,limit,side,kind}]]);
+ const a=prior(305,.47),b=prior(306,.48);
+ assert.equal(agree([row],[a,b],3)[0].limit,.47);
+ assert.deepEqual(agree([row],[a,prior(306,.45)],2),[]);
+ assert.deepEqual(agree([row],[a,prior(306,.49,'no')],3),[]);
+ assert.deepEqual(agree([row],[a,prior(306,.49,'yes','eth')],3),[]);
+ assert.deepEqual(agree([],[a,b],2),[]);
+ assert.throws(()=>agree([row],[a,prior(308,.47)],3));
+});

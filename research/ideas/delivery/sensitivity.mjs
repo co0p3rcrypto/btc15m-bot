@@ -10,7 +10,7 @@ import {outcomes} from '../../books/archive.mjs';
 import reference from '../printstudy/benchmark.json' with {type:'json'};
 
 export function shiftPanel(panel,offset){
- assert(Number.isInteger(offset)&&offset>=0&&offset<=2);
+ assert(Number.isInteger(offset)&&offset>=0&&offset<=4);
  function book(t,s){
   const b=panel.book(t,s+offset);
   if(!b||!offset)return b;
