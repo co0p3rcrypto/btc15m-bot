@@ -1,0 +1,9 @@
+# External BTC checks
+
+The [Polymarket book archive](https://huggingface.co/datasets/aliplayer1/polymarket-crypto-updown) provided just 71 of 1,344 April windows with paired observations at seconds 300 and 305 without carrying quotes. Three hypothetical challenger purchases returned $0.51 total under World assumptions. All were smaller than the five shares in the 14 sampled market specifications. There was no feasible $1 result. See PROTOCOL.md for the data and eligibility rules.
+
+The earlier [resolved labels](https://huggingface.co/datasets/Sigrex/polymarket_btc_up_down_15m_250913_260908) covered 24,795 of 24,864 windows in 37 weeks before June 2026. The first four weeks initialized the conditional probability estimates. None of the twenty comparisons in DIRECTION.md passed. The declining premium reversal result near strike depended on the price reference, with residuals of −8.20 points against the mean reference and −2.35 against the last price. The direction screen cannot measure entry value.
+
+An exploratory follow-up reversed that vote only when both references were near strike and the World book was within ten points of even. Of 418 signals, 145 met both price tests, nine triggered orders and six filled. Three won. Across 26 previously studied weeks this reduced the combined mean from $2.962 to $2.920 with normal costs, and from $2.334 to $2.331 after an additional five seconds. Reject the addition. No changes to the forward accounts.
+
+From the project root run download.mjs and labels.mjs with Node, extract.py with DuckDB, check.mjs with Node, spot.py with month arguments 2025-09 through 2026-05 inclusive, then votes.py and direction.py with NumPy. Run score.mjs and continuation.mjs with Node. These require the existing local long minute history, World books, printstudy cache and labels. Archive checks are historical proxies only.

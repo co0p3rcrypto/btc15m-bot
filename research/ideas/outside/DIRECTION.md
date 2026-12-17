@@ -1,0 +1,12 @@
+# Independent direction check, before scoring
+
+The April top-of-book comparison produced three proxy fills on the two complete weeks. None met the five-share minimum sampled at that venue. A separate test uses the larger pre-World Polymarket outcome series from September 2025 through May 2026 without order prices. This cannot be a profit test.
+
+Use all complete Monday weeks starting September 15 2025 through June 1 2026 exclusive. Read only the Sigrex start and end, slug, condition and resolved Up label. Do not depend on the dataset's BTC features. Use our own verified Binance 1-second BTC spot closes and minute spot/perp and ETH pressure. No Polymarket or World order book in this direction test.
+
+Signals at 300 seconds:
+1. The existing BTC spot recrossing rule with at least three changes and latest at or after second 270, direction against most recent excursion. No future chart change.
+2. The existing opposing one-minute and five-minute spot/perp pressure votes, each independently.
+3. The five-minute ETH relative pressure vote and the five-minute premium reversal vote independently.
+
+The trade trigger in the World benchmark depends on market prices, which are unavailable across this full sample. These hypotheses test the directional component and cannot validate that trigger. Estimate whether the selected side performs better than a simple conditional forecast matched on the current standardized BTC displacement, given the same time remaining. Use separate 60-second average and last-second spot references because oracle conventions differ. Use log displacement from the reference pre-window close divided by the greater of one basis point or the RMS of the previous 30 non-overlapping one-minute moves, times sqrt(10). Clamp standardized magnitude above 3. Bin by 0.1 standard deviations with sign. Fit probability of Up from all released observations in preceding complete weeks only, starting with four weeks as burn-in, 20 virtual observations of weight on the standard normal CDF at the bin midpoint. Analyze mean signed residual, wins and losses, 95% clustered uncertainty and lagged five-week sensitivity. Report both near strike and full range (near means |z| ≤ .40). Require positive residual in both chronological halves, positive lower confidence bound and robust directional significance after the 20 comparisons. No payoff, weeks with zero signals count in portfolio opportunity estimates. Do not use results to change existing paper rules.

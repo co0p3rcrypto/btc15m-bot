@@ -1,0 +1,7 @@
+# Matched funding result
+
+The ten-pair diagnostic in PROTOCOL.md had all 28 weekly observations. Only one week qualified. On that position funding and basis contributed 18.40 basis points together against 22.59 modeled costs, a 4.19 basis point loss relative to average one-leg opening notional. BTC alone never qualified. One observation gives no reliable inference about the expected return.
+
+No eligible $1 opening trades. The Hyperliquid [minimum opening order](https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api/error-responses) was $10 and the 17 December [Binance exchange filters](https://developers.binance.com/docs/derivatives/usds-margined-futures/market-data/rest-api/Exchange-Information) showed $5–50 across the ten. Hourly closes substitute for both executable prices and settlement values, including the [Hyperliquid oracle](https://hyperliquid.gitbook.io/hyperliquid-docs/trading/funding). No collateral, transfer or liquidation simulation. This is a diagnostic outside the World portfolio.
+
+Run marks.mjs from the repository root with Node, followed by matched.py with Python 3 using the existing raw funding and exchange snapshot in research/data/carry. Run python3 -B -m unittest discover -s research/ideas/fundingreview for timestamp, missing history, direction, valuation and cost tests. prepare.py is a separate scratch reproduction helper for the earlier local study.

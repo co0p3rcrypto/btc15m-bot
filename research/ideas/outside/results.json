@@ -1,0 +1,845 @@
+{
+  "0": {
+    "coverage": {
+      "windows": 1344,
+      "listed": 1046,
+      "any": 623,
+      "decision": 71,
+      "path": 67,
+      "all": 68,
+      "partialEndpoint": 315
+    },
+    "primary": {
+      "intents": 1,
+      "base": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          }
+        ]
+      },
+      "slow": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    },
+    "frozen": {
+      "intents": 3,
+      "base": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.511614,
+        "mean": 0.255807,
+        "median": 0.255807,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.011614,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.511614,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          },
+          {
+            "time": 1775906400,
+            "t": 1775905200,
+            "series": "WXBTC15M",
+            "kind": "spot1",
+            "side": "yes",
+            "decision": 1775905506,
+            "arrival": 1775905511,
+            "price": 0.53092784,
+            "win": true,
+            "delta": 873495
+          },
+          {
+            "time": 1775909100,
+            "t": 1775907900,
+            "series": "WXBTC15M",
+            "kind": "breakout",
+            "side": "yes",
+            "decision": 1775908206,
+            "arrival": 1775908216,
+            "price": 0.60309278,
+            "win": true,
+            "delta": 648119
+          }
+        ]
+      },
+      "slow": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.570309,
+        "mean": 0.2851545,
+        "median": 0.2851545,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.070309,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.570309,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.347999,
+        "mean": 0.1739995,
+        "median": 0.1739995,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 23.847999,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.347999,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    },
+    "challenger": {
+      "intents": 3,
+      "base": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.511614,
+        "mean": 0.255807,
+        "median": 0.255807,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.011614,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.511614,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          },
+          {
+            "time": 1775906400,
+            "t": 1775905200,
+            "series": "WXBTC15M",
+            "kind": "spot1",
+            "side": "yes",
+            "decision": 1775905506,
+            "arrival": 1775905511,
+            "price": 0.53092784,
+            "win": true,
+            "delta": 873495
+          },
+          {
+            "time": 1775909100,
+            "t": 1775907900,
+            "series": "WXBTC15M",
+            "kind": "breakout",
+            "side": "yes",
+            "decision": 1775908206,
+            "arrival": 1775908216,
+            "price": 0.60309278,
+            "win": true,
+            "delta": 648119
+          }
+        ]
+      },
+      "slow": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.570309,
+        "mean": 0.2851545,
+        "median": 0.2851545,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.070309,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.570309,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.347999,
+        "mean": 0.1739995,
+        "median": 0.1739995,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 23.847999,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.347999,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    }
+  },
+  "2": {
+    "coverage": {
+      "windows": 1344,
+      "listed": 1046,
+      "any": 623,
+      "decision": 71,
+      "path": 67,
+      "all": 68,
+      "partialEndpoint": 315
+    },
+    "primary": {
+      "intents": 1,
+      "base": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          }
+        ]
+      },
+      "slow": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 1,
+        "wins": 0,
+        "net": -1.01,
+        "mean": -0.505,
+        "median": -0.505,
+        "worst": -1.01,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 22.49,
+        "maxReserved": 1.01,
+        "endingCash": 22.49,
+        "zero": 1,
+        "losing": 1,
+        "target": 0,
+        "weekly": [
+          -1.01,
+          0
+        ],
+        "counts": [
+          1,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    },
+    "frozen": {
+      "intents": 3,
+      "base": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.511614,
+        "mean": 0.255807,
+        "median": 0.255807,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.011614,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.511614,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          },
+          {
+            "time": 1775906400,
+            "t": 1775905200,
+            "series": "WXBTC15M",
+            "kind": "spot1",
+            "side": "yes",
+            "decision": 1775905506,
+            "arrival": 1775905511,
+            "price": 0.53092784,
+            "win": true,
+            "delta": 873495
+          },
+          {
+            "time": 1775909100,
+            "t": 1775907900,
+            "series": "WXBTC15M",
+            "kind": "breakout",
+            "side": "yes",
+            "decision": 1775908206,
+            "arrival": 1775908216,
+            "price": 0.60309278,
+            "win": true,
+            "delta": 648119
+          }
+        ]
+      },
+      "slow": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.570309,
+        "mean": 0.2851545,
+        "median": 0.2851545,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.070309,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.570309,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.347999,
+        "mean": 0.1739995,
+        "median": 0.1739995,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 23.847999,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.347999,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    },
+    "challenger": {
+      "intents": 3,
+      "base": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.511614,
+        "mean": 0.255807,
+        "median": 0.255807,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.011614,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.511614,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        },
+        "log": [
+          {
+            "time": 1775655300,
+            "t": 1775654100,
+            "series": "WXBTC15M",
+            "kind": "primary",
+            "side": "yes",
+            "decision": 1775654406,
+            "arrival": 1775654416,
+            "price": 0.3556701,
+            "win": false,
+            "delta": -1010000
+          },
+          {
+            "time": 1775906400,
+            "t": 1775905200,
+            "series": "WXBTC15M",
+            "kind": "spot1",
+            "side": "yes",
+            "decision": 1775905506,
+            "arrival": 1775905511,
+            "price": 0.53092784,
+            "win": true,
+            "delta": 873495
+          },
+          {
+            "time": 1775909100,
+            "t": 1775907900,
+            "series": "WXBTC15M",
+            "kind": "breakout",
+            "side": "yes",
+            "decision": 1775908206,
+            "arrival": 1775908216,
+            "price": 0.60309278,
+            "win": true,
+            "delta": 648119
+          }
+        ]
+      },
+      "slow": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.570309,
+        "mean": 0.2851545,
+        "median": 0.2851545,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 24.070309,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.570309,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "cap": {
+        "trades": 3,
+        "wins": 2,
+        "net": 0.347999,
+        "mean": 0.1739995,
+        "median": 0.1739995,
+        "worst": 0,
+        "ex5": -0.505,
+        "drawdown": 1.01,
+        "low": 22.49,
+        "freeLow": 21.48,
+        "maxReserved": 1.01,
+        "endingCash": 23.847999,
+        "zero": 1,
+        "losing": 0,
+        "target": 0,
+        "weekly": [
+          0.347999,
+          0
+        ],
+        "counts": [
+          3,
+          0
+        ],
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "meetsSampleSizeFloor": 0
+    }
+  },
+  "first": 1775433600,
+  "end": 1776643200,
+  "lines": 696595,
+  "conflict": 184424,
+  "zero": 232151
+}

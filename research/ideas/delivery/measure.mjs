@@ -34,8 +34,7 @@ async function history(t){
  return {t,ticker,book};
 }
 async function until(target){
- const delta=target-Date.now();
- if(delta>0)await wait(delta);
+ while(Date.now()<target)await wait(Math.max(1,target-Date.now()));
 }
 async function main(){
  mkdirSync(root,{recursive:true});

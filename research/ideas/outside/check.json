@@ -1,0 +1,198 @@
+[
+  {
+    "t": 1774848600,
+    "id": "1771722",
+    "slug": "btc-updown-15m-1774848600",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1775095200,
+    "id": "1813174",
+    "slug": "btc-updown-15m-1775095200",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1775354400,
+    "id": "1853213",
+    "slug": "btc-updown-15m-1775354400",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1775585700,
+    "id": "1894488",
+    "slug": "btc-updown-15m-1775585700",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1775675700,
+    "id": "1910801",
+    "slug": "btc-updown-15m-1775675700",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1775933100,
+    "id": "1939439",
+    "slug": "btc-updown-15m-1775933100",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776025800,
+    "id": "1950127",
+    "slug": "btc-updown-15m-1776025800",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776117600,
+    "id": "1962909",
+    "slug": "btc-updown-15m-1776117600",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776210300,
+    "id": "1975774",
+    "slug": "btc-updown-15m-1776210300",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776301200,
+    "id": "1987665",
+    "slug": "btc-updown-15m-1776301200",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776393900,
+    "id": "1995952",
+    "slug": "btc-updown-15m-1776393900",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776484800,
+    "id": "2004197",
+    "slug": "btc-updown-15m-1776484800",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776576600,
+    "id": "2011877",
+    "slug": "btc-updown-15m-1776576600",
+    "up": 1,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  },
+  {
+    "t": 1776670200,
+    "id": "2021116",
+    "slug": "btc-updown-15m-1776670200",
+    "up": 0,
+    "min": 5,
+    "fees": {
+      "exponent": 1,
+      "rate": 0.01,
+      "takerOnly": true,
+      "rebateRate": 0.2
+    },
+    "average": false
+  }
+]

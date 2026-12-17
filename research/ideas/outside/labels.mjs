@@ -1,0 +1,10 @@
+import {writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+const id='Sigrex/polymarket_btc_up_down_15m_250913_260908';
+const r=await fetch('https://huggingface.co/datasets/'+id+'/resolve/5110a3ee9db602ec9ea355deddf9ce1ae7e1fdb3/btc_up_down_15m__250913_260908.csv',{signal:AbortSignal.timeout(180000)});
+assert(r.ok);
+const data=Buffer.from(await r.arrayBuffer());
+assert.equal(createHash('sha256').update(data).digest('hex'),'d6de939b91c828f64c0e243dd8fe3900ba213af14292e3a89c506f9f91c6022f');
+writeFileSync('research/data/outside/labels.csv',data);
+console.log(data.length,'bytes verified');
