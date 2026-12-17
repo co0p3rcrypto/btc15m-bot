@@ -1,30 +1,33 @@
 {
  "metrics": {
   "trades": 256,
-  "oos_sharpe": -0.2722713475525049,
-  "oos_pf": 0.8590615700829316,
+  "oos_sharpe": -0.37316396530250906,
+  "oos_pf": 0.7762500479770456,
   "oos_trades": 69,
-  "pf_2x_cost": 0.7838637798781544,
+  "pf_2x_cost": 0.7098133588694486,
   "wf_pos": 0.875,
-  "wf_eff": 0.514516425260789,
-  "boot_pos": 0.3605,
-  "mc_dd95": 0.8974785813425169,
+  "wf_eff": 0.4863306138212543,
+  "boot_pos": 0.277,
+  "mc_dd95": 0.9554351179715612,
   "plateau": 1.0,
-  "profit_from_price": 0.9023089472168674,
-  "dsr": 0.9479835379592413,
+  "profit_from_price": 0.8961047146825233,
+  "dsr": 0.9457145642108098,
   "configs": 4,
   "best": {
    "seed": 4
   },
-  "is_sharpe": 1.1564683627881711,
-  "full_net": 2.4327913389350404,
+  "is_sharpe": 1.1330783341949306,
+  "full_net": 2.366087983519427,
   "bars": 54048,
   "cost_side": 0.00065,
   "period": [
    "2020-10-01 00:00:00+00:00",
    "2026-11-30 23:00:00+00:00"
   ],
-  "oos_start": "2025-01-24 09:00:00+00:00"
+  "oos_start": "2025-01-24 09:00:00+00:00",
+  "oos_net": -0.2590427037915678,
+  "funding_input": "published events",
+  "prefix_diagnostic": "passed sampled truncations"
  },
  "gates": [
   {
@@ -36,31 +39,31 @@
   {
    "gate": "Out-of-sample",
    "rule": "Sharpe > 0 and PF > 1",
-   "value": "SR -0.27 / PF 0.86 (69 tr)",
+   "value": "SR -0.37 / PF 0.78 (69 tr)",
    "status": "FAIL"
   },
   {
    "gate": "Cost stress",
    "rule": "OOS PF > 1 at 2x costs",
-   "value": 0.78,
+   "value": 0.709813,
    "status": "FAIL"
   },
   {
    "gate": "Walk-forward",
    "rule": ">=60% windows positive, efficiency >=0.5",
-   "value": "88% pos / eff 0.51",
-   "status": "PASS"
+   "value": "88% pos / eff 0.49",
+   "status": "WARN"
   },
   {
    "gate": "Bootstrap",
    "rule": ">=90% resamples Sharpe > 0",
-   "value": 0.36,
+   "value": 0.277,
    "status": "FAIL"
   },
   {
    "gate": "Monte Carlo drawdown",
    "rule": "p95 drawdown <= 30%",
-   "value": "89.7%",
+   "value": "95.5%",
    "status": "FAIL"
   },
   {
@@ -72,70 +75,70 @@
   {
    "gate": "Profit source",
    "rule": ">=60% of profit from price, not funding",
-   "value": 0.9,
+   "value": 0.896105,
    "status": "PASS"
   },
   {
    "gate": "Deflated Sharpe",
    "rule": ">=0.95 after all configs searched",
-   "value": 0.948,
+   "value": 0.945715,
    "status": "WARN"
   }
  ],
  "verdict": "REJECT",
  "walkforward": [
   {
-   "train": 1.267556703793489,
-   "test": 0.5260507880758525,
+   "train": 1.1973698584247505,
+   "test": 0.5184383094475714,
    "p": {
     "seed": 3
    }
   },
   {
-   "train": 0.4572324972326623,
-   "test": 0.35096511541919384,
+   "train": 0.45688841694174787,
+   "test": 0.34887570616650265,
    "p": {
     "seed": 2
    }
   },
   {
-   "train": 0.5987946201515939,
-   "test": 0.5000310238419193,
+   "train": 0.6332920305912952,
+   "test": 0.4895991505938711,
    "p": {
     "seed": 2
    }
   },
   {
-   "train": 0.46837279551576416,
-   "test": 0.6259166757730358,
+   "train": 0.46442468769878786,
+   "test": 0.5816121581626515,
    "p": {
     "seed": 4
    }
   },
   {
-   "train": 0.5159496734179061,
-   "test": 0.13237131608998357,
+   "train": 0.4889023847618346,
+   "test": 0.06867107230115897,
    "p": {
     "seed": 4
    }
   },
   {
-   "train": 0.3857310289666396,
-   "test": 0.15027610836199792,
+   "train": 0.3321813243305976,
+   "test": 0.12589829955140716,
    "p": {
     "seed": 4
    }
   },
   {
-   "train": 0.29180544874266323,
-   "test": 0.07825934889301692,
+   "train": 0.24682886534911203,
+   "test": 0.03567674564360783,
    "p": {
     "seed": 4
    }
   },
   {
-   "train": 0.6016947849275673,
-   "test": -0.00371276063542795,
+   "train": 0.5587750822921116,
+   "test": -0.03929374738628615,
    "p": {
     "seed": 3
    }

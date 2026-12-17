@@ -11,7 +11,7 @@ def signals(df, p):
         if left > 0: left -= 1
         else: h = 0.0
         if h == 0 and np.isfinite(zi):
-            if zi > p["z"]: h, left = -1.0, p["hold"]
-            elif zi < -p["z"]: h, left = 1.0, p["hold"]
+            if zi > p["z"]: h, left = -1.0, p["hold"]-1
+            elif zi < -p["z"]: h, left = 1.0, p["hold"]-1
         pos[i] = h
     return pos

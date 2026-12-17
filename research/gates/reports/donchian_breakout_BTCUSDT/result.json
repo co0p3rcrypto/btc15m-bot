@@ -1,31 +1,34 @@
 {
  "metrics": {
   "trades": 208,
-  "oos_sharpe": 0.09070932648120161,
-  "oos_pf": 1.0987414698457483,
+  "oos_sharpe": 0.11757928286481911,
+  "oos_pf": 1.057970914642004,
   "oos_trades": 69,
-  "pf_2x_cost": 1.0284344172626774,
+  "pf_2x_cost": 0.9904848491393534,
   "wf_pos": 0.625,
-  "wf_eff": 0.39963203767324323,
-  "boot_pos": 0.6055,
-  "mc_dd95": 1.1118268303769263,
+  "wf_eff": 0.4005243281263079,
+  "boot_pos": 0.548,
+  "mc_dd95": 1.0938447525181303,
   "plateau": 0.0,
-  "profit_from_price": 0.8981908109208468,
-  "dsr": 0.7662170850782811,
+  "profit_from_price": 0.8902279540388311,
+  "dsr": 0.8040840449833199,
   "configs": 6,
   "best": {
    "n": 168,
    "m": 72
   },
-  "is_sharpe": 0.834646930528034,
-  "full_net": 1.958629203532415,
+  "is_sharpe": 0.9230122895131099,
+  "full_net": 2.2541200784080697,
   "bars": 54048,
   "cost_side": 0.00065,
   "period": [
    "2020-10-01 00:00:00+00:00",
    "2026-11-30 23:00:00+00:00"
   ],
-  "oos_start": "2025-01-24 09:00:00+00:00"
+  "oos_start": "2025-01-24 09:00:00+00:00",
+  "oos_net": 0.07652244746040615,
+  "funding_input": "published events",
+  "prefix_diagnostic": "passed sampled truncations"
  },
  "gates": [
   {
@@ -37,14 +40,14 @@
   {
    "gate": "Out-of-sample",
    "rule": "Sharpe > 0 and PF > 1",
-   "value": "SR 0.09 / PF 1.10 (69 tr)",
+   "value": "SR 0.12 / PF 1.06 (69 tr)",
    "status": "PASS"
   },
   {
    "gate": "Cost stress",
    "rule": "OOS PF > 1 at 2x costs",
-   "value": 1.03,
-   "status": "PASS"
+   "value": 0.990485,
+   "status": "FAIL"
   },
   {
    "gate": "Walk-forward",
@@ -55,13 +58,13 @@
   {
    "gate": "Bootstrap",
    "rule": ">=90% resamples Sharpe > 0",
-   "value": 0.606,
+   "value": 0.548,
    "status": "FAIL"
   },
   {
    "gate": "Monte Carlo drawdown",
    "rule": "p95 drawdown <= 30%",
-   "value": "111.2%",
+   "value": "109.4%",
    "status": "FAIL"
   },
   {
@@ -73,77 +76,77 @@
   {
    "gate": "Profit source",
    "rule": ">=60% of profit from price, not funding",
-   "value": 0.9,
+   "value": 0.890228,
    "status": "PASS"
   },
   {
    "gate": "Deflated Sharpe",
    "rule": ">=0.95 after all configs searched",
-   "value": 0.766,
-   "status": "FAIL"
+   "value": 0.804084,
+   "status": "WARN"
   }
  ],
  "verdict": "REJECT",
  "walkforward": [
   {
-   "train": 0.39204141657635333,
-   "test": 0.5128704501384276,
+   "train": 0.43631930532778446,
+   "test": 0.5724237376635876,
    "p": {
     "n": 168,
     "m": 72
    }
   },
   {
-   "train": 0.36868883229830895,
-   "test": 0.2811807339688189,
+   "train": 0.3932464819750579,
+   "test": 0.2941111931331771,
    "p": {
     "n": 168,
     "m": 72
    }
   },
   {
-   "train": 0.46829603350210924,
-   "test": 0.879617296627573,
+   "train": 0.49159968165985257,
+   "test": 0.9595212613431023,
    "p": {
     "n": 48,
     "m": 72
    }
   },
   {
-   "train": 0.600538477975652,
-   "test": -0.30731873059287945,
+   "train": 0.6328674869700898,
+   "test": -0.2637599032123204,
    "p": {
     "n": 168,
     "m": 72
    }
   },
   {
-   "train": 0.3871065787560464,
-   "test": -0.7183560366499626,
+   "train": 0.42635475214080903,
+   "test": -0.6428664895610976,
    "p": {
     "n": 48,
     "m": 72
    }
   },
   {
-   "train": 0.055780401469714726,
-   "test": 0.17217606799700017,
+   "train": 0.1107388224650121,
+   "test": 0.018576271973136774,
    "p": {
-    "n": 168,
+    "n": 48,
     "m": 72
    }
   },
   {
-   "train": -0.11263486703712959,
-   "test": -0.3470090366953521,
+   "train": -0.10004789543123305,
+   "test": -0.36133376619021806,
    "p": {
     "n": 168,
     "m": 24
    }
   },
   {
-   "train": -0.12488556265876846,
-   "test": 0.34006300149934704,
+   "train": -0.12404933188774273,
+   "test": 0.33132808336532643,
    "p": {
     "n": 336,
     "m": 24

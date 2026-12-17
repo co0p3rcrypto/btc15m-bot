@@ -1,17 +1,17 @@
 {
  "metrics": {
   "trades": 71,
-  "oos_sharpe": -1.2384103712563468,
-  "oos_pf": 0.366669546404751,
+  "oos_sharpe": -1.2736014072618937,
+  "oos_pf": 0.3812080209288633,
   "oos_trades": 27,
-  "pf_2x_cost": 0.32331221730550863,
+  "pf_2x_cost": 0.3354233677228702,
   "wf_pos": 0.25,
-  "wf_eff": -1.8608325987116843,
-  "boot_pos": 0.098,
-  "mc_dd95": 0.5027466803207887,
+  "wf_eff": -1.8962333227550832,
+  "boot_pos": 0.103,
+  "mc_dd95": 0.47886425410326056,
   "plateau": 0.0,
-  "profit_from_price": 0.9407660375987796,
-  "dsr": 0.5984002005047256,
+  "profit_from_price": 0.94511891049443,
+  "dsr": 0.5852307205512042,
   "configs": 36,
   "best": {
    "rsi_n": 4,
@@ -19,15 +19,18 @@
    "exit": 70,
    "trend": 100
   },
-  "is_sharpe": 0.9988875719867664,
-  "full_net": 0.049256183526132424,
+  "is_sharpe": 1.0005528133084645,
+  "full_net": 0.07185160578482708,
   "bars": 54048,
   "cost_side": 0.00065,
   "period": [
    "2020-10-01 00:00:00+00:00",
    "2026-11-30 23:00:00+00:00"
   ],
-  "oos_start": "2025-01-24 09:00:00+00:00"
+  "oos_start": "2025-01-24 09:00:00+00:00",
+  "oos_net": -0.3463971124122529,
+  "funding_input": "published events",
+  "prefix_diagnostic": "passed sampled truncations"
  },
  "gates": [
   {
@@ -39,31 +42,31 @@
   {
    "gate": "Out-of-sample",
    "rule": "Sharpe > 0 and PF > 1",
-   "value": "SR -1.24 / PF 0.37 (27 tr)",
+   "value": "SR -1.27 / PF 0.38 (27 tr)",
    "status": "FAIL"
   },
   {
    "gate": "Cost stress",
    "rule": "OOS PF > 1 at 2x costs",
-   "value": 0.32,
+   "value": 0.335423,
    "status": "FAIL"
   },
   {
    "gate": "Walk-forward",
    "rule": ">=60% windows positive, efficiency >=0.5",
-   "value": "25% pos / eff -1.86",
+   "value": "25% pos / eff -1.90",
    "status": "FAIL"
   },
   {
    "gate": "Bootstrap",
    "rule": ">=90% resamples Sharpe > 0",
-   "value": 0.098,
+   "value": 0.103,
    "status": "FAIL"
   },
   {
    "gate": "Monte Carlo drawdown",
    "rule": "p95 drawdown <= 30%",
-   "value": "50.3%",
+   "value": "47.9%",
    "status": "FAIL"
   },
   {
@@ -75,21 +78,21 @@
   {
    "gate": "Profit source",
    "rule": ">=60% of profit from price, not funding",
-   "value": 0.94,
+   "value": 0.945119,
    "status": "PASS"
   },
   {
    "gate": "Deflated Sharpe",
    "rule": ">=0.95 after all configs searched",
-   "value": 0.598,
+   "value": 0.585231,
    "status": "FAIL"
   }
  ],
  "verdict": "REJECT",
  "walkforward": [
   {
-   "train": 0.2392575130975541,
-   "test": 0.08664983102508125,
+   "train": 0.23868721065396725,
+   "test": 0.08342441073876398,
    "p": {
     "rsi_n": 4,
     "entry": 10,
@@ -98,8 +101,8 @@
    }
   },
   {
-   "train": 0.121827302704783,
-   "test": 0.05731552724764652,
+   "train": 0.12111201218945211,
+   "test": 0.05666928456892388,
    "p": {
     "rsi_n": 4,
     "entry": 10,
@@ -108,8 +111,8 @@
    }
   },
   {
-   "train": 0.040152076651650506,
-   "test": -0.0075088400959759756,
+   "train": 0.04022028282943761,
+   "test": -0.007599050674251301,
    "p": {
     "rsi_n": 4,
     "entry": 5,
@@ -118,8 +121,8 @@
    }
   },
   {
-   "train": 0.028518284043944988,
-   "test": -0.040588788270699366,
+   "train": 0.028508494298495612,
+   "test": -0.04092147922045564,
    "p": {
     "rsi_n": 4,
     "entry": 5,
@@ -128,8 +131,8 @@
    }
   },
   {
-   "train": 0.08986468521471108,
-   "test": -0.7975979535696769,
+   "train": 0.08695404646769023,
+   "test": -0.7861072914679795,
    "p": {
     "rsi_n": 4,
     "entry": 15,
@@ -138,8 +141,8 @@
    }
   },
   {
-   "train": 0.05981638975939955,
-   "test": -0.021078126568637383,
+   "train": 0.056878089355807716,
+   "test": -0.029166289562733153,
    "p": {
     "rsi_n": 3,
     "entry": 15,
@@ -148,8 +151,8 @@
    }
   },
   {
-   "train": 0.012129931127054454,
-   "test": -0.2364232671142463,
+   "train": 0.010940811842722517,
+   "test": -0.2361483945616469,
    "p": {
     "rsi_n": 4,
     "entry": 10,
@@ -158,8 +161,8 @@
    }
   },
   {
-   "train": -0.048922360341943825,
-   "test": -0.050537696599112863,
+   "train": -0.050432882352430326,
+   "test": -0.05059337184634019,
    "p": {
     "rsi_n": 4,
     "entry": 10,

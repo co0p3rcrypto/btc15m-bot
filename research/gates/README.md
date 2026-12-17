@@ -1,42 +1,23 @@
-# One-command idea validator (our own nine-gate harness)
+# Bar strategy screening
 
-This is a standard validation method, written from scratch. It does what paid "alpha search" kits do, on our own data and venues.
+This is a research filter for hourly perpetual-futures signals. The World binary strategies use a separate, quote-by-quote ledger. An hourly result measures net change per unit of entry notional. It does not demonstrate that a venue permits a $1 order or that Spotter can trade that strategy.
 
-## How to use it
+## Usage
 
-1. Describe the idea in plain English: market, timeframe, entry, exit, filters, and which numbers may vary.
-2. Claude writes `strategies/<name>.py`, which contains `PARAMS` (the grid of values to search) and `signals(df, p)` (a position of −1, 0 or 1 per bar, acted on from the next bar).
-3. Run it:
-   - `python3 -I run_idea.py --strategy strategies/<name>.py --npz BTCUSDT` uses the factory's Binance perp hourly data, 2020-10 to 2026-11, with funding.
-   - Or use `--csv file.csv`, with columns timestamp, open, high, low, close, and optionally funding.
-   - The default cost is 0.065% per side (Hyperliquid taker fee plus slippage). Change it with `--cost`.
+From research/gates run `python3 -IB run_idea.py --strategy strategies/rsi2_pullback.py --npz BTCUSDT`. The factory price data and monthly raw funding archives must be present. Alternatively supply `--csv file.csv` with timestamp, open, high, low, close and optional funding at the bar open. Supply the actual cost per side with `--cost` when known. The default assumption of 0.065% per side is a sensitivity scenario.
 
-The output is a verdict, plus `reports/<name>_<data>/DASHBOARD.html` and `result.json`.
+Use a strategy with `PARAMS` and `signals(df, p)` returning one of −1, 0, 1 for each completed bar. The next bar's opening price is an execution approximation. The engine holds the quantity purchased with one unit of notional at entry until a change in position. It charges funding at the start of the reporting hour on the carried position before processing orders, with the open as a proxy for the mark. Both sides of a reversal pay fees. Every evaluation slice starts flat, may use the prior completed signal and closes any remaining position at the final close. The report shows the independently evaluated training and testing slices. The full-sample metric also includes a continuous simulation.
 
-## The verdict
+The runner compares the entire signal series against signals recomputed on truncated data at training boundaries and selected position changes. An inconsistency returns INVALID with exit code 2. Passing a sample of truncations cannot rule out every use of future information. The input tables and strategy code still need review.
 
-The gates are fixed in `gates.py`. A strategy is CANDIDATE if every gate passes, REVIEW if nothing fails but something warns, and REJECT if any gate fails.
+## Interpretation
 
-| Gate | Rule |
-|---|---|
-| Sample size | ≥ 100 trades (≥ 200 for a clean pass) |
-| Out-of-sample | Sharpe > 0 and profit factor > 1 on the final 30%, which plays no part in the search |
-| Cost stress | Out-of-sample profit factor > 1 at 2× costs |
-| Walk-forward | Re-search on a rolling train window and score once on the next window; ≥ 60% of windows positive and efficiency ≥ 0.5 |
-| Bootstrap | Daily out-of-sample returns resampled in 10-day blocks; Sharpe > 0 in ≥ 90% of resamples |
-| Monte Carlo drawdown | 95th-percentile drawdown of reshuffled trades ≤ 30% at 100% notional |
-| Parameter plateau | ≥ 50% of one-step neighbours still have out-of-sample Sharpe > 0 |
-| Profit source | ≥ 60% of profit from price rather than funding |
-| Deflated Sharpe | ≥ 0.95 after accounting for every configuration searched |
+The gate definitions and thresholds are in gates.py. Run `python3 -B -m unittest discover -s research/gates` from the repository root. The deliberate next-bar leak must be INVALID and the random control must be REJECT on the ETH history. Only use a CANDIDATE for further investigation. The deflated Sharpe correction is limited to the grid inside that run, not previous searches, other strategies or other assets. Repeated inspection of the same holdout makes it a historical comparison.
 
-## Selftests
+## Audit on 17 December 2026 UTC
 
-These two must always behave as stated:
-- `strategies/_selftest_peek.py` cheats by reading the next bar and must come out CANDIDATE.
-- `strategies/_selftest_random.py` trades at random and must come out REJECT.
+The earlier hourly factory files allocated each realized funding rate over prior bars. Using those arrays for decisions disclosed future information. The validator now uses the timestamped [Binance funding history](https://www.binance.com/en-AE/support/faq/detail/360033525031) for cash flows and for the signal column. A comparison of the monthly and local API archives across eight symbols matched all 54,123 event hours and rates within 1e-10. This change applies to this validator only. Earlier factory studies that used accrued costs retain their original methodology.
 
-## First runs (2026-12-18)
+Other corrections include charging both fees on flips without double counting, excluding earlier profits from held-out trades, including terminal costs and initial losses, giving every day a chance to appear in resampled blocks, using unrounded threshold checks and fixing a one-bar extension of the funding-fade holding period.
 
-RSI-2 pullback, funding-extreme fade and Donchian breakout were each run on BTC, ETH and SOL. **All 9 runs were REJECT.** For example, Donchian on ETH had an out-of-sample Sharpe of 0.59 but failed walk-forward, bootstrap and the plateau.
-
-CANDIDATE is not proof. A candidate still needs a forward paper test.
+All nine combinations of RSI pullback, funding fade and Donchian breakout on BTC, ETH and SOL remain rejected. In an intermediate check, BTC funding fade moved from a held-out profit factor of 1.77 to 0.97 after fixing cash flows and accounting. Correcting the extra bar of holding changed the winning training configuration again. The final test had seven trades with no gains. ETH Donchian had a 1.30 profit factor and 0.70 annualized Sharpe on the test slice, but walk-forward efficiency was negative. Do not use these simulated returns to raise stakes.

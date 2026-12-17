@@ -1,32 +1,35 @@
 {
  "metrics": {
   "trades": 20,
-  "oos_sharpe": -0.8489247313099272,
-  "oos_pf": 0.10064641268869264,
+  "oos_sharpe": -0.5466688445724488,
+  "oos_pf": 0.2644033512751125,
   "oos_trades": 6,
-  "pf_2x_cost": 0.0927194189868861,
-  "wf_pos": 0.125,
-  "wf_eff": -5.176812039395523,
-  "boot_pos": 0.0415,
-  "mc_dd95": 1.1741343266505964,
+  "pf_2x_cost": 0.2478402086042982,
+  "wf_pos": 0.0,
+  "wf_eff": -5.447398769637861,
+  "boot_pos": 0.194,
+  "mc_dd95": 1.1194145176883887,
   "plateau": 0.0,
-  "profit_from_price": -0.6435796700370234,
-  "dsr": 0.2184307224553078,
+  "profit_from_price": -0.704602675491416,
+  "dsr": 0.1043620272329358,
   "configs": 18,
   "best": {
    "look": 168,
    "z": 2.5,
-   "hold": 24
+   "hold": 72
   },
-  "is_sharpe": -0.007056496665640808,
-  "full_net": -0.3657023939725976,
+  "is_sharpe": -0.10515752715176092,
+  "full_net": -0.4487213743257197,
   "bars": 54048,
   "cost_side": 0.00065,
   "period": [
    "2020-10-01 00:00:00+00:00",
    "2026-11-30 23:00:00+00:00"
   ],
-  "oos_start": "2025-01-24 09:00:00+00:00"
+  "oos_start": "2025-01-24 09:00:00+00:00",
+  "oos_net": -0.21563397349341157,
+  "funding_input": "published events",
+  "prefix_diagnostic": "passed sampled truncations"
  },
  "gates": [
   {
@@ -38,31 +41,31 @@
   {
    "gate": "Out-of-sample",
    "rule": "Sharpe > 0 and PF > 1",
-   "value": "SR -0.85 / PF 0.10 (6 tr)",
+   "value": "SR -0.55 / PF 0.26 (6 tr)",
    "status": "FAIL"
   },
   {
    "gate": "Cost stress",
    "rule": "OOS PF > 1 at 2x costs",
-   "value": 0.09,
+   "value": 0.24784,
    "status": "FAIL"
   },
   {
    "gate": "Walk-forward",
    "rule": ">=60% windows positive, efficiency >=0.5",
-   "value": "12% pos / eff -5.18",
+   "value": "0% pos / eff -5.45",
    "status": "FAIL"
   },
   {
    "gate": "Bootstrap",
    "rule": ">=90% resamples Sharpe > 0",
-   "value": 0.042,
+   "value": 0.194,
    "status": "FAIL"
   },
   {
    "gate": "Monte Carlo drawdown",
    "rule": "p95 drawdown <= 30%",
-   "value": "117.4%",
+   "value": "111.9%",
    "status": "FAIL"
   },
   {
@@ -74,57 +77,57 @@
   {
    "gate": "Profit source",
    "rule": ">=60% of profit from price, not funding",
-   "value": -0.64,
+   "value": -0.704603,
    "status": "FAIL"
   },
   {
    "gate": "Deflated Sharpe",
    "rule": ">=0.95 after all configs searched",
-   "value": 0.218,
+   "value": 0.104362,
    "status": "FAIL"
   }
  ],
  "verdict": "REJECT",
  "walkforward": [
   {
-   "train": 0.19226427846354685,
-   "test": -0.20938145331410116,
+   "train": 0.1831791721801632,
+   "test": -0.3475251028076101,
    "p": {
     "look": 168,
-    "z": 2.5,
-    "hold": 72
-   }
-  },
-  {
-   "train": -0.18162269091034758,
-   "test": -0.115244725554795,
-   "p": {
-    "look": 168,
-    "z": 2.5,
-    "hold": 72
-   }
-  },
-  {
-   "train": 0.10710023820149325,
-   "test": -1.8760890851340768,
-   "p": {
-    "look": 72,
-    "z": 1.5,
-    "hold": 72
-   }
-  },
-  {
-   "train": -0.09296125924075141,
-   "test": -0.14408052154903456,
-   "p": {
-    "look": 24,
-    "z": 2.5,
+    "z": 2.0,
     "hold": 24
    }
   },
   {
-   "train": 0.21005715480558115,
-   "test": -0.2924245296413624,
+   "train": -0.2436484492490559,
+   "test": -0.04583661909076924,
+   "p": {
+    "look": 168,
+    "z": 2.0,
+    "hold": 24
+   }
+  },
+  {
+   "train": 0.052340108544396975,
+   "test": -0.6728243317848265,
+   "p": {
+    "look": 168,
+    "z": 2.0,
+    "hold": 24
+   }
+  },
+  {
+   "train": -0.2373687093649395,
+   "test": -0.04903688178350585,
+   "p": {
+    "look": 168,
+    "z": 2.0,
+    "hold": 72
+   }
+  },
+  {
+   "train": 0.14211507147769112,
+   "test": -0.10572672335810541,
    "p": {
     "look": 24,
     "z": 1.5,
@@ -132,8 +135,17 @@
    }
   },
   {
-   "train": 0.010953291845770789,
-   "test": 0.6165453261944547,
+   "train": -0.03789441527404711,
+   "test": -0.034744925573003294,
+   "p": {
+    "look": 24,
+    "z": 1.5,
+    "hold": 24
+   }
+  },
+  {
+   "train": 0.45313880140511925,
+   "test": -0.42681460972612434,
    "p": {
     "look": 24,
     "z": 1.5,
@@ -141,17 +153,8 @@
    }
   },
   {
-   "train": 0.5067945841447283,
-   "test": -0.5422354668460606,
-   "p": {
-    "look": 24,
-    "z": 1.5,
-    "hold": 72
-   }
-  },
-  {
-   "train": -0.07494169545258407,
-   "test": -0.9451246537135649,
+   "train": 0.12458975250699589,
+   "test": -0.6950152560525372,
    "p": {
     "look": 24,
     "z": 1.5,
