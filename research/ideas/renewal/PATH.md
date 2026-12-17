@@ -1,0 +1,5 @@
+# Spread on breakout orders
+
+Exploratory search on previously inspected prices. Keep the full primary recrossing rule. For breakout orders only, require the selected side's ask minus bid at second 305 to be no wider than at second 300. Enforce the existing two-cent discount at 305 and 315. This pre-execution veto can only remove orders. Run path-risk.mjs after the extended replay. Run spread.mjs for an independent reconstruction of all breakout triggers on the original 26 weeks, including ones that did not originally fill. The account reserves at 306. All sampled arrivals fall inside the entry gate.
+
+Of 30 screens, the highest net gain was 0.94739 CASH over 26.945 weeks. Both original halves gained, but omitting the most favorable week gives -0.06261 incremental. All 12 paired variations of discount and arrival favored the filter on overlapping markets. These are not independent trials. The historical extension contributed no incremental gain. No forward or executable evidence for the filter. No change to the frozen candidate.
