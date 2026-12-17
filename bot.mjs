@@ -3185,6 +3185,7 @@ async function p5bReport() {
     counts:p5b.counts(), lag3:brief(scored?.lag3), edge3:brief(scored?.edge3), recent:p5b.recent(40)};
 }
 
+let forwardPaper=null;
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3214,6 +3215,15 @@ function startHttpServer() {
       }
       const needsAuth = p === '/export' || p.startsWith('/api/');
       if (needsAuth && !isAuthorized(req, url)) { sendJson(res, 401, { ok: false, error: 'Missing or wrong bot token (BOT_API_TOKEN)' }); return; }
+      if (req.method === 'GET' && p === '/api/terminal') {
+        const windowId=Math.floor(Date.now()/900000);
+        sendJson(res,200,{now:Date.now(),windowId,spot:getCompositeUsdSpot()||lastClose()||null,
+          stale:state.isStale,strike:state.currentWindowId===windowId?state.priceToBeat:null,
+          points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
+          auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
+          requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null});
+        return;
+      }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
       if (req.method === 'GET' && p === '/export') {
         const payload = {
@@ -3482,7 +3492,7 @@ async function main() {
   if (envBool('WORLD_FORWARD_PAPER',false) && CONFIG.worldEnabled && !CONFIG.worldAutoTrade && DATA_DIR===CONFIG.dataDir) {
     try {
       const {startForward}=await import('./world-forward.mjs');
-      startForward({key:process.env.WORLD_API_KEY?.trim(),dir:DATA_DIR,autoTrade:CONFIG.worldAutoTrade});
+      forwardPaper=startForward({key:process.env.WORLD_API_KEY?.trim(),dir:DATA_DIR,autoTrade:CONFIG.worldAutoTrade});
     } catch { console.warn('[world-forward] unavailable, check paper configuration'); }
   }
   every(3000, pollKalshi);

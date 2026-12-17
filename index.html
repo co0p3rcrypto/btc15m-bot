@@ -1,618 +1,144 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-<meta name="description" content="Spotter research dashboard for 15-minute Bitcoin windows: live status, quote collectors and safety limits." />
-<meta name="theme-color" content="#14161d" />
-<title>Spotter: BTC 15-minute research</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Spotter · BTC & SOL</title>
 <style>
-*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background-color:#0e0e10;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px),radial-gradient(ellipse at 5% 0,#323236,transparent 32%);background-size:48px 48px,48px 48px,100% 100vh;background-repeat:repeat,repeat,no-repeat;color:#eaeaec;font:14px/1.5 "IBM Plex Mono",Menlo,monospace}button,input{font:inherit}a,button{color:inherit;text-decoration:none;cursor:pointer}a:hover,button:hover{color:#61dfad}:focus-visible{outline:2px solid #61dfad;outline-offset:3px}
-.container{width:min(96%,1420px);margin:auto}.bar,.line,.panel__head,.sechead,footer,nav,.field,.word,.steps li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line,.panel__head,.sechead,footer{justify-content:space-between}.bar{min-height:58px;padding:10px 2%;background:#1a1a1dee;border-bottom:1px solid #38383f;margin:0 -2% 20px}.mark{font-weight:600;font-size:17px}.spacer{flex:1}.badge,.check,button,.chip{background:#111115aa;border:1px solid #39393f;padding:4px 10px;border-radius:2px}button[aria-pressed=true]{background:#303038;border-color:#676771}
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}.board article,.glass{min-width:0;padding:clamp(15px,1.6vw,26px);border:1px solid #404046;border-radius:9px;background:linear-gradient(132deg,#242428,#18181b 60%,#222226);box-shadow:inset 0 1px #ffffff0e,0 10px 22px #0005;overflow-wrap:anywhere}
-.board article{grid-column:span 4;display:flex;flex-direction:column;color:#bfbfc8;font-size:13px}.board .signal{grid-column:span 8;background:radial-gradient(ellipse at 23% 15%,#37433f,transparent 48%),linear-gradient(125deg,#242426,#17171a 66%)}.board article:nth-child(3){grid-column:span 7}.board .history{grid-column:span 5}
-h1{font-size:clamp(23px,2.5vw,38px);line-height:1.25;margin:22px 0 32px;color:white}strong,.big{color:#f4f4f5;font-size:17px;font-weight:600}.signal strong{font-size:21px}.line{gap:6px}.bottom,.entry{border-top:1px solid #38383f;padding-top:16px}.bottom{margin-top:auto}.entry{padding:13px 0}.history>div:first-child{margin-bottom:15px}.track{position:relative;background:#34343b;height:9px;margin:7px 0}.track i,.track em{display:block;height:100%;background:#eee}.track em{position:absolute;top:0;width:2px}.signal p{margin:20px 0}.btn{background:#f4f4f6;color:#151519;padding:12px 18px;border:0;border-radius:3px;font-weight:600}.btn:hover{background:#c9ffea;color:#121214}.arc{width:min(100%,285px);margin:14px auto 17px;fill:#cbcbd3}.big{font-size:27px;fill:white}.check{margin-top:6px;padding:5px 10px}.plot{margin:14px 0 6px;background:#12121699;border:1px solid #38383e;padding:10px;flex:1}.plot svg{display:block;width:100%;fill:#bcbcc7;font-size:13px;cursor:crosshair}.read{text-align:right}.on{color:#61d9a7}.alarm{color:#ff9296}.open{color:#ffd59a}
-.tally,.facts,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.pair{grid-template-columns:repeat(2,minmax(0,1fr))}.tally{padding:20px;background:#19191e;border:1px solid #37373e;margin:20px 0}.tally dd{font-size:18px}small,.sub,dt,.muted,footer,.note-p,.sechead p{color:#b6b6c0;font-size:13px}small{display:block}dd{margin:0;overflow-wrap:anywhere}.lines>div{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid #34343a}.lines dd{text-align:right}.word{display:inline-flex;gap:4px}.word svg{width:16px;height:16px;stroke:currentColor;fill:none}.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;margin:12px 0;text-align:left}td,th{padding:8px;border-bottom:1px solid #36363b}.owed{padding:10px;background:#332b24}.steps{padding:0}.gate{min-height:100vh;display:grid;place-items:center;padding:16px}.gate form{width:min(100%,460px)}input{background:#121216;padding:10px;min-width:0;flex:1;border:1px solid #62626d}.field{margin-top:10px}footer{padding:25px 0}.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:980px){.board article:nth-child(n){grid-column:1/-1}.pair{grid-template-columns:minmax(0,1fr)}.facts,.tally{grid-template-columns:repeat(2,minmax(0,1fr))}.bar nav{order:4;width:100%}.board{gap:10px}}
-@media(max-width:540px){.container{width:94%}.bar{font-size:12px;gap:6px}.board article{font-size:12px}.tally,.facts{padding:10px;gap:10px}.tally dd{font-size:14px}.btn{padding:10px}.hide-sm{display:none}.plot svg{font-size:22px}.plot svg text:nth-child(2){font-size:16px}.lines>div{flex-wrap:wrap}.line strong{font-size:15px}button{padding:8px 5px}.chip{padding:3px 5px}}
-.weeks{display:grid;grid-template-columns:repeat(13,minmax(74px,1fr));overflow:auto;margin:16px 0;text-align:center}.barbox{height:132px;position:relative;background:linear-gradient(transparent 49%,#62626d 50%,transparent 51%)}.barbox i{position:absolute;left:25%;width:50%}summary{cursor:pointer;padding:10px 0;color:#ccd0db}#research article{margin-bottom:16px}#research button,#collectors table button{text-align:left}#research td,#research th{text-align:right}#research td:first-child,#research th:first-child{text-align:left}
+*{box-sizing:border-box}html{color-scheme:dark;--ink:#eef2f6;--muted:#9aa6b5;--edge:#28313b;--mint:#65e4bb;--amber:#ffc682}
+body{margin:0;background:#0b0f14;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header,footer{width:min(1120px,92%);margin:auto}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:76px;border-bottom:1px solid var(--edge)}.brand{letter-spacing:3px;font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px}
+.brand svg{color:var(--mint);width:26px}button,input{font:inherit;color:inherit;background:none;border:1px solid var(--edge);border-radius:8px;padding:7px 13px}
+button{cursor:pointer}button:hover{background:#23303d}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mint)}
+main{padding:28px 0 8px}.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:18px}
+article,form{background:#121820;border:1px solid var(--edge);border-radius:16px;padding:24px;min-width:0}
+h1,h2,p{margin:0}h1,h2{font-size:16px;font-weight:600}small,.muted,footer,a,dt{font-size:13px;color:var(--muted)}
+.badge{font-size:12px;border-radius:6px;padding:4px 9px;color:var(--mint);background:#143129;font-weight:600}
+.warn{color:var(--amber)!important}.badge.warn{background:#382c20}.green{color:var(--mint)}.mono,time,td{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.big{font-size:clamp(28px,3vw,40px);letter-spacing:-1.4px;font-weight:550;line-height:1.3;margin:12px 0 2px}
+#chart{height:195px;margin-top:10px;position:relative;color:var(--muted);display:grid;place-items:center}
+#chart svg{width:100%;height:195px;overflow:visible}#chart text{fill:currentColor;font:11px ui-monospace,monospace}
+dl{margin:21px 0 0}dl div{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--edge);padding:11px 0}dl div:last-child{padding-bottom:0}dd{margin:0;font-weight:550}
+#quotes{margin-top:18px;padding:0;overflow:hidden}.head{padding:21px 24px}.filters{display:flex;border:1px solid var(--edge);padding:3px;border-radius:9px}
+.filters button{font-size:12px;color:var(--muted);border:0;padding:5px 12px;border-radius:6px}.filters [aria-pressed=true]{background:#2a3844;color:white}
+table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:13px 24px;text-align:right;border-top:1px solid var(--edge);font-size:13px}
+th{background:#0f141a;font-size:12px;font-weight:500;color:var(--muted)}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2){text-align:left}
+td:last-child{font-family:inherit}.empty{text-align:center!important;color:var(--muted);padding:36px 10px;white-space:normal}
+#note{margin:0 0 16px;color:var(--amber)}#note:empty{display:none}footer{padding:12px 0 30px;flex-wrap:wrap}
+form{margin:14vh auto;width:min(395px,92%)}form h1{font-size:24px;margin-bottom:18px}form input,form button{width:100%;margin-top:10px;padding:12px}form button{background:var(--mint);color:#08261f;font-weight:bold}form button:hover{background:#87efd0}
+[hidden]{display:none!important}#message{margin-top:10px}.scroll{overflow:auto}.caption{padding:12px 24px;border-top:1px solid var(--edge)}
+@media(max-width:820px){.grid{grid-template-columns:1fr}article{padding:18px}main{padding-top:16px}header{height:64px}td,th{padding:12px}.head{padding:16px;flex-wrap:wrap}.caption{padding:12px 16px}}
+@media(max-width:580px){.brand{font-size:13px;letter-spacing:2px;gap:5px}.brand svg{width:20px}header button{padding:5px 8px;font-size:12px}header .row{gap:6px}td,th{padding:11px 7px;font-size:11px}.wide{display:none}.filters button{padding:5px 10px}#chart,#chart svg{height:155px}.head{gap:8px}footer{font-size:12px}}
+@media(max-width:360px){td,th{padding:10px 4px;font-size:10px}header .badge{font-size:10px;padding:4px 6px}}
 </style>
-<script type="importmap">{"imports":{"react":"https://esm.sh/react@19.1.0","react-dom/client":"https://esm.sh/react-dom@19.1.0/client","htm":"https://esm.sh/htm@3.1.1"}}</script>
 </head>
 <body>
-<div id="root"><noscript><p class="container">Spotter needs JavaScript to show live status.</p></noscript></div>
-<script type="module">
-import React,{useEffect,useState} from 'react';
-import {createRoot} from 'react-dom/client';
-import htm from 'htm';
-const html=htm.bind(React.createElement);
-
-// Token: ?token=... once, then remembered in this browser only.
-const q=new URLSearchParams(location.search);
-if(q.get('token')){try{localStorage.setItem('spotterToken',q.get('token'))}catch{} history.replaceState(null,'',location.pathname)}
-const getToken=()=>{try{return localStorage.getItem('spotterToken')||''}catch{return ''}};
-async function api(path){
-  const r=await fetch(path,{headers:{'x-bot-token':getToken()},cache:'no-store'});
-  const body=await r.json().catch(()=>({}));
-  if(r.status===401)throw Object.assign(Error('unauthorized'),{auth:true});
-  if(!r.ok)throw Error(body.error||('HTTP '+r.status));
-  return body;
+<header><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><path d="M14 0v7m0 14v7M0 14h7m14 0h7"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg>SPOTTER</div>
+<div class="row"><span id="mode" class="badge" hidden></span><button id="out" hidden>Sign out</button></div></header>
+<form hidden id="login"><h1>Open your terminal</h1><label for="token">Bot API token</label><input type="password" id="token" required autocomplete="current-password"><button>Sign in</button><p class="muted" id="message">Use your bot token, not your World API key.</p></form>
+<main id="dashboard" hidden>
+<p role="status" id="note"></p>
+<div class="grid">
+<article><div class="row"><h1>BTC / USD <small>· 15 min</small></h1><time id="timer"></time></div>
+<div id="spot" class="big">—</div><p class="muted">Price to beat <span id="strike"></span> <span id="delta"></span></p>
+<div id="chart"></div></article>
+<article><div class="row"><h2>Paper balance</h2><span class="muted">BTC + SOL</span></div>
+<div class="big" id="bank">—</div><p class="muted">Net profit <span id="profit"></span></p>
+<dl><div><dt>Available cash</dt><dd id="free"></dd></div><div><dt>Reserved</dt><dd id="locked"></dd></div>
+<div><dt>Daily risk used</dt><dd id="risk"></dd></div><div><dt>Open positions</dt><dd id="open"></dd></div><div><dt>Settled · wins / losses</dt><dd id="record"></dd></div></dl></article>
+</div>
+<article id="quotes"><div class="head row"><div><h2>World quotes</h2><p class="muted" id="counts"></p></div>
+<div class="filters" aria-label="Filter quotes" role="group"><button aria-pressed="true">All</button><button aria-pressed="false">BTC</button><button aria-pressed="false">SOL</button></div></div>
+<div class="scroll"><table><thead><tr><th>UTC</th><th>Market</th><th class="wide">Ask</th><th>Quote</th><th>Worst</th><th class="wide">Estimate</th><th>Outcome</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted caption">$1 per attempt · 70¢ maximum · $5 daily risk limit. Samples are price checks only.</p></article>
+</main>
+<footer><span id="sync">Connecting…</span><a href="/legacy">Legacy terminal</a></footer>
+<script>
+const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
+const money=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'—';
+const cents=n=>Number.isFinite(n)?(n*100).toFixed(2)+'¢':'—';
+const utc=t=>new Date(t).toISOString().slice(11,19);
+let token='',filter='All',data,offset=0,generation=0,loading=false;
+try{token=localStorage.getItem('spotterToken')||''}catch{}
+const incoming=new URLSearchParams(location.search).get('token');
+if(incoming){history.replaceState(null,'',location.pathname);token=incoming;try{localStorage.setItem('spotterToken',token)}catch{}}
+function gate(error){
+ generation++;loading=false;data=null;token='';try{localStorage.removeItem('spotterToken')}catch{}
+ el('dashboard').hidden=el('out').hidden=el('mode').hidden=true;el('login').hidden=false;
+ put('sync','Signed out');put('message',error?'Token not accepted. Check your bot API token.':'Use your bot token, not your World API key.');
 }
-function usePoll(path,ms){
-  const [s,set]=useState({data:null,error:null});
-  useEffect(()=>{let live=true;
-    const run=()=>api(path).then(data=>live&&set({data,error:null,at:Date.now()}),error=>live&&set(p=>({...p,error})));
-    run();const id=setInterval(run,ms);return()=>{live=false;clearInterval(id)}},[path,ms]);
-  return s;
+el('out').onclick=()=>gate(false);
+el('login').onsubmit=e=>{e.preventDefault();token=el('token').value.trim();el('token').value='';load()};
+function chart(){
+ if(!data)return;
+ const box=el('chart'),w=box.clientWidth,h=box.clientHeight,start=data.windowId*900000;
+ const p=data.points.filter(a=>Number.isFinite(a.t)&&Number.isFinite(a.v)&&a.t>=start&&a.t<start+900000);
+ if(!p.length){box.textContent='Waiting for BTC prices';return}
+ const values=p.map(a=>a.v);if(Number.isFinite(data.strike))values.push(data.strike);
+ const low=Math.min(...values),high=Math.max(...values),pad=Math.max(2,(high-low)*.13);
+ const y=v=>8+(high+pad-v)/(high-low+2*pad)*(h-34),x=t=>(t-start)/900000*(w-66);
+ const points=p.map(a=>x(a.t)+','+y(a.v)).join(' '),last=p.at(-1);
+ let svg='<defs><linearGradient id="fill" x2="0" y2="1"><stop stop-color="#65e4bb" stop-opacity=".23"/><stop offset="1" stop-color="#65e4bb" stop-opacity="0"/></linearGradient></defs>';
+ for(let i=0;i<4;i++){
+ const v=high+pad-i*(high-low+2*pad)/3;
+ svg+='<path stroke="#29333d" d="M0 '+y(v)+'h'+(w-66)+'"/><text x="'+(w-58)+'" y="'+(y(v)+4)+'">'+v.toFixed(1)+'</text>';
+ const t=start+i*300000;svg+='<text text-anchor="'+(i?'middle':'start')+'" x="'+x(t)+'" y="'+(h-2)+'">'+utc(t).slice(0,5)+'</text>';
+ }
+ if(Number.isFinite(data.strike))svg+='<path stroke="#ffc682" stroke-dasharray="4 5" d="M0 '+y(data.strike)+'h'+(w-66)+'"/>';
+ svg+='<polygon fill="url(#fill)" points="'+x(p[0].t)+','+(h-26)+' '+points+' '+x(last.t)+','+(h-26)+'"/><polyline stroke="#65e4bb" stroke-width="2" fill="none" points="'+points+'"/><circle fill="#65e4bb" r="4" cx="'+x(last.t)+'" cy="'+y(last.v)+'"/>';
+ box.innerHTML='<svg role="img" aria-label="BTC price and target in current UTC window">'+svg+'</svg>';
 }
-const NA='n/a';
-const fin=x=>x!=null&&Number.isFinite(+x);
-const usd=(x,d=2)=>!fin(x)?NA:(x<0?'−':'')+'$'+Math.abs(+x).toLocaleString(undefined,{minimumFractionDigits:d,maximumFractionDigits:d});
-const num=(x,d=0)=>!fin(x)?NA:(+x).toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d});
-// Money with muted cents at the same size
-const Money=({x})=>{if(!fin(x))return NA;const s=usd(x,2),i=s.lastIndexOf('.');return html`<span className="num">${s.slice(0,i)}<span className="c">${s.slice(i)}</span></span>`};
-const ago=s=>s==null?NA:s<60?s+'s':Math.round(s/60)+'m';
-const utc=ms=>new Date(ms).toISOString().slice(11,19);
-const hm=ms=>utc(ms).slice(0,5);
-const day=ms=>new Date(ms).toISOString().slice(5,10);
-const dir=d=>d==='LONG'?'UP':'DOWN';
-const noRecord=r=>!r||/^0W-0L/.test(r);
-
-const ICONS={on:'M3.5 8.5l3 3 6-7',alarm:'M8 3.5v5.5M8 12v.5'};
-const Word=({kind,children})=>html`<span className=${'word '+kind}><svg viewBox="0 0 16 16" aria-hidden="true">${kind==='open'?html`<circle className="ic" cx="8" cy="8" r="5"/>`:html`<path className="ic" d=${ICONS[kind]}/>`}</svg>${children}</span>`;
-const Mark=()=>html`<span className="mark">▪ SPOTTER</span>`;
-function useClock(){const[n,setN]=useState(Date.now());useEffect(()=>{const i=setInterval(()=>setN(Date.now()),1000);return()=>clearInterval(i)},[]);return n}
-
-function TokenGate({onSave}){
-  const[t,setT]=useState('');
-  return html`<div className="gate">
-    <form className="glass" onSubmit=${e=>{e.preventDefault();try{localStorage.setItem('spotterToken',t.trim())}catch{};onSave()}}>
-      <${Mark}/>
-      <h1>Sign in to your bot</h1>
-      <p>Enter your BOT_API_TOKEN. It is stored only in this browser.</p>
-      <label htmlFor="tok">Bot API token</label>
-      <div className="field"><input id="tok" type="password" value=${t} onInput=${e=>setT(e.target.value)} autocomplete="current-password" autoFocus/><button className="btn" disabled=${!t.trim()}>Continue</button></div>
-    </form></div>`;
+function table(){
+ const f=data.forward,rows=el('rows');rows.replaceChildren();
+ const list=(f?.rows||[]).filter(q=>filter==='All'||q.a===filter);
+ for(const q of list){
+ const tr=rows.insertRow();
+ const label=!q.valid?'Invalid':q.accepted?'Paper buy':q.control?'Sample':'Rejected';
+ [utc(q.received),q.a+' '+q.side.toUpperCase(),cents(q.ask),cents(q.price),cents(q.worst),cents(q.proxy),label].forEach((v,i)=>{
+ const td=tr.insertCell();td.textContent=v;
+ if(i===2||i===5)td.className='wide';
+ if(i===6)td.className=q.accepted?'green':!q.valid||!q.control?'warn':'muted';
+ });
+ }
+ if(!list.length){const td=rows.insertRow().insertCell();td.colSpan=7;td.className='empty';td.textContent=!f?'Paper recorder unavailable':!f.quotes?'Waiting for the first scheduled quote':'No matching quotes in the latest 12';}
 }
-
-function Trace({points,start,strike}){
-  const [hover,setHover]=useState(null);
-  const vals=points.map(p=>p.v);
-  if(fin(strike))vals.push(+strike);
-  const lo=Math.min(...vals), hi=Math.max(...vals), pad=Math.max(2,(hi-lo)*.14);
-  const x=t=>12+600*(t-start)/900000,y=v=>212-192*(v-lo+pad)/(hi-lo+2*pad);
-  const last=points.at(-1);
-  const tip=hover==null?last:points.reduce((a,p)=>Math.abs(x(p.t)-hover)<Math.abs(x(a.t)-hover)?p:a,last);
-  const delta=last&&fin(strike)?last.v-strike:null;
-  return html`<article><div className="line"><strong>BTC_TRAJECTORY</strong><span>PTB ${usd(strike)} <b className=${delta>=0?'on':'alarm'}>${delta==null?'':(delta>=0?'+':'')+usd(delta)}</b></span></div>
-  <div className="plot"><div className="read">${tip?utc(tip.t)+' UTC   '+usd(tip.v):'Waiting for fresh samples'}</div>
-  <svg viewBox="0 0 700 250" role="img" aria-label="BTC samples in this window" onPointerLeave=${()=>setHover(null)} onPointerMove=${e=>{const r=e.currentTarget.getBoundingClientRect();setHover(700*(e.clientX-r.left)/r.width)}}>
-  <defs><linearGradient id="wash" x2="0" y2="1"><stop stopColor="white" stopOpacity=".12"/><stop offset="1" stopColor="white" stopOpacity="0"/></linearGradient></defs>
-  ${[0,1,2,3,4].map(i=>html`<g key=${i}><path d=${'M12 '+(20+i*48)+'h600'} stroke="#28292e"/><text x="620" y=${25+i*48}>${vals.length?usd(hi+pad-i*(hi-lo+2*pad)/4,0):''}</text></g>`)}
-  ${fin(strike)&&html`<path d=${'M12 '+y(strike)+'h600'} stroke="#92939d" strokeDasharray="5 5"/>`}
-  ${points.map((p,i)=>{const a=points[i-1];if(!a||p.t-a.t>12000)return null;
-    const d='M'+x(a.t)+' '+y(a.v)+'L'+x(p.t)+' '+y(p.v);
-    return html`<g key=${p.t}><path d=${d+'V212H'+x(a.t)+'Z'} fill="url(#wash)"/><path d=${d} stroke="white" strokeWidth="2.2" strokeLinecap="round"/></g>`})}
-  ${tip&&html`<circle cx=${x(tip.t)} cy=${y(tip.v)} r="6" stroke="white" strokeWidth="4" fill="#18191d"/>`}
-  ${[0,5,10,15].map(m=>html`<text key=${m} x=${12+m*40} y="240">${hm(start+m*60000)}</text>`)}</svg></div>
-  <small>Server samples / 5s · dashed line = price to beat</small></article>`;
+document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
+ filter=b.textContent;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',String(b===x)));table();
+});
+function clock(){
+ if(!data)return;
+ const remaining=Math.max(0,Math.ceil(((data.windowId+1)*900000-Date.now()-offset)/1000));
+ put('timer',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')+' left');
 }
-const clockText=n=>[Math.floor(n/60),n%60].map(v=>String(v).padStart(2,'0')).join(':');
-function Terminal({s,w,now,points,lost,at,p5}){
-  const [tab,setTab]=useState(0);
-  const start=s.windowId*900000,elapsed=Math.max(0,Math.min(900,Math.floor((now-start)/1000)));
-  const p=s.lastPred||{}, call=s.activeCall, hold=s.pendingHold, stale=lost||s.isStale||elapsed===900;
-  const up=!stale&&fin(p.modelUpProb)&&p.modelUpProb>=0&&p.modelUpProb<=100?+p.modelUpProb:null;
-  const angle=Math.PI*(up??50)/100;
-  const rows=s.recentCalls||[],model=s.model||{},world=w||s.world||{};
-  const decision=p5?.status?.decision, current=decision?.windowStart===start?decision:null;
-  const title=stale?'DATA UNAVAILABLE':call?'SIGNAL / '+dir(call.direction):hold?'HOLD / '+dir(hold.direction):'WAITING FOR SIGNAL';
-  const checks=[['Time ≥ '+s.minRemMins+'m',clockText(900-elapsed),900-elapsed>=s.minRemMins*60],
-    ['Grade A',call?.grade||p.grade||NA,(call?.grade||p.grade)==='A'],
-    ['DFlow key',w?(w.hasDflowKey?'Present':'Missing'):NA,w?.hasDflowKey],
-    ['Lag3 checkpoint',current?current.decision.toUpperCase():'Waiting',current?.decision==='take']];
-  return html`<div className="board">
-  <article className="signal"><div className="line"><span className="badge">[${stale?'OFFLINE':call?'SIGNAL_ACTIVE':'MONITORING'}]</span><span>WINDOW ${hm(start)}–${hm(start+900000)} UTC</span></div>
-  <h1 className=${!stale&&call?(call.direction==='LONG'?'on':'alarm'):''}>${title} ${!stale&&fin(call?.entryShareCents)?' · '+num(call.entryShareCents,1)+'¢ at alert':''}</h1>
-  <div className="line">15M_WINDOW_REMAINING<span><strong>${clockText(900-elapsed)}</strong> / 15:00</span></div>
-  <div className="track"><i style=${{width:elapsed/9+'%'}}></i><em style=${{left:(15-s.minRemMins)*100/15+'%'}}></em></div>
-  <div className="line">ELAPSED ${clockText(elapsed)}<span>CUTOFF ${clockText(s.minRemMins*60)}</span></div>
-  <p role="status">${lost?'Disconnected · last update '+utc(at)+' UTC':stale?'Waiting for fresh feed':w&&!w.hasDflowKey?'DFlow key missing · World paper results under Collectors':hold?hold.holdSecs+'s of '+hold.holdReq+'s hold':current?.reasons?.join(', ')||p.blockReason||p5?.status?.phase||'Monitoring BTC'}</p>
-  <div className="line bottom"><div>FIXED_STAKE<br/><strong>${usd(world.betUsd)}</strong> / ${usd(world.remainingRiskUsd)} risk left</div><a className="btn" href="#collectors">▣ VIEW QUOTES ↘</a></div></article>
-  <article><div className="line">CONVICTION_ARC <span>${stale?'—':checks.filter(c=>c[2]).length+'/4'} CHECKS</span></div>
-  <svg className="arc" viewBox="0 0 300 142" role="img" aria-label="Model probability of UP">
-  <defs><linearGradient id="range"><stop stopColor="#fa888a"/><stop offset=".5" stopColor="#686873"/><stop offset="1" stopColor="#57d7a4"/></linearGradient></defs>
-  <path d="M45 113 A105 105 0 0 1 255 113" fill="none" stroke="url(#range)" strokeWidth="4"/>
-  ${up!=null&&html`<circle cx=${150-105*Math.cos(angle)} cy=${113-105*Math.sin(angle)} r="7" fill="#18191d" stroke=${up>=50?'#57d7a4':'#fa888a'} strokeWidth="3"/>`}
-  <text x="150" y="89" textAnchor="middle" className="big">${up==null?'—':num(up,1)+'%'}</text><text x="150" y="109" textAnchor="middle">MODEL UP</text>
-  <text x="12" y="136" fill="#fa888a">DOWN</text><text x="288" y="136" textAnchor="end" fill="#57d7a4">UP</text></svg>
-  ${checks.map(([label,value,pass])=>html`<div className="line check" key=${label}><span>${pass&&!stale?'[OK]':'[--]'} ${label}</span>${value}</div>`)}</article>
-  <${Trace} points=${points} start=${start} strike=${s.ptb}/>
-  <article className="history"><div>${['RECENT_CALLS','OOS_EDGE'].map((name,i)=>html`<button key=${i} aria-pressed=${i===tab} onClick=${()=>setTab(i)}>[${name}]</button>`)}</div>
-  ${tab===0?rows.length?rows.map((r,i)=>html`<div className="line entry" key=${i}><div><strong>${r.call}</strong> / ${r.grade}<br/>${fin(r.winId)?hm(r.winId*900000)+'–'+hm((r.winId+1)*900000)+' UTC':NA}</div><b className=${r.win?'on':'alarm'}>${r.win?'WIN':'LOSS'}</b></div>`):html`<p>No settled calls yet.</p>`:html`<p>Training holdout<br/>Model win rate: ${model.trained&&model.oosBreakEven>0?num(model.oosWinPct,1)+'%':NA}<br/>Walk-forward chart estimate: +$0.37/week<br/>95% interval: −$0.39 to +$1.12<br/>Executable edge unverified.</p>`}
-  <div className="line bottom">${noRecord(s.record)?'NO SETTLED SIGNALS':s.record}<span>SIGNALS ONLY</span></div></article></div>`;
+function render(){
+ const f=data.forward;
+ el('login').hidden=true;el('dashboard').hidden=el('out').hidden=el('mode').hidden=false;
+ put('mode',data.auto?'Live flag ON':f?.finished?'Study ended':f?'Paper only':'Paper off');
+ el('mode').className='badge'+(data.auto||!f?' warn':'');
+ put('note',[data.auto?'Automatic trading is enabled.':'',data.stale?'BTC feed is stale.':'',!f&&data.requested?'Paper recorder could not start. Check server configuration.':'',f&&!f.finished&&data.now-f.start*1000>900000&&(!f.rows.length||data.now-f.rows[0].received>1200000)?'No recent World quotes. Check the recorder.':''].filter(Boolean).join(' '));
+ put('spot',money(data.spot));put('strike',money(data.strike));
+ const d=data.spot!=null&&data.strike!=null?data.spot-data.strike:null;
+ put('delta',d==null?'':(d>0?'+':'')+money(d));el('delta').className=d>=0?'green':'warn';
+ for(const [id,v] of Object.entries({bank:f?.bank,free:f?f.bank-f.locked:null,locked:f?.locked,risk:f?f.loss+f.locked:null,profit:f?f.bank-23500000:null}))put(id,v==null?'—':money(v/1e6));
+ put('open',f?.pending??'—');put('record',f?f.wins+' / '+(f.trades-f.wins):'—');
+ put('counts',f?f.quotes+' quotes · '+f.attempts+' attempts · '+f.errors+' request errors':'Recorder offline');
+ put('sync','Updated '+utc(data.now)+' UTC');clock();chart();table();
 }
-
-function Tally({s,w,p5}){
-  const world=w||s.world||{}, used=fin(world.dailyLossUsd)&&fin(world.openReservationsUsd)?world.dailyLossUsd+world.openReservationsUsd:null, limit=world.maxDailyLossUsd??5;
-  const c=p5?.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
-  return html`<dl className="tally">
-    <div><dt>Daily risk used</dt><dd><${Money} x=${used}/><small>of ${usd(limit)} gross limit</small></dd></div>
-    <div><dt>Remaining risk today</dt><dd><${Money} x=${world.remainingRiskUsd}/><small>of ${usd(limit)} today</small></dd></div>
-    <div><dt>Checkpoints (5B)</dt><dd className="num">${num(total)}<small>${num(c.observed||0)} observed signals</small></dd></div>
-    <div><dt>Signal record</dt><dd className="num">${noRecord(s.record)?'None yet':s.record}<small>not P&L</small></dd></div>
-  </dl>`;
+async function load(){
+ if(loading)return;loading=true;const g=generation;
+ try{
+ const r=await fetch('/api/terminal',{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});
+ if(g!==generation)return;
+ if(r.status===401)return gate(!!token);
+ if(!r.ok)throw Error();
+ const next=await r.json();if(g!==generation)return;
+ data=next;offset=data.now-Date.now();try{if(token)localStorage.setItem('spotterToken',token)}catch{}
+ render();
+ }catch{if(g===generation){put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
+ finally{if(g===generation)loading=false;}
 }
-
-function Safety({s,w}){
-  const world=w||s.world||{}, auto=world.autoTradeFlag??false, armed=world.autoTrade===true;
-  return html`<div className="glass panel">
-    <div className="panel__head"><h3>Execution safety</h3>${armed?html`<span className="chip alarm" role="status">Live trading armed</span>`:auto?html`<span className="chip open" role="status">Auto-trade flag on, locked: ${world.executionLock||'unknown'}</span>`:html`<span className="chip on" role="status">Auto-trade off, shadow only</span>`}</div>
-    <dl className="lines">
-      <div><dt>Daily gross loss and reservations</dt><dd><${Money} x=${fin(world.dailyLossUsd)&&fin(world.openReservationsUsd)?world.dailyLossUsd+world.openReservationsUsd:null}/> of ${usd(world.maxDailyLossUsd??5)}</dd></div>
-      <div><dt>Stake</dt><dd><${Money} x=${world.betUsd??1}/></dd></div>
-      <div><dt>Price cap</dt><dd>${(world.maxShareCents??s.maxShareCents)}¢</dd></div>
-      <div><dt>Minimum time left</dt><dd>${s.minRemMins} min</dd></div>
-      <div><dt>Execution ledger</dt><dd>${world.ledgerError?html`<${Word} kind="alarm">Error<//>`:html`<${Word} kind="on">Healthy<//>`}</dd></div>
-      <div><dt>Wallet</dt><dd>${world.walletPubkey||world.wallet?html`<${Word} kind="open">Loaded<//>`:'Not loaded'}</dd></div>
-    </dl></div>`;
-}
-
-function Health({s,w}){
-  const m=s.model||{}, up=s.uptimeSec||0;
-  return html`<div className="glass panel">
-    <div className="panel__head"><h3>System</h3></div>
-    <dl className="lines">
-      <div><dt>World market</dt><dd>${w?.currentMarket?.ticker||s.world?.currentMarket||NA}</dd></div>
-      <div><dt>DFlow API key</dt><dd>${w?(w.hasDflowKey?html`<${Word} kind="on">Present<//>`:html`<${Word} kind="open">Missing<//>`):NA}</dd></div>
-      <div><dt>Model last trained</dt><dd>${m.lastTrainMs?day(m.lastTrainMs)+' '+hm(m.lastTrainMs)+' UTC':NA}</dd></div>
-      <div><dt>Version</dt><dd>${s.version}</dd></div>
-      <div><dt>Uptime</dt><dd>${Math.floor(up/3600)}h ${Math.floor(up%3600/60)}m</dd></div>
-      <div><dt>Memory</dt><dd>${s.memMb} MB</dd></div>
-    </dl></div>`;
-}
-
-const STATUS={observed:'on',missing_book:'open',missing_history:'open',interrupted:'alarm',identity_changed:'alarm'};
-const statusWord=st=>{const k=STATUS[st];const t=String(st).replace('_',' ');return k?html`<${Word} kind=${k}>${t}<//>`:html`<span className="muted">${t}</span>`};
-const quoteCell=x=>!x?html`<span className="muted">${NA}</span>`:x.status==='ok'?html`<span className=${'num '+(x.reason==='above_cap'?'open':'')}>${num(x.worstCents,1)}¢</span>`:html`<${Word} kind="alarm">${x.status.replace('_',' ')}<//>`;
-const pnl=v=>html`<td className=${'num '+(v<0?'open':'')}><${Money} x=${v}/></td>`;
-const side=x=>x?`${x==='UP'?'▲':'▼'} ${x}`:NA;
-
-function P5B({r}){
-  const head=html`<div className="panel__head"><div><h3>Proposal 5B: two-sided quote collector</h3><p className="sub">Turbo minutes 2, 3, 4 and 6. Quote-only.</p></div></div>`;
-  if(!r.data)return html`<div className="glass panel">${head}${r.error?html`<p className="muted">${String(r.error.message)}</p>`:html`<div className="skeleton"></div><div className="skeleton"></div>`}</div>`;
-  const d=r.data, st=d.status||{};
-  if(!d.ok)return html`<div className="glass panel">${head}<p className="muted">${st.phase||'Disabled'}${st.error?'. '+st.error:''}</p></div>`;
-  const c=d.counts||{}, total=Object.values(c).reduce((a,b)=>a+b,0);
-  const acct=(name,tag,a)=>a&&!a.error?html`<tr><td>${name} <span className="muted">${tag}</span></td><td className="num">${a.trades}</td><td className="num">${a.pending}</td>${pnl(a.pnl)}<td className="num"><${Money} x=${a.drawdown}/></td><td className="num">${a.blocked}</td></tr>`:html`<tr><td>${name}</td><td colSpan="5" className="muted">${a?.error||NA}</td></tr>`;
-  const errs=[st.bookError,st.settleError,st.error].filter(Boolean);
-  return html`<div className="glass panel">${head}
-    <dl className="facts">
-      <div><dt>Status</dt><dd>${st.phase}</dd></div>
-      <div><dt>DFlow key</dt><dd>${st.hasKey?html`<${Word} kind="on">Present<//>`:html`<${Word} kind="open">Missing<//>`}</dd></div>
-      <div><dt>Checkpoints</dt><dd>${num(total)}</dd></div>
-      <div><dt>Observed signals</dt><dd>${num(c.observed||0)}</dd></div>
-    </dl>
-    ${!st.hasKey?html`<div className="owed" role="status"><span>Waiting for DFLOW_API_KEY. Checkpoints are logged, but quotes record as errors until the key is set.</span></div>`:null}
-    ${errs.length?html`<div className="owed alarm" role="status"><span>${errs.join('; ')}</span></div>`:null}
-    <div className="scroll"><table><caption className="visually-hidden">Frozen rule accounts</caption><thead><tr><th>Frozen rule ($23.50, $1 stakes)</th><th className="num">Trades</th><th className="num">Pending</th><th className="num">P&L</th><th className="num">Max DD</th><th className="num">Blocked</th></tr></thead>
-      <tbody>${acct('lag3','primary',d.lag3)}${acct('edge3','control',d.edge3)}</tbody></table></div>
-    <div className="scroll"><table><caption className="visually-hidden">Recent checkpoints</caption><thead><tr><th>Time (UTC)</th><th className="num">Min</th><th>Status</th><th>Signal</th><th className="num">UP worst</th><th className="num">DOWN worst</th></tr></thead><tbody>
-      ${(d.recent||[]).slice(0,12).map(x=>html`<tr key=${x.id}><td className="num">${day(x.started)} ${utc(x.started)}</td><td className="num">${x.checkpoint}</td>
-        <td>${statusWord(x.status)}</td><td>${side(x.side)}</td><td className="num">${quoteCell(x.quotes?.UP)}</td><td className="num">${quoteCell(x.quotes?.DOWN)}</td></tr>`)}
-      ${(d.recent||[]).length?null:html`<tr><td colSpan="6" className="empty">No checkpoints yet. The first appears at minute 2 of the next window.</td></tr>`}</tbody></table></div>
-  </div>`;
-}
-
-function Shadow({sh}){
-  const head=html`<div className="panel__head"><div><h3>Proposal 5A: market-aware shadow model</h3><p className="sub">Executable quotes, no fills.</p></div></div>`;
-  if(!sh.data)return html`<div className="glass panel">${head}${sh.error?html`<p className="muted">${String(sh.error.message)}. Enable with WORLD_SHADOW_5A=true in dry-run mode.</p>`:html`<div className="skeleton"></div><div className="skeleton"></div>`}</div>`;
-  const st=sh.data.status||{}, c=st.comparison||{}, b=c.brier||{};
-  const acct=(name,a)=>a?html`<tr><td>${name}</td><td className="num">${a.count}</td><td className="num">${a.wins}</td>${pnl(a.pnlUSD)}<td className="num"><${Money} x=${a.drawdownUSD}/></td><td className="num">${a.blocked}</td><td className="num">${a.pending}</td></tr>`:null;
-  const rows=(sh.data.attempts||[]).slice(0,10), br=x=>x==null?NA:x.toFixed(3);
-  return html`<div className="glass panel">${head}
-    <dl className="facts">
-      <div><dt>Status</dt><dd>${st.phase||NA}</dd></div>
-      <div><dt>Observations</dt><dd>${st.sampleCount??0}, ${st.pending??0} pending</dd></div>
-      <div><dt>Training labels</dt><dd>${st.settled??0} of ${st.warmup??100}</dd></div>
-      <div><dt>Brier (World, Spotter, 5A)</dt><dd>${br(b.world)}, ${br(b.spotter)}, ${br(b.marketAware)}</dd></div>
-    </dl>
-    ${(st.sampleError||st.settlementError)?html`<div className="owed alarm" role="status"><span>${[st.sampleError,st.settlementError].filter(Boolean).join('; ')}</span></div>`:null}
-    <div className="scroll"><table><caption className="visually-hidden">Shadow accounts</caption><thead><tr><th>Shadow account ($23.50, $1 stakes)</th><th className="num">Trades</th><th className="num">Wins</th><th className="num">P&L</th><th className="num">Max DD</th><th className="num">Blocked</th><th className="num">Pending</th></tr></thead>
-      <tbody>${acct('All qualifying',c.all)}${acct('Spotter edge ≥ 3pp',c.spotter)}${acct('5A edge ≥ 3pp',c.marketAware)}</tbody></table></div>
-    <div className="scroll"><table><caption className="visually-hidden">Recent attempts</caption><thead><tr><th>Time (UTC)</th><th>Side</th><th>Status</th><th className="num">Worst</th><th className="num">Spotter</th><th className="num">5A</th></tr></thead><tbody>
-      ${rows.length?rows.map(r=>html`<tr key=${r.at}><td className="num">${day(r.at)} ${utc(r.at)}</td>
-        <td>${side(r.side)}</td><td>${r.error?html`<${Word} kind="alarm">${r.error}<//>`:r.accepted?html`<${Word} kind="on">recorded<//>`:html`<${Word} kind="open">above cap<//>`}</td>
-        <td className="num">${r.worst!=null?num(r.worst*100,1)+'¢':NA}</td><td className="num">${r.base!=null?num(r.base*100,0)+'%':NA}</td><td className="num">${r.prediction!=null?num(r.prediction*100,0)+'%':NA}</td></tr>`)
-      :html`<tr><td colSpan="6" className="empty">No attempts yet.</td></tr>`}</tbody></table></div>
-  </div>`;
-}
-
-function Plan(){
-  return html`<div className="pair">
-    <div className="glass panel"><div className="panel__head"><h3>Where the evidence stands</h3><time dateTime="2026-12-15">Frozen 15 Dec 2026</time></div>
-      <dl className="lines">
-        <div><dt>Decision</dt><dd><${Word} kind="open">No-go for live trading<//></dd></div>
-        <div><dt>Walk-forward (chart proxy)</dt><dd>+$0.37/wk, CI −0.39 to +1.12</dd></div>
-        <div><dt>Original lag3 before 1¢ fee</dt><dd>+$0.86/wk, not significant</dd></div>
-        <div><dt>Best candidate · 6.1 MR ≥15¢, one-loss stop</dt><dd>+$1.42/wk on unseen Jun–Sep · 26-wk +$2.19, not significant</dd></div>
-        <div><dt>Model-free 6.4 on unseen Jun–Sep</dt><dd>−$1.09 to −$1.25/wk · retired</dd></div>
-        <div><dt>Pre-registered 43-variant search</dt><dd>No variant passed · World absorbs BTC moves within ~5 s</dd></div>
-        <div><dt>Weekly target</dt><dd>$6, not yet validated</dd></div>
-      </dl>
-      <p className="note-p">Historical figures use World chart prices with modelled costs. DFlow observations require a working API key. Fills are a separate, higher evidence tier.</p>
-    </div>
-    <div className="glass panel"><div className="panel__head"><h3>Roadmap</h3></div>
-      <ol className="steps">
-        <li><span className="n">1</span><div><div className="t">Collect two-sided quotes</div><p className="sub">5B collector at Turbo minutes 2, 3, 4 and 6. Needs DFLOW_API_KEY.</p></div></li>
-        <li><span className="n">2</span><div><div className="t">Verify fees</div><p className="sub">Confirm World and DFlow per-contract and route costs.</p></div></li>
-        <li><span className="n">3</span><div><div className="t">Single pre-registered readout</div><p className="sub">Score lag3 against edge3 once, at a fixed horizon.</p></div></li>
-        <li><span className="n">4</span><div><div className="t">Keep execution locked</div><p className="sub">Validate lag3 on new quotes before considering any live integration.</p></div></li>
-      </ol></div>
-  </div>`;
-}
-
-const phases={
-  warming:'Starting feeds',book:'Waiting for a valid World book',book_history:'Building 60 seconds of World history',
-  exchange_history:'Waiting for fresh Coinbase and Kraken history',model:'Waiting for a qualifying Grade A model signal',
-  exchange_disagreement:'Exchanges or strike direction disagree',order_flow:'Waiting for aligned taker flow',
-  repriced:'World has already moved',book_edge:'Ask above cap or edge too small',holding:'Checking eight-second hold',
-  quoting:'Requesting DFlow quote',entry:'Paper entry recorded',cooldown:'Cooling down between requests',
-  window_used:'Paper entry already recorded',waiting_for_full_window:'Waiting for next full contract',
-  risk_block:'Paper risk limit reached',cutoff:'Entry period closed',signal_changed:'Signal changed while quoting',
-  error:'Quote unavailable',above_cap:'Price above cap',stale:'Quote expired',no_route:'No route available'
-};
-const wl=a=>a.wins+"W / "+(a.trades-a.wins)+"L";
-const rate=a=>a.trades?num(100*a.wins/a.trades,1)+'%':NA;
-const cashCell=v=>html`<td className=${v>0?'on':v<0?'alarm':''}>${usd(v)}</td>`;
-function Monitor63({data,title='6.3 / Independent paper signals',note='World ask simulation · $23.50 each · $1 stake + 1¢ fee · no DFlow key required. Only the 6.1 controls require Grade A.'}){
-  const [idx,pick]=useState(0),a=data.strategies[idx],key=a.name.split(' / ')[0];
-  const reasons=counts=>Object.entries(counts||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>k+' ('+n+')').join(', ')||'No checks recorded';
-  return html`<article className="glass panel"><div className="panel__head"><h3>${title}</h3><span>From ${day(data.start)} ${hm(data.start)} UTC</span></div>
-  <p className="sub">${note}</p>
-  <div className="scroll"><table><thead><tr><th>Engine</th><th>Current window</th><th>W/L</th><th>Pending</th><th>Net</th><th>Available</th><th>Drawdown</th><th>Blocked</th></tr></thead><tbody>
-  ${data.strategies.map((s,i)=>html`<tr key=${s.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${s.name}</button></td><td>${s.status}</td><td>${wl(s)}</td><td>${s.pending}</td>${cashCell(s.pnl)}<td>${usd(s.available)}</td><td>${usd(s.drawdown)}</td><td>${s.blocked}</td></tr>`)}
-  </tbody></table></div>
-  <div className="line"><strong>${a.name}</strong><span>Blocks · daily ${a.blocks.daily} / funding ${a.blocks.funding} / pause ${a.blocks.pause}</span></div>
-  ${a.checks?html`<p>Current window checks: ${reasons(a.checks)}</p>
-  <details><summary>Recent window checks · sample counts</summary>${data.history.map(h=>html`<p key=${h.win}>${hm(h.win)} UTC / ${reasons(h.stats[key]?.counts)}</p>`)}</details>`:null}
-  ${a.recent.map(v=>html`<div className="line check" key=${v.at}>${day(v.at)} ${utc(v.at)} · ${v.side} <span>${v.status} · World ${v.outcome||'pending'}</span></div>`)}
-  </article>`;
-}
-function Tracker64({live,alts={}}){
-  const r=usePoll('/api/research/64',3600000),W=604800000;
-  if(!r.data?.strategies)return null;
-  const weeks=Math.max(0,(Date.now()-live.start)/W);
-  const build=(data,label)=>data.strategies.map(a=>{
-    const weeks=Math.max(0,(Date.now()-data.start)/W);
-    const b=r.data.strategies.find(x=>x.name===a.name);
-    if(!b)return null;
-    const liveWk=weeks>=1?a.pnl/weeks:null,expected=Math.round(b.mean*weeks*100)/100||0;
-    const verdict=a.trades<20||weeks<2?'Too early':a.pnl<expected-Math.max(2,(b.mean-b.ci[0])*weeks)?'Below backtest':
-      a.pnl>=expected?'At or above backtest':'Tracking, slightly below';
-    return {name:label+a.name,a,b,liveWk,expected,verdict,weeks};
-  });
-  const rows=[...build(live,'BTC · '),...Object.entries(alts).flatMap(([k,v])=>build(v,k+' · '))].filter(Boolean);
-  const tone=v=>v==='Below backtest'?'alarm':v==='Too early'?'':'on';
-  return html`<article className="glass panel" id="tracker64"><div className="panel__head"><h3>6.4 / Live vs backtest</h3><span>${num(weeks,1)} weeks live since ${day(live.start)}</span></div>
-  <p className="sub">Live paper results against the 13-week chart-proxy replay. The backtest is in-sample and likely optimistic, so live numbers below it are expected. No verdict until 2 weeks and 20 settled trades. Only the Grade A control still runs; the model-free rules were retired after the out-of-sample check.</p>
-  <div className="scroll"><table><thead><tr><th>Rule</th><th>Live net</th><th>Backtest pace</th><th>Live /wk</th><th>Backtest /wk</th><th>Trades /wk live · test</th><th>Win rate live · test</th><th>Verdict</th></tr></thead><tbody>
-  ${rows.map(x=>html`<tr key=${x.name}><td>${x.name}</td>${cashCell(x.a.pnl)}<td>${usd(x.expected)}</td>${x.liveWk===null?html`<td>After week 1</td>`:cashCell(x.liveWk)}${cashCell(x.b.mean)}
-    <td>${x.weeks>=1?num(x.a.trades/x.weeks,1):x.a.trades+' so far'} · ${num(x.b.trades/13,1)}</td><td>${rate(x.a)} · ${rate(x.b)}</td><td className=${tone(x.verdict)}>${x.verdict}</td></tr>`)}
-  </tbody></table></div>
-  <small>Backtest pace = backtest weekly mean × weeks live. "Below backtest" means more than the backtest's lower 95% bound (minimum $2) under that pace.</small></article>`;
-}
-function EndOfWindow(){
-  const o=usePoll('/api/research/open',3600000).data,a=usePoll('/api/research/short',3600000).data,b=usePoll('/api/research/late',3600000).data,c=usePoll('/api/research/final',3600000).data;
-  if(!o?.design||!a?.results||!b?.design||!c?.results)return html`<p>Loading end-of-window tests…</p>`;
-  const pct=x=>num(x*100,1)+'%',q=c.quoteCheck?.['favourite ≥60¢ in last 60 s'];
-  const lateRow=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td>${cashCell(x.ex5)}${extra}</tr>`;
-  const anyPass=[...a.results.filter(x=>x.pass),...b.tests.filter(x=>x.pass),...c.results.filter(x=>x.pass&&x.buyable),...o.tests.filter(x=>x.pass)].length;
-  return html`<article className="glass panel" id="endofwindow"><div className="panel__head"><h3>Old short-only profiles, opening minute and last 5 minutes</h3><span>Pre-registrations 3–6 · committed before results</span></div>
-  <p className=${anyPass?'on':'alarm'}>${anyPass?'Something passed. See the rows marked Pass; live paper only.':'Nothing passed. The old short-only profiles lose at real World prices, and World prices the final minutes better than a Chainlink-TWAP model.'}</p>
-  <h3>Shadow-eval short-only profiles at real World prices</h3>
-  <div className="scroll"><table><thead><tr><th>Profile · period</th><th>Hit rate</th><th>World price</th><th>Old modelled cost</th><th>W/L</th><th>+1¢ /wk</th><th>t</th><th>Result</th></tr></thead><tbody>
-  ${a.results.map(x=>html`<tr key=${x.profile+x.key}><td>${x.profile}${x.reference?' (reference)':''} · ${x.period}</td><td>${pct(x.winRate)}</td><td>${num(x.worldPrice*100,1)}¢</td><td>${num(x.modeledCost*100,1)}¢</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td className=${x.pass?'on':x.pass===false?'alarm':''}>${x.pass===null?'Info':x.pass?'Pass':'Fail'}</td></tr>`)}
-  </tbody></table></div>
-  <small>The old evaluator priced entries about 2.5¢ below what World charged. Its calls are right about 65% of the time, but World already prices them near 68¢.</small>
-  <h3>Last 5 minutes vs the Chainlink 60-second TWAP settlement</h3>
-  <p className="sub">World settles on a 60-second Chainlink average, so the outcome firms up in the final minute. Fair value from Binance seconds, scaled to World's strike, entries up to 95¢ and 5 s before close.</p>
-  <div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
-  ${b.tests.map(x=>lateRow({...x,name:'Test Sep–Dec · '+x.name},html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}
-  ${b.design.map(x=>lateRow({...x,name:'Design · '+x.name},html`<td></td>`))}</tbody></table></div>
-  <dl className="lines"><div><dt>Brier at 860 s · World / TWAP model</dt><dd>${b.brier.map(x=>num(x[860].world,4)+' / '+num(x[860].fair,4)).join(' · ')}</dd></div>
-    <div><dt>Binance-TWAP proxy matches World's result</dt><dd>${b.proxy.map(x=>pct(x.outcomeAgreement)).join(' · ')}</dd></div></dl>
-  <h3>Opening minute vs the TWAP strike</h3>
-  <p className="sub">The strike is the average of the minute before open, so spot can start away from it. ${o.tests.length?o.tests.length+' finalist(s) tested once.':'No variant was positive on Jun–Sep, so nothing was tested.'} World sits a median ${o.gaps.map(g=>num(g[5],1)).join(' / ')} points from fair value 5 s after the open.</p>
-  <div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
-  ${o.tests.map(x=>lateRow({...x,name:'Test Sep–Dec · '+x.name},html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}
-  ${o.design.map(x=>lateRow({...x,name:'Design · '+x.name},html`<td></td>`))}</tbody></table></div>
-  <h3>Final-30-second favourites on unseen series</h3>
-  <p className="sub">Spotted after the fact in BTC 15m (favourites at 60–90¢ won more often than priced), so tested only on BTC 5m, ETH 5m and BTC 60m, ${c.period}. Buy the favourite 25 s before close.</p>
-  <div className="scroll"><table><thead><tr><th>Series</th><th>Trades</th><th>Win rate</th><th>Avg price</th><th>Net per $1 · +0¢</th><th>+1¢</th><th>t</th><th>Result</th></tr></thead><tbody>
-  ${c.results.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${x.c1.trades}</td><td>${pct(x.c1.winRate)}</td><td>${num(x.c1.avgPrice*100,1)}¢</td><td>${pct(x.c0.netPerTrade)}</td><td>${pct(x.c1.netPerTrade)}</td><td>${num(x.c1.t,2)}</td><td className=${x.pass&&x.buyable?'on':'alarm'}>${x.pass?(x.buyable?'Pass':x.buyable===false?'Void: chart not buyable':'Pending quote check'):'Fail'}</td></tr>`)}</tbody></table></div>
-  <small>${q?'Live quote check, last 60 s: favourite ask is '+num(q.favAskMinusChart*100,1)+'¢ above the chart price (median, '+q.n+' samples); chart inside the bid/ask '+pct(q.insideBook)+' of the time.':'Live quote check not available.'} BTC 60m looked like a large edge on the chart but is void: about 25 s before the close World's market maker widens the book to roughly 0.0001 bid / 0.30 ask, the chart shows the midpoint, and the favourite really costs about $1. Any pass would also need the ≥ 5-minutes-left safeguard relaxed, which is your call.</small></article>`;
-}
-function KalshiLead(){
-  const r=usePoll('/api/research/kalshi',3600000),d=r.data;
-  if(!d?.design)return html`<p>${r.error?'Kalshi lead test unavailable':'Loading Kalshi lead test…'}</p>`;
-  const passed=d.tests.filter(x=>x.pass);
-  const row=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td>${usd(x.drawdown)}</td>${cashCell(x.ex5)}${extra}</tr>`;
-  const [a,b]=d.periods.map((_,i)=>d.coverage[i?'is':'oos']);
-  return html`<article className="glass panel" id="kalshi"><div className="panel__head"><h3>Kalshi as a lead signal · trades on World only</h3><span>12 pre-registered variants · 5 s latency</span></div>
-  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' variant(s) passed the one-shot test. Live paper only, no stake change.':d.tests.length?'No variant passed. '+d.tests.length+' finalist(s) tested once on Sep–Dec; none reached t > 2.4.':'No variant was positive at +1¢ on Jun–Sep, so nothing was tested.'}</p>
-  <p className="sub">Kalshi KXBTC15M public minute quotes, read only. Kalshi's probability is shifted to World's strike, then compared with World's price. Gap rules buy World when Kalshi is 3, 5 or 8 points away; lead-lag rules buy when Kalshi moved that much more than World in the last minute. Plan: research/PREREG-EDGE.md, pre-registration 2.</p>
-  <dl className="lines"><div><dt>Matched windows · Jun–Sep / Sep–Dec</dt><dd>${a.windows} / ${b.windows}</dd></div>
-    <div><dt>Same outcome on Kalshi and World</dt><dd>${num(a.outcomeAgreement*100,1)}% / ${num(b.outcomeAgreement*100,1)}%</dd></div>
-    <div><dt>Median strike difference</dt><dd>${usd(a.medianStrikeGap)} / ${usd(b.medianStrikeGap)}</dd></div>
-    <div><dt>World move over the next minute per point of gap (after 5 s)</dt><dd>${d.diag.map(x=>num(x.slope,3)+' (t '+num(x.t,1)+')').join(' / ')}</dd></div>
-    ${d.disagree.map(x=>html`<div key=${x.period}><dt>When they disagree by 5+ points · ${x.period}</dt><dd>Kalshi higher: World ${num(x.kalshiHigher.world*100,0)}¢, Kalshi ${num(x.kalshiHigher.kalshi*100,0)}¢, UP won ${num(x.kalshiHigher.up*100,0)}% · Kalshi lower: World ${num(x.kalshiLower.world*100,0)}¢, Kalshi ${num(x.kalshiLower.kalshi*100,0)}¢, UP won ${num(x.kalshiLower.up*100,0)}%</dd></div>`)}
-    <div><dt>Reading</dt><dd>When the two venues disagree, World's own price matches World's outcome. World closes only 2–3% of the gap toward Kalshi within a minute, far less than the cost of trading it.</dd></div></dl>
-  ${d.tests.length?html`<h3>One-shot test · 14 Sep – 14 Dec</h3><div className="scroll"><table><thead><tr><th>Finalist</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
-  ${d.tests.map(x=>row(x,html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}</tbody></table></div>`:null}
-  <details><summary>All 12 design results · 15 Jun – 14 Sep</summary><div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th></tr></thead><tbody>
-  ${d.design.map(x=>row(x,null))}</tbody></table></div></details>
-  <small>Polymarket was not tested: its public price history keeps only the last few days, so there is no Jun–Dec record to test against.</small></article>`;
-}
-function Divergence(){
-  const r=usePoll('/api/world/diverge',300000),d=r.data;
-  if(!d)return html`<p>${r.error?'Divergence alert unavailable':'Loading divergence alert…'}</p>`;
-  if(!d.ok)return html`<article className="glass panel" id="diverge"><div className="panel__head"><h3>World vs Polymarket divergence</h3></div><p className="alarm">${d.status?.phase||'Not running'}</p></article>`;
-  const pct=x=>x==null?NA:num(x*100,1)+'¢',s=d.settled||{};
-  const row=x=>html`<tr key=${x.ticker}><td>${x.title}<br/><small>${x.event}</small></td><td>${x.side.toUpperCase()}</td><td>${pct(x.world_ask)}</td><td>${pct(x.side==='yes'?x.poly_mid:1-x.poly_mid)}</td><td className=${x.confirmed?'on':''}>+${num(x.edge*100,1)}${x.confirmed?'':' (1 scan)'}</td><td>${x.result?x.result.toUpperCase():ago(Math.round((d.at-x.last_at)/1000))}</td>
-    <td><details><summary>Rules</summary><small><b>World:</b> ${x.world_rule}<br/><b>Polymarket (${x.poly_event} / ${x.poly_outcome}):</b> ${x.poly_rule}</small></details></td></tr>`;
-  return html`<article className="glass panel" id="diverge"><div className="panel__head"><h3>World vs Polymarket divergence</h3><span>Read-only alert · ${num(d.scans)} scans</span></div>
-  <p className=${d.live.length?'on':''}>${d.live.length} live alert(s) where World is at least ${num(d.minEdge*100,0)}¢ cheaper than Polymarket after costs.${d.lastScan?' Last scan: '+num(d.lastScan.events)+' World events, '+num(d.lastScan.matched)+' matched.':''}${s.n?' Settled alerts: '+num(s.won)+'/'+num(s.n)+' won, '+(s.profit>=0?'+':'')+'$'+num(s.profit,2)+' per $1 share.':''}</p>
-  <p className="sub">Not arbitrage: each alert is a single bet that Polymarket's price is right. Backtest (622 settled outcomes): World tracked Polymarket within ~1¢ and past one-scan gaps were Polymarket glitches, so treat a large live gap as a likely wording difference until proven otherwise. Check that both rules ask the same question before trading. Nothing is bought.</p>
-  ${d.live.length||d.history.length?html`<div className="scroll"><table><thead><tr><th>Outcome</th><th>Side</th><th>World ask</th><th>Polymarket</th><th>Edge</th><th>Result / seen</th><th></th></tr></thead><tbody>${[...d.live,...d.history].map(row)}</tbody></table></div>`:null}</article>`;
-}
-function QuoteRecorder(){
-  const r=usePoll('/api/world/quotes',60000),d=r.data;
-  if(!d)return html`<p>${r.error?'Quote recorder unavailable':'Loading quote recorder…'}</p>`;
-  if(!d.ok)return html`<article className="glass panel" id="quotes"><div className="panel__head"><h3>World quote recorder</h3></div><p className="alarm">${d.status?.phase||'Not running'}</p></article>`;
-  const fresh=d.series.filter(x=>x.lastAt&&d.at-x.lastAt<120000).length;
-  return html`<article className="glass panel" id="quotes"><div className="panel__head"><h3>World quote recorder</h3><span>Top of book · ${d.series.length} series · research only</span></div>
-  <p className=${fresh===d.series.length?'on':'alarm'}>${fresh} of ${d.series.length} series recorded in the last 2 minutes. ${num(d.quotes)} quotes and ${num(d.markets)} markets saved since ${d.firstQuote?day(d.firstQuote)+' '+hm(d.firstQuote)+' UTC':'start'}.</p>
-  <p className="sub">Saves World's best buy and sell price for every up-or-down market (BTC 15m every 5 s, the rest about every 18 s) and each market's settlement. Public market pages only: no wallet, no quotes, no orders. Used for future tests on real prices instead of chart midpoints.</p>
-  <div className="scroll"><table><thead><tr><th>Series</th><th>Saved, 24h</th><th>Median spread, 24h</th><th>Markets</th><th>Settled</th><th>Last</th></tr></thead><tbody>
-  ${d.series.map(x=>html`<tr key=${x.series}><td>${x.series}</td><td>${num(x.samples24h)}</td><td className=${x.medianSpread>.05?'alarm':''}>${x.medianSpread==null?NA:num(x.medianSpread*100,1)+'¢'}</td><td>${num(x.markets)}</td><td>${num(x.settled)}</td><td>${x.lastAt?ago(Math.round((d.at-x.lastAt)/1000)):NA}</td></tr>`)}</tbody></table></div>
-  ${d.floors?html`<dl className="lines"><div><dt>Hourly payout floor · 60m + last 15m (BTC every 2 s; ETH, SOL, XRP, HYPE every 8 s, minutes 45–55) and 60m + last 5m (same rotation, minutes 55–60)</dt>
-    <dd>${num(d.floors.all.seconds)} second(s) in ${num(d.floors.all.hours)} hour(s) below $1 after costs since start · last 24h ${num(d.floors.day.seconds)} · ${num(d.floors.checks)} checks${d.floors.all.best!=null?' · best $'+num(d.floors.all.best,3):''}${(d.floors.coins||[]).length?' · '+d.floors.coins.map(c=>c.coin+(c.pair==='5m'?' (5m)':'')+' '+num(c.hours)+'h').join(', '):''}</dd></div>
-    <div><dt>Floor quotes (DFlow quote only, nothing signed)</dt><dd>${!d.floors.quotes?.enabled?'Off until DFLOW_API_KEY is set':num(d.floors.quotes.n)+' checks · '+num(d.floors.quotes.covered||0)+' of '+num(d.floors.quotes.measured||0)+' split-dollar 60m + 15m quote pairs cover $1.02 if both fill'+(d.floors.quotes.best!=null?' · lowest per-share sum $'+num(d.floors.quotes.best,3):'')}</dd></div></dl>`:null}
-  <small>Spread = ask − bid on the YES side. Red = wider than 5¢. Floor = 60m and 15m (or 5m) asks on the two sides that together pay at least $1, including 0.5¢ + 3% + 1¢ per leg. Read-only: nothing is bought.</small></article>`;
-}
-function BookTests(){
-  const r=usePoll('/api/research/books',3600000),d=r.data;
-  if(!d?.families)return html`<p>${r.error?'Order-book tests unavailable':'Loading order-book tests…'}</p>`;
-  const f=d.floor;
-  return html`<article className="glass panel" id="booktests"><div className="panel__head"><h3>Historical order-book tests</h3><span>Pre-registrations 9–16 · World's recorded bids, asks and sizes · 15 Jun – 14 Dec</span></div>
-  <p className="alarm">No directional strategy passed. ${d.total} variants across ${d.families.length} families; ${d.finalists} reached the one-shot later test and none qualified.</p>
-  <p className="sub">Every trade priced at the displayed ask 5 s after the signal, with size for $1, $1 stake + 1¢, 15–70¢, daily limits and +1¢ / 10 s stress. Grade A on real asks: ${d.control}.</p>
-  <div className="scroll"><table><thead><tr><th>Family</th><th>Variants</th><th>Best design ($/wk, +1¢)</th><th>Finalists</th><th>Result</th></tr></thead><tbody>
-  ${d.families.map(x=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.variants}</td><td>${x.best}</td><td>${x.finalists}</td><td className="alarm">${x.result}</td></tr>`)}</tbody></table></div>
-  <h3>Hourly payout floor (structural, no prediction)</h3>
-  <p className=${f.lastEvent?'on':''}>${f.events} hours since 8 Jul where BTC 60m + the last 15m together cost under $1 after costs; ${f.at5} still under $1 at the bot's 5 s delay, ${usd(f.profit5)} total at $1 per leg. Last seen ${f.lastEvent}.</p>
-  <p className="sub">Both markets settle on the same Chainlink close (${f.sameClose} of ${f.pairs} pairs; never both lost). The two legs are separate orders, so this is not risk-free until fills are confirmed. The live recorder now watches for it every second.</p>
-  <h3>Funding carry (Hyperliquid, hedged BTC)</h3>
-  <p className="sub">${d.carry}</p></article>`;
-}
-function NewSeries(){
-  const r=usePoll('/api/research/new',3600000),d=r.data;
-  if(!d?.a)return html`<p>${r.error?'New-series test unavailable':'Loading new-series test…'}</p>`;
-  const pct=x=>num(x*100,1)+'%',a=d.a,b=d.b,passed=a.tested.filter(x=>x.pass);
-  const cal=c=>html`<tr key=${c.series}><td>${c.series}</td><td>${num(c.n)}</td><td>${num(c.halfSpread*100,1)}¢${c.fallback?' *':''}</td><td>${num(c.brier,3)}</td><td>${pct(c.upRate)}</td>
-    <td>${c.bins.filter(x=>x.n>=30&&x.price>.1&&x.price<.9).map(x=>num(x.price*100,0)+'→'+num(x.rate*100,0)).join(' · ')}</td></tr>`;
-  const head=html`<thead><tr><th>Series</th><th>Windows</th><th>Half-spread</th><th>Brier</th><th>Up</th><th>Price → actual (40% checkpoint)</th></tr></thead>`;
-  return html`<article className="glass panel" id="newseries"><div className="panel__head"><h3>Untested World series</h3><span>Pre-registration 7 · SOL, XRP, HYPE 5m · ETH, SOL, XRP, HYPE 60m · Anthropic, NVIDIA, Zcash 5m</span></div>
-  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' price band(s) passed. Live paper only.':a.tested.length?'No price band passed. '+a.tested.length+' design candidate(s) tested once; none held up.':'No price band beat its spread on the design period, so nothing was tested.'}</p>
-  <p className="sub">Same method as the thin-markets test. Windows every 45 minutes (every hour for 60m), World price at 20%, 40% and 60% of the window. Cost = price + half the live spread + 1¢, ÷ 0.97. Design ${a.design}, test ${a.test}. ${a.cells} cells screened.</p>
-  <div className="scroll"><table>${head}<tbody>${a.calibration.map(cal)}</tbody></table></div>
-  ${a.tested.length?html`<div className="scroll"><table><thead><tr><th>Candidate</th><th>Design net</th><th>Design t</th><th>Test net</th><th>Test t</th><th>Result</th></tr></thead><tbody>
-  ${a.tested.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td><td>${pct(x.test.net)}</td><td>${num(x.test.t,2)}</td><td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td></tr>`)}</tbody></table></div>`:null}
-  <h3>New series · diagnostic only (${b.period})</h3>
-  <p className="sub">Too young for a held-out test, so nothing here can pass. ${b.watch.length?b.watch.length+' cell(s) on the watch list, re-tested on recorded World asks: '+b.forward+'.':'No cell beat its spread, so the watch list is empty.'}</p>
-  <div className="scroll"><table>${head}<tbody>${b.calibration.map(cal)}</tbody></table></div>
-  ${b.watch.length?html`<div className="scroll"><table><thead><tr><th>Watch list</th><th>Trades</th><th>Net</th><th>t</th></tr></thead><tbody>
-  ${b.watch.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${x.design.n}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td></tr>`)}</tbody></table></div>`:null}
-  <small>Net is per $1 staked. * = no live spread snapshot, 5¢ assumed.</small></article>`;
-}
-function ThinMarkets(){
-  const r=usePoll('/api/research/thin',3600000),d=r.data;
-  if(!d?.calibration)return html`<p>${r.error?'Thin-market test unavailable':'Loading thin-market test…'}</p>`;
-  const passed=d.tested.filter(x=>x.pass),pct=x=>num(x*100,1)+'%';
-  return html`<article className="glass panel" id="thin"><div className="panel__head"><h3>Thinner World markets</h3><span>ETH, SOL, XRP, HYPE 15m · BTC, ETH 5m · BTC 60m</span></div>
-  <p className=${passed.length?'on':'alarm'}>${passed.length?passed.length+' price band(s) passed. Live paper only.':d.tested.length?'No price band passed. '+d.tested.length+' design candidate(s) tested once; none held up.':'No price band beat its spread on the design period, so nothing was tested.'}</p>
-  <p className="sub">Windows every 45 minutes, World price at 20%, 40% and 60% of the window. Cost = price + half the live spread + 1¢, ÷ 0.97. Design ${d.design}, test ${d.test}. ${d.cells} cells screened.</p>
-  <div className="scroll"><table><thead><tr><th>Series</th><th>Windows</th><th>Half-spread</th><th>Brier</th><th>Price → actual (40% checkpoint)</th></tr></thead><tbody>
-  ${d.calibration.map(c=>html`<tr key=${c.series}><td>${c.series}</td><td>${c.n}</td><td>${num(c.halfSpread*100,1)}¢</td><td>${num(c.brier,3)}</td>
-    <td>${c.bins.filter(b=>b.n>=30&&b.price>.1&&b.price<.9).map(b=>num(b.price*100,0)+'→'+num(b.rate*100,0)).join(' · ')}</td></tr>`)}</tbody></table></div>
-  ${d.tested.length?html`<div className="scroll"><table><thead><tr><th>Candidate</th><th>Design net</th><th>Design t</th><th>Test net</th><th>Test t</th><th>Result</th></tr></thead><tbody>
-  ${d.tested.map(x=>html`<tr key=${x.series+x.checkpoint+x.band+x.side}><td>${x.series} · ${x.checkpoint*100}% · ${x.band} ${x.side}</td><td>${pct(x.design.net)}</td><td>${num(x.design.t,2)}</td><td>${pct(x.test.net)}</td><td>${num(x.test.t,2)}</td><td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td></tr>`)}</tbody></table></div>`:null}
-  <small>Net is per $1 staked. Limit orders: DFlow documents only immediate swap-style orders (quote, then sign), with no resting limit or maker orders, so every entry pays the spread. Worth confirming with DFlow or World.</small></article>`;
-}
-function EdgeSearch(){
-  const r=usePoll('/api/research/edge',3600000),d=r.data;
-  if(!d?.design)return html`<p>${r.error?'Edge search unavailable':'Loading edge search…'}</p>`;
-  const row=(x,extra)=>html`<tr key=${x.name}><td>${x.name}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${num(x.t1,2)}</td><td>${usd(x.drawdown)}</td>${cashCell(x.ex5)}${extra}</tr>`;
-  return html`<article className="glass panel" id="edge"><div className="panel__head"><h3>Pre-registered edge search · 43 variants</h3><span>1-second World + Binance data · 5 s latency</span></div>
-  <p className="alarm">No variant passed. ${d.tests.length} finalists tested once on Sep–Dec; none reached t > 2.4.</p>
-  <p className="sub">Families: BTC→World lead-lag, delta gap, World overshoot, taker flow, Grade A timing, session and volatility. Screened on Jun–Sep, top 3 by t-statistic at +1¢ scored once on Sep–Dec. Plan committed before results: research/PREREG-EDGE.md.</p>
-  <h3>One-shot test · 14 Sep – 14 Dec</h3>
-  <div className="scroll"><table><thead><tr><th>Finalist</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th><th>Result</th></tr></thead><tbody>
-  ${d.tests.map(x=>row(x,html`<td className=${x.pass?'on':'alarm'}>${x.pass?'Pass':'Fail'}</td>`))}</tbody></table></div>
-  <dl className="lines"><div><dt>How World reacts to a 1 bp BTC move · same 5 s / 5–20 s later / 30 s+</dt><dd>${d.lag.map(l=>l.lagSeconds+'s '+num(l.slope,3)).join(' · ')} points</dd></div>
-    <div><dt>Reading</dt><dd>World prices in most of a move within 5 s. The lagging part is about 0.07 points per bp, far below the 1¢ + 3% cost.</dd></div></dl>
-  <details><summary>All 43 design results · 15 Jun – 14 Sep</summary><div className="scroll"><table><thead><tr><th>Variant</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>t</th><th>Drawdown</th><th>Ex top 5</th></tr></thead><tbody>
-  ${d.design.map(x=>row(x,null))}</tbody></table></div></details></article>`;
-}
-function FairValue(){
-  const r=usePoll('/api/research/fv',3600000),d=r.data;
-  if(!d?.calibration)return html`<p>${r.error?'Calibration test unavailable':'Loading calibration test…'}</p>`;
-  const [a,b]=d.calibration,f=d.fairValue,g=d.gradeA,u=d.underdog;
-  const row=(label,x,v)=>html`<tr key=${label}><td>${label}</td><td>${x.wins}W / ${x.losses}L</td>${cashCell(x.mean)}${cashCell(x.c1)}<td>${usd(x.drawdown)}</td><td>${x.losing}/13</td>${cashCell(x.ex5)}<td>${v??''}</td></tr>`;
-  const verdict=v=>(v.pass?'Pass':'Fail')+' · pooled '+usd(v.pooled)+'/wk, t '+num(v.t,1);
-  return html`<article className="glass panel" id="fairvalue"><div className="panel__head"><h3>Calibration and fair value</h3><span>Every window · minutes 2, 3, 4, 6 · 2 × 13 weeks</span></div>
-  <p className="alarm">World prices are well calibrated and beat a volatility fair-value model. No pricing rule passed.</p>
-  <dl className="lines">
-    <div><dt>Brier score, lower is better · World / fair value 30m / 60m / 50-50 blend</dt><dd>${[a,b].map(c=>[c.brier.worldOnFv,c.brier.fv30,c.brier.fv60,c.brier.blend].map(x=>num(x,4)).join(' / ')).join(' · ')}</dd></div>
-    <div><dt>Pass bar</dt><dd>Positive in both periods at +1¢, pooled t > 2, positive without top 5 wins</dd></div></dl>
-  <details><summary>Calibration by World price · price vs actual win rate</summary>
-    <div className="scroll"><table><thead><tr><th>YES price</th><th>Jun–Sep actual</th><th>Windows</th><th>Sep–Dec actual</th><th>Windows</th></tr></thead><tbody>
-    ${a.bands.map((x,i)=>{const y=b.bands.find(z=>z.band===x.band);return html`<tr key=${x.band}><td>${x.band}</td><td className=${Math.abs(x.z)>2?'alarm':''}>${num(x.actual*100,1)}%</td><td>${x.windows}</td><td className=${y&&Math.abs(y.z)>2?'alarm':''}>${y?num(y.actual*100,1)+'%':'—'}</td><td>${y?.windows??'—'}</td></tr>`;})}
-    </tbody></table></div><small>Red = more than 2 standard errors from the price, clustered by window. Gaps are 2–3 points, smaller than trading costs.</small></details>
-  <div className="scroll"><table><thead><tr><th>Rule</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>Drawdown</th><th>Losing wks</th><th>Ex top 5</th><th>Verdict</th></tr></thead><tbody>
-    ${f.design.map(x=>row('Fair value design Jun–Sep · '+x.N+'¢ edge, '+x.L+'m σ',x))}
-    ${row('Fair value test Sep–Dec · '+f.chosen.N+'¢, '+f.chosen.L+'m',f.test,verdict(f.verdict))}
-    ${g.periods.map(p=>row('Grade A MR + fair value · '+p.label,p.filtered))}
-    ${row('Grade A MR alone · '+g.periods[0].label,g.periods[0].plain,'Reference')}
-    ${row('Underdog '+u.chosen.lo*100+'–'+u.chosen.hi*100+'¢ · test Sep–Dec (suggested by calibration)',u.test,verdict(u.verdict))}
-  </tbody></table></div>
-  <small>Fair value = Φ(ln(BTC/strike) ÷ (σ·√minutes left)) from Coinbase minutes. Settings chosen on Jun–Sep, scored once on Sep–Dec. The fair-value filter halves the Grade A control's trades and removes its profit.</small></article>`;
-}
-function Zones(){
-  const r=usePoll('/api/research/zones',3600000),d=r.data;
-  if(!d?.test)return html`<p>${r.error?'Supply/demand test unavailable':'Loading supply/demand test…'}</p>`;
-  const row=(label,a)=>html`<tr key=${label}><td>${label}</td><td>${a.wins}W / ${a.losses}L</td>${cashCell(a.mean)}${cashCell(a.c1)}<td>${usd(a.drawdown)}</td><td>${a.losing}/13</td><td>${num(a.hit*100,1)}% vs ${num(a.paid*100,1)}¢</td></tr>`;
-  return html`<article className="glass panel" id="zones"><div className="panel__head"><h3>Video test / supply and demand triggers</h3><span>Pre-registered · 2 × 13 weeks</span></div>
-  <p className="alarm">Fails: the trigger side wins less often than its World price implies, so it loses before costs.</p>
-  <p className="sub">Break above supply, rejection off supply, break below demand, bounce off demand. Zones are pivot highs and lows on 1, 5 and 15-minute bars over 4 hours. Settings chosen on Jun–Sep only, then scored once on Sep–Dec. $1 stakes, $1.25 daily limit.</p>
-  <div className="scroll"><table><thead><tr><th>Run</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>Drawdown</th><th>Losing wks</th><th>Hit rate vs price paid</th></tr></thead><tbody>
-  ${d.design.map(a=>row('Design k'+a.k+' · '+a.w+'×ATR',a))}${row('Test Sep–Dec · k'+d.chosen.k+' · '+d.chosen.w+'×ATR',d.test)}
-  </tbody></table></div>
-  <details><summary>Each trigger in the test</summary>${d.test.triggers.map(t=>html`<div className="line check" key=${t.name}><span>${t.name}</span><span>${t.wins}W / ${t.n-t.wins}L · ${usd(t.pnl)}</span></div>`)}</details></article>`;
-}
-function Oos64(){
-  const r=usePoll('/api/research/64oos',3600000);
-  if(!r.data?.periods)return html`<p>${r.error?'Out-of-sample check unavailable':'Loading out-of-sample check…'}</p>`;
-  const [oos,ins]=r.data.periods,find=(p,n)=>p.strategies.find(x=>x.name===n);
-  return html`<article className="glass panel" id="oos64"><div className="panel__head"><h3>6.4 / Out-of-sample check</h3><span>Frozen rules · every window · 2 × 13 weeks</span></div>
-  <p className="alarm">The model-free rules lose on unseen data. Retired from live paper on 15 Dec 2026.</p>
-  <p className="sub">Same code on all ${num(oos.windows)} WXBTC15M windows per period, minutes 2, 3, 4 and 6 (+8s). World chart prices, Binance BTC minutes, $1.25 daily limit. The original backtest only checked windows where the old model made a call; restricted to those windows the same rules make about +$1/wk, so any edge comes from the model's selection.</p>
-  <div className="scroll"><table><thead><tr><th>Rule</th><th>Unseen Jun–Sep W/L</th><th>Net/wk</th><th>+1¢</th><th>Losing wks</th><th>Sep–Dec, all windows</th><th>Original backtest</th></tr></thead><tbody>
-  ${oos.strategies.map(a=>{const b=find(ins,a.name);return html`<tr key=${a.name}><td>${a.name}</td><td>${wl(a)}</td>${cashCell(a.mean)}${cashCell(a.curve[4])}<td>${a.losing}/13</td>${cashCell(b.mean)}<td>${a.name==='Base'?'+$0.96':a.name==='MR + lag'?'+$1.36':'—'}</td></tr>`;})}
-  </tbody></table></div>
-  <${GradeA64}/></article>`;
-}
-function GradeA64(){
-  const r=usePoll('/api/research/64ga',3600000),d=r.data;
-  if(!d?.periods)return html`<small>${r.error?'Grade A check unavailable':'Loading Grade A check…'}</small>`;
-  return html`<div><h3>Grade A control · 6.1 MR ≥15¢ on rebuilt model calls</h3>
-  <p className="sub">The bot's own features, trainer and Grade A gate, retrained weekly on the previous 28 days of Coinbase minutes. The rebuild reproduces ${num(d.validation.overlap)} of ${num(d.validation.archiveGated)} archived Grade A checkpoints with identical direction.</p>
-  <div className="scroll"><table><thead><tr><th>Period</th><th>W/L</th><th>Net/wk</th><th>95% range</th><th>+1¢</th><th>Drawdown</th><th>Cash low</th><th>Losing wks</th><th>Ex top 5</th></tr></thead><tbody>
-  ${d.periods.map(p=>html`<tr key=${p.label}><td>${p.label}</td><td>${p.wins}W / ${p.losses}L</td>${cashCell(p.mean)}<td>${usd(p.ci[0])} to ${usd(p.ci[1])}</td>${cashCell(p.c1)}<td>${usd(p.drawdown)}</td><td>${usd(p.low)}</td><td>${p.losing}/13</td>${cashCell(p.ex5)}</tr>`)}
-  </tbody></table></div>
-  <p>Pooled 26 weeks: ${usd(d.pooled.mean)}/wk, range ${usd(d.pooled.ci[0])} to ${usd(d.pooled.ci[1])}, ${d.pooled.positive}/26 positive weeks. Positive but not statistically established, and far below $6/wk at $1 stakes.</p></div>`;
-}
-function Study64(){
-  const r=usePoll('/api/research/64',3600000),[idx,pick]=useState(0);
-  if(!r.data?.strategies)return html`<p>${r.error?'6.4 unavailable':'Loading 6.4…'}</p>`;
-  const d=r.data,a=d.strategies[idx],scale=Math.max(1,...a.weekly.map(Math.abs)),T=d.targets;
-  const goals=[['Net ≥ $'+T.weekly+'/wk',a.mean>=T.weekly],['Drawdown < $'+T.drawdown,a.drawdown<T.drawdown],[T.weeks+'+ profitable weeks',13-a.losing-a.zero>=T.weeks],
-    ['≥ $'+T.stress+'/wk at +1¢',a.curve[4].mean>=T.stress],['Positive without top 5 wins',a.without[2]>0]];
-  return html`<article className="glass panel" id="study64"><div className="panel__head"><h3>6.4 / Selective mean reversion</h3><span>14 Sep – 14 Dec 2026 · 13 weeks · chart proxies</span></div>
-  <p className="alarm">Exploratory and probably overfit: these rules were chosen after studying the same 13 weeks as 6.1–6.3. No rule meets every target. Paper only.</p>
-  <p className="sub">Fades a 5 bp BTC move when World has already moved 5 points with it, entry 15–70¢. Daily limit $1.25: one $1.01 loss ends the UTC day and only one entry can be open. 6.1 MR ≥15¢ uses the old Grade A candidates.</p>
-  <div className="scroll"><table><thead><tr><th>Rule</th><th>W/L</th><th>Net/wk</th><th>+1¢</th><th>+2¢</th><th>Drawdown</th><th>Cash low</th><th>Losing wks</th><th>Ex top 5 /wk</th><th>Ruin</th></tr></thead><tbody>
-  ${d.strategies.map((v,i)=>html`<tr key=${v.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${v.name}</button></td><td>${wl(v)}</td>${cashCell(v.mean)}${cashCell(v.curve[4].mean)}${cashCell(v.curve[8].mean)}<td>${usd(v.drawdown)}</td><td>${usd(v.low)}</td><td>${v.losing}/13</td>${cashCell(v.without[2]/13)}<td>${num(v.depletion[0]*100,1)}%</td></tr>`)}
-  </tbody></table></div>
-  <div className="line"><strong>${a.name} / weekly net</strong><span>Approx. 95% mean interval ${usd(a.ci[0])} to ${usd(a.ci[1])}</span></div>
-  <div className="weeks">${a.weekly.map((v,i)=>html`<div key=${i}><small>${day(d.start+i*604800000)}</small><div className="barbox"><i style=${{height:Math.abs(v)*50/scale+'%',bottom:v>=0?'50%':'auto',top:v<0?'50%':'auto',background:v<0?'#ff9296':'#61d9a7'}}></i></div><small>${usd(v)}</small><small>${a.weeklyWins[i]}W ${a.counts[i]-a.weeklyWins[i]}L</small></div>`)}</div>
-  <dl className="lines">${goals.map(([k,ok])=>html`<div key=${k}><dt>${k}</dt><dd className=${ok?'on':'alarm'}>${ok?'Met':'Not met'}</dd></div>`)}
-    <div><dt>Total without best 1 / 3 / 5 wins</dt><dd>${a.without.map(x=>usd(x)).join(' / ')}</dd></div>
-    <div><dt>Unable to fund $1.01 in 1,000 resampled paths · base / +1¢</dt><dd>${a.depletion.map(x=>num(x*100,1)+'%').join(' / ')}</dd></div>
-    <div><dt>Same rule with the old $5 daily limit</dt><dd>${usd(a.fiveLimit)}/wk</dd></div>
-    <div><dt>Weeks 6–13, fresh account</dt><dd>${usd(a.late)}/wk</dd></div></dl>
-  ${a.timing?html`<h3>Entry timing · World price after the checkpoint</h3><div className="scroll"><table><tbody><tr><th>Delay</th>${a.timing.map(x=>html`<th key=${x.delay}>${x.delay}s</th>`)}</tr>
-    <tr><th>Net/wk</th>${a.timing.map(x=>cashCell(x.base))}</tr><tr><th>+1¢</th>${a.timing.map(x=>cashCell(x.stress))}</tr></tbody></table></div>
-    <small>The archive holds World prices at 0, 8 and 30 seconds only; 5s and 15s cannot be tested historically. BTC inputs are fixed at the checkpoint.</small>`:null}
-  <div className="scroll"><table><tbody><tr><th>Added price</th>${d.costs.map(x=>html`<th key=${x}>+${num(x,2)}¢</th>`)}</tr>
-    <tr><th>Net/week</th>${a.curve.map(x=>cashCell(x.mean))}</tr><tr><th>Trades</th>${a.curve.map((x,i)=>html`<td key=${i}>${x.n}</td>`)}</tr></tbody></table></div>
-  <details><summary>Walk-forward selection · weeks 6–13</summary>
-    <p>Weekly mean ${usd(d.walk.base.mean)} · +1¢ ${usd(d.walk.stress.mean)} · drawdown ${usd(d.walk.base.drawdown)} · ${d.walk.base.wins}W / ${d.walk.base.losses}L</p>
-    ${d.walk.chosen.map((v,i)=>html`<div className="line check" key=${i}><span>${day(d.start+(5+i)*604800000)} / ${v}</span><span>${usd(d.walk.base.weekly[i])} / ${usd(d.walk.stress.weekly[i])}</span></div>`)}
-    <p>Before each week, pick the independent 6.4 rule with the best +1¢ total so far (at least 20 settled trades), otherwise skip. The rules themselves were designed with this period.</p></details>
-  <details><summary>Rule definitions</summary>
-    <p>Vol-normalized: the 60s move must be at least 1.5× the standard deviation of the previous 15 one-minute returns. Confirmed: BTC slowed versus the prior minute or taker flow weakened, and the fade still costs 45¢ or less. Calm: the 15-minute move is under 1.5σ·√15. MR + lag: follow BTC instead when World has not moved yet. Drawdown pause: 24 hours after a $4 fall from peak.</p>
-    <p>Not built: a dynamic fair-price discount, which needs a model-independent fair value the archive does not hold.</p></details></article>`;
-}
-function History61(){
-  const r=usePoll('/api/research/61',3600000),[idx,pick]=useState(0);
-  if(!r.data?.strategies)return html`<p>${r.error?'Backtest unavailable':'Loading backtest…'}</p>`;
-  const d=r.data,a=d.strategies[idx],scale=Math.max(...a.weekly.map(Math.abs),1);
-  return html`<article className="glass panel">
-    <div className="panel__head"><h3>13-week backtest / historical chart proxies</h3><span>14 Sep – 14 Dec 2026 · 08:30 UTC</span></div>
-    <p className="sub">${num(d.contracts)} contracts · ${num(d.priced)} priced checkpoints after filtering. Each strategy starts with $23.50. $1 stake, 70¢ cap and $5 daily gross limit. No historical fills.</p>
-    <div className="scroll"><table><thead><tr><th>Strategy</th><th>W/L</th><th>Win rate</th><th>Net/week</th><th>+1¢ stress/wk</th><th>Net total</th><th>Trades</th><th>Per trade</th><th>Max DD</th><th>$6 weeks</th></tr></thead><tbody>
-    ${d.strategies.map((v,i)=>html`<tr key=${v.name}><td><button aria-pressed=${idx===i} onClick=${()=>pick(i)}>${v.name}</button></td><td>${wl(v)}</td><td>${rate(v)}</td>${cashCell(v.mean)}${cashCell(v.stress)}${cashCell(v.pnl)}<td>${v.trades}</td>${cashCell(v.ev)}<td>${usd(v.drawdown)}</td><td>${v.target}/13</td></tr>`)}
-    </tbody></table></div>
-    <div className="line"><strong>${a.name} / ${wl(a)} / weekly net</strong><span>Approx. 95% mean interval ${usd(a.ci[0])} to ${usd(a.ci[1])}</span></div>
-    <div className="weeks">${a.weekly.map((v,i)=>html`<div key=${i} title=${a.counts[i]+' settled trades'}><small>${day(d.start+i*604800000)}</small><div className="barbox"><i style=${{height:Math.abs(v)*50/scale+'%',bottom:v>=0?'50%':'auto',top:v<0?'50%':'auto',background:v<0?'#ff9296':'#61d9a7'}}></i></div><small>${usd(v)}</small><small>${a.weeklyWins[i]}W ${a.counts[i]-a.weeklyWins[i]}L</small></div>`)}</div>
-    <p>${a.losing} losing weeks · ${a.zero} inactive · ${a.blocked} blocked · lowest settled balance ${usd(a.low)} · best trade ${usd(a.best)}</p>
-    <p className="open">Exploratory only. Combined approximates P6 at recorded minutes, not every second. Flow and Combined use Binance BTCUSDT taker volume instead of Coinbase. Stress adds 1¢ before slippage.</p>
-    <details><summary>Rules, costs and limitations</summary><p>Turbo candidates at minutes 2, 3, 4 and 6. Chart midpoint after an 8s delay + 1¢, 3% fewer shares and 1¢ per entry. No route rejection data. Weekly intervals use 13 blocks and do not correct for selection or dependence. Unfunded accounts stop until cash returns.</p>
-    <p>Momentum follows the 60s BTC move. Mean reversion takes the opposite side when BTC and World moved together. Order flow follows signed taker volume. Market lag requires BTC movement with flat or falling side price and 3 points of edge. Combined adds flow and Binance price confirmation.</p>
-    <p>The first five rows scan available checkpoints. The last four use the first affordable Turbo checkpoint. Spotter and 5A require 3 points of model edge. 5A warms up on 100 settled labels. Lag3 applies the lag rule. Stress keeps the control checkpoints fixed and rechecks affordability. Historical training and rule selection used this period.</p></details>
-  </article>`;
-}
-function EventMonitor({r}){
-  const d=r.data, a=d?.account, c=d?.comparison;
-  const summary=x=>x?x.trades+' settled / '+x.pending+' pending / '+usd(x.cash-23.5):'Unavailable';
-  return html`<div className="glass panel">
-    <div className="panel__head"><h3>Proposal 6 / Event-driven shadow</h3><span>${r.error?'Disconnected':phases[d?.phase]||d?.phase?.replaceAll('_',' ')||d?.status?.phase||'Loading'}</span></div>
-    ${d?.ok&&!r.error?html`<p className="sub">Quote simulations only · $1 stake · assumed 1¢ cost per entry · no fills</p>
-      ${!d.hasKey?html`<p className="open">Missing DFLOW_API_KEY. No quotes available.</p>`:null}
-      ${['sampleError','bookError','settleError'].filter(k=>d.status[k]).map(k=>html`<p key=${k} className="alarm">${k}</p>`)}
-      <dl className="lines">
-        <div><dt>Checks since restart</dt><dd>${num(d.checked)} / ${d.lastTick?utc(d.lastTick)+' UTC':NA}</dd></div>
-        <div><dt>Latest window / sampled seconds</dt><dd>${d.coverage?.length?d.coverage[0].samples+' of 600 · '+d.coverage[0].missing+' missing feeds':NA}</dd></div>
-        <div><dt>Paper funds available</dt><dd>${usd(a.available)}</dd></div>
-        <div><dt>6 / event</dt><dd>${summary(c.event)}</dd></div>
-        <div><dt>5B / checkpoint</dt><dd>${summary(c.baseline)}</dd></div>
-        <div><dt>Quote attempts</dt><dd>${d.counts.map(x=>x.status+' '+x.n).join(', ')||'None yet'}</dd></div>
-      </dl><small>Comparison from ${day(c.from)} ${hm(c.from)} UTC. Check coverage before comparing.</small>`:null}
-  </div>`;
-}
-function App(){
-  const[k,setK]=useState(0); const now=useClock();
-  const st=usePoll('/api/status?k='+k,5000), w=usePoll('/api/world/status?k='+k,20000), sh=usePoll('/api/world/shadow?k='+k,30000), p5=usePoll('/api/world/shadow5b?k='+k,30000);
-  const p6=usePoll('/api/world/shadow6?k='+k,15000);
-  const s=st.data;
-  if(st.error?.auth)return html`<${TokenGate} onSave=${()=>setK(x=>x+1)}/>`;
-  const world=w.data||s?.world||{}, armed=world.autoTrade===true, lost=!!(st.error&&s);
-  const forget=e=>{e.preventDefault();try{localStorage.removeItem('spotterToken')}catch{};setK(x=>x+1)};
-  return html`<div>
-    <header className="hour">
-      <div className="container">
-        <div className="bar">
-          <${Mark}/><span className="hide-sm">// WXBTC15M</span>
-          <nav aria-label="Sections"><a href="#overview">Overview</a><a href="#collectors">Collectors</a><a href="#safety">Safety</a><a href="#research">Backtest</a></nav>
-          <span className="spacer"></span><span className="badge">${lost||s?.isStale?"LAST":"BTC_SPOT"} ${usd(s?.spotUsd)}</span>
-          ${st.error&&!s?html`<span className="chip alarm" role="status">${st.error.message}</span>`:null}
-          <span className=${'chip hide-sm '+(armed?'alarm':'on')} role="status">${armed?'Live trading':'Shadow mode'}</span>
-          ${lost?html`<span className="chip alarm" role="status">Disconnected</span>`:html`<span className=${'chip '+(s&&!s.isStale?'on':'open')} role="status">${s&&!s.isStale?html`<span className="breath" aria-hidden="true"></span>`:null}${s?(s.isStale?'Feeds stale':'Live'):'Connecting'}</span>`}
-        </div>
-        <section id="overview" aria-label="Overview">
-          ${s?html`<${Terminal} s=${s} w=${w.error?null:w.data} now=${now} points=${s.spotTrace||[]} lost=${lost} at=${st.at} p5=${p5.error?null:p5.data}/>`:html`<p>Waiting for status…</p>`}
-        </section>
-      </div>
-    </header>
-    <main className="container">
-      ${s?html`<${Tally} s=${s} w=${w.data} p5=${p5.data}/>
-      <section id="collectors"><div className="sechead"><h2>Quote collectors</h2><p>World paper simulations and separate DFlow quotes.</p></div>
-        <div className="stack">${p6.data?.labError||p6.error?html`<p className="alarm">World paper monitor unavailable. Check collection coverage.</p>`:p6.data?.lab?.selective?html`<${Tracker64} live=${p6.data.lab.selective} alts=${p6.data.lab.alts}/><${Monitor63} data=${p6.data.lab.selective} title="6.4 / Grade A control paper account" note=${'$23.50 · $1 stake + 1¢ fee · $1.25 daily limit (one loss) · 15–70¢ · Grade A mean reversion only.'}/>${Object.entries(p6.data.lab.alts||{}).map(([k,v])=>html`<${Monitor63} key=${k} data=${v} title=${'6.4 / '+k+' 15m paper accounts'} note=${'Frozen BTC 6.4 rules on WX'+k+'15M. Coinbase + Kraken spot, World ask + 0.5¢, $23.50 each, $1.25 daily limit. No order-flow input.'}/>`)}`:null}<${QuoteRecorder}/><${Divergence}/><${EventMonitor} r=${p6}/><${P5B} r=${p5}/><${Shadow} sh=${sh}/></div></section>
-      <section id="safety"><div className="sechead"><h2>Safety & system</h2><p>Guards enforced server-side.</p></div>
-        <div className="pair"><${Safety} s=${s} w=${w.data}/><${Health} s=${s} w=${w.data}/></div></section>
-      <section id="research"><div className="sechead"><h2>Research</h2><p>Edge search</p></div><${BookTests}/><${EdgeSearch}/><${EndOfWindow}/><${NewSeries}/><${KalshiLead}/><${ThinMarkets}/><${Oos64}/><${FairValue}/><${Zones}/><${Study64}/><${History61}/><${Plan}/></section>`:null}
-      <footer><p>© ${new Date().getUTCFullYear()} Spotter. Independent BTC 15-minute research, not affiliated with World.xyz or DFlow.</p>
-        <nav aria-label="Footer"><a href="/legacy">Legacy terminal</a><a href="/health">Status</a><a href="#" onClick=${forget}>Sign out</a></nav>
-</footer>
-    </main>
-  </div>`;
-}
-createRoot(document.getElementById('root')).render(html`<${App}/>`);
+load();setInterval(()=>{if(el('login').hidden)load()},5000);setInterval(clock,1000);window.addEventListener('resize',chart);
 </script>
-</body>
-</html>
+</body></html>

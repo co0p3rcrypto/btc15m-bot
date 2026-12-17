@@ -61,3 +61,14 @@ test('crossed trigger never replaced with a later version',async()=>{
  await assert.rejects(api.history('SOL',0,180),/trigger unavailable/);
  assert.equal(requests,1);
 });
+test('dashboard returns recent quotes newest first without mint or private order details',()=>{
+ const db=ledger(':memory:');
+ try{
+  for(let i=0;i<14;i++)db.save('quote/'+i,{a:'BTC',received:i,mint:'secret',valid:true});
+  db.save('error/one',{});
+  const r=db.summary();
+  assert.equal(r.bank,23500000);assert.equal(r.rows.length,12);
+  assert.equal(r.rows[0].received,13);assert.equal(r.quotes,14);assert.equal(r.errors,1);
+  assert(!JSON.stringify(r).includes('secret'));
+ }finally{db.close();}
+});

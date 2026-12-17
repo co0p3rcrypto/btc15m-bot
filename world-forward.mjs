@@ -140,7 +140,18 @@ export function ledger(file){
    db.exec('COMMIT');return accepted;
   }catch(e){db.exec('ROLLBACK');throw e;}
  }
- return {save,get,all,status,buy,close:()=>db.close()};
+ function summary(){
+  const {bank,locked,loss,trades,wins,pending}=status();
+  const rows=db.prepare("SELECT body FROM events WHERE id LIKE 'quote/%' ORDER BY rowid DESC LIMIT 12").all()
+   .map(({body})=>{
+    const {a,side,received,valid,accepted,control,price,worst,proxy}=JSON.parse(body);
+    return {a,side,received,valid,accepted,control,price,worst,proxy};
+   });
+  const count=k=>db.prepare('SELECT count(*) AS n FROM events WHERE id LIKE ?').get(k+'/%').n;
+  return {start:get('start'),bank,locked,loss,trades,wins,pending:pending.length,rows,
+   quotes:count('quote'),errors:count('error'),checks:count('check'),attempts:count('attempt')};
+ }
+ return {save,get,all,status,buy,summary,close:()=>db.close()};
 }
 export function startForward({key,dir,autoTrade=false}){
  assert(!autoTrade&&key&&dir);
@@ -149,7 +160,7 @@ export function startForward({key,dir,autoTrade=false}){
  const db=ledger(join(dir,'world-forward.sqlite'));
  db.save('start',Math.ceil(Date.now()/900000)*900);
  const start=db.get('start'),end=start+13*604800;
- let busy=false,nextSettlement=0;
+ let busy=false,nextSettlement=0,finished=false;
  async function settle(){
   for(const o of db.status().pending){
    if(Date.now()<(o.t+960)*1000)continue;
@@ -195,13 +206,17 @@ export function startForward({key,dir,autoTrade=false}){
    if(now>=nextSettlement){
     nextSettlement=now+30000;
     await settle();
-    if(t>=end&&!db.status().pending.length){clearInterval(timer);db.close();}
+    if(t>=end&&!db.status().pending.length){clearInterval(timer);finished=true;}
    }
   }catch{console.warn('[world-forward] observation unavailable');}finally{busy=false;}
  }
  const timer=setInterval(tick,250);
  console.log('[world-forward] paper only',new Date(start*1000).toISOString(),new Date(end*1000).toISOString());
- return {db,stop:()=>clearInterval(timer)};
+ let cached,until=0;
+ return {db,stop:()=>clearInterval(timer),snapshot(){
+  if(Date.now()>=until){cached={...db.summary(),finished};until=Date.now()+5000;}
+  return cached;
+ }};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
  const dir=process.env.DATA_DIR||'./data';
