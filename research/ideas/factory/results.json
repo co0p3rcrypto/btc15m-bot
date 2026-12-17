@@ -1,0 +1,993 @@
+{
+ "prereg_sha256_at_screening": "97bb7e86f07a35de61a6e3faac750cba0ce06a88a0bee00d1a7a7fd71569d52e",
+ "data": {
+  "source": "https://data.binance.vision/data/futures/um/monthly",
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "LTCUSDT",
+   "DOGEUSDT",
+   "BNBUSDT",
+   "ADAUSDT"
+  ],
+  "months": [
+   "2020-10",
+   "2026-11"
+  ],
+  "bars_per_symbol": 54048,
+  "bars_filled_from_rest": {
+   "BTCUSDT": 0,
+   "ETHUSDT": 0,
+   "SOLUSDT": 120,
+   "XRPUSDT": 120,
+   "LTCUSDT": 120,
+   "DOGEUSDT": 0,
+   "BNBUSDT": 0,
+   "ADAUSDT": 0
+  },
+  "funding": "Binance 8h funding, accrued hourly; charged/credited on held positions"
+ },
+ "costs": {
+  "per_side": 0.00065,
+  "round_trip": 0.0013,
+  "stress": "2x"
+ },
+ "N": {
+  "configs": 25680,
+  "flat_dropped": 240,
+  "duplicate_paths_dropped": 1020,
+  "distinct_strategies_N": 24420,
+  "n_eff_li_ji_real": 1942.000000000004
+ },
+ "funnel": {
+  "real": {
+   "g1": 826,
+   "g2": 649,
+   "g3": 636,
+   "g4": 128,
+   "g5": 77,
+   "g6": 0,
+   "g7": 0
+  },
+  "null": {
+   "g1": 441,
+   "g2": 341,
+   "g3": 339,
+   "g4": 53,
+   "g5": 11,
+   "g6": 0,
+   "g7": 0
+  }
+ },
+ "gate_alone": {
+  "real": {
+   "g1": 826,
+   "g2": 4110,
+   "g3": 2572,
+   "g5": 3422,
+   "g6": 0,
+   "g7": 0
+  },
+  "null": {
+   "g1": 441,
+   "g2": 3540,
+   "g3": 1746,
+   "g5": 2711,
+   "g6": 0,
+   "g7": 0
+  }
+ },
+ "funnel_by_family_real": {
+  "calendar": {
+   "n": 1920,
+   "g1": 11,
+   "g2": 8,
+   "g3": 3,
+   "g4": 0,
+   "g5": 0,
+   "g6": 0,
+   "g7": 0
+  },
+  "donchian": {
+   "n": 2160,
+   "g1": 83,
+   "g2": 59,
+   "g3": 59,
+   "g4": 10,
+   "g5": 9,
+   "g6": 0,
+   "g7": 0
+  },
+  "ma": {
+   "n": 3456,
+   "g1": 87,
+   "g2": 70,
+   "g3": 70,
+   "g4": 14,
+   "g5": 7,
+   "g6": 0,
+   "g7": 0
+  },
+  "rsi": {
+   "n": 4502,
+   "g1": 107,
+   "g2": 94,
+   "g3": 88,
+   "g4": 20,
+   "g5": 9,
+   "g6": 0,
+   "g7": 0
+  },
+  "taker": {
+   "n": 1728,
+   "g1": 20,
+   "g2": 19,
+   "g3": 19,
+   "g4": 2,
+   "g5": 1,
+   "g6": 0,
+   "g7": 0
+  },
+  "tsmom": {
+   "n": 3742,
+   "g1": 285,
+   "g2": 221,
+   "g3": 219,
+   "g4": 44,
+   "g5": 27,
+   "g6": 0,
+   "g7": 0
+  },
+  "volshock": {
+   "n": 1728,
+   "g1": 44,
+   "g2": 31,
+   "g3": 31,
+   "g4": 2,
+   "g5": 1,
+   "g6": 0,
+   "g7": 0
+  },
+  "zscore": {
+   "n": 5184,
+   "g1": 189,
+   "g2": 147,
+   "g3": 147,
+   "g4": 36,
+   "g5": 23,
+   "g6": 0,
+   "g7": 0
+  }
+ },
+ "dsr_inputs": {
+  "real": {
+   "var_sr_daily": 0.0025204045946597533,
+   "sr0_daily": 0.2045132859611298,
+   "sr0_annualised": 3.9072208421249854,
+   "max_dsr": 3.0077793981917956e-05,
+   "isval_sr_ann_max": 2.141509883385251
+  },
+  "null": {
+   "var_sr_daily": 0.001843732207087217,
+   "sr0_daily": 0.17491832762406165,
+   "sr0_annualised": 3.3418099569935866,
+   "max_dsr": 0.001183616128435126,
+   "isval_sr_ann_max": 1.9520096384731955
+  }
+ },
+ "bh": {
+  "real": {
+   "q": 0.1,
+   "p_cutoff": null,
+   "min_val_p": 0.00023278924241820764,
+   "needed_p_for_rank1": 4.095004095004095e-06
+  },
+  "null": {
+   "q": 0.1,
+   "p_cutoff": null,
+   "min_val_p": 0.0012294153535775676,
+   "needed_p_for_rank1": 4.095004095004095e-06
+  }
+ },
+ "sensitivity": {
+  "neff": {
+   "real": {
+    "n_eff_li_ji": 1942.000000000004,
+    "sr0_annualised_with_neff": 3.2987904371890298,
+    "g1to5_and_dsr_neff": 0,
+    "g1to5_and_dsr_neff_and_bh": 0,
+    "top_eigen_share": 0.10029060993235828,
+    "top10_eigen_share": 0.3301415618958963
+   },
+   "null": {
+    "n_eff_li_ji": 2378.999999999998,
+    "sr0_annualised_with_neff": 2.8662324837104505,
+    "g1to5_and_dsr_neff": 0,
+    "g1to5_and_dsr_neff_and_bh": 0,
+    "top_eigen_share": 0.08225946725121422,
+    "top10_eigen_share": 0.18244331220574325
+   }
+  },
+  "bh_within_g1to4": {
+   "real": {
+    "rejected": 0,
+    "survivors_if_used_for_g7": 0
+   },
+   "null": {
+    "rejected": 0,
+    "survivors_if_used_for_g7": 0
+   }
+  },
+  "posthoc_lenient_dsr_V_1overT_Neff": {
+   "real": {
+    "sr0_annualised": 1.6215599865248909,
+    "max_dsr": 0.8970076539813493,
+    "n_dsr_ge_095_all": 0,
+    "n_g1to5_and_dsr_ge_095": 0
+   },
+   "null": {
+    "sr0_annualised": 1.6473122051059468,
+    "max_dsr": 0.7474362933628713,
+    "n_dsr_ge_095_all": 0,
+    "n_g1to5_and_dsr_ge_095": 0
+   }
+  },
+  "posthoc_trials_at_which_best_isval_sharpe_reaches_dsr_095": 301
+ },
+ "survivors": [],
+ "holdout": {
+  "window": [
+   "2025-07-01",
+   "2026-11-30"
+  ],
+  "days": 518,
+  "group_summaries": {
+   "H1_survivors": null,
+   "H2_random500": {
+    "n": 500,
+    "holdout_sharpe_median": -0.617007835488065,
+    "holdout_sharpe_mean": -0.7435502398483879,
+    "holdout_sharpe_q10_q90": [
+     -2.0432255009726243,
+     0.5112240691872543
+    ],
+    "share_holdout_return_positive": 0.244,
+    "share_holdout_sharpe_gt_0_5": 0.104,
+    "holdout_ann_return_mean": -0.18325287393813808,
+    "holdout_ann_return_median": -0.11906896140643072,
+    "holdout_ann_return_2x_median": -0.2345175709289614,
+    "spearman_val_vs_holdout_sharpe": 0.34290914763659053
+   },
+   "H3_g1to5": {
+    "n": 77,
+    "holdout_sharpe_median": -0.2585212470350003,
+    "holdout_sharpe_mean": -0.1933018392314694,
+    "holdout_sharpe_q10_q90": [
+     -0.8909426107107694,
+     0.5483148452352905
+    ],
+    "share_holdout_return_positive": 0.37662337662337664,
+    "share_holdout_sharpe_gt_0_5": 0.11688311688311688,
+    "holdout_ann_return_mean": -0.03932990305231056,
+    "holdout_ann_return_median": -0.051854893833242585,
+    "holdout_ann_return_2x_median": -0.11002236487571364,
+    "spearman_val_vs_holdout_sharpe": -0.17587675482412324
+   },
+   "H4_best_nonsurvivors": {
+    "n": 10,
+    "holdout_sharpe_median": -0.6759140929983156,
+    "holdout_sharpe_mean": -0.6334745902745977,
+    "holdout_sharpe_q10_q90": [
+     -0.9016563156283627,
+     -0.25413586707953356
+    ],
+    "share_holdout_return_positive": 0.0,
+    "share_holdout_sharpe_gt_0_5": 0.0,
+    "holdout_ann_return_mean": -0.1404097650158514,
+    "holdout_ann_return_median": -0.13030104404173257,
+    "holdout_ann_return_2x_median": -0.15732372743941597,
+    "spearman_val_vs_holdout_sharpe": -0.4787878787878787
+   }
+  },
+  "buyhold": {
+   "BTCUSDT": {
+    "sharpe": -0.8750743300943975,
+    "ann_return_additive": -0.3669594988788944,
+    "exposure": 1.0,
+    "daily_sd": 0.021949607448113594,
+    "total_return": -0.4762156060850202,
+    "cagr": -0.36597619453094143,
+    "max_drawdown": 0.5745572175775773
+   },
+   "ETHUSDT": {
+    "sharpe": -0.20841911833856513,
+    "ann_return_additive": -0.13212989237714412,
+    "exposure": 1.0,
+    "daily_sd": 0.033183110604623665,
+    "total_return": -0.3598945120885825,
+    "cagr": -0.26973849270084094,
+    "max_drawdown": 0.696531829305699
+   },
+   "SOLUSDT": {
+    "sharpe": -0.45604934074687314,
+    "ann_return_additive": -0.3079255688848129,
+    "exposure": 1.0,
+    "daily_sd": 0.03534170422602829,
+    "total_return": -0.5317315005772209,
+    "cagr": -0.4141049940467205,
+    "max_drawdown": 0.7524859625387941
+   },
+   "XRPUSDT": {
+    "sharpe": -0.6307034822347539,
+    "ann_return_additive": -0.41614174648179014,
+    "exposure": 1.0,
+    "daily_sd": 0.03453580825735265,
+    "total_return": -0.5899907821089942,
+    "cagr": -0.4664667031961939,
+    "max_drawdown": 0.7669152899180252
+   },
+   "LTCUSDT": {
+    "sharpe": -0.46981118701492974,
+    "ann_return_additive": -0.2936409946310639,
+    "exposure": 1.0,
+    "daily_sd": 0.03271499817185049,
+    "total_return": -0.5176965921389103,
+    "cagr": -0.40178542549413865,
+    "max_drawdown": 0.7276935560322499
+   },
+   "DOGEUSDT": {
+    "sharpe": -0.6596987993192308,
+    "ann_return_additive": -0.48793894331137627,
+    "exposure": 1.0,
+    "daily_sd": 0.038714473325723905,
+    "total_return": -0.6601585932599273,
+    "cagr": -0.53256447876537,
+    "max_drawdown": 0.8339269214903775
+   },
+   "BNBUSDT": {
+    "sharpe": -0.039444759794634666,
+    "ann_return_additive": -0.019613858038496804,
+    "exposure": 1.0,
+    "daily_sd": 0.02602718983481815,
+    "total_return": -0.18142229623438844,
+    "cagr": -0.1315613837952142,
+    "max_drawdown": 0.6355048883092238
+   },
+   "ADAUSDT": {
+    "sharpe": -0.8849355571564664,
+    "ann_return_additive": -0.6810742013042335,
+    "exposure": 1.0,
+    "daily_sd": 0.04028434919794134,
+    "total_return": -0.7528826003023358,
+    "cagr": -0.6265611261665656,
+    "max_drawdown": 0.871776483694725
+   }
+  },
+  "best_nonsurvivors_H4": [
+   {
+    "id": "SOLUSDT|tsmom(720,0.0)|L|H24|hi",
+    "rule": "SOL 1h: 720-bar time-series momentum, |z|>0; long-only; hold 24h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 2.535479055661915,
+     "ann_return_additive": 1.9633903772591124,
+     "trades": 227,
+     "profit_factor": 3.2421200507373307,
+     "exposure": 0.1893455098934551,
+     "daily_sd": 0.04053220201310459,
+     "total_return": 122.0188276727387,
+     "cagr": 3.9734435698906516,
+     "max_drawdown": 0.5343910380730221
+    },
+    "val": {
+     "sharpe": 1.0261712261199325,
+     "ann_return_additive": 0.43760790666383603,
+     "trades": 133,
+     "profit_factor": 1.3813144910131319,
+     "exposure": 0.20345825716026814,
+     "daily_sd": 0.022321269709399034,
+     "total_return": 0.5573246867918618,
+     "cagr": 0.3439094618854466,
+     "max_drawdown": 0.49277194780796896
+    },
+    "holdout": {
+     "sharpe": -0.5083880217967538,
+     "ann_return_additive": -0.1507923404752092,
+     "trades": 123,
+     "profit_factor": 0.8655641987982086,
+     "exposure": 0.17913449163449163,
+     "daily_sd": 0.015525212035709102,
+     "total_return": -0.24184856308963487,
+     "cagr": -0.17724210484160974,
+     "max_drawdown": 0.42381496919460326
+    },
+    "holdout_2x": {
+     "sharpe": -0.8882040445968332,
+     "ann_return_additive": -0.26392120147907017,
+     "trades": 123,
+     "profit_factor": 0.7522639877446254,
+     "exposure": 0.17913449163449163,
+     "daily_sd": 0.015553033266764922,
+     "total_return": -0.35440762575248175,
+     "cagr": -0.2653332704488992,
+     "max_drawdown": 0.48482260980449454
+    },
+    "holdout_delay1_sharpe": -0.6280289570871397,
+    "alpha_isval": {
+     "beta": 0.30666483408226497,
+     "alpha_ann": 0.8984191374117754,
+     "alpha_t": 3.3396674548429703
+    },
+    "alpha_holdout": {
+     "beta": 0.2119932566472555,
+     "alpha_ann": -0.0857074788413627,
+     "alpha_t": -0.39293592573000596
+    },
+    "dsr": 8.743661482566292e-06,
+    "mc_p95": 0.4751182296615053
+   },
+   {
+    "id": "SOLUSDT|tsmom(720,1.0)|L|H72|hi",
+    "rule": "SOL 1h: 720-bar time-series momentum, |z|>1; long-only; hold 72h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 2.2797113931676316,
+     "ann_return_additive": 1.4927891791183605,
+     "trades": 146,
+     "profit_factor": 3.9488565475104496,
+     "exposure": 0.131544901065449,
+     "daily_sd": 0.03427458274218934,
+     "total_return": 38.75393871467074,
+     "cagr": 2.4129248165102117,
+     "max_drawdown": 0.4929635918257391
+    },
+    "val": {
+     "sharpe": 1.0679615849328115,
+     "ann_return_additive": 0.34662419250823623,
+     "trades": 74,
+     "profit_factor": 1.695768242041039,
+     "exposure": 0.12385740402193784,
+     "daily_sd": 0.016988569351840566,
+     "total_return": 0.47673953214700093,
+     "cagr": 0.2970969512256285,
+     "max_drawdown": 0.28336646892792294
+    },
+    "holdout": {
+     "sharpe": -0.784493008688086,
+     "ann_return_additive": -0.1451261695438134,
+     "trades": 40,
+     "profit_factor": 0.6006475231375965,
+     "exposure": 0.07762226512226512,
+     "daily_sd": 0.009683006488502418,
+     "total_return": -0.20980053172894564,
+     "cagr": -0.1528859077835817,
+     "max_drawdown": 0.2992260943141427
+    },
+    "holdout_2x": {
+     "sharpe": -0.9779303162341455,
+     "ann_return_additive": -0.18176709618474007,
+     "trades": 40,
+     "profit_factor": 0.5283610391678756,
+     "exposure": 0.07762226512226512,
+     "daily_sd": 0.009728837004381166,
+     "total_return": -0.24988087897873368,
+     "cagr": -0.18339390317196103,
+     "max_drawdown": 0.33303557338044165
+    },
+    "holdout_delay1_sharpe": -0.7916707153378397,
+    "alpha_isval": {
+     "beta": 0.21479042358475775,
+     "alpha_ann": 0.7210590997836211,
+     "alpha_t": 3.0286938739366382
+    },
+    "alpha_holdout": {
+     "beta": 0.07223500815660736,
+     "alpha_ann": -0.1229490230376138,
+     "alpha_t": -0.8201421052285259
+    },
+    "dsr": 1.753529103662789e-06,
+    "mc_p95": 0.3372460231439277
+   },
+   {
+    "id": "SOLUSDT|ma(50,200)|L|rule|hi",
+    "rule": "SOL 1h: SMA50/SMA200 cross (trend); long-only; exit when the cross reverses, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 2.3480299114785654,
+     "ann_return_additive": 1.658784546903044,
+     "trades": 218,
+     "profit_factor": 3.1842911457798895,
+     "exposure": 0.176103500761035,
+     "daily_sd": 0.03697770245717535,
+     "total_return": 55.279082096859064,
+     "cagr": 2.8322073707241198,
+     "max_drawdown": 0.4622021610644995
+    },
+    "val": {
+     "sharpe": 0.5614504107679436,
+     "ann_return_additive": 0.21700349123603366,
+     "trades": 106,
+     "profit_factor": 1.2109047463941713,
+     "exposure": 0.14510968921389397,
+     "daily_sd": 0.02023060566349505,
+     "total_return": 0.18916117699243062,
+     "cagr": 0.12255164850558242,
+     "max_drawdown": 0.35685599922849953
+    },
+    "holdout": {
+     "sharpe": -0.029642975556435948,
+     "ann_return_additive": -0.007662486080195205,
+     "trades": 100,
+     "profit_factor": 1.0484149929471998,
+     "exposure": 0.1303088803088803,
+     "daily_sd": 0.013530114455793538,
+     "total_return": -0.05650313901616422,
+     "cagr": -0.040154597340178455,
+     "max_drawdown": 0.3345661561481743
+    },
+    "holdout_2x": {
+     "sharpe": -0.38589517507067234,
+     "ann_return_additive": -0.09972281426552343,
+     "trades": 100,
+     "profit_factor": 0.8999623419197095,
+     "exposure": 0.1303088803088803,
+     "daily_sd": 0.01352629159072441,
+     "total_return": -0.17216782079520254,
+     "cagr": -0.12465466256344848,
+     "max_drawdown": 0.39117499684145995
+    },
+    "holdout_delay1_sharpe": -0.17631620789332542,
+    "alpha_isval": {
+     "beta": 0.2624957852465342,
+     "alpha_ann": 0.701976533978714,
+     "alpha_t": 2.793945319141437
+    },
+    "alpha_holdout": {
+     "beta": 0.1433518756823594,
+     "alpha_ann": 0.03634852229477104,
+     "alpha_t": 0.18055597918421928
+    },
+    "dsr": 1.1898387989436821e-06,
+    "mc_p95": 0.405501261687192
+   },
+   {
+    "id": "BNBUSDT|zscore(24,1.5,revert)|L|H24|hi",
+    "rule": "BNB 1h: z-score of log close vs 24-bar mean, |z|>1.5, revert; long-only; hold 24h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 1.6780215975186212,
+     "ann_return_additive": 0.8863567288950711,
+     "trades": 314,
+     "profit_factor": 2.158837224981566,
+     "exposure": 0.1995814307458143,
+     "daily_sd": 0.02764805390696649,
+     "total_return": 7.749411367043528,
+     "cagr": 1.060596440785198,
+     "max_drawdown": 0.4980640710669776
+    },
+    "val": {
+     "sharpe": 1.3946528035263677,
+     "ann_return_additive": 0.4109779565077517,
+     "trades": 130,
+     "profit_factor": 1.701109773366874,
+     "exposure": 0.19469835466179158,
+     "daily_sd": 0.015424318765894958,
+     "total_return": 0.6543825982159912,
+     "cagr": 0.3992345993321116,
+     "max_drawdown": 0.2884946151732255
+    },
+    "holdout": {
+     "sharpe": -1.2918317331741622,
+     "ann_return_additive": -0.4040668378107681,
+     "trades": 149,
+     "profit_factor": 0.6074781487665037,
+     "exposure": 0.2183075933075933,
+     "daily_sd": 0.016371965775748763,
+     "total_return": -0.4726952000680168,
+     "cagr": -0.3629764876154028,
+     "max_drawdown": 0.5769169026370817
+    },
+    "holdout_2x": {
+     "sharpe": -1.729146005978278,
+     "ann_return_additive": -0.5405542895482197,
+     "trades": 149,
+     "profit_factor": 0.5085088904043027,
+     "exposure": 0.2183075933075933,
+     "daily_sd": 0.01636293555489667,
+     "total_return": -0.5656289292769323,
+     "cagr": -0.4443200066481715,
+     "max_drawdown": 0.6263280322417617
+    },
+    "holdout_delay1_sharpe": -1.8805143362915977,
+    "alpha_isval": {
+     "beta": 0.3171453985378129,
+     "alpha_ann": 0.4193115653107425,
+     "alpha_t": 2.345336764922939
+    },
+    "alpha_holdout": {
+     "beta": 0.36311586954561087,
+     "alpha_ann": -0.4050381091016032,
+     "alpha_t": -1.888294898505497
+    },
+    "dsr": 9.662197577440818e-07,
+    "mc_p95": 0.48483339700490863
+   },
+   {
+    "id": "XRPUSDT|zscore(72,2.5,revert)|L|H1|none",
+    "rule": "XRP 1h: z-score of log close vs 72-bar mean, |z|>2.5, revert; long-only; hold 1h after the latest signal",
+    "is": {
+     "sharpe": 1.6753185017419097,
+     "ann_return_additive": 0.3555164455552114,
+     "trades": 304,
+     "profit_factor": 1.7980932467405506,
+     "exposure": 0.03432267884322679,
+     "daily_sd": 0.011107488652716274,
+     "total_return": 1.5064935147010128,
+     "cagr": 0.35838286642812434,
+     "max_drawdown": 0.24450793727361608
+    },
+    "val": {
+     "sharpe": 0.5448263966258485,
+     "ann_return_additive": 0.11973494416580464,
+     "trades": 158,
+     "profit_factor": 1.1991644458201691,
+     "exposure": 0.03503960999390616,
+     "daily_sd": 0.011503138345447101,
+     "total_return": 0.1082354265037957,
+     "cagr": 0.07098129061299807,
+     "max_drawdown": 0.23057668283918065
+    },
+    "holdout": {
+     "sharpe": -0.8347952675465025,
+     "ann_return_additive": -0.19780540341474404,
+     "trades": 137,
+     "profit_factor": 0.6566198994031633,
+     "exposure": 0.037162162162162164,
+     "daily_sd": 0.012402571527409562,
+     "total_return": -0.2652670905366885,
+     "cagr": -0.19523256277090129,
+     "max_drawdown": 0.3460574857326444
+    },
+    "holdout_2x": {
+     "sharpe": -1.355866164569187,
+     "ann_return_additive": -0.3233005771599179,
+     "trades": 137,
+     "profit_factor": 0.4929091871806876,
+     "exposure": 0.037162162162162164,
+     "daily_sd": 0.012480823011502265,
+     "total_return": -0.38481117160184664,
+     "cagr": -0.289885564765338,
+     "max_drawdown": 0.4281118711172216
+    },
+    "holdout_delay1_sharpe": -0.7615987786885959,
+    "alpha_isval": {
+     "beta": -0.001503281931271562,
+     "alpha_ann": 0.2785700157963554,
+     "alpha_t": 2.750326817700827
+    },
+    "alpha_holdout": {
+     "beta": 0.13815008892544434,
+     "alpha_ann": -0.14305077866951454,
+     "alpha_t": -0.7785159254217162
+    },
+    "dsr": 1.518845343013175e-07,
+    "mc_p95": 0.3503834007027915
+   },
+   {
+    "id": "SOLUSDT|tsmom(720,1.0)|L|H24|hi",
+    "rule": "SOL 1h: 720-bar time-series momentum, |z|>1; long-only; hold 24h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 2.335208068710452,
+     "ann_return_additive": 1.4135593881307684,
+     "trades": 136,
+     "profit_factor": 3.770198790855275,
+     "exposure": 0.11860730593607306,
+     "daily_sd": 0.03168414882011826,
+     "total_return": 31.926643398666187,
+     "cagr": 2.2051558615134152,
+     "max_drawdown": 0.5398692892677006
+    },
+    "val": {
+     "sharpe": 1.0280902102792175,
+     "ann_return_additive": 0.30546258463095655,
+     "trades": 62,
+     "profit_factor": 1.8185142801683882,
+     "exposure": 0.1048141377209019,
+     "daily_sd": 0.015551789390996834,
+     "total_return": 0.4041364268388261,
+     "cagr": 0.2541881691922485,
+     "max_drawdown": 0.22442479558236095
+    },
+    "holdout": {
+     "sharpe": -0.3963836968375876,
+     "ann_return_additive": -0.06835047599054259,
+     "trades": 35,
+     "profit_factor": 0.7385493905661933,
+     "exposure": 0.06338481338481339,
+     "daily_sd": 0.009025667437714227,
+     "total_return": -0.11437848090022196,
+     "cagr": -0.08202827938722634,
+     "max_drawdown": 0.2024829846542161
+    },
+    "holdout_2x": {
+     "sharpe": -0.5799372900239803,
+     "ann_return_additive": -0.10041128680135343,
+     "trades": 35,
+     "profit_factor": 0.6445652338167853,
+     "exposure": 0.06338481338481339,
+     "daily_sd": 0.009062647033392544,
+     "total_return": -0.15382284901310395,
+     "cagr": -0.11103058530676302,
+     "max_drawdown": 0.23601639626714876
+    },
+    "holdout_delay1_sharpe": -0.3454143229273147,
+    "alpha_isval": {
+     "beta": 0.18720078838328538,
+     "alpha_ann": 0.7045942735272676,
+     "alpha_t": 3.1594574324526885
+    },
+    "alpha_holdout": {
+     "beta": 0.06579143388593002,
+     "alpha_ann": -0.04815159589935574,
+     "alpha_t": -0.3440088124894548
+    },
+    "dsr": 1.4883214324491845e-07,
+    "mc_p95": 0.3973589468010987
+   },
+   {
+    "id": "ADAUSDT|ma(168,720)|L|rule|hi",
+    "rule": "ADA 1h: SMA168/SMA720 cross (trend); long-only; exit when the cross reverses, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 1.808916825667572,
+     "ann_return_additive": 0.9998153937641177,
+     "trades": 181,
+     "profit_factor": 2.5262924491129417,
+     "exposure": 0.16841704718417047,
+     "daily_sd": 0.02893042332540426,
+     "total_return": 9.564579947836855,
+     "cagr": 1.1942397484627802,
+     "max_drawdown": 0.4431014898744312
+    },
+    "val": {
+     "sharpe": 1.5852205813785105,
+     "ann_return_additive": 0.7003296530622853,
+     "trades": 86,
+     "profit_factor": 1.956782924173619,
+     "exposure": 0.1484613040828763,
+     "daily_sd": 0.023124182111825445,
+     "total_return": 1.3537694609501472,
+     "cagr": 0.7703908773020831,
+     "max_drawdown": 0.30271778242691805
+    },
+    "holdout": {
+     "sharpe": -0.7728238196417271,
+     "ann_return_additive": -0.1869057979525422,
+     "trades": 80,
+     "profit_factor": 0.7111246036161996,
+     "exposure": 0.1278957528957529,
+     "daily_sd": 0.012658896301168222,
+     "total_return": -0.2909257977610681,
+     "cagr": -0.21513962501388972,
+     "max_drawdown": 0.5399935407209842
+    },
+    "holdout_2x": {
+     "sharpe": -1.0722418806603093,
+     "ann_return_additive": -0.26018765123439547,
+     "trades": 80,
+     "profit_factor": 0.6240886231974737,
+     "exposure": 0.1278957528957529,
+     "daily_sd": 0.012701279764858091,
+     "total_return": -0.3610763520494804,
+     "cagr": -0.2706888067101293,
+     "max_drawdown": 0.5661739961476497
+    },
+    "holdout_delay1_sharpe": -1.082161987827784,
+    "alpha_isval": {
+     "beta": 0.2729180761977945,
+     "alpha_ann": 0.6795732004837772,
+     "alpha_t": 3.2675119314330336
+    },
+    "alpha_holdout": {
+     "beta": 0.107384982425154,
+     "alpha_ann": -0.11690808165329057,
+     "alpha_t": -0.6122875213908356
+    },
+    "dsr": 7.625339808159286e-08,
+    "mc_p95": 0.47913669710627105
+   },
+   {
+    "id": "ADAUSDT|tsmom(720,1.0)|L|H12|hi",
+    "rule": "ADA 1h: 720-bar time-series momentum, |z|>1; long-only; hold 12h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 1.981666451364471,
+     "ann_return_additive": 0.819438268291832,
+     "trades": 102,
+     "profit_factor": 3.8007411786385568,
+     "exposure": 0.09128614916286149,
+     "daily_sd": 0.02164408608797486,
+     "total_return": 7.211764276840661,
+     "cagr": 1.0174935645477126,
+     "max_drawdown": 0.306757502961828
+    },
+    "val": {
+     "sharpe": 1.9413387045072665,
+     "ann_return_additive": 0.7393265531295438,
+     "trades": 39,
+     "profit_factor": 3.6108239247523772,
+     "exposure": 0.08508531383302864,
+     "daily_sd": 0.019933729421646076,
+     "total_return": 1.6265587130224608,
+     "cagr": 0.9047894494969249,
+     "max_drawdown": 0.20596046446299643
+    },
+    "holdout": {
+     "sharpe": -0.579004366354904,
+     "ann_return_additive": -0.07935734972854101,
+     "trades": 19,
+     "profit_factor": 0.5913113369500449,
+     "exposure": 0.036036036036036036,
+     "daily_sd": 0.0071739589016874,
+     "total_return": -0.13697539817674642,
+     "cagr": -0.09859532620644462,
+     "max_drawdown": 0.26675793583420615
+    },
+    "holdout_2x": {
+     "sharpe": -0.6968144866572186,
+     "ann_return_additive": -0.09676178988298118,
+     "trades": 19,
+     "profit_factor": 0.5304737126606407,
+     "exposure": 0.036036036036036036,
+     "daily_sd": 0.00726842460758352,
+     "total_return": -0.15806957513576403,
+     "cagr": -0.1141766333783456,
+     "max_drawdown": 0.27907558876865146
+    },
+    "holdout_delay1_sharpe": -0.7095296416077029,
+    "alpha_isval": {
+     "beta": 0.1544850854863127,
+     "alpha_ann": 0.667951241237528,
+     "alpha_t": 3.805865615863954
+    },
+    "alpha_holdout": {
+     "beta": 0.03565167520573194,
+     "alpha_ann": -0.056118198496354146,
+     "alpha_t": -0.4974013149418216
+    },
+    "dsr": 2.878117817693384e-08,
+    "mc_p95": 0.26071357982152626
+   },
+   {
+    "id": "ADAUSDT|tsmom(720,1.0)|L|H24|hi",
+    "rule": "ADA 1h: 720-bar time-series momentum, |z|>1; long-only; hold 24h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 1.8045218465300867,
+     "ann_return_additive": 0.7586470416050141,
+     "trades": 105,
+     "profit_factor": 3.1098242011806194,
+     "exposure": 0.09680365296803653,
+     "daily_sd": 0.02200549753065773,
+     "total_return": 5.395560286854688,
+     "cagr": 0.8562061149048497,
+     "max_drawdown": 0.4977528379731867
+    },
+    "val": {
+     "sharpe": 2.1386210575248983,
+     "ann_return_additive": 0.8000611017184688,
+     "trades": 36,
+     "profit_factor": 4.6046676384790715,
+     "exposure": 0.08874162096282755,
+     "daily_sd": 0.019581361489911988,
+     "total_return": 1.8687315357315577,
+     "cagr": 1.0202518550258182,
+     "max_drawdown": 0.2059604644629962
+    },
+    "holdout": {
+     "sharpe": -0.8583034914566072,
+     "ann_return_additive": -0.11547591853965171,
+     "trades": 19,
+     "profit_factor": 0.4440143337798176,
+     "exposure": 0.04319498069498069,
+     "daily_sd": 0.007042131233109198,
+     "total_return": -0.18244438588277834,
+     "cagr": -0.13232559153109136,
+     "max_drawdown": 0.2939166291874099
+    },
+    "holdout_2x": {
+     "sharpe": -0.9759264532642333,
+     "ann_return_additive": -0.13288035869409187,
+     "trades": 19,
+     "profit_factor": 0.3949096375388647,
+     "exposure": 0.04319498069498069,
+     "daily_sd": 0.007126844277068147,
+     "total_return": -0.20244705576728517,
+     "cagr": -0.14733880677339495,
+     "max_drawdown": 0.3084980251273286
+    },
+    "holdout_delay1_sharpe": -1.1550622029471835,
+    "alpha_isval": {
+     "beta": 0.15941619111347113,
+     "alpha_ann": 0.6436603867622036,
+     "alpha_t": 3.6594998135382077
+    },
+    "alpha_holdout": {
+     "beta": 0.03708496736555011,
+     "alpha_ann": -0.09130249162281007,
+     "alpha_t": -0.8265354361032821
+    },
+    "dsr": 2.4294687555809282e-08,
+    "mc_p95": 0.3322100959040804
+   },
+   {
+    "id": "SOLUSDT|tsmom(720,1.0)|L|H12|hi",
+    "rule": "SOL 1h: 720-bar time-series momentum, |z|>1; long-only; hold 12h after the latest signal, only while 24h vol > 30d vol",
+    "is": {
+     "sharpe": 2.2895293447681935,
+     "ann_return_additive": 1.3581534594327196,
+     "trades": 129,
+     "profit_factor": 3.750145519797736,
+     "exposure": 0.11206240487062405,
+     "daily_sd": 0.03104961344305101,
+     "total_return": 30.352986415731955,
+     "cagr": 2.15325895740413,
+     "max_drawdown": 0.34759907461438755
+    },
+    "val": {
+     "sharpe": 0.6829616669389801,
+     "ann_return_additive": 0.202806975776031,
+     "trades": 61,
+     "profit_factor": 1.4664286190633706,
+     "exposure": 0.09811090798293723,
+     "daily_sd": 0.015543189014564859,
+     "total_return": 0.20887108212593364,
+     "cagr": 0.13493292056641026,
+     "max_drawdown": 0.26442243910993346
+    },
+    "holdout": {
+     "sharpe": -0.279079521693211,
+     "ann_return_additive": -0.04855487062250649,
+     "trades": 31,
+     "profit_factor": 0.796152339232127,
+     "exposure": 0.056708494208494206,
+     "daily_sd": 0.009106644832948676,
+     "total_return": -0.08787434106305236,
+     "cagr": -0.06275486189120127,
+     "max_drawdown": 0.2045317884429051
+    },
+    "holdout_2x": {
+     "sharpe": -0.44113183328085387,
+     "ann_return_additive": -0.07695158876922466,
+     "trades": 31,
+     "profit_factor": 0.6989406230640961,
+     "exposure": 0.056708494208494206,
+     "daily_sd": 0.009130672376004376,
+     "total_return": -0.12394000877652123,
+     "cagr": -0.08902294076176931,
+     "max_drawdown": 0.21889508357525056
+    },
+    "holdout_delay1_sharpe": -0.030244024302738634,
+    "alpha_isval": {
+     "beta": 0.1775138422933099,
+     "alpha_ann": 0.6510326981492925,
+     "alpha_t": 2.9493267268764347
+    },
+    "alpha_holdout": {
+     "beta": 0.06410860559791745,
+     "alpha_ann": -0.02887264208906738,
+     "alpha_t": -0.20395033254732634
+    },
+    "dsr": 1.8577874679455746e-08,
+    "mc_p95": 0.37023455578318465
+   }
+  ]
+ },
+ "decision": {
+  "survivors": [],
+  "worth_paper_trading": false
+ },
+ "small_account_weekly_usd_if_best_nonsurvivor_were_traded": {
+  "$25_1x": -0.07,
+  "$25_2x": -0.14,
+  "$50_1x": -0.14,
+  "$50_2x": -0.29,
+  "$100_1x": -0.29,
+  "$100_2x": -0.58
+ }
+}
