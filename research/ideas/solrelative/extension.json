@@ -1,0 +1,725 @@
+{
+  "start": 1797235200,
+  "end": 1797465600,
+  "count": 255,
+  "hashes": {
+    "BTCUSDT-1s-2026-12-14.zip": "0e6f314cb089b21ca98a40bd38fda125615a5fd260d29b6f3fd1ba4fc6195b82",
+    "BTCUSDT-1s-2026-12-15.zip": "ddd241f00718573585cdaa6d57c1909f92133412fc37cab025e7178835b1b71b",
+    "BTCUSDT-1s-2026-12-16.zip": "54181b697719b132041a42105b153a73ca10ab0b4bf0afefd5887f65c9ca6519",
+    "SOLUSDT-1s-2026-12-14.zip": "4939f3bc4c1100c548ccfca6c53ff6fd3919192a452a123b7b798c762f629c37",
+    "SOLUSDT-1s-2026-12-15.zip": "f4ca33326446f5e6395144594df7db0962069875fea73f36cfd84581df070c98",
+    "SOLUSDT-1s-2026-12-16.zip": "c081da04678458193cfe97fd6466c7ebc275ece1e15642f341a973bf32a4ac90"
+  },
+  "tests": {
+    "residual,0": {
+      "attempts": 5,
+      "base": {
+        "net": 1.573902,
+        "trades": 2,
+        "wins": 2,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": 3.264823,
+        "trades": 3,
+        "wins": 3,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": 1.507365,
+        "trades": 2,
+        "wins": 2,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": 1.549461,
+        "trades": 2,
+        "wins": 2,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797257700,
+          "side": "no",
+          "limit": 0.63000003,
+          "trigger": 0.54005406,
+          "ask": 0.62000001,
+          "quantity": 16.131919,
+          "filled": true,
+          "up": false
+        },
+        {
+          "t": 1797333300,
+          "side": "yes",
+          "limit": 0.47004704,
+          "trigger": 0.46004604,
+          "ask": 0.47004704,
+          "quantity": 21.278834,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797406200,
+          "side": "yes",
+          "limit": 0.38007603,
+          "trigger": 0.37007404,
+          "ask": 0.38007604,
+          "quantity": 26.31736,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797417900,
+          "side": "yes",
+          "limit": 0.65000002,
+          "trigger": 0.65000002,
+          "ask": 0.66000001,
+          "quantity": 15.15593,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797454800,
+          "side": "yes",
+          "limit": 0.58005809,
+          "trigger": 0.58005807,
+          "ask": 0.61006108,
+          "quantity": 16.393252,
+          "filled": false,
+          "up": true
+        }
+      ]
+    },
+    "residual,1": {
+      "attempts": 5,
+      "base": {
+        "net": -1.01,
+        "trades": 1,
+        "wins": 0,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": 0.637009,
+        "trades": 2,
+        "wins": 1,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 2,
+          "limit": 1,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": -1.01,
+        "trades": 1,
+        "wins": 0,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": -1.01,
+        "trades": 1,
+        "wins": 0,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797289200,
+          "side": "no",
+          "limit": 0.67000003,
+          "trigger": 0.61006106,
+          "ask": 0.63000001,
+          "quantity": 15.876349,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797384600,
+          "side": "yes",
+          "limit": 0.63000003,
+          "trigger": 0.63000002,
+          "ask": 0.67000003,
+          "quantity": 14.928247,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797406200,
+          "side": "yes",
+          "limit": 0.37007404,
+          "trigger": 0.36007203,
+          "ask": 0.38007604,
+          "quantity": 26.31736,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797417900,
+          "side": "yes",
+          "limit": 0.65000002,
+          "trigger": 0.65000002,
+          "ask": 0.66000001,
+          "quantity": 15.15593,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797454800,
+          "side": "yes",
+          "limit": 0.58005809,
+          "trigger": 0.57005706,
+          "ask": 0.61006107,
+          "quantity": 16.394516,
+          "filled": false,
+          "up": true
+        }
+      ]
+    },
+    "residual,2": {
+      "attempts": 5,
+      "base": {
+        "net": 0.989801,
+        "trades": 1,
+        "wins": 1,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": 2.722823,
+        "trades": 2,
+        "wins": 2,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": 0.949405,
+        "trades": 1,
+        "wins": 1,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": 0.737574,
+        "trades": 1,
+        "wins": 1,
+        "drawdown": 0,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 4,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797246900,
+          "side": "yes",
+          "limit": 0.55005508,
+          "trigger": 0.53005306,
+          "ask": 0.48004805,
+          "quantity": 20.834254,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797257700,
+          "side": "no",
+          "limit": 0.60006007,
+          "trigger": 0.54005406,
+          "ask": 0.65000001,
+          "quantity": 15.387369,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797406200,
+          "side": "yes",
+          "limit": 0.38007603,
+          "trigger": 0.37007404,
+          "ask": 0.38007604,
+          "quantity": 26.317326,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797417900,
+          "side": "yes",
+          "limit": 0.65000002,
+          "trigger": 0.65000002,
+          "ask": 0.66000001,
+          "quantity": 15.15593,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797454800,
+          "side": "yes",
+          "limit": 0.57005708,
+          "trigger": 0.57005706,
+          "ask": 0.61006107,
+          "quantity": 16.394516,
+          "filled": false,
+          "up": true
+        }
+      ]
+    },
+    "path,0": {
+      "attempts": 4,
+      "base": {
+        "net": -0.060599,
+        "trades": 2,
+        "wins": 1,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": -1.030199,
+        "trades": 3,
+        "wins": 1,
+        "drawdown": 1.030199,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 1,
+          "limit": 0,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": -0.099395,
+        "trades": 2,
+        "wins": 1,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": -0.272426,
+        "trades": 2,
+        "wins": 1,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797282900,
+          "side": "yes",
+          "limit": 0.48014408,
+          "trigger": 0.44013208,
+          "ask": 0.33016509,
+          "quantity": 30.293693,
+          "filled": true,
+          "up": false
+        },
+        {
+          "t": 1797382800,
+          "side": "no",
+          "limit": 0.61006107,
+          "trigger": 0.60006008,
+          "ask": 0.64000001,
+          "quantity": 15.628445,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797419700,
+          "side": "yes",
+          "limit": 0.55005505,
+          "trigger": 0.53005306,
+          "ask": 0.49004905,
+          "quantity": 20.411265,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797427800,
+          "side": "yes",
+          "limit": 0.60006006,
+          "trigger": 0.60006006,
+          "ask": 0.62000003,
+          "quantity": 16.133033,
+          "filled": false,
+          "up": false
+        }
+      ]
+    },
+    "path,1": {
+      "attempts": 7,
+      "base": {
+        "net": 3.380691,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": 5.41902,
+        "trades": 5,
+        "wins": 4,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 1,
+          "limit": 1,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": 3.188544,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": 2.041304,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 3,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797285600,
+          "side": "no",
+          "limit": 0.52,
+          "trigger": 0.51000001,
+          "ask": 0.52000002,
+          "quantity": 19.234682,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797297300,
+          "side": "yes",
+          "limit": 0.58005807,
+          "trigger": 0.50005004,
+          "ask": 0.56005608,
+          "quantity": 17.859108,
+          "filled": true,
+          "up": false
+        },
+        {
+          "t": 1797314400,
+          "side": "yes",
+          "limit": 0.55005506,
+          "trigger": 0.50005004,
+          "ask": 0.42008405,
+          "quantity": 23.809909,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797352200,
+          "side": "yes",
+          "limit": 0.37007404,
+          "trigger": 0.36007204,
+          "ask": 0.30009004,
+          "quantity": 33.330686,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797392700,
+          "side": "yes",
+          "limit": 0.64000002,
+          "trigger": 0.63000001,
+          "ask": 0.67000001,
+          "quantity": 14.928246,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797415200,
+          "side": "yes",
+          "limit": 0.62000002,
+          "trigger": 0.61006108,
+          "ask": 0.64,
+          "quantity": 15.629139,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797419700,
+          "side": "yes",
+          "limit": 0.55005505,
+          "trigger": 0.54005406,
+          "ask": 0.49004905,
+          "quantity": 20.411265,
+          "filled": true,
+          "up": true
+        }
+      ]
+    },
+    "path,2": {
+      "attempts": 6,
+      "base": {
+        "net": 2.219307,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "slow": {
+        "net": 2.885889,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 1,
+          "limit": 1,
+          "price": 0
+        }
+      },
+      "extra": {
+        "net": 2.08553,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "cap": {
+        "net": 1.237292,
+        "trades": 4,
+        "wins": 3,
+        "drawdown": 1.01,
+        "rejected": {
+          "funds": 0,
+          "daily": 0,
+          "late": 0,
+          "missing": 0,
+          "quote": 0,
+          "limit": 2,
+          "price": 0
+        }
+      },
+      "trace": [
+        {
+          "t": 1797282900,
+          "side": "yes",
+          "limit": 0.46013807,
+          "trigger": 0.37014808,
+          "ask": 0.38015208,
+          "quantity": 26.310357,
+          "filled": true,
+          "up": false
+        },
+        {
+          "t": 1797285600,
+          "side": "no",
+          "limit": 0.56,
+          "trigger": 0.53,
+          "ask": 0.51000002,
+          "quantity": 19.611754,
+          "filled": true,
+          "up": false
+        },
+        {
+          "t": 1797314400,
+          "side": "yes",
+          "limit": 0.55005508,
+          "trigger": 0.49004905,
+          "ask": 0.39007804,
+          "quantity": 25.641441,
+          "filled": true,
+          "up": true
+        },
+        {
+          "t": 1797392700,
+          "side": "yes",
+          "limit": 0.64000002,
+          "trigger": 0.64000002,
+          "ask": 0.66000004,
+          "quantity": 15.154431,
+          "filled": false,
+          "up": false
+        },
+        {
+          "t": 1797415200,
+          "side": "yes",
+          "limit": 0.62000002,
+          "trigger": 0.62000001,
+          "ask": 0.64,
+          "quantity": 15.629139,
+          "filled": false,
+          "up": true
+        },
+        {
+          "t": 1797419700,
+          "side": "yes",
+          "limit": 0.53005306,
+          "trigger": 0.53005306,
+          "ask": 0.50005004,
+          "quantity": 20.00304,
+          "filled": true,
+          "up": true
+        }
+      ]
+    }
+  }
+}
