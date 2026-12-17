@@ -1,0 +1,250 @@
+{
+  "sol": {
+    "series": "WXSOL15M",
+    "start": 1785744000,
+    "end": 1797235200,
+    "step": 900,
+    "windows": 12768,
+    "missingScreen": 2926,
+    "screenedTapes": 131,
+    "signals": 0,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  },
+  "eth": {
+    "series": "WXETH15M",
+    "start": 1785746700,
+    "end": 1797235200,
+    "step": 3600,
+    "windows": 3192,
+    "missingScreen": 719,
+    "screenedTapes": 16,
+    "signals": 0,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  },
+  "xrp": {
+    "series": "WXXRP15M",
+    "start": 1785746700,
+    "end": 1797235200,
+    "step": 3600,
+    "windows": 3192,
+    "missingScreen": 738,
+    "screenedTapes": 11,
+    "signals": 0,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  },
+  "hype": {
+    "series": "WXHYPE15M",
+    "start": 1785746700,
+    "end": 1797235200,
+    "step": 3600,
+    "windows": 3192,
+    "missingScreen": 810,
+    "screenedTapes": 4,
+    "signals": 0,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  }
+}

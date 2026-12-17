@@ -1,0 +1,126 @@
+{
+  "early": {
+    "series": "WXBTC15M",
+    "start": 1781183700,
+    "end": 1781512200,
+    "step": 900,
+    "windows": 365,
+    "missingScreen": null,
+    "screenedTapes": 365,
+    "signals": 0,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  },
+  "later": {
+    "series": "WXBTC15M",
+    "start": 1797237000,
+    "end": 1797499800,
+    "step": 900,
+    "windows": 292,
+    "missingScreen": null,
+    "screenedTapes": 292,
+    "signals": 10,
+    "missingTape": 0,
+    "missingBook": 0,
+    "missingLabel": 0,
+    "orders": 0,
+    "base": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    },
+    "stress": {
+      "net": 0,
+      "trades": 0,
+      "wins": 0,
+      "drawdown": 0,
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      },
+      "log": []
+    }
+  }
+}

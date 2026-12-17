@@ -1,0 +1,5 @@
+# Which prices reach a research client?
+
+Bounded measurement in the current session, 94 BTC15 windows opening from 17 December 2026 09:45 UTC through 18 December 09:00 UTC inclusive. For each observation ask World for the public market at the end of the chart bucket and save the bid and ask as received on the local computer, including request and receipt times. Compare with archived one-second observations retrieved after the last checkpoint. Use seconds 300, 305, 310, 315, 320, 420, 425, 430, 435, 540, 545, 550 and 555. Skip missed observations. Never backdate a response or replace missing contemporaneous data. No account-specific parameters, API keys, transactions, routing or external posts.
+
+Estimate coverage, round trip, median absolute differences at the nominal and actual receipt seconds, empirical lag, and sensitivity of the decision trigger and limit check to using the data received. Preserve the tick where history disagrees. Do not optimize trade rules against the measured data. A public market page offers no guarantee of a fill, size or executable route. This diagnostic has no profit target.
