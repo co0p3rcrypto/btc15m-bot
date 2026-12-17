@@ -27,3 +27,24 @@ test('combined cash, timing and incremental gains reconcile',()=>{
   assert.equal(checks.base.gain,a.gain);
   assert(checks.base.exTwo<0);
 });
+import {fallback,canEnter} from './companion-forward.mjs';
+import {priceSeries} from '../../books/archive.mjs';
+import verified from './verified.json' with {type:'json'};
+import evidence from './evidence.json' with {type:'json'};
+import checksAgain from './recheck.json' with {type:'json'};
+test('fallback requires full history and respects uncertain or settled primary opportunities',()=>{
+  const t=START+WEEK;
+  assert(!canEnter(START,START,[],[]));
+  assert(canEnter(START,t,[],[]));
+  assert(!canEnter(START,t,[],[t-60]));
+  assert(!canEnter(START,t,[t-60],[]));
+  assert(canEnter(START,t,[t+900],[]));
+});
+test('all public rechecks and historical fallback directions reconcile',()=>{
+  const px=priceSeries();
+  for(const r of verified)assert.equal(fallback(Array.from({length:361},(_,i)=>px(r.t-60+i))).side,r.side);
+  assert.equal(checksAgain.length,41);
+  assert(checksAgain.every(x=>x.status==='missing'));
+  assert.equal(evidence.complete,2);
+  assert.equal(evidence.completeGain,-.172519);
+});

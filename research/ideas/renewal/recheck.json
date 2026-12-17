@@ -1,0 +1,539 @@
+[
+  {
+    "t": 1782067500,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782152100,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782192600,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782222300,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782225900,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782230400,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782238500,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1782238800,
+        "bid": 0.51110874,
+        "ask": 0.53046779,
+        "bidQty": 22.12268,
+        "askQty": 22.12268,
+        "slotId": 428427673
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782308700,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782345600,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1782345905,
+        "bid": 0.42381502,
+        "ask": 0.43938182,
+        "bidQty": 23.168091,
+        "askQty": 23.168091,
+        "slotId": 428695035
+      },
+      null
+    ]
+  },
+  {
+    "t": 1782350100,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1782350415,
+        "bid": 0.38310366,
+        "ask": 0.39898908,
+        "bidQty": 24.248129,
+        "askQty": 24.248129,
+        "slotId": 428706246
+      }
+    ]
+  },
+  {
+    "t": 1782391500,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1782391800,
+        "bid": 0.40088064,
+        "ask": 0.40908742,
+        "bidQty": 23.417347,
+        "askQty": 23.417347,
+        "slotId": 428809420
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782401400,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782439200,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1782439505,
+        "bid": 0.2229299,
+        "ask": 0.23988304,
+        "bidQty": 41.700181,
+        "askQty": 41.700181,
+        "slotId": 428928111
+      },
+      null
+    ]
+  },
+  {
+    "t": 1782441000,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1782441305,
+        "bid": 0.27652536,
+        "ask": 0.29105663,
+        "bidQty": 34.36858,
+        "askQty": 34.36858,
+        "slotId": 428932597
+      },
+      null
+    ]
+  },
+  {
+    "t": 1782443700,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1782444000,
+        "bid": 0.50979053,
+        "ask": 0.51203524,
+        "bidQty": 19.53613,
+        "askQty": 19.53613,
+        "slotId": 428939312
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782468900,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1782469200,
+        "bid": 0.48720125,
+        "ask": 0.48990661,
+        "bidQty": 20.41871,
+        "askQty": 20.41871,
+        "slotId": 429002061
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782498600,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1782498905,
+        "bid": 0.36464762,
+        "ask": 0.37632735,
+        "bidQty": 26.577678,
+        "askQty": 26.577678,
+        "slotId": 429076014
+      },
+      null
+    ]
+  },
+  {
+    "t": 1782504000,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1782531000,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1783650600,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1783667700,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1783668000,
+        "bid": 0.38452084,
+        "ask": 0.40887844,
+        "bidQty": 24.464198,
+        "askQty": 24.464198,
+        "slotId": 431966024
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1783817100,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1783817400,
+        "bid": 0.42368836,
+        "ask": 0.42911566,
+        "bidQty": 23.312878,
+        "askQty": 23.312878,
+        "slotId": 432330587
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1783950300,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1783950615,
+        "bid": 0.58146136,
+        "ask": 0.59851766,
+        "bidQty": 16.713293,
+        "askQty": 16.713293,
+        "slotId": 432655381
+      }
+    ]
+  },
+  {
+    "t": 1783951200,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1783952100,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1783952405,
+        "bid": 0.32950312,
+        "ask": 0.36867848,
+        "bidQty": 27.132156,
+        "askQty": 27.132156,
+        "slotId": 432659716
+      },
+      null
+    ]
+  },
+  {
+    "t": 1783967400,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1783967715,
+        "bid": 0.43807638,
+        "ask": 0.43924539,
+        "bidQty": 22.774015,
+        "askQty": 22.774015,
+        "slotId": 432696831
+      }
+    ]
+  },
+  {
+    "t": 1784014200,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784016000,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784073600,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784134800,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1784135115,
+        "bid": 0.54688876,
+        "ask": 0.55020103,
+        "bidQty": 18.181767,
+        "askQty": 18.181767,
+        "slotId": 433103350
+      }
+    ]
+  },
+  {
+    "t": 1784136600,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784145600,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1784145905,
+        "bid": 0.39884439,
+        "ask": 0.41456168,
+        "bidQty": 24.125672,
+        "askQty": 24.125672,
+        "slotId": 433129456
+      },
+      null
+    ]
+  },
+  {
+    "t": 1784161800,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784212200,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1784212515,
+        "bid": 0.5306447,
+        "ask": 0.5343623,
+        "bidQty": 18.719874,
+        "askQty": 18.719874,
+        "slotId": 433291128
+      }
+    ]
+  },
+  {
+    "t": 1784793600,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1784793900,
+        "bid": 0.48505473,
+        "ask": 0.49419494,
+        "bidQty": 20.241549,
+        "askQty": 20.241549,
+        "slotId": 434677415
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1784816100,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1784816400,
+        "bid": 0.394867,
+        "ask": 0.4083689,
+        "bidQty": 24.496256,
+        "askQty": 24.496256,
+        "slotId": 434731136
+      },
+      null,
+      {
+        "ts": 1784816415,
+        "bid": 0.31575727,
+        "ask": 0.33428103,
+        "bidQty": 29.925446,
+        "askQty": 29.925446,
+        "slotId": 434731172
+      }
+    ]
+  },
+  {
+    "t": 1784825100,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1785195900,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      {
+        "ts": 1785196215,
+        "bid": 0.31563299,
+        "ask": 0.34292577,
+        "bidQty": 29.168881,
+        "askQty": 29.168881,
+        "slotId": 435635110
+      }
+    ]
+  },
+  {
+    "t": 1785200400,
+    "status": "missing",
+    "asks": [
+      null,
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1785249000,
+    "status": "missing",
+    "asks": [
+      {
+        "ts": 1785249300,
+        "bid": 0.41486842,
+        "ask": 0.42450841,
+        "bidQty": 23.564633,
+        "askQty": 23.564633,
+        "slotId": 435761066
+      },
+      null,
+      null
+    ]
+  },
+  {
+    "t": 1793998800,
+    "status": "missing",
+    "asks": [
+      null,
+      {
+        "ts": 1793999105,
+        "bid": 0.41933594,
+        "ask": 0.42988283,
+        "bidQty": 23.266854,
+        "askQty": 23.266854,
+        "slotId": 466253864
+      },
+      {
+        "ts": 1793999115,
+        "bid": 0.43964841,
+        "ask": 0.44992188,
+        "bidQty": 22.230575,
+        "askQty": 22.230575,
+        "slotId": 466253909
+      }
+    ]
+  }
+]

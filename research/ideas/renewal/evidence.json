@@ -1,0 +1,71 @@
+{
+  "adjustedP": 0.99987793,
+  "possible": 130,
+  "complete": 2,
+  "completeGain": -0.172519,
+  "continuousGain": 2.632325,
+  "leaveOut": [
+    {
+      "week": 2,
+      "gain": 0.661457
+    },
+    {
+      "week": 5,
+      "gain": 1.622325
+    },
+    {
+      "week": 7,
+      "gain": 2.871283
+    },
+    {
+      "week": 19,
+      "gain": 2.871283
+    },
+    {
+      "week": 21,
+      "gain": -0.581216
+    }
+  ],
+  "uncertainty": [
+    {
+      "t": 1782516600,
+      "uncertain": 18
+    },
+    {
+      "t": 1782545400,
+      "uncertain": 19
+    },
+    {
+      "t": 1782567900,
+      "uncertain": 19
+    },
+    {
+      "t": 1782584100,
+      "uncertain": 19
+    },
+    {
+      "t": 1784245500,
+      "uncertain": 15
+    },
+    {
+      "t": 1784259000,
+      "uncertain": 14
+    },
+    {
+      "t": 1785361500,
+      "uncertain": 6
+    },
+    {
+      "t": 1792525500,
+      "uncertain": 0
+    },
+    {
+      "t": 1793885400,
+      "uncertain": 0
+    },
+    {
+      "t": 1794208500,
+      "uncertain": 1
+    }
+  ]
+}
