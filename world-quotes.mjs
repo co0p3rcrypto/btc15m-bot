@@ -93,16 +93,19 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     if(f.total<1&&quoteLeg)await quoteFloor(f,a,b,outerT.open,s,now);
     return f;
   }
-  // Quote-only check of a floor (needs the DFlow key; nothing is signed or sent). Once per coin, pair and hour:
-  // ask DFlow what $1 buys on each leg right now. Per-share price = cash in / shares out, and the pair covers costs
-  // only if the smaller minimum payout covers both debits and fee allowances.
+  // Use one dollar total across the two instruments in the 15-minute study.
+  // Keep older fixed-input records and the final-five-minute study separate.
   async function quoteFloor(f,outer,inner,hour,s,now){
-    const seen=db.prepare('SELECT 1 FROM floor_quotes WHERE hour=? AND coin=? AND pair=?').get(hour,f.coin,f.pair);
+    const split=f.pair==='15m';
+    const pair=split?'15m-split':f.pair;
+    const inputs=split?splitInputs(f.a1,f.a2):[1000000,1000000];
+    if(!inputs)return;
+    const seen=db.prepare('SELECT 1 FROM floor_quotes WHERE hour=? AND coin=? AND pair=?').get(hour,f.coin,pair);
     if(seen)return;
     const legs=[[outer,f.side],[inner,f.side==='yes'?'no':'yes']];
     let p=[null,null],status='ok',minNetMicro=null;
     try{
-      const q=await Promise.all(legs.map(([market,side])=>quoteLeg({market,side})));
+      const q=await Promise.all(legs.map(([market,side],i)=>quoteLeg({market,side,amountBaseUnits:inputs[i]})));
       // fetchDflowOrder returns validated quoteBounds. Raw amounts are also
       // supported for stand-alone recorder callers.
       const amounts=q.map(x=>x?.debit==null?x:{
@@ -112,14 +115,20 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       else if(!outer.metadata?.feed_id_hex||outer.metadata.feed_id_hex!==inner.metadata?.feed_id_hex)
         status='unverified_feed';
       else if(f.pair==='15m'&&clock()>hour+3300000)status='late';
-      else minNetMicro=minimumPairNet(amounts);
+      else {
+        minNetMicro=minimumPairNet(amounts,inputs);
+        if(minNetMicro!=null&&amounts.some((x,i)=>inputs[i]*10**x.outputDecimals/1e6 > .7*Number(x.minOutAmount??x.otherAmountThreshold))){
+          status='above_cap';
+          minNetMicro=null;
+        }
+      }
       p=amounts.map(x=>{const i=Number(x?.inAmount)/10**(x?.inputDecimals??6),o=Number(x?.outAmount)/10**(x?.outputDecimals??6);
         return i>0&&o>0?i/o:null;});
       if(status==='ok'&&p.some(v=>v==null))status=q.find(x=>x?.status&&x.status!=='ok')?.status||'no_quote';
     }catch{status='error';}
     const total=p.every(v=>v!=null)?p[0]+p[1]:null;
     db.prepare('INSERT OR IGNORE INTO floor_quotes(at,hour,coin,pair,s,side,a1,a2,p1,p2,total,ms,status,minNetMicro) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(now,hour,f.coin,f.pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status,minNetMicro);
+      .run(now,hour,f.coin,pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status,minNetMicro);
   }
   // One call per second: the primary series every 5th call, the others in turn.
   async function tick(){
@@ -168,7 +177,7 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,count(*) seconds,count(DISTINCT hour) hours,min(total) best
         FROM floors WHERE total<1 GROUP BY 1,2 ORDER BY 1,2`).all(),
       recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all(),
-      quotes:{enabled:!!quoteLeg,...db.prepare(`SELECT count(*) n,sum(pair='15m' AND minNetMicro>0) covered,count(CASE WHEN pair='15m' THEN minNetMicro END) measured,sum(total<1) real,min(total) best,avg(total-a1-a2) slip FROM floor_quotes`).get(),
+      quotes:{enabled:!!quoteLeg,...db.prepare(`SELECT count(*) n,sum(pair='15m-split' AND minNetMicro>0) covered,count(CASE WHEN pair='15m-split' THEN minNetMicro END) measured,sum(total<1) real,min(total) best,avg(total-a1-a2) slip FROM floor_quotes`).get(),
         recent:db.prepare('SELECT at,coin,pair,s,side,a1,a2,p1,p2,total,ms,status,minNetMicro FROM floor_quotes ORDER BY at DESC LIMIT 10').all()}};
     return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
@@ -200,20 +209,30 @@ export function floorCheck(outer,inner,outerTicker,innerTicker){
 }
 
 
-// Read-only diagnostic for two $1 inputs. Conditional on both fills and common settlement.
-export function minimumPairNet(quotes){
-  if(quotes.length!==2)return null;
+export function splitInputs(a,b){
+  const prices=[a,b].map(ask=>(ask+.005)/.97);
+  if(!prices.every(p=>p>=.15&&p<=.70))return null;
+  const first=Math.floor(1000000*prices[0]/(prices[0]+prices[1]));
+  const inputs=[first,1000000-first];
+  if(inputs.some((amount,i)=>Math.floor(amount/prices[i])<=1020000))return null;
+  return inputs;
+}
+
+// Conditional on both fills and common settlement. Fees are one cent per leg.
+export function minimumPairNet(quotes,inputs=[1000000,1000000]){
+  if(quotes.length!==2||inputs.length!==2||
+     !inputs.every(n=>Number.isSafeInteger(n)&&n>0&&n<=1000000))return null;
   let payout=Infinity;
-  for(const q of quotes){
+  for(const [i,q] of quotes.entries()){
     const decimals=q?.outputDecimals;
     const minimum=q?.minOutAmount??q?.otherAmountThreshold;
     if(!Number.isInteger(decimals)||decimals<0||decimals>12||(q.inputDecimals??6)!==6||
-       String(q.inAmount)!=='1000000'||!/^\d+$/.test(minimum)||!/^\d+$/.test(q.outAmount)||
+       String(q.inAmount)!==String(inputs[i])||!/^\d+$/.test(minimum)||!/^\d+$/.test(q.outAmount)||
        BigInt(minimum)<=0n||BigInt(minimum)>BigInt(q.outAmount)||
        (q.otherAmountThreshold!=null&&String(q.otherAmountThreshold)!==String(minimum)))return null;
     const micro=Number(BigInt(minimum)*1000000n/(10n**BigInt(decimals)));
     if(!Number.isSafeInteger(micro))return null;
     payout=Math.min(payout,micro);
   }
-  return payout-2020000;
+  return payout-inputs[0]-inputs[1]-20000;
 }

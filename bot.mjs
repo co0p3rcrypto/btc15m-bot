@@ -3025,11 +3025,11 @@ async function startQuotes(){
     quotes=createQuoteRecorder({file:path.join(DATA_DIR,'world-quotes.sqlite'),
       fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),{timeoutMs:4500,headers:WORLD_PROXY_HEADERS}),
       // Floor legs are quoted only (no wallet, no transaction) and only with the key while auto-trade is off.
-      quoteLeg:async({market,side})=>{
+      quoteLeg:async({market,side,amountBaseUnits})=>{
         if(!CONFIG.dflowApiKey||CONFIG.worldAutoTrade||shuttingDown)return {status:'off'};
         const outputMint=market?.accounts?.[CONFIG.worldCashMint]?.[side==='yes'?'yesMint':'noMint'];
         if(!outputMint)return {status:'no_mint'};
-        try{return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,amountBaseUnits:MICRO,quoteOnly:true,
+        try{return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,amountBaseUnits,quoteOnly:true,
           slippageBps:Math.round(CONFIG.worldSlippagePct*100)});}
         catch(e){return {status:/route_not_found/i.test(e.message)?'no_route':'error'};}
       }});

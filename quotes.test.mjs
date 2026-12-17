@@ -134,14 +134,14 @@ test('floor legs are quoted once per hour, priced per share, and stay off withou
   const hour=Date.UTC(2026,11,16,3);let now=hour+2700000+30000;const asked=[];
   const book=t=>/^WX[A-Z]+60M/.test(t)?{ticker:t,status:'active',result:'',metadata:{feed_id_hex:'same',open_price:100e11},yesAsk:.3,noAsk:.71,accounts:{C:{yesMint:'Y60',noMint:'N60'}}}
     :{ticker:t,status:'active',result:'',metadata:{feed_id_hex:'same',open_price:101e11},yesAsk:.61,noAsk:.4,accounts:{C:{yesMint:'Y15',noMint:'N15'}}};
-  const quoteLeg=async({market,side})=>{asked.push(market.accounts.C[side+'Mint']);
-    return side==='yes'?{debit:1000000,quoted:'3125000',minimum:'3031250',decimals:6}:{debit:1000000,quoted:'2380952000',minimum:'2310000000',decimals:9};};
+  const quoteLeg=async({market,side,amountBaseUnits})=>{asked.push(market.accounts.C[side+'Mint']);
+    return side==='yes'?{debit:amountBaseUnits,quoted:'1342428',minimum:'1300000',decimals:6}:{debit:amountBaseUnits,quoted:'1358152380',minimum:'1310000000',decimals:9};};
   const r=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>book(t),quoteLeg});
   await r.floorTick();now+=2000;await r.floorTick();now+=1000;await r.floorTick();
   assert.deepEqual(asked.slice(0,2),['Y60','N15']);
   const q=r.report().floors.quotes;assert.equal(q.enabled,true);assert.equal(q.n,2); // BTC and ETH, once each
-  const btc=q.recent.find(x=>x.coin==='BTC');assert.ok(Math.abs(btc.p1-.32)<1e-9);assert.ok(Math.abs(btc.p2-.42)<1e-6);
-  assert.equal(q.covered,2);assert.equal(q.measured,2);assert.equal(btc.minNetMicro,290000);
+  const btc=q.recent.find(x=>x.coin==='BTC');assert.ok(Math.abs(btc.p1-.32)<1e-6);assert.ok(Math.abs(btc.p2-.42)<1e-6);
+  assert.equal(q.covered,2);assert.equal(q.measured,2);assert.equal(btc.minNetMicro,280000);
   assert.ok(Math.abs(btc.total-.74)<1e-6);assert.equal(btc.status,'ok');
   r.close();
   const off=createQuoteRecorder({file:file(),clock:()=>now,series:[PRIMARY],fetchMarket:async t=>book(t)});
@@ -156,4 +156,16 @@ test('equal CASH inputs require the smaller minimum payout to cover both legs',a
   assert.equal(minimumPairNet([leg('2020000'),leg('2100000')]),0);
   assert.equal(minimumPairNet([leg('2100000'),{}]),null);
   assert.equal(minimumPairNet([leg('2100000'),{...leg('2100000'),otherAmountThreshold:'1'}]),null);
+});
+
+test('split sizing fixes a dollar before repricing and rejects a mismatched debit',async()=>{
+  const {splitInputs,minimumPairNet}=await import('./world-quotes.mjs');
+  assert.equal(splitInputs(.1,.6),null);
+  assert.equal(splitInputs(.45,.53),null);
+  const inputs=splitInputs(.3,.4);
+  assert.deepEqual(inputs,[429577,570423]);
+  const pair=inputs.map(inAmount=>({inAmount,outputDecimals:6,minOutAmount:'1050000',outAmount:'1100000'}));
+  assert.equal(minimumPairNet(pair,inputs),30000);
+  pair[1].inAmount++;
+  assert.equal(minimumPairNet(pair,inputs),null);
 });
