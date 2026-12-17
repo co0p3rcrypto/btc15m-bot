@@ -38,3 +38,26 @@ test('restart, reservations, settlement and shared gross loss limit',()=>{
   assert(buy(86400));assert.equal(db.status(86400000).loss,0);
  }finally{db.close();rmSync(dir,{recursive:true,force:true});}
 });
+test('late trigger publication keeps the original reference and the exact same query',async()=>{
+ const t=Math.floor(Date.now()/1000)-185;
+ const urls=[];
+ const api=client('private',async url=>{
+  urls.push(url);
+  const rows=[{ts:t+180,slotId:2,bid:.40,ask:urls.length===1?.47:.44,askQty:10}];
+  if(urls.length>1)rows.push({ts:t+185,slotId:3,bid:.42,ask:.45,askQty:12});
+  return Response.json({yesMint:'a',noMint:'b',yes:rows,no:rows});
+ });
+ const {book}=await api.history('SOL',t,180);
+ assert.equal(urls.length,2);assert.equal(urls[0],urls[1]);
+ assert.equal(book(t,180).yes.ask,.47);assert.equal(book(t,185).yes.ask,.45);
+});
+test('crossed trigger never replaced with a later version',async()=>{
+ let requests=0;
+ const api=client('private',async()=>{
+  requests++;
+  const rows=[{ts:180,slotId:1,bid:.4,ask:.5},{ts:185,slotId:2,bid:.6,ask:.5}];
+  return Response.json({yesMint:'a',noMint:'b',yes:rows,no:rows});
+ });
+ await assert.rejects(api.history('SOL',0,180),/trigger unavailable/);
+ assert.equal(requests,1);
+});

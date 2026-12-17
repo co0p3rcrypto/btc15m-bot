@@ -42,11 +42,24 @@ export function client(key,fetcher=fetch){
   market:(a,t)=>get(market(a,t)),
   async history(a,t,s){
    const lo=t+(s===300?0:s===420?300:180),hi=t+s+5;
-   const h=await get(market(a,t)+'/price-history?'+new URLSearchParams({startTs:lo,endTs:hi,resolution:1}));
-   validateHistory(h,lo,hi);
-   const b=indexed(h,t,s+6);
-   assert(b[s]&&b[s+5]);
-   return {h,book:(_,j)=>b[j]};
+   const url=market(a,t)+'/price-history?'+new URLSearchParams({startTs:lo,endTs:hi,resolution:1});
+   const first=await get(url);
+   validateHistory(first,lo,hi);
+   const b=indexed(first,t,s+6);
+   if(!b[s])throw Error('reference unavailable');
+   if(!b[s+5]){
+    // A not-yet-published trigger may arrive later. Never replace an
+    // existing crossed or conflicting observation, nor the earlier path.
+    if([first.yes,first.no].some(rows=>rows.some(x=>x.ts===hi))||
+       Date.now()+1200>(hi+6)*1000)throw Error('trigger unavailable');
+    await new Promise(resolve=>setTimeout(resolve,750));
+    const next=await get(url);
+    validateHistory(next,lo,hi);
+    assert(next.yesMint===first.yesMint&&next.noMint===first.noMint);
+    b[s+5]=indexed(next,hi,1)[0];
+    if(!b[s+5])throw Error('trigger unavailable');
+   }
+   return {h:first,book:(_,j)=>b[j]};
   },
   async sample(a,t,side){
    const begin=Date.now(),b=await get(market(a,t)+'/orderbook'),bookAt=Date.now();
@@ -163,7 +176,7 @@ export function startForward({key,dir,autoTrade=false}){
      else try{
       ({o,h}=await decision(api,asset,t,k));
       if(Date.now()>(t+k+11)*1000){o=null;reason='late inputs';}
-     }catch{reason='missing inputs';}
+     }catch(e){reason=['reference unavailable','trigger unavailable','HTTP 401','HTTP 403','HTTP 429','paused'].includes(e.message)?e.message:'missing inputs';}
      const ready=Date.now();
      db.save('signal/'+step,{ready,o:o??null,reason:reason??null});
      if(o&&!db.save('attempt/'+id,{step,ready}))continue;
@@ -196,6 +209,11 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const db=ledger(join(dir,'world-forward.sqlite'));
   const rows=db.all('quote/'),z=db.status();
   const comparison={};
+  const reasons={};
+  for(const signal of db.all('signal/')){
+   const reason=signal.reason??signal.o?.kind??'no signal';
+   reasons[reason]=(reasons[reason]??0)+1;
+  }
   for(const a of ['BTC','SOL']){
    const sample=rows.filter(q=>q.a===a&&q.valid);
    const gaps=sample.map(q=>q.gap*100).sort((a,b)=>a-b);
@@ -203,7 +221,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     p90GapCents:gaps[Math.floor(gaps.length*.9)]??null,
     overCap:sample.filter(q=>q.worst>.70).length,accepted:sample.filter(q=>q.accepted).length};
   }
-  console.log(comparison);
+  console.log({comparison,reasons});
   const now=Math.floor(Date.now()/1000),start=db.get('start');
   const expected=start?[187,307,427].reduce((n,k)=>n+Math.max(0,Math.min(13*672,Math.floor((now-start-k)/900)+1)),0):0;
   console.log({start,expected,probes:db.all('probe/').length,checks:db.all('check/').length,errors:db.all('error/').length,
