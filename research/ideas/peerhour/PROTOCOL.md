@@ -1,0 +1,10 @@
+Offline hourly peer test. Use ETH, SOL, XRP, HYPE in that tie order. At 2880, 3060 or 3240 seconds separately, require four simultaneous books with matching slots across assets now and 90 seconds ago, spreads 0–8 cents. Target mid 30–70%. Pick one largest absolute 90s move among eligible assets per rule before checking the trigger.
+
+* Catch up to three peers each moving at least 3 points together while target flat or opposite.
+* Follow a 10 point outlier while at least two peers move under 3 points in absolute terms.
+* Follow a move shared by at least three assets each moving at least 3 points.
+* Follow a 6 point move with spread contraction of at least 2 points.
+
+Also reverse each direction. Require nonwidening 5s check with 0 or 2 cents improvement and same limit on arrival. 48 trials. Reserve until expiry plus 15 minutes (assumed). Start 1785744000, nine weeks design excluding outcomes unavailable by cutoff, ten later weeks reused history. Rank by worst weekly mean across 3s delay, 5s delay, 3s limit pricing and 3s plus 1 cent inside effective limit. Require positive worst mean, base 15 fills, positive after dropping best five, drawdown at most $5. Only first qualifying design rule goes forward, require same gates plus weekly one-sided sign randomization p <= .05 and positive incremental shared wallet mean under every stress. No live changes.
+
+Second family after the coverage failure. Read individual books independently across ETH, SOL and XRP. At the first eligible checkpoint across all three (2880, 3060, 3240), prefer narrowest spread then asset order. No retries. Require current mid 30–70%, current spread 0–5 cents and prior spread 0–10 cents. Measure midpoint 90s change. Test crossing 50%, returning towards 50% without crossing, moving away without crossing, and spread compression by 1 point or more. Follow or fade moves of at least 4 or 10 points. Same two discounts, selection, timing and stress gates. 32 additional trials. Keep independent cache so missing peers never remove a signal.
