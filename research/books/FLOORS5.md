@@ -24,3 +24,17 @@ Report per coin and pooled:
 **Pass, pooled, for a live read-only watcher only:** ≥ 10 fills at +5 s since 1 Oct, zero double losses, and positive profit at +10 s.
 
 This covers the hour's final quarter only, the one where 5m books are cached. The other three quarters are fetched only if this passes, and would be a separate test.
+
+## Result (18 Dec 2026): FAIL
+
+| coin | events | fills at +5 s | since 1 Oct | profit at +5 s | profit at +10 s | double losses | last +5 s fill |
+|---|---|---|---|---|---|---|---|
+| ETH | 9 | 2 | 0 | +$0.43 | +$0.02 | 0 | 8 Aug |
+| SOL | 15 | 1 | 0 | +$0.03 | +$0.03 | 0 | 9 Aug |
+| XRP | 18 | 0 | 0 | $0.00 | $0.00 | 0 | none |
+| HYPE | 10 | 2 | 0 | +$1.08 | $0.00 | 0 | 9 Aug |
+| **pooled** | 52 | 5 | **0** | +$1.54 | +$0.06 | 0 | |
+
+All 3,248 hours per coin were fetched, with 0 missing. The pass rule needs at least 10 fills at +5 s since 1 Oct, and there are 0.
+
+The quarter pair is priced consistently in the alt coins too. The other three quarters will not be fetched, as pre-registered.

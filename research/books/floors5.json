@@ -1,0 +1,669 @@
+{
+ "prereg": "research/books/FLOORS5.md",
+ "coins": {
+  "HYPE": {
+   "hours": 3248,
+   "missing": 0,
+   "candidateHours": 2255,
+   "equal": 0,
+   "valid": 10,
+   "events": [
+    {
+     "hour": 1785643200,
+     "second": 3508,
+     "cost": 0.9770460824742269,
+     "cost5": 1.1213672886597938,
+     "cost10": 1.069853670103093,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1785934800,
+     "second": 3517,
+     "cost": 0.7347676804123712,
+     "cost5": null,
+     "cost10": null,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786089600,
+     "second": 3398,
+     "cost": 0.9769713092783506,
+     "cost5": 0.9769590412371134,
+     "cost10": 1.0491239896907216,
+     "pay": 2,
+     "profit5": 1.0230409587628866,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786233600,
+     "second": 3428,
+     "cost": 0.8841754020618556,
+     "cost5": 0.9460571855670104,
+     "cost10": 1.1213403711340206,
+     "pay": 1,
+     "profit5": 0.05394281443298965,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786356000,
+     "second": 3491,
+     "cost": 0.9563413505154639,
+     "cost5": 1.1109803402061857,
+     "cost10": null,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786406400,
+     "second": 3547,
+     "cost": 0.7607256701030929,
+     "cost5": 1.2246396907216495,
+     "cost10": 1.5029952783505154,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786500000,
+     "second": 3402,
+     "cost": 0.9872682680412372,
+     "cost5": 1.420322618556701,
+     "cost10": 1.193520783505155,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786608000,
+     "second": 3389,
+     "cost": 0.9769591855670103,
+     "cost5": 1.1212889793814433,
+     "cost10": 1.1212887422680413,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1789074000,
+     "second": 3467,
+     "cost": 0.9998778144329896,
+     "cost5": 1.3708499484536083,
+     "cost10": 1.2163736288659794,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1793206800,
+     "second": 3395,
+     "cost": 0.958450731958763,
+     "cost5": 1.2367486391752578,
+     "cost10": 1.1026846597938145,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    }
+   ],
+   "sameClose": 2104,
+   "checked": 2255,
+   "doubleLoss": 0,
+   "summary": {
+    "events": 10,
+    "at5": 2,
+    "at10": 0,
+    "profit5": 1.0769837731958762,
+    "profit10": 0,
+    "sinceOct": 0,
+    "lastEvent": 1793206800,
+    "losses5": 0,
+    "pass": false
+   }
+  },
+  "ETH": {
+   "hours": 3248,
+   "missing": 0,
+   "candidateHours": 2375,
+   "equal": 0,
+   "valid": 9,
+   "events": [
+    {
+     "hour": 1786154400,
+     "second": 3380,
+     "cost": 0.9461713092783506,
+     "cost5": 0.9565705154639176,
+     "cost10": 0.9771847216494847,
+     "pay": 1,
+     "profit5": 0.04342948453608242,
+     "profit10": 0.022815278350515333,
+     "sameClose": false
+    },
+    {
+     "hour": 1786183200,
+     "second": 3561,
+     "cost": 0.45148250515463917,
+     "cost5": 0.6165552989690722,
+     "cost10": 1.2264984948453608,
+     "pay": 1,
+     "profit5": 0.38344470103092776,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786251600,
+     "second": 3375,
+     "cost": 0.9255763505154639,
+     "cost5": 1.0390930618556702,
+     "cost10": 1.0803024329896909,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786654800,
+     "second": 3558,
+     "cost": 0.9463400927835052,
+     "cost5": 1.1319145773195878,
+     "cost10": 1.132402824742268,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786957200,
+     "second": 3421,
+     "cost": 0.9667450721649485,
+     "cost5": 1.1832227216494844,
+     "cost10": 1.1729565979381444,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1792468800,
+     "second": 3382,
+     "cost": 0.9532735670103094,
+     "cost5": 1.0769849175257733,
+     "cost10": 1.0667449896907217,
+     "pay": 2,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1793559600,
+     "second": 3522,
+     "cost": 0.9841651958762887,
+     "cost5": 1.1749644948453608,
+     "cost10": 1.0722412474226806,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1795287600,
+     "second": 3467,
+     "cost": 0.958891731958763,
+     "cost5": 1.041431144329897,
+     "cost10": 1.061931917525773,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1797012000,
+     "second": 3408,
+     "cost": 0.9532983711340206,
+     "cost5": 1.1079468659793814,
+     "cost10": 1.1182561649484537,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    }
+   ],
+   "sameClose": 2214,
+   "checked": 2375,
+   "doubleLoss": 0,
+   "summary": {
+    "events": 9,
+    "at5": 2,
+    "at10": 1,
+    "profit5": 0.4268741855670102,
+    "profit10": 0.022815278350515333,
+    "sinceOct": 0,
+    "lastEvent": 1797012000,
+    "losses5": 0,
+    "pass": false
+   }
+  },
+  "XRP": {
+   "hours": 3248,
+   "missing": 0,
+   "candidateHours": 2350,
+   "equal": 0,
+   "valid": 18,
+   "events": [
+    {
+     "hour": 1785715200,
+     "second": 3539,
+     "cost": 0.9563407216494846,
+     "cost5": 1.3483799484536083,
+     "cost10": null,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1785805200,
+     "second": 3433,
+     "cost": 0.9771952371134021,
+     "cost5": 1.09051293814433,
+     "cost10": 1.1111858762886597,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1785812400,
+     "second": 3324,
+     "cost": 0.9771605670103094,
+     "cost5": 1.1317345360824742,
+     "cost10": 1.10070987628866,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1785880800,
+     "second": 3439,
+     "cost": 0.997658969072165,
+     "cost5": 1.0699434226804123,
+     "cost10": 1.0802495051546392,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786129200,
+     "second": 3481,
+     "cost": 0.9667415876288661,
+     "cost5": 1.0904599175257732,
+     "cost10": 1.1007660618556703,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786136400,
+     "second": 3379,
+     "cost": 0.9977607835051546,
+     "cost5": 1.2347558453608247,
+     "cost10": 1.2347553917525773,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786258800,
+     "second": 3432,
+     "cost": 0.8945627835051547,
+     "cost5": 1.0698102268041239,
+     "cost10": 1.0698308247422683,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786316400,
+     "second": 3474,
+     "cost": 0.9774496391752577,
+     "cost5": 1.0600173917525773,
+     "cost10": 1.0807016597938144,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786467600,
+     "second": 3369,
+     "cost": 0.977050206185567,
+     "cost5": 1.1523345257731958,
+     "cost10": 1.1626433298969072,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786478400,
+     "second": 3401,
+     "cost": 0.9670627010309278,
+     "cost5": 1.1007431958762888,
+     "cost10": 1.1110532680412373,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786683600,
+     "second": 3342,
+     "cost": 0.9976449175257732,
+     "cost5": 1.00794993814433,
+     "cost10": 1.007928082474227,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786737600,
+     "second": 3531,
+     "cost": 0.8739345463917526,
+     "cost5": 1.2966089484536085,
+     "cost10": 1.162844556701031,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786838400,
+     "second": 3459,
+     "cost": 0.9151051030927835,
+     "cost5": 1.4305959793814433,
+     "cost10": 1.4099713917525774,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1787079600,
+     "second": 3482,
+     "cost": 0.8223206185567011,
+     "cost5": 1.121325649484536,
+     "cost10": 1.1832038350515464,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1789182000,
+     "second": 3502,
+     "cost": 0.9172801649484537,
+     "cost5": 1.2472430618556702,
+     "cost10": 1.2369516597938146,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1789963200,
+     "second": 3373,
+     "cost": 0.9172548762886599,
+     "cost5": 1.1130506597938146,
+     "cost10": 1.133676443298969,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1796238000,
+     "second": 3513,
+     "cost": 0.8450911237113403,
+     "cost5": 1.102480793814433,
+     "cost10": 1.0922485360824743,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1797044400,
+     "second": 3532,
+     "cost": 0.9688266804123711,
+     "cost5": 1.1328866701030929,
+     "cost10": 1.0719274639175258,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    }
+   ],
+   "sameClose": 2201,
+   "checked": 2350,
+   "doubleLoss": 0,
+   "summary": {
+    "events": 18,
+    "at5": 0,
+    "at10": 0,
+    "profit5": 0,
+    "profit10": 0,
+    "sinceOct": 0,
+    "lastEvent": 1797044400,
+    "losses5": 0,
+    "pass": false
+   }
+  },
+  "SOL": {
+   "hours": 3248,
+   "missing": 0,
+   "candidateHours": 2401,
+   "equal": 0,
+   "valid": 15,
+   "events": [
+    {
+     "hour": 1785898800,
+     "second": 3477,
+     "cost": 0.9048965360824741,
+     "cost5": 1.1419734226804126,
+     "cost10": 1.1316575360824743,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1785956400,
+     "second": 3481,
+     "cost": 0.9563455360824743,
+     "cost5": 1.0706352164948454,
+     "cost10": 1.1110573917525772,
+     "pay": 2,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786244400,
+     "second": 3548,
+     "cost": 0.925716144329897,
+     "cost5": 1.6267120206185568,
+     "cost10": 1.3071244226804124,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786273200,
+     "second": 3415,
+     "cost": 0.967524731958763,
+     "cost5": 0.9674794020618556,
+     "cost10": 0.9674794226804124,
+     "pay": 1,
+     "profit5": 0.032520597938144435,
+     "profit10": 0.032520577319587574,
+     "sameClose": false
+    },
+    {
+     "hour": 1786291200,
+     "second": 3321,
+     "cost": 0.987588907216495,
+     "cost5": 1.0391307010309279,
+     "cost10": 1.0285440000000001,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786406400,
+     "second": 3323,
+     "cost": 0.9463112680412371,
+     "cost5": 1.1111677113402063,
+     "cost10": 1.100934556701031,
+     "pay": 2,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786496400,
+     "second": 3362,
+     "cost": 0.9151034639175258,
+     "cost5": 1.0594332577319587,
+     "cost10": 1.0698690515463918,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786507200,
+     "second": 3506,
+     "cost": 0.9673510309278351,
+     "cost5": 1.1221192474226804,
+     "cost10": 1.1109990824742269,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786615200,
+     "second": 3527,
+     "cost": 0.884176350515464,
+     "cost5": 1.1213506597938145,
+     "cost10": 1.1421402680412371,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": false
+    },
+    {
+     "hour": 1786896000,
+     "second": 3503,
+     "cost": 0.9668299484536083,
+     "cost5": 1.2451903402061857,
+     "cost10": 1.2657954123711341,
+     "pay": 2,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1786903200,
+     "second": 3393,
+     "cost": 0.9769621649484537,
+     "cost5": 1.069993762886598,
+     "cost10": 1.0801984226804124,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1787000400,
+     "second": 3346,
+     "cost": 0.9460312268041238,
+     "cost5": 1.1729047731958762,
+     "cost10": 1.152352381443299,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1797012000,
+     "second": 3407,
+     "cost": 0.767604206185567,
+     "cost5": 1.1416495360824743,
+     "cost10": 1.1107216804123712,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1797098400,
+     "second": 3530,
+     "cost": 0.9531491030927837,
+     "cost5": 1.1180470206185567,
+     "cost10": 1.4169748556701032,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    },
+    {
+     "hour": 1797134400,
+     "second": 3351,
+     "cost": 0.9943232989690722,
+     "cost5": 1.1592201855670103,
+     "cost10": 1.154020618556701,
+     "pay": 1,
+     "profit5": null,
+     "profit10": null,
+     "sameClose": true
+    }
+   ],
+   "sameClose": 2243,
+   "checked": 2401,
+   "doubleLoss": 0,
+   "summary": {
+    "events": 15,
+    "at5": 1,
+    "at10": 1,
+    "profit5": 0.032520597938144435,
+    "profit10": 0.032520577319587574,
+    "sinceOct": 0,
+    "lastEvent": 1797134400,
+    "losses5": 0,
+    "pass": false
+   }
+  }
+ }
+}
