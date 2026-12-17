@@ -1,0 +1,185 @@
+{
+  "coverage": 168,
+  "candidates": 2,
+  "primary": {
+    "trades": 5,
+    "wins": 3,
+    "net": 2.226311,
+    "drawdown": 2.02,
+    "log": [
+      {
+        "t": 1797241500,
+        "s": 305,
+        "side": "no",
+        "price": 0.35051547,
+        "at": 1797242461,
+        "profit": 1.842941,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797281100,
+        "s": 305,
+        "side": "no",
+        "price": 0.47938146,
+        "at": 1797282061,
+        "profit": 1.076021,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797295500,
+        "s": 305,
+        "side": "no",
+        "price": 0.42783507,
+        "at": 1797296461,
+        "profit": 1.327349,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797385500,
+        "s": 305,
+        "side": "no",
+        "price": 0.32474227,
+        "at": 1797386462,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      },
+      {
+        "t": 1797425100,
+        "s": 305,
+        "side": "yes",
+        "price": 0.23195876,
+        "at": 1797426061,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      }
+    ]
+  },
+  "extra": {
+    "trades": 0,
+    "wins": 0,
+    "net": 0,
+    "drawdown": 0,
+    "log": []
+  },
+  "combined": {
+    "trades": 5,
+    "wins": 3,
+    "net": 2.226311,
+    "drawdown": 2.02,
+    "log": [
+      {
+        "t": 1797241500,
+        "s": 305,
+        "side": "no",
+        "price": 0.35051547,
+        "at": 1797242461,
+        "profit": 1.842941,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797281100,
+        "s": 305,
+        "side": "no",
+        "price": 0.47938146,
+        "at": 1797282061,
+        "profit": 1.076021,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797295500,
+        "s": 305,
+        "side": "no",
+        "price": 0.42783507,
+        "at": 1797296461,
+        "profit": 1.327349,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797385500,
+        "s": 305,
+        "side": "no",
+        "price": 0.32474227,
+        "at": 1797386462,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      },
+      {
+        "t": 1797425100,
+        "s": 305,
+        "side": "yes",
+        "price": 0.23195876,
+        "at": 1797426061,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      }
+    ]
+  },
+  "full": {
+    "trades": 5,
+    "wins": 3,
+    "net": 1.412686,
+    "drawdown": 2.02,
+    "log": [
+      {
+        "t": 1797241500,
+        "s": 305,
+        "side": "no",
+        "price": 0.45360826,
+        "at": 1797242461,
+        "profit": 1.194545,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797281100,
+        "s": 305,
+        "side": "no",
+        "price": 0.52061858,
+        "at": 1797282061,
+        "profit": 0.910792,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797295500,
+        "s": 305,
+        "side": "no",
+        "price": 0.42783507,
+        "at": 1797296461,
+        "profit": 1.327349,
+        "win": true,
+        "sold": false
+      },
+      {
+        "t": 1797385500,
+        "s": 305,
+        "side": "no",
+        "price": 0.41752579,
+        "at": 1797386462,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      },
+      {
+        "t": 1797425100,
+        "s": 305,
+        "side": "yes",
+        "price": 0.314433,
+        "at": 1797426061,
+        "profit": -1.01,
+        "win": false,
+        "sold": false
+      }
+    ]
+  }
+}
