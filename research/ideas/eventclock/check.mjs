@@ -8,6 +8,7 @@ import {account,attach} from '../hourbridge/ledger.mjs';
 import {model,signals} from '../solrelative/run.mjs';
 import {WEEK} from '../../books/ledger.mjs';
 const end=1797235200,start=end-19*WEEK;
+export function inputs(){
 const labels=JSON.parse(readFileSync('research/data/sol15-all-outcomes.json'));
 const raw=readFileSync('research/data/sol1s-close.f32');
 const prices=new Float32Array(raw.buffer,raw.byteOffset,raw.length/4);
@@ -27,6 +28,11 @@ for(let t=start;t<end;t+=900){
  orders.push({...o,...labels[t],series:'WXSOL15M',get:s=>ticks[s-190]});
 }
 const panel=openPanel(),base=attach(makeBase(panel).all,panel.book,outcomes()).filter(o=>o.t>=start&&o.t<end);
+return {base,orders,candidates,start,end};
+}
+import {pathToFileURL} from 'node:url';
+if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
+const {base,orders,candidates}=inputs();
 const results=[];
 for(let delay=0;delay<=5;delay++){
  const later=list=>list.map(o=>schedule(o,(o.t+o.s+1+delay)*1000)).filter(Boolean);
@@ -43,3 +49,4 @@ for(let delay=0;delay<=5;delay++){
 }
 assert.equal(results[0].sol.net,14.8173);
 writeFileSync(new URL('./results.json',import.meta.url),JSON.stringify({candidates,results},null,2)+'\n');
+}

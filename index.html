@@ -123,7 +123,8 @@ function render(){
  put('delta',d==null?'':(d>0?'+':'')+money(d));el('delta').className=d>=0?'green':'warn';
  for(const [id,v] of Object.entries({bank:f?.bank,free:f?f.bank-f.locked:null,locked:f?.locked,risk:f?f.loss+f.locked:null,profit:f?f.bank-23500000:null}))put(id,v==null?'—':money(v/1e6));
  put('open',f?.pending??'—');put('record',f?f.wins+' / '+(f.trades-f.wins):'—');
- put('counts',f?f.quotes+' quotes · '+f.attempts+' attempts · '+f.errors+' request errors':'Recorder offline');
+ const study=f?.finished?'72h complete':f?.end&&data.now>=f.end*1000?'Settling':f?.end?'Ends '+new Date(f.end*1000).toISOString().slice(5,16).replace('T',' ')+' UTC':'';
+ put('counts',f?[study,f.checks+'/'+f.expected+' checks',f.quotes+' quotes',f.errors+' request errors'].filter(Boolean).join(' · '):'Recorder offline');
  put('sync','Updated '+utc(data.now)+' UTC');clock();chart();table();
 }
 async function load(){

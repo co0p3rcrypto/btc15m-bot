@@ -153,13 +153,18 @@ export function ledger(file){
  }
  return {save,get,all,status,buy,summary,close:()=>db.close()};
 }
+export const studySeconds=72*3600;
+export function checksDue(start,now){
+ if(!start)return 0;
+ return [187,307,427].reduce((n,k)=>n+Math.max(0,Math.min(studySeconds/900,Math.floor((now-start-k)/900)+1)),0);
+}
 export function startForward({key,dir,autoTrade=false}){
  assert(!autoTrade&&key&&dir);
  const api=client(key);
  mkdirSync(dir,{recursive:true});
  const db=ledger(join(dir,'world-forward.sqlite'));
  db.save('start',Math.ceil(Date.now()/900000)*900);
- const start=db.get('start'),end=start+13*604800;
+ const start=db.get('start'),end=start+studySeconds;
  let busy=false,nextSettlement=0,finished=false;
  async function settle(){
   for(const o of db.status().pending){
@@ -214,7 +219,7 @@ export function startForward({key,dir,autoTrade=false}){
  console.log('[world-forward] paper only',new Date(start*1000).toISOString(),new Date(end*1000).toISOString());
  let cached,until=0;
  return {db,stop:()=>clearInterval(timer),snapshot(){
-  if(Date.now()>=until){cached={...db.summary(),finished};until=Date.now()+5000;}
+  if(Date.now()>=until){cached={...db.summary(),finished,end,expected:checksDue(start,Date.now()/1000)};until=Date.now()+5000;}
   return cached;
  }};
 }
@@ -238,8 +243,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   }
   console.log({comparison,reasons});
   const now=Math.floor(Date.now()/1000),start=db.get('start');
-  const expected=start?[187,307,427].reduce((n,k)=>n+Math.max(0,Math.min(13*672,Math.floor((now-start-k)/900)+1)),0):0;
-  console.log({start,expected,probes:db.all('probe/').length,checks:db.all('check/').length,errors:db.all('error/').length,
+  const expected=checksDue(start,now);
+  console.log({start,end:start?start+studySeconds:null,expected,probes:db.all('probe/').length,checks:db.all('check/').length,errors:db.all('error/').length,
    quotes:rows.length,valid:rows.filter(q=>q.valid).length,attempts:db.all('attempt/').length,
    ...z,pending:z.pending.length});
   db.close();

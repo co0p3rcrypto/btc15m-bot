@@ -72,3 +72,10 @@ test('dashboard returns recent quotes newest first without mint or private order
   assert(!JSON.stringify(r).includes('secret'));
  }finally{db.close();}
 });
+import {checksDue,studySeconds} from './world-forward.mjs';
+test('three-day diagnostic never schedules a fourth day, including after restart',()=>{
+ const start=1797545700;
+ assert.equal(studySeconds,259200);
+ for(const [s,count] of [[-1,0],[186,0],[187,1],[307,2],[427,3],[86400,288],[259200,864],[604800,864]])
+  assert.equal(checksDue(start,start+s),count);
+});
