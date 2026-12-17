@@ -1,0 +1,89 @@
+{
+  "early": {
+    "start": 1781183700,
+    "end": 1781512200,
+    "windows": 365,
+    "signals": 15,
+    "missing": 5,
+    "main": {
+      "net": 2.858262,
+      "trades": 1,
+      "log": [
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "alone": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "combined": {
+      "net": 2.858262,
+      "trades": 1,
+      "log": [
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "delayed": {
+      "net": 2.858262,
+      "trades": 1,
+      "log": [
+        {
+          "t": 1781379000,
+          "s": 305,
+          "side": "yes",
+          "price": 0.25851397,
+          "at": 1781379964,
+          "profit": 2.858262,
+          "win": true,
+          "sold": false
+        }
+      ]
+    }
+  },
+  "recent": {
+    "start": 1797465600,
+    "end": 1797497100,
+    "windows": 35,
+    "signals": 1,
+    "missing": 0,
+    "main": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "alone": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "combined": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "delayed": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    }
+  }
+}
