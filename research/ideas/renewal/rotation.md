@@ -1,0 +1,7 @@
+# Relative movement across expiries
+
+Reused BTC World books, 22 weeks ending Dec 14 08:30 UTC. Only buy 15-minute sides in the last quarter of an hour with matching reference feed. Compare 30 and 90 second changes in both midpoints, ending ten seconds before the decision, every 30 seconds from 120 through 570. Both books must share a slot at each endpoint, have spread at most four points and midpoint 10–90%. Require the leader move at least eight points, laggard at most two. Follow or fade the leader. Also test both moving six points together or in opposite directions, following or fading the hourly side. First eligible decision only, no retry. 16 independent-of-benchmark rules. Require at least 30 trades, positive both halves, extra cent, ten-second delay and excluding best five wins. No capital blocks. Exploratory only.
+
+Follow-up on the two same-direction candidates. Select the same first decision. Require no price increase or a discount of one or two cents. Separately require no widening of the observed spread at arrival. Stress cost by one cent inside the cap. Check full-price payout at cap and original pass criteria. These are post-hoc comparisons.
+
+No initial rule or follow-up passed. Following simultaneous 90-second moves gained 0.66 per week at five seconds and lost 0.10 at ten seconds. The best capped mean was 0.48 with a 12.18 drawdown. Reject for the current bankroll. Run rotation.mjs and rotation-cap.mjs from the project root with archived books.
