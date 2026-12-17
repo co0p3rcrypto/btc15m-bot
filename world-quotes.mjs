@@ -30,6 +30,8 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     CREATE INDEX IF NOT EXISTS floors_at ON floors(at);
     CREATE TABLE IF NOT EXISTS floor_quotes(at INTEGER,hour INTEGER,coin TEXT,pair TEXT,s INTEGER,side TEXT,a1 REAL,a2 REAL,
       p1 REAL,p2 REAL,total REAL,ms INTEGER,status TEXT,UNIQUE(hour,coin,pair));`);
+  if(!db.prepare('PRAGMA table_info(floor_quotes)').all().some(c=>c.name==='minNetMicro'))
+    db.exec('ALTER TABLE floor_quotes ADD COLUMN minNetMicro INTEGER');
   // Older files predate the coin column; their rows are BTC.
   const floorCols=db.prepare('PRAGMA table_info(floors)').all().map(c=>c.name);
   if(!floorCols.includes('coin'))db.exec('ALTER TABLE floors ADD COLUMN coin TEXT');
@@ -92,22 +94,32 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     return f;
   }
   // Quote-only check of a floor (needs the DFlow key; nothing is signed or sent). Once per coin, pair and hour:
-  // ask DFlow what $1 buys on each leg right now. Per-share price = cash in / shares out, so the pair is real
-  // when p1 + p2 < 1. Records what execution would actually pay, including slippage, without trading.
+  // ask DFlow what $1 buys on each leg right now. Per-share price = cash in / shares out, and the pair covers costs
+  // only if the smaller minimum payout covers both debits and fee allowances.
   async function quoteFloor(f,outer,inner,hour,s,now){
     const seen=db.prepare('SELECT 1 FROM floor_quotes WHERE hour=? AND coin=? AND pair=?').get(hour,f.coin,f.pair);
     if(seen)return;
     const legs=[[outer,f.side],[inner,f.side==='yes'?'no':'yes']];
-    let p=[null,null],status='ok';
+    let p=[null,null],status='ok',minNetMicro=null;
     try{
       const q=await Promise.all(legs.map(([market,side])=>quoteLeg({market,side})));
-      p=q.map(x=>{const i=Number(x?.inAmount)/10**(x?.inputDecimals??6),o=Number(x?.outAmount)/10**(x?.outputDecimals??6);
+      // fetchDflowOrder returns validated quoteBounds. Raw amounts are also
+      // supported for stand-alone recorder callers.
+      const amounts=q.map(x=>x?.debit==null?x:{
+        inAmount:x.debit,outAmount:x.quoted,outputDecimals:x.decimals,minOutAmount:x.minimum
+      });
+      if(q.some(x=>x?.deadline!=null&&x.deadline<=clock()))status='expired';
+      else if(!outer.metadata?.feed_id_hex||outer.metadata.feed_id_hex!==inner.metadata?.feed_id_hex)
+        status='unverified_feed';
+      else if(f.pair==='15m'&&clock()>hour+3300000)status='late';
+      else minNetMicro=minimumPairNet(amounts);
+      p=amounts.map(x=>{const i=Number(x?.inAmount)/10**(x?.inputDecimals??6),o=Number(x?.outAmount)/10**(x?.outputDecimals??6);
         return i>0&&o>0?i/o:null;});
-      if(p.some(v=>v==null))status=q.find(x=>x?.status&&x.status!=='ok')?.status||'no_quote';
+      if(status==='ok'&&p.some(v=>v==null))status=q.find(x=>x?.status&&x.status!=='ok')?.status||'no_quote';
     }catch{status='error';}
     const total=p.every(v=>v!=null)?p[0]+p[1]:null;
-    db.prepare('INSERT OR IGNORE INTO floor_quotes VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
-      .run(now,hour,f.coin,f.pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status);
+    db.prepare('INSERT OR IGNORE INTO floor_quotes(at,hour,coin,pair,s,side,a1,a2,p1,p2,total,ms,status,minNetMicro) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+      .run(now,hour,f.coin,f.pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status,minNetMicro);
   }
   // One call per second: the primary series every 5th call, the others in turn.
   async function tick(){
@@ -156,8 +168,8 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
       coins:db.prepare(`SELECT COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,count(*) seconds,count(DISTINCT hour) hours,min(total) best
         FROM floors WHERE total<1 GROUP BY 1,2 ORDER BY 1,2`).all(),
       recent:db.prepare(`SELECT at,COALESCE(coin,'BTC') coin,COALESCE(pair,'15m') pair,s,side,a1,a2,gross,total FROM floors ORDER BY at DESC LIMIT 10`).all(),
-      quotes:{enabled:!!quoteLeg,...db.prepare(`SELECT count(*) n,sum(total<1) real,min(total) best,avg(total-a1-a2) slip FROM floor_quotes`).get(),
-        recent:db.prepare('SELECT at,coin,pair,s,side,a1,a2,p1,p2,total,ms,status FROM floor_quotes ORDER BY at DESC LIMIT 10').all()}};
+      quotes:{enabled:!!quoteLeg,...db.prepare(`SELECT count(*) n,sum(pair='15m' AND minNetMicro>0) covered,count(CASE WHEN pair='15m' THEN minNetMicro END) measured,sum(total<1) real,min(total) best,avg(total-a1-a2) slip FROM floor_quotes`).get(),
+        recent:db.prepare('SELECT at,coin,pair,s,side,a1,a2,p1,p2,total,ms,status,minNetMicro FROM floor_quotes ORDER BY at DESC LIMIT 10').all()}};
     return {start,at:now,series:rows,quotes:total.n,firstQuote:total.first,floors,
       markets:db.prepare('SELECT count(*) n FROM markets').get().n};
   }
@@ -185,4 +197,23 @@ export function floorCheck(outer,inner,outerTicker,innerTicker){
   const lower=ko<ki,a1=prob(lower?outer.yesAsk:outer.noAsk),a2=prob(lower?inner.noAsk:inner.yesAsk);
   if(!(a1>0&&a2>0))return null;
   return {side:lower?'yes':'no',a1,a2,gross:a1+a2,total:legCost(a1)+legCost(a2)};
+}
+
+
+// Read-only diagnostic for two $1 inputs. Conditional on both fills and common settlement.
+export function minimumPairNet(quotes){
+  if(quotes.length!==2)return null;
+  let payout=Infinity;
+  for(const q of quotes){
+    const decimals=q?.outputDecimals;
+    const minimum=q?.minOutAmount??q?.otherAmountThreshold;
+    if(!Number.isInteger(decimals)||decimals<0||decimals>12||(q.inputDecimals??6)!==6||
+       String(q.inAmount)!=='1000000'||!/^\d+$/.test(minimum)||!/^\d+$/.test(q.outAmount)||
+       BigInt(minimum)<=0n||BigInt(minimum)>BigInt(q.outAmount)||
+       (q.otherAmountThreshold!=null&&String(q.otherAmountThreshold)!==String(minimum)))return null;
+    const micro=Number(BigInt(minimum)*1000000n/(10n**BigInt(decimals)));
+    if(!Number.isSafeInteger(micro))return null;
+    payout=Math.min(payout,micro);
+  }
+  return payout-2020000;
 }
