@@ -1,0 +1,42 @@
+{
+  "base": {
+    "gain": 1.861283,
+    "added": 10,
+    "missedPrimary": 0,
+    "idle": 2.871283,
+    "exTwo": -0.992693,
+    "p": 0.28125
+  },
+  "onlyslow": {
+    "gain": 3.49796,
+    "added": 10,
+    "missedPrimary": 0,
+    "idle": 3.161418,
+    "exTwo": -0.077627,
+    "p": 0.203125
+  },
+  "onlyb325": {
+    "gain": 4.600119,
+    "added": 10,
+    "missedPrimary": 0,
+    "idle": 4.400082,
+    "exTwo": 0.42399,
+    "p": 0.109375
+  },
+  "onlyb330": {
+    "gain": 5.972704,
+    "added": 10,
+    "missedPrimary": 0,
+    "idle": 5.706753,
+    "exTwo": 1.796575,
+    "p": 0.109375
+  },
+  "cent": {
+    "gain": 0.416447,
+    "added": 9,
+    "missedPrimary": 0,
+    "idle": 1.426447,
+    "exTwo": -1.922875,
+    "p": 0.40625
+  }
+}

@@ -1,0 +1,1162 @@
+[
+  {
+    "name": "retreat",
+    "days": 3,
+    "cents": 2,
+    "base": {
+      "gain": -1.643873,
+      "count": 15,
+      "idle": -2.295232,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -3.248891
+    },
+    "full": {
+      "gain": -2.646192,
+      "count": 15,
+      "idle": -3.009288,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -3.975302
+    },
+    "slow": {
+      "gain": -0.866306,
+      "count": 15,
+      "idle": 0.817152,
+      "lost": 0,
+      "dd": 3.445275,
+      "exBest": -2.825653
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 3,
+    "cents": 3,
+    "base": {
+      "gain": 0.087168,
+      "count": 7,
+      "idle": -0.176024,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.51785
+    },
+    "full": {
+      "gain": -0.647797,
+      "count": 7,
+      "idle": -0.759665,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.796264
+    },
+    "slow": {
+      "gain": 1.892129,
+      "count": 6,
+      "idle": 0.545587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.067218
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 3,
+    "cents": 4,
+    "base": {
+      "gain": 1.097168,
+      "count": 6,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.50785
+    },
+    "full": {
+      "gain": 0.507141,
+      "count": 6,
+      "idle": 0.347366,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.69045
+    },
+    "slow": {
+      "gain": 2.902129,
+      "count": 5,
+      "idle": 1.555587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.942782
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 3,
+    "cents": 5,
+    "base": {
+      "gain": 0.85821,
+      "count": 4,
+      "idle": -0.414982,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.746808
+    },
+    "full": {
+      "gain": 0.419769,
+      "count": 4,
+      "idle": -0.800115,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.800116
+    },
+    "slow": {
+      "gain": 1.285889,
+      "count": 4,
+      "idle": -0.060653,
+      "lost": 0,
+      "dd": 3.041515,
+      "exBest": -0.673458
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 5,
+    "cents": 2,
+    "base": {
+      "gain": 0.376127,
+      "count": 13,
+      "idle": -1.285232,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.228891
+    },
+    "full": {
+      "gain": -0.626192,
+      "count": 13,
+      "idle": -1.999288,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.955302
+    },
+    "slow": {
+      "gain": -0.866306,
+      "count": 15,
+      "idle": 0.817152,
+      "lost": 0,
+      "dd": 3.445275,
+      "exBest": -2.825653
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 5,
+    "cents": 3,
+    "base": {
+      "gain": 1.097168,
+      "count": 6,
+      "idle": -0.176024,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.50785
+    },
+    "full": {
+      "gain": 0.362203,
+      "count": 6,
+      "idle": -0.759665,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.786264
+    },
+    "slow": {
+      "gain": 1.892129,
+      "count": 6,
+      "idle": 0.545587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.067218
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 5,
+    "cents": 4,
+    "base": {
+      "gain": 2.107168,
+      "count": 5,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.50215
+    },
+    "full": {
+      "gain": 1.517141,
+      "count": 5,
+      "idle": 0.347366,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.31955
+    },
+    "slow": {
+      "gain": 2.902129,
+      "count": 5,
+      "idle": 1.555587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.942782
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 5,
+    "cents": 5,
+    "base": {
+      "gain": 0.85821,
+      "count": 4,
+      "idle": -0.414982,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.746808
+    },
+    "full": {
+      "gain": 0.419769,
+      "count": 4,
+      "idle": -0.800115,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.800116
+    },
+    "slow": {
+      "gain": 1.285889,
+      "count": 4,
+      "idle": -0.060653,
+      "lost": 0,
+      "dd": 3.041515,
+      "exBest": -0.673458
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 7,
+    "cents": 2,
+    "base": {
+      "gain": 1.122935,
+      "count": 10,
+      "idle": -0.275232,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.482083
+    },
+    "full": {
+      "gain": 0.317787,
+      "count": 10,
+      "idle": -0.989288,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.011323
+    },
+    "slow": {
+      "gain": 1.153694,
+      "count": 13,
+      "idle": 1.827152,
+      "lost": 0,
+      "dd": 3.445275,
+      "exBest": -0.805653
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 7,
+    "cents": 3,
+    "base": {
+      "gain": 0.833976,
+      "count": 4,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.771042
+    },
+    "full": {
+      "gain": 0.250335,
+      "count": 4,
+      "idle": 0.250335,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.898132
+    },
+    "slow": {
+      "gain": 2.902129,
+      "count": 5,
+      "idle": 1.555587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.942782
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 7,
+    "cents": 4,
+    "base": {
+      "gain": 0.833976,
+      "count": 4,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.771042
+    },
+    "full": {
+      "gain": 0.347366,
+      "count": 4,
+      "idle": 0.347366,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.850225
+    },
+    "slow": {
+      "gain": 2.902129,
+      "count": 5,
+      "idle": 1.555587,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.942782
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 7,
+    "cents": 5,
+    "base": {
+      "gain": -0.414982,
+      "count": 3,
+      "idle": -0.414982,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "full": {
+      "gain": -0.800115,
+      "count": 3,
+      "idle": -0.800115,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "slow": {
+      "gain": 1.285889,
+      "count": 4,
+      "idle": -0.060653,
+      "lost": 0,
+      "dd": 3.041515,
+      "exBest": -0.673458
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 10,
+    "cents": 2,
+    "base": {
+      "gain": 0.847082,
+      "count": 6,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.757936
+    },
+    "full": {
+      "gain": 0.135468,
+      "count": 6,
+      "idle": 0.157503,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.966014
+    },
+    "slow": {
+      "gain": -0.885895,
+      "count": 8,
+      "idle": -0.212437,
+      "lost": 0,
+      "dd": 4.051515,
+      "exBest": -2.845242
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 10,
+    "cents": 3,
+    "base": {
+      "gain": 1.843976,
+      "count": 3,
+      "idle": 1.843976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.238958
+    },
+    "full": {
+      "gain": 1.260335,
+      "count": 3,
+      "idle": 1.260335,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.111868
+    },
+    "slow": {
+      "gain": 2.295889,
+      "count": 3,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.336542
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 10,
+    "cents": 4,
+    "base": {
+      "gain": 1.843976,
+      "count": 3,
+      "idle": 1.843976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.238958
+    },
+    "full": {
+      "gain": 1.357366,
+      "count": 3,
+      "idle": 1.357366,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.159775
+    },
+    "slow": {
+      "gain": 2.295889,
+      "count": 3,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.336542
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 10,
+    "cents": 5,
+    "base": {
+      "gain": 0.595018,
+      "count": 2,
+      "idle": 0.595018,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "full": {
+      "gain": 0.209885,
+      "count": 2,
+      "idle": 0.209885,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "slow": {
+      "gain": 2.295889,
+      "count": 3,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.336542
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 14,
+    "cents": 2,
+    "base": {
+      "gain": -0.757936,
+      "count": 5,
+      "idle": -0.771042,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.006894
+    },
+    "full": {
+      "gain": -0.940553,
+      "count": 5,
+      "idle": -0.918518,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.042035
+    },
+    "slow": {
+      "gain": -2.845242,
+      "count": 7,
+      "idle": -2.171784,
+      "lost": 0,
+      "dd": 4.051515,
+      "exBest": -4.191784
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 14,
+    "cents": 3,
+    "base": {
+      "gain": 0.238958,
+      "count": 2,
+      "idle": 0.238958,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "full": {
+      "gain": 0.138467,
+      "count": 2,
+      "idle": 0.138467,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "slow": {
+      "gain": 0.336542,
+      "count": 2,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 14,
+    "cents": 4,
+    "base": {
+      "gain": 0.238958,
+      "count": 2,
+      "idle": 0.238958,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "full": {
+      "gain": 0.187591,
+      "count": 2,
+      "idle": 0.187591,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "slow": {
+      "gain": 0.336542,
+      "count": 2,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    }
+  },
+  {
+    "name": "retreat",
+    "days": 14,
+    "cents": 5,
+    "base": {
+      "gain": -1.01,
+      "count": 1,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "full": {
+      "gain": -1.01,
+      "count": 1,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "slow": {
+      "gain": 0.336542,
+      "count": 2,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    }
+  },
+  {
+    "name": "combined",
+    "days": 3,
+    "cents": 2,
+    "base": {
+      "gain": -2.265832,
+      "count": 28,
+      "idle": 0.579556,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -3.87085
+    },
+    "full": {
+      "gain": -4.309546,
+      "count": 28,
+      "idle": -1.069611,
+      "lost": 0,
+      "dd": 3.052035,
+      "exBest": -5.638656
+    },
+    "slow": {
+      "gain": -0.686127,
+      "count": 28,
+      "idle": 2.149992,
+      "lost": 0,
+      "dd": 4.685174,
+      "exBest": -2.645474
+    }
+  },
+  {
+    "name": "combined",
+    "days": 3,
+    "cents": 3,
+    "base": {
+      "gain": 0.647728,
+      "count": 17,
+      "idle": 1.861283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.95729
+    },
+    "full": {
+      "gain": -0.828508,
+      "count": 17,
+      "idle": 0.578952,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.976975
+    },
+    "slow": {
+      "gain": 5.375299,
+      "count": 14,
+      "idle": 2.151418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 3.415952
+    }
+  },
+  {
+    "name": "combined",
+    "days": 3,
+    "cents": 4,
+    "base": {
+      "gain": 1.737921,
+      "count": 14,
+      "idle": 2.871283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.132903
+    },
+    "full": {
+      "gain": 0.540389,
+      "count": 14,
+      "idle": 1.793211,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.657202
+    },
+    "slow": {
+      "gain": 5.754655,
+      "count": 12,
+      "idle": 3.161418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 3.795308
+    }
+  },
+  {
+    "name": "combined",
+    "days": 3,
+    "cents": 5,
+    "base": {
+      "gain": 2.895517,
+      "count": 9,
+      "idle": 2.632325,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.290499
+    },
+    "full": {
+      "gain": 1.976513,
+      "count": 9,
+      "idle": 1.766629,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.756628
+    },
+    "slow": {
+      "gain": 6.158415,
+      "count": 9,
+      "idle": 2.555178,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.199068
+    }
+  },
+  {
+    "name": "combined",
+    "days": 5,
+    "cents": 2,
+    "base": {
+      "gain": 1.230915,
+      "count": 21,
+      "idle": 1.589556,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.374103
+    },
+    "full": {
+      "gain": -0.706515,
+      "count": 21,
+      "idle": -0.059611,
+      "lost": 0,
+      "dd": 3.052035,
+      "exBest": -2.035625
+    },
+    "slow": {
+      "gain": 1.713229,
+      "count": 24,
+      "idle": 2.149992,
+      "lost": 0,
+      "dd": 4.685174,
+      "exBest": -0.246118
+    }
+  },
+  {
+    "name": "combined",
+    "days": 5,
+    "cents": 3,
+    "base": {
+      "gain": 2.124475,
+      "count": 12,
+      "idle": 1.861283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.519457
+    },
+    "full": {
+      "gain": 0.69082,
+      "count": 12,
+      "idle": 0.578952,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.457647
+    },
+    "slow": {
+      "gain": 5.754655,
+      "count": 12,
+      "idle": 2.151418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 3.795308
+    }
+  },
+  {
+    "name": "combined",
+    "days": 5,
+    "cents": 4,
+    "base": {
+      "gain": 3.134475,
+      "count": 11,
+      "idle": 2.871283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.529457
+    },
+    "full": {
+      "gain": 1.952986,
+      "count": 11,
+      "idle": 1.793211,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.755395
+    },
+    "slow": {
+      "gain": 6.764655,
+      "count": 11,
+      "idle": 3.161418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.805308
+    }
+  },
+  {
+    "name": "combined",
+    "days": 5,
+    "cents": 5,
+    "base": {
+      "gain": 2.895517,
+      "count": 9,
+      "idle": 2.632325,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.290499
+    },
+    "full": {
+      "gain": 1.976513,
+      "count": 9,
+      "idle": 1.766629,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.756628
+    },
+    "slow": {
+      "gain": 6.158415,
+      "count": 9,
+      "idle": 2.555178,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.199068
+    }
+  },
+  {
+    "name": "combined",
+    "days": 7,
+    "cents": 2,
+    "base": {
+      "gain": 2.150242,
+      "count": 16,
+      "idle": 1.762075,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.545224
+    },
+    "full": {
+      "gain": 0.542666,
+      "count": 16,
+      "idle": 0.245591,
+      "lost": 0,
+      "dd": 3.052035,
+      "exBest": -0.786444
+    },
+    "slow": {
+      "gain": 4.00622,
+      "count": 20,
+      "idle": 2.422983,
+      "lost": 0,
+      "dd": 4.685174,
+      "exBest": 2.046873
+    }
+  },
+  {
+    "name": "combined",
+    "days": 7,
+    "cents": 3,
+    "base": {
+      "gain": 1.861283,
+      "count": 10,
+      "idle": 2.871283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.256265
+    },
+    "full": {
+      "gain": 0.578952,
+      "count": 10,
+      "idle": 1.588952,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.569515
+    },
+    "slow": {
+      "gain": 6.764655,
+      "count": 11,
+      "idle": 3.161418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.805308
+    }
+  },
+  {
+    "name": "combined",
+    "days": 7,
+    "cents": 4,
+    "base": {
+      "gain": 1.861283,
+      "count": 10,
+      "idle": 2.871283,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.256265
+    },
+    "full": {
+      "gain": 0.783211,
+      "count": 10,
+      "idle": 1.793211,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.41438
+    },
+    "slow": {
+      "gain": 6.764655,
+      "count": 11,
+      "idle": 3.161418,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.805308
+    }
+  },
+  {
+    "name": "combined",
+    "days": 7,
+    "cents": 5,
+    "base": {
+      "gain": 1.622325,
+      "count": 8,
+      "idle": 2.632325,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 0.017307
+    },
+    "full": {
+      "gain": 0.756629,
+      "count": 8,
+      "idle": 1.766629,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.463256
+    },
+    "slow": {
+      "gain": 6.158415,
+      "count": 9,
+      "idle": 2.555178,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 4.199068
+    }
+  },
+  {
+    "name": "combined",
+    "days": 10,
+    "cents": 2,
+    "base": {
+      "gain": -1.172918,
+      "count": 8,
+      "idle": -0.176024,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.777936
+    },
+    "full": {
+      "gain": -1.884532,
+      "count": 8,
+      "idle": -0.852497,
+      "lost": 0,
+      "dd": 3.052035,
+      "exBest": -2.986014
+    },
+    "slow": {
+      "gain": 0.042351,
+      "count": 9,
+      "idle": -0.212437,
+      "lost": 0,
+      "dd": 4.051515,
+      "exBest": -1.916996
+    }
+  },
+  {
+    "name": "combined",
+    "days": 10,
+    "cents": 3,
+    "base": {
+      "gain": -0.176024,
+      "count": 5,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.781042
+    },
+    "full": {
+      "gain": -0.759665,
+      "count": 5,
+      "idle": 0.250335,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.908132
+    },
+    "slow": {
+      "gain": 3.224135,
+      "count": 4,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.264788
+    }
+  },
+  {
+    "name": "combined",
+    "days": 10,
+    "cents": 4,
+    "base": {
+      "gain": -0.176024,
+      "count": 5,
+      "idle": 0.833976,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.781042
+    },
+    "full": {
+      "gain": -0.662634,
+      "count": 5,
+      "idle": 0.347366,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.860225
+    },
+    "slow": {
+      "gain": 3.224135,
+      "count": 4,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.264788
+    }
+  },
+  {
+    "name": "combined",
+    "days": 10,
+    "cents": 5,
+    "base": {
+      "gain": -0.414982,
+      "count": 3,
+      "idle": 0.595018,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "full": {
+      "gain": -0.800115,
+      "count": 3,
+      "idle": 0.209885,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "slow": {
+      "gain": 3.224135,
+      "count": 4,
+      "idle": 0.949347,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": 1.264788
+    }
+  },
+  {
+    "name": "combined",
+    "days": 14,
+    "cents": 2,
+    "base": {
+      "gain": -1.767936,
+      "count": 6,
+      "idle": -1.781042,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -3.016894
+    },
+    "full": {
+      "gain": -1.950553,
+      "count": 6,
+      "idle": -1.928518,
+      "lost": 0,
+      "dd": 3.052035,
+      "exBest": -3.052035
+    },
+    "slow": {
+      "gain": -1.916996,
+      "count": 8,
+      "idle": -2.171784,
+      "lost": 0,
+      "dd": 4.051515,
+      "exBest": -3.263538
+    }
+  },
+  {
+    "name": "combined",
+    "days": 14,
+    "cents": 3,
+    "base": {
+      "gain": -0.771042,
+      "count": 3,
+      "idle": -0.771042,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "full": {
+      "gain": -0.871533,
+      "count": 3,
+      "idle": -0.871533,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "slow": {
+      "gain": 1.264788,
+      "count": 3,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.081754
+    }
+  },
+  {
+    "name": "combined",
+    "days": 14,
+    "cents": 4,
+    "base": {
+      "gain": -0.771042,
+      "count": 3,
+      "idle": -0.771042,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "full": {
+      "gain": -0.822409,
+      "count": 3,
+      "idle": -0.822409,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -2.02
+    },
+    "slow": {
+      "gain": 1.264788,
+      "count": 3,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.081754
+    }
+  },
+  {
+    "name": "combined",
+    "days": 14,
+    "cents": 5,
+    "base": {
+      "gain": -1.01,
+      "count": 1,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "full": {
+      "gain": -1.01,
+      "count": 1,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -1.01
+    },
+    "slow": {
+      "gain": 1.264788,
+      "count": 3,
+      "idle": -1.01,
+      "lost": 0,
+      "dd": 3.03,
+      "exBest": -0.081754
+    }
+  }
+]
