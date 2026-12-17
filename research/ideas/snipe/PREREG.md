@@ -44,3 +44,7 @@ within 10/25 bp on the entry side.
 Historical note used for design (post-hoc, candles = trade prices, no spreads): main |f| ≥ 10 bp had adverse drift
 58→00 of +44.6 ± 19.1 bp (n = 47, 5 coins), mostly in the first minute after T; HIP-3 growth-mode 3–10 bp had
 −2.6 ± 1.2 bp (favourable), n = 417. Hence R2 adds the spread and a 2 bp margin; R1 kept as the task asked.
+
+## Replication window (added 2026-12-17 ~21:40 UTC, before recording)
+
+R2 is unchanged. The recorder runs again over every hour from 22:00 to 09:00 UTC (18 Dec), which covers US overnight and the Asia session, where xyz:SOXL/SOXS showed 8–10 bp/h. The rules, scorer and pass criteria are exactly as frozen above (hashes in `prereg.sha256`), and only the new hours are scored. R1 is scored descriptively.
