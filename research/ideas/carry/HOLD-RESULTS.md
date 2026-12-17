@@ -1,0 +1,9 @@
+# Incremental BTC and ETH funding carry
+
+Exploratory historical result, 17 December 2026. The later 39 four-week periods ending 30 November 2026 earned a mean 0.2828% on combined spot and margin capital, with 35 positive. The earlier 38 periods earned 0.6363%. The later mean was 0.2656% at double costs and 0.2262% after removing the best two periods. Later three-lag Newey-West t was 3.66. Drawdown measured only at four-week boundaries was 0.195%. Intraperiod collateral risk was substantially greater. The lowest modeled short margin across both halves was 13.8% of initial margin before maintenance.
+
+Full closing and reopening earned 0.0884% later and lost 0.1232% under stress. The follow-up uses the same observations and benefits from knowing that turnover was costly. Its statistics are descriptive. A separate calculation using raw marks reproduced all later net returns to within 1e-12. Earlier funding payments used prior completed spot closes when marks were missing, 3,090 per asset. Funding exactly at a rebalance goes to the outgoing position.
+
+The illustration assumes immediate margin reallocation, exact fractional units, no transfers or tax, and constant starting exposure each period. Each asset needs $5.875 of perpetual exposure for a $23.50 account. Binance USD-M exchangeInfo on 17 December reported $50 BTC and $20 ETH minimum notionals and 0.001 quantity steps. Even incremental adjustments can fall below minimums. The hypothetical $0.0166 weekly average cannot be implemented at this size. This study concerns Binance perpetuals only.
+
+Run python3 -B hold.py here with the cached research/data/carry/bn/{BTCUSDT,ETHUSDT}.json funding histories and px/bns_{BTCUSDT,ETHUSDT}_1d.json daily spot bars. The script fetches missing daily futures bars from Binance. Each leg row in hold.json contains funding, basis, full reset cost and minimum margin fraction. The first three are fractions of combined capital for that asset.
