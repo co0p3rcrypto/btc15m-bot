@@ -1,0 +1,9 @@
+{"frozen_utc": "2026-12-17T07:01Z", "scored_cycles": "T = 08:00 .. 14:00 UTC 2026-12-17",
+ "rules": [
+  {"name": "R1_main_taker", "primary": true, "venue": "main", "fees": "taker", "x_fee_mult": 2, "metric": "pnl_mid"},
+  {"name": "R2_hip3_costaware_taker", "primary": true, "venue": "hip3", "fees": "taker", "x_fee_mult": 2, "spread_term": true, "margin_bp": 2, "min_touch_usd": 1000, "metric": "pnl_book_1000"},
+  {"name": "S1_main_maker", "venue": "main", "fees": "maker", "x_fee_mult": 2, "metric": "pnl_mid"},
+  {"name": "S2_hip3_feehurdle_taker", "venue": "hip3", "fees": "taker", "x_fee_mult": 2, "metric": "pnl_mid"},
+  {"name": "S3_hip3_maker", "venue": "hip3", "fees": "maker", "x_fee_mult": 2, "metric": "pnl_mid"},
+  {"name": "S4_main_costaware_taker", "venue": "main", "fees": "taker", "x_fee_mult": 2, "spread_term": true, "margin_bp": 2, "min_touch_usd": 1000, "metric": "pnl_book_1000"}
+ ]}

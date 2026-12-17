@@ -1,0 +1,50 @@
+
+== R1_main_taker: {"n": 8, "mean": 54.267, "sd": 169.208, "t": 0.91, "hit": 0.5, "sum": 434.13, "median": 1.027}
+   clustered {'hours': 7, 'mean_of_hour_means': 67.0, 't': 1.01}
+   funding {'n': 8, 'mean': 21.706, 'sd': 16.058, 't': 3.82, 'hit': 1.0, 'sum': 173.65, 'median': 14.024}
+   price {'n': 8, 'mean': 41.561, 'sd': 158.456, 't': 0.74, 'hit': 0.375, 'sum': 332.48, 'median': -14.793}
+   book$1k {'n': 8, 'mean': -40.241, 'sd': 141.654, 't': -0.8, 'hit': 0.5, 'sum': -321.93, 'median': -27.834}
+   book$10k {'n': 7, 'mean': -165.118, 'sd': 207.122, 't': -2.11, 'hit': 0.143, 'sum': -1155.83, 'median': -97.087}
+   spread {'n': 8, 'mean': 39.312, 'sd': 23.939, 't': 4.64, 'hit': 1.0, 'sum': 314.5, 'median': 30.12} touch$ {'n': 8, 'mean': 1310.75, 'sd': 1593.57, 't': 2.33, 'hit': 1.0, 'sum': 10486.0, 'median': 600.2} depth10bp$ {'n': 8, 'mean': 0.0, 'sd': 0.0, 't': None, 'hit': 0.0, 'sum': 0.0, 'median': 0.0}
+
+== R2_hip3_costaware_taker: {"n": 0}
+   clustered {'hours': 0}
+   funding {'n': 0}
+   price {'n': 0}
+   book$1k {'n': 0}
+   book$10k {'n': 0}
+   spread {'n': 0} touch$ {'n': 0} depth10bp$ {'n': 0}
+
+== S1_main_maker: {"n": 19, "mean": 32.224, "sd": 110.063, "t": 1.28, "hit": 0.579, "sum": 612.27, "median": 4.601}
+   clustered {'hours': 7, 'mean_of_hour_means': 23.469, 't': 1.22}
+   funding {'n': 19, 'mean': 13.251, 'sd': 12.473, 't': 4.63, 'hit': 1.0, 'sum': 251.77, 'median': 7.91}
+   price {'n': 19, 'mean': 21.974, 'sd': 102.097, 't': 0.94, 'hit': 0.368, 'sum': 417.5, 'median': 0.0}
+   book$1k {'n': 19, 'mean': -24.656, 'sd': 91.04, 't': -1.18, 'hit': 0.316, 'sum': -468.45, 'median': -2.101}
+   book$10k {'n': 18, 'mean': -84.261, 'sd': 140.588, 't': -2.54, 'hit': 0.056, 'sum': -1516.71, 'median': -45.026}
+   spread {'n': 19, 'mean': 29.939, 'sd': 18.824, 't': 6.93, 'hit': 1.0, 'sum': 568.84, 'median': 29.542} touch$ {'n': 19, 'mean': 3467.742, 'sd': 4040.565, 't': 3.74, 'hit': 1.0, 'sum': 65887.1, 'median': 741.2} depth10bp$ {'n': 19, 'mean': 633.605, 'sd': 1626.246, 't': 1.7, 'hit': 0.158, 'sum': 12038.5, 'median': 0.0}
+
+== S2_hip3_feehurdle_taker: {"n": 83, "mean": 9.209, "sd": 30.244, "t": 2.77, "hit": 0.735, "sum": 764.38, "median": 1.576}
+   clustered {'hours': 7, 'mean_of_hour_means': 8.336, 't': 2.48}
+   funding {'n': 83, 'mean': 5.352, 'sd': 6.237, 't': 7.82, 'hit': 1.0, 'sum': 444.25, 'median': 2.883}
+   price {'n': 83, 'mean': 6.08, 'sd': 29.474, 't': 1.88, 'hit': 0.313, 'sum': 504.63, 'median': 0.0}
+   book$1k {'n': 83, 'mean': -139.17, 'sd': 103.852, 't': -12.21, 'hit': 0.0, 'sum': -11551.1, 'median': -118.673}
+   book$10k {'n': 60, 'mean': -215.667, 'sd': 179.294, 't': -9.32, 'hit': 0.0, 'sum': -12940.05, 'median': -164.706}
+   spread {'n': 83, 'mean': 57.999, 'sd': 45.707, 't': 11.56, 'hit': 1.0, 'sum': 4813.93, 'median': 50.007} touch$ {'n': 83, 'mean': 207.548, 'sd': 382.974, 't': 4.94, 'hit': 1.0, 'sum': 17226.5, 'median': 82.2} depth10bp$ {'n': 83, 'mean': 2290.311, 'sd': 13903.293, 't': 1.5, 'hit': 0.265, 'sum': 190095.8, 'median': 0.0}
+
+== S3_hip3_maker: {"n": 233, "mean": 2.654, "sd": 24.018, "t": 1.69, "hit": 0.644, "sum": 618.28, "median": 0.96}
+   clustered {'hours': 7, 'mean_of_hour_means': 2.956, 't': 2.01}
+   funding {'n': 233, 'mean': 2.86, 'sd': 4.42, 't': 9.88, 'hit': 1.0, 'sum': 666.38, 'median': 1.343}
+   price {'n': 233, 'mean': 0.65, 'sd': 23.131, 't': 0.43, 'hit': 0.348, 'sum': 151.39, 'median': 0.0}
+   book$1k {'n': 185, 'mean': -110.672, 'sd': 110.16, 't': -13.66, 'hit': 0.016, 'sum': -20474.24, 'median': -70.275}
+   book$10k {'n': 150, 'mean': -160.609, 'sd': 173.86, 't': -11.31, 'hit': 0.02, 'sum': -24091.35, 'median': -95.507}
+   spread {'n': 185, 'mean': 50.806, 'sd': 48.543, 't': 14.24, 'hit': 1.0, 'sum': 9399.12, 'median': 38.314} touch$ {'n': 185, 'mean': 553.825, 'sd': 1236.544, 't': 6.09, 'hit': 1.0, 'sum': 102457.6, 'median': 97.6} depth10bp$ {'n': 185, 'mean': 7782.365, 'sd': 26875.734, 't': 3.94, 'hit': 0.346, 'sum': 1439737.6, 'median': 0.0}
+
+== S4_main_costaware_taker: {"n": 0}
+   clustered {'hours': 0}
+   funding {'n': 0}
+   price {'n': 0}
+   book$1k {'n': 0}
+   book$10k {'n': 0}
+   spread {'n': 0} touch$ {'n': 0} depth10bp$ {'n': 0}
+cycles [{'T': '2026-12-17T08:00:00.000Z', 'ok': True}, {'T': '2026-12-17T09:00:00.000Z', 'ok': True}, {'T': '2026-12-17T10:00:00.000Z', 'ok': True}, {'T': '2026-12-17T11:00:00.000Z', 'ok': True}, {'T': '2026-12-17T12:00:00.000Z', 'ok': True}, {'T': '2026-12-17T13:00:00.000Z', 'ok': True}, {'T': '2026-12-17T14:00:00.000Z', 'ok': True}]
+wrote /Users/cooperthorne/Downloads/btc15m-bot/research/ideas/snipe/forward_result.json
