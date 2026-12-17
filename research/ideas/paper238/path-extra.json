@@ -1,0 +1,159 @@
+{
+  "later": {
+    "start": 1797237000,
+    "end": 1797498900,
+    "windows": 291,
+    "missing": 66,
+    "orders": 4,
+    "fast": {
+      "net": 1.94296,
+      "trades": 4,
+      "log": [
+        {
+          "t": 1797271200,
+          "s": 425,
+          "side": "no",
+          "price": 0.43814433,
+          "at": 1797272162,
+          "profit": 1.272352,
+          "win": true,
+          "sold": false
+        },
+        {
+          "t": 1797330600,
+          "s": 425,
+          "side": "yes",
+          "price": 0.52061856,
+          "at": 1797331561,
+          "profit": 0.910792,
+          "win": true,
+          "sold": false
+        },
+        {
+          "t": 1797444000,
+          "s": 425,
+          "side": "yes",
+          "price": 0.45876291,
+          "at": 1797444961,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        },
+        {
+          "t": 1797481800,
+          "s": 425,
+          "side": "yes",
+          "price": 0.56185569,
+          "at": 1797482761,
+          "profit": 0.769816,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "slow": {
+      "net": 1.40735,
+      "trades": 3,
+      "log": [
+        {
+          "t": 1797271200,
+          "s": 425,
+          "side": "no",
+          "price": 0.37628866,
+          "at": 1797272162,
+          "profit": 1.647534,
+          "win": true,
+          "sold": false
+        },
+        {
+          "t": 1797444000,
+          "s": 425,
+          "side": "yes",
+          "price": 0.37628866,
+          "at": 1797444961,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        },
+        {
+          "t": 1797481800,
+          "s": 425,
+          "side": "yes",
+          "price": 0.56185569,
+          "at": 1797482761,
+          "profit": 0.769816,
+          "win": true,
+          "sold": false
+        }
+      ]
+    },
+    "cap": {
+      "net": 1.502145,
+      "trades": 4,
+      "log": [
+        {
+          "t": 1797271200,
+          "s": 425,
+          "side": "no",
+          "price": 0.48969074,
+          "at": 1797272162,
+          "profit": 1.032105,
+          "win": true,
+          "sold": false
+        },
+        {
+          "t": 1797330600,
+          "s": 425,
+          "side": "yes",
+          "price": 0.55154642,
+          "at": 1797331561,
+          "profit": 0.803084,
+          "win": true,
+          "sold": false
+        },
+        {
+          "t": 1797444000,
+          "s": 425,
+          "side": "yes",
+          "price": 0.47938145,
+          "at": 1797444961,
+          "profit": -1.01,
+          "win": false,
+          "sold": false
+        },
+        {
+          "t": 1797481800,
+          "s": 425,
+          "side": "yes",
+          "price": 0.59278352,
+          "at": 1797482761,
+          "profit": 0.676956,
+          "win": true,
+          "sold": false
+        }
+      ]
+    }
+  },
+  "early": {
+    "start": 1781183700,
+    "end": 1781512200,
+    "windows": 365,
+    "missing": 72,
+    "orders": 0,
+    "fast": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "slow": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    },
+    "cap": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    }
+  }
+}
