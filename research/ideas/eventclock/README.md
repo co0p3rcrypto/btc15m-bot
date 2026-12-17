@@ -1,0 +1,5 @@
+# Receipt timing experiment
+
+The original shift audit deliberately moved the observed market seconds. This separate offline replay keeps the signal and limit fixed to their named completed seconds. It requires matching slots for timestamped inputs, rounds receipt delay up, rejects delays beyond five seconds, and never moves a simulated purchase earlier. The ledger reserves at the original signal close, conservatively before receipt. Historical receipt times are simulated. The SOL adapter uses paired archive rows. The BTC benchmark uses the existing synchronized cache. No public API availability or execution guarantee follows.
+
+Run node research/ideas/eventclock/check.mjs and node --test research/ideas/eventclock/clock.test.mjs from the repository root. Over the same reused 19 weeks the combined mean was $4.408 with immediate receipt, $3.732 after one second and $3.533 after five. Worst observed drawdown across these six cases was $5.85. The original shifted-input result still applies whenever the exact historical second cannot be retrieved. Neither frozen paper trading nor production routing was modified.
