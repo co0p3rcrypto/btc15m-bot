@@ -1,0 +1,171 @@
+{
+ "metrics": {
+  "trades": 71,
+  "oos_sharpe": -1.2384103712563468,
+  "oos_pf": 0.366669546404751,
+  "oos_trades": 27,
+  "pf_2x_cost": 0.32331221730550863,
+  "wf_pos": 0.25,
+  "wf_eff": -1.8608325987116843,
+  "boot_pos": 0.098,
+  "mc_dd95": 0.5027466803207887,
+  "plateau": 0.0,
+  "profit_from_price": 0.9407660375987796,
+  "dsr": 0.5984002005047256,
+  "configs": 36,
+  "best": {
+   "rsi_n": 4,
+   "entry": 10,
+   "exit": 70,
+   "trend": 100
+  },
+  "is_sharpe": 0.9988875719867664,
+  "full_net": 0.049256183526132424,
+  "bars": 54048,
+  "cost_side": 0.00065,
+  "period": [
+   "2020-10-01 00:00:00+00:00",
+   "2026-11-30 23:00:00+00:00"
+  ],
+  "oos_start": "2025-01-24 09:00:00+00:00"
+ },
+ "gates": [
+  {
+   "gate": "Sample size",
+   "rule": ">=100 trades (>=200 clean)",
+   "value": 71,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Out-of-sample",
+   "rule": "Sharpe > 0 and PF > 1",
+   "value": "SR -1.24 / PF 0.37 (27 tr)",
+   "status": "FAIL"
+  },
+  {
+   "gate": "Cost stress",
+   "rule": "OOS PF > 1 at 2x costs",
+   "value": 0.32,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Walk-forward",
+   "rule": ">=60% windows positive, efficiency >=0.5",
+   "value": "25% pos / eff -1.86",
+   "status": "FAIL"
+  },
+  {
+   "gate": "Bootstrap",
+   "rule": ">=90% resamples Sharpe > 0",
+   "value": 0.098,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Monte Carlo drawdown",
+   "rule": "p95 drawdown <= 30%",
+   "value": "50.3%",
+   "status": "FAIL"
+  },
+  {
+   "gate": "Parameter plateau",
+   "rule": ">=50% neighbours OOS Sharpe > 0",
+   "value": 0.0,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Profit source",
+   "rule": ">=60% of profit from price, not funding",
+   "value": 0.94,
+   "status": "PASS"
+  },
+  {
+   "gate": "Deflated Sharpe",
+   "rule": ">=0.95 after all configs searched",
+   "value": 0.598,
+   "status": "FAIL"
+  }
+ ],
+ "verdict": "REJECT",
+ "walkforward": [
+  {
+   "train": 0.2392575130975541,
+   "test": 0.08664983102508125,
+   "p": {
+    "rsi_n": 4,
+    "entry": 10,
+    "exit": 70,
+    "trend": 100
+   }
+  },
+  {
+   "train": 0.121827302704783,
+   "test": 0.05731552724764652,
+   "p": {
+    "rsi_n": 4,
+    "entry": 10,
+    "exit": 70,
+    "trend": 100
+   }
+  },
+  {
+   "train": 0.040152076651650506,
+   "test": -0.0075088400959759756,
+   "p": {
+    "rsi_n": 4,
+    "entry": 5,
+    "exit": 60,
+    "trend": 200
+   }
+  },
+  {
+   "train": 0.028518284043944988,
+   "test": -0.040588788270699366,
+   "p": {
+    "rsi_n": 4,
+    "entry": 5,
+    "exit": 70,
+    "trend": 200
+   }
+  },
+  {
+   "train": 0.08986468521471108,
+   "test": -0.7975979535696769,
+   "p": {
+    "rsi_n": 4,
+    "entry": 15,
+    "exit": 70,
+    "trend": 100
+   }
+  },
+  {
+   "train": 0.05981638975939955,
+   "test": -0.021078126568637383,
+   "p": {
+    "rsi_n": 3,
+    "entry": 15,
+    "exit": 60,
+    "trend": 200
+   }
+  },
+  {
+   "train": 0.012129931127054454,
+   "test": -0.2364232671142463,
+   "p": {
+    "rsi_n": 4,
+    "entry": 10,
+    "exit": 60,
+    "trend": 100
+   }
+  },
+  {
+   "train": -0.048922360341943825,
+   "test": -0.050537696599112863,
+   "p": {
+    "rsi_n": 4,
+    "entry": 10,
+    "exit": 60,
+    "trend": 200
+   }
+  }
+ ]
+}

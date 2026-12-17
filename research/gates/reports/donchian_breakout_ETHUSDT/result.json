@@ -1,0 +1,153 @@
+{
+ "metrics": {
+  "trades": 314,
+  "oos_sharpe": 0.590702873667747,
+  "oos_pf": 1.2594997218530766,
+  "oos_trades": 88,
+  "pf_2x_cost": 1.1911689461390245,
+  "wf_pos": 0.5,
+  "wf_eff": -0.16647684972277121,
+  "boot_pos": 0.788,
+  "mc_dd95": 1.6660250468247029,
+  "plateau": 0.3333333333333333,
+  "profit_from_price": 0.830612718761249,
+  "dsr": 0.5205639477904004,
+  "configs": 6,
+  "best": {
+   "n": 168,
+   "m": 24
+  },
+  "is_sharpe": 0.15146276043756388,
+  "full_net": 0.8518765612401766,
+  "bars": 54048,
+  "cost_side": 0.00065,
+  "period": [
+   "2020-10-01 00:00:00+00:00",
+   "2026-11-30 23:00:00+00:00"
+  ],
+  "oos_start": "2025-01-24 09:00:00+00:00"
+ },
+ "gates": [
+  {
+   "gate": "Sample size",
+   "rule": ">=100 trades (>=200 clean)",
+   "value": 314,
+   "status": "PASS"
+  },
+  {
+   "gate": "Out-of-sample",
+   "rule": "Sharpe > 0 and PF > 1",
+   "value": "SR 0.59 / PF 1.26 (88 tr)",
+   "status": "PASS"
+  },
+  {
+   "gate": "Cost stress",
+   "rule": "OOS PF > 1 at 2x costs",
+   "value": 1.19,
+   "status": "PASS"
+  },
+  {
+   "gate": "Walk-forward",
+   "rule": ">=60% windows positive, efficiency >=0.5",
+   "value": "50% pos / eff -0.17",
+   "status": "FAIL"
+  },
+  {
+   "gate": "Bootstrap",
+   "rule": ">=90% resamples Sharpe > 0",
+   "value": 0.788,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Monte Carlo drawdown",
+   "rule": "p95 drawdown <= 30%",
+   "value": "166.6%",
+   "status": "FAIL"
+  },
+  {
+   "gate": "Parameter plateau",
+   "rule": ">=50% neighbours OOS Sharpe > 0",
+   "value": 0.33,
+   "status": "FAIL"
+  },
+  {
+   "gate": "Profit source",
+   "rule": ">=60% of profit from price, not funding",
+   "value": 0.83,
+   "status": "PASS"
+  },
+  {
+   "gate": "Deflated Sharpe",
+   "rule": ">=0.95 after all configs searched",
+   "value": 0.521,
+   "status": "FAIL"
+  }
+ ],
+ "verdict": "REJECT",
+ "walkforward": [
+  {
+   "train": 0.3538681740256594,
+   "test": 0.08835528113708187,
+   "p": {
+    "n": 336,
+    "m": 72
+   }
+  },
+  {
+   "train": 0.26073683672311365,
+   "test": -0.7953228068670644,
+   "p": {
+    "n": 336,
+    "m": 72
+   }
+  },
+  {
+   "train": 0.01933037508615327,
+   "test": 0.40520139258755605,
+   "p": {
+    "n": 336,
+    "m": 24
+   }
+  },
+  {
+   "train": 0.11506896159983396,
+   "test": -0.05924790299045665,
+   "p": {
+    "n": 168,
+    "m": 72
+   }
+  },
+  {
+   "train": 0.14151490534675049,
+   "test": -1.076211697714318,
+   "p": {
+    "n": 48,
+    "m": 72
+   }
+  },
+  {
+   "train": 0.14749497645266682,
+   "test": 1.1105043234736067,
+   "p": {
+    "n": 168,
+    "m": 24
+   }
+  },
+  {
+   "train": 0.34205248078685857,
+   "test": -0.2950732446797584,
+   "p": {
+    "n": 168,
+    "m": 24
+   }
+  },
+  {
+   "train": 0.2505744689001228,
+   "test": 0.35033064855833235,
+   "p": {
+    "n": 168,
+    "m": 24
+   }
+  }
+ ]
+}
