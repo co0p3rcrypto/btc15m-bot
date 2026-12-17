@@ -129,3 +129,9 @@ Fills are per share. Each outcome counts as one observation (the mean PnL per sh
 So a pass means only that a quoting bot is worth designing, not that it is proven.
 
 **Program-wide bar.** There are 8 variants across H4, H4b, H4c and H4m. Any claim of a real edge needs sign-flip p ≤ 0.05/8 = 0.00625 plus every family-level criterion. A result that passes only its family-level bar (p ≤ 0.025) is reported as "promising, needs more data".
+
+## Amendment 4 (2026-12-17 07:00 UTC): recorder gap
+
+The ws2 and trades2 recorders stopped silently at 02:42 UTC. The process was most likely killed when the session handed over to another AI. They were restarted at 06:59 UTC as `ws3.jsonl` / `trades3.jsonl`, detached in their own sessions, for 40 h.
+
+The rules are unchanged, and the data from 02:42 to 06:59 UTC is simply missing. The evaluation date moves to at least 24 h of recorded data, i.e. no earlier than 2026-12-18 07:00 UTC. All recorded files (ws1–ws3, trades1–3) will be used.
