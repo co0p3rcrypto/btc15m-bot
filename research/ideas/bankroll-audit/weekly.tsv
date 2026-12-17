@@ -1,0 +1,639 @@
+source	json_path	rule	source_tier	weeks	trades	mean_cash_per_week	drawdown_cash	loss_weeks	weeks_at_least_6	reported_extra_cost_cash_per_week	source_pass
+backtest61.json	/strategies/0	Momentum	chart_proxy	13	374	-1.7592	29.302166	8	0	-1.747997	NA
+backtest61.json	/strategies/1	Mean reversion	chart_proxy	13	483	4.8410	34.053238	6	6	-1.763348	NA
+backtest61.json	/strategies/2	Order flow	chart_proxy	13	251	-1.7911	27.618533	7	0	-1.744063	NA
+backtest61.json	/strategies/3	Market lag	chart_proxy	13	122	0.3002	12.862417	5	0	0.311538	NA
+backtest61.json	/strategies/4	Combined	chart_proxy	13	74	-0.1642	13.271448	5	0	-0.05328	NA
+backtest61.json	/strategies/5	All Turbo	chart_proxy	13	407	-1.7879	31.762531	7	0	-1.806828	NA
+backtest61.json	/strategies/6	Spotter edge	chart_proxy	13	274	-0.8141	21.622979	6	0	-0.797304	NA
+backtest61.json	/strategies/7	5A edge	chart_proxy	13	71	-0.2694	11.858183	5	0	-0.528351	NA
+backtest61.json	/strategies/8	5B lag3	chart_proxy	13	99	0.7840	8.316972	6	0	0.65763	NA
+backtest62.json	/walk/base	NA	chart_proxy	8	261	3.3988	42.517526	3	3	NA	NA
+backtest62.json	/walk/stress	NA	chart_proxy	8	260	1.2668	43.818281	4	3	NA	NA
+backtest62.json	/strategies/0	MR control	chart_proxy	13	483	4.8410	34.053238	6	6	NA	NA
+backtest62.json	/strategies/1	10–40¢	chart_proxy	13	199	-1.7623	38.026273	4	1	NA	NA
+backtest62.json	/strategies/2	Overreaction	chart_proxy	13	395	3.9461	42.517526	6	5	NA	NA
+backtest62.json	/strategies/3	Slowing	chart_proxy	13	456	2.3764	41.600139	6	5	NA	NA
+backtest62.json	/strategies/4	No trend	chart_proxy	13	483	5.1837	35.788621	6	6	NA	NA
+backtest62.json	/strategies/5	MR filtered	chart_proxy	13	472	2.2319	34.832458	5	5	NA	NA
+backtest62.json	/strategies/6	Filtered + lag	chart_proxy	13	497	3.1041	30.593209	4	6	NA	NA
+backtest62.json	/strategies/7	Lower limit	chart_proxy	13	258	2.3977	19.524141	7	3	NA	NA
+backtest63.json	/strategies/0	Momentum	chart_proxy	13	273	0.2528	23.766532	8	3	NA	NA
+backtest63.json	/strategies/1	Reversal	chart_proxy	13	138	-1.7336	32.053833	4	0	NA	NA
+backtest63.json	/strategies/2	Flow	chart_proxy	13	366	-1.7824	33.218441	6	1	NA	NA
+backtest63.json	/strategies/3	Lag	chart_proxy	13	56	0.2878	10.505183	9	1	NA	NA
+backtest63.json	/strategies/4	Mix	chart_proxy	13	149	-1.7503	37.032295	4	1	NA	NA
+backtest63.json	/strategies/5	Mix / Half limit	chart_proxy	13	229	3.5684	31.323318	6	4	NA	NA
+backtest63.json	/strategies/6	Mix / Loss cooldown	chart_proxy	13	126	-1.7796	35.253929	3	1	NA	NA
+backtest63.json	/strategies/7	Mix / Drawdown pause	chart_proxy	13	98	-1.7893	33.582297	3	0	NA	NA
+backtest63.json	/strategies/8	6.1 MR	chart_proxy	13	483	4.8410	34.053238	6	6	NA	NA
+backtest63.json	/strategies/9	6.1 MR / Half limit	chart_proxy	13	247	2.2160	26.602606	5	3	NA	NA
+backtest63.json	/strategies/10	6.1 MR / Loss cooldown	chart_proxy	13	488	4.2651	34.350767	4	6	NA	NA
+backtest63.json	/strategies/11	6.1 MR / Drawdown pause	chart_proxy	13	392	3.4725	23.092948	5	5	NA	NA
+backtest64.json	/walk/base	NA	chart_proxy	3	60	4.1532	9.086689	0	0	NA	NA
+backtest64.json	/walk/stress	NA	chart_proxy	3	60	6.3714	12.12	0	1	NA	NA
+backtest64.json	/strategies/0	Base	chart_proxy	13	124	0.9585	16.937851	8	1	NA	NA
+backtest64.json	/strategies/1	Base / Drawdown pause	chart_proxy	13	122	1.1139	15.927851	8	1	NA	NA
+backtest64.json	/strategies/2	Vol-normalized	chart_proxy	13	114	0.2992	25.512887	8	3	NA	NA
+backtest64.json	/strategies/3	Vol-normalized / Drawdown pause	chart_proxy	13	110	0.0912	27.841907	7	3	NA	NA
+backtest64.json	/strategies/4	Confirmed	chart_proxy	13	87	-1.7458	25.76958	9	0	NA	NA
+backtest64.json	/strategies/5	Confirmed / Drawdown pause	chart_proxy	13	87	-1.7964	26.427704	9	0	NA	NA
+backtest64.json	/strategies/6	Calm	chart_proxy	13	114	-0.0546	22.82607	9	3	NA	NA
+backtest64.json	/strategies/7	Calm / Drawdown pause	chart_proxy	13	114	0.2703	21.682292	9	3	NA	NA
+backtest64.json	/strategies/8	Confirmed + calm	chart_proxy	13	77	-1.7586	24.419895	10	1	NA	NA
+backtest64.json	/strategies/9	Confirmed + calm / Drawdown pause	chart_proxy	13	65	-1.7351	24.114506	9	1	NA	NA
+backtest64.json	/strategies/10	MR + lag	chart_proxy	13	128	1.3566	16.49288	7	1	NA	NA
+backtest64.json	/strategies/11	MR + lag / Drawdown pause	chart_proxy	13	127	1.5794	15.48288	7	1	NA	NA
+backtest64.json	/strategies/12	6.1 MR ≥15¢	chart_proxy	13	140	3.1045	15.15	3	3	NA	NA
+backtest64.json	/strategies/13	6.1 MR ≥15¢ / Drawdown pause	chart_proxy	13	139	2.5916	15.15	5	3	NA	NA
+backtest64ga.json	/periods/0	NA	chart_proxy	13	133	1.4178	24.0994	7	4	0.9382	NA
+backtest64ga.json	/periods/1	NA	chart_proxy	13	139	2.9594	15.15	3	3	2.5602	NA
+backtest64oos.json	/periods/0/strategies/0	Base	chart_proxy	13	134	-1.2460	25.674305	9	0	NA	NA
+backtest64oos.json	/periods/0/strategies/1	Vol-normalized	chart_proxy	13	126	-1.4029	28.312048	7	0	NA	NA
+backtest64oos.json	/periods/0/strategies/2	Confirmed	chart_proxy	13	110	-0.5094	20.136249	8	0	NA	NA
+backtest64oos.json	/periods/0/strategies/3	Calm	chart_proxy	13	134	-1.5137	31.38602	9	1	NA	NA
+backtest64oos.json	/periods/0/strategies/4	Confirmed + calm	chart_proxy	13	103	-1.4277	23.342806	10	0	NA	NA
+backtest64oos.json	/periods/0/strategies/5	MR + lag	chart_proxy	13	138	-1.0885	23.837837	8	0	NA	NA
+backtest64oos.json	/periods/1/strategies/0	Base	chart_proxy	13	126	-1.3616	21.44336	9	2	NA	NA
+backtest64oos.json	/periods/1/strategies/1	Vol-normalized	chart_proxy	13	125	-0.9604	22.893374	8	2	NA	NA
+backtest64oos.json	/periods/1/strategies/2	Confirmed	chart_proxy	13	116	-0.6158	17.358001	8	1	NA	NA
+backtest64oos.json	/periods/1/strategies/3	Calm	chart_proxy	13	125	-1.6207	23.641152	9	2	NA	NA
+backtest64oos.json	/periods/1/strategies/4	Confirmed + calm	chart_proxy	13	117	0.1453	11.833755	8	2	NA	NA
+backtest64oos.json	/periods/1/strategies/5	MR + lag	chart_proxy	13	125	-1.5142	23.427942	10	2	NA	NA
+backtestedge.json	/design/0	Lead-lag k5s ≥3bp	chart_proxy	13	121	-0.3822	15.10085	8	1	-0.34798	NA
+backtestedge.json	/design/1	Lead-lag k5s ≥5bp	chart_proxy	13	81	-0.8175	16.53301	8	0	-1.05192	NA
+backtestedge.json	/design/2	Lead-lag k5s ≥8bp	chart_proxy	13	33	-0.1514	9.17	7	0	-0.22644	NA
+backtestedge.json	/design/3	Lead-lag k10s ≥3bp	chart_proxy	13	144	2.5129	7.66493	6	3	1.16846	NA
+backtestedge.json	/design/4	Lead-lag k10s ≥5bp	chart_proxy	13	86	-0.2144	15.45784	7	1	0.01051	NA
+backtestedge.json	/design/5	Lead-lag k10s ≥8bp	chart_proxy	13	39	0.3702	8.08	3	0	0.6937	NA
+backtestedge.json	/design/6	Lead-lag k20s ≥3bp	chart_proxy	13	100	-1.7351	24.05092	8	0	-1.77796	NA
+backtestedge.json	/design/7	Lead-lag k20s ≥5bp	chart_proxy	13	96	-0.9416	18.16626	9	0	-1.19856	NA
+backtestedge.json	/design/8	Lead-lag k20s ≥8bp	chart_proxy	13	51	-0.1831	12.72223	7	0	0.1465	NA
+backtestedge.json	/design/9	Lead-lag k30s ≥3bp	chart_proxy	13	143	0.9806	11.46942	7	3	0.91215	NA
+backtestedge.json	/design/10	Lead-lag k30s ≥5bp	chart_proxy	13	100	-0.0058	17.43622	7	1	-0.32983	NA
+backtestedge.json	/design/11	Lead-lag k30s ≥8bp	chart_proxy	13	51	0.9125	8.27786	7	2	0.70851	NA
+backtestedge.json	/design/12	Delta gap k5s ≥2pt	chart_proxy	13	149	-1.7314	22.6205	9	1	-1.75868	NA
+backtestedge.json	/design/13	Delta gap k5s ≥4pt	chart_proxy	13	164	-0.6822	20.77294	8	1	-0.98085	NA
+backtestedge.json	/design/14	Delta gap k5s ≥6pt	chart_proxy	13	177	-0.0883	15.17816	6	1	-0.12116	NA
+backtestedge.json	/design/15	Delta gap k10s ≥2pt	chart_proxy	13	129	-1.7760	24.91827	9	0	-1.74528	NA
+backtestedge.json	/design/16	Delta gap k10s ≥4pt	chart_proxy	13	165	-1.2098	21.79318	9	0	-1.47869	NA
+backtestedge.json	/design/17	Delta gap k10s ≥6pt	chart_proxy	13	154	-1.7776	23.10887	9	0	-1.79555	NA
+backtestedge.json	/design/18	Delta gap k30s ≥2pt	chart_proxy	13	122	-1.7473	24.52354	9	0	-1.73318	NA
+backtestedge.json	/design/19	Delta gap k30s ≥4pt	chart_proxy	13	165	-1.1366	19.75129	10	1	-1.2546	NA
+backtestedge.json	/design/20	Delta gap k30s ≥6pt	chart_proxy	13	173	0.1110	20.29166	8	2	-0.02509	NA
+backtestedge.json	/design/21	World overshoot k10s ≥5pt	chart_proxy	13	159	-0.1904	14.30534	8	2	-0.52764	NA
+backtestedge.json	/design/22	World overshoot k10s ≥8pt	chart_proxy	13	176	0.6028	8.76645	7	1	0.25347	NA
+backtestedge.json	/design/23	World overshoot k10s ≥12pt	chart_proxy	13	153	-1.0262	20.50605	7	0	-1.53177	NA
+backtestedge.json	/design/24	World overshoot k30s ≥5pt	chart_proxy	13	57	-1.7553	24.35182	6	0	-1.73974	NA
+backtestedge.json	/design/25	World overshoot k30s ≥8pt	chart_proxy	13	142	-1.7619	24.59616	9	1	-1.79026	NA
+backtestedge.json	/design/26	World overshoot k30s ≥12pt	chart_proxy	13	141	-1.6314	24.02605	9	0	-1.47944	NA
+backtestedge.json	/design/27	Taker flow k10s top 1%	chart_proxy	13	152	-1.6040	24.90136	10	0	-1.77891	NA
+backtestedge.json	/design/28	Taker flow k10s top 5%	chart_proxy	13	163	-0.1729	14.04158	8	1	-0.54928	NA
+backtestedge.json	/design/29	Taker flow k30s top 1%	chart_proxy	13	123	-1.8007	24.21201	9	0	-1.74299	NA
+backtestedge.json	/design/30	Taker flow k30s top 5%	chart_proxy	13	31	-1.7463	23.50473	4	0	-1.75221	NA
+backtestedge.json	/design/31	Grade A minutes 1–3	chart_proxy	13	128	-0.6904	26.05765	9	2	-1.03304	NA
+backtestedge.json	/design/32	Grade A minutes 4–6	chart_proxy	13	124	-0.1690	20.9402	9	1	-0.14066	NA
+backtestedge.json	/design/33	Grade A minutes 7–10	chart_proxy	13	127	1.0022	25.82602	8	3	0.35658	NA
+backtestedge.json	/design/34	Grade A minutes 1–10	chart_proxy	13	135	0.6532	16.10541	7	2	0.24348	NA
+backtestedge.json	/design/35	Grade A 00–08 UTC	chart_proxy	13	122	0.8679	21.12883	8	3	0.36561	NA
+backtestedge.json	/design/36	Grade A 08–13 UTC	chart_proxy	13	113	1.0299	14.48372	5	1	0.58464	NA
+backtestedge.json	/design/37	Grade A 13–21 UTC	chart_proxy	13	76	-1.7949	24.29332	7	0	-1.73235	NA
+backtestedge.json	/design/38	Grade A 21–24 UTC	chart_proxy	13	83	-0.6837	19.55635	8	0	-0.6192	NA
+backtestedge.json	/design/39	Grade A weekdays	chart_proxy	13	93	0.4842	16.57013	7	1	0.1639	NA
+backtestedge.json	/design/40	Grade A weekends	chart_proxy	13	41	1.0065	10.17118	9	1	0.84411	NA
+backtestedge.json	/design/41	Grade A low volatility	chart_proxy	13	120	2.6492	14.85993	5	3	2.24257	NA
+backtestedge.json	/design/42	Grade A high volatility	chart_proxy	13	116	-0.3909	26.03061	9	2	-0.30617	NA
+backtestedge.json	/tests/0	Grade A low volatility	chart_proxy	13	105	2.0614	10.09563	6	4	1.68286	false
+backtestedge.json	/tests/1	Lead-lag k10s ≥3bp	chart_proxy	13	62	-1.7528	22.78642	7	0	-1.80324	false
+backtestedge.json	/tests/2	Lead-lag k10s ≥8bp	chart_proxy	13	53	-0.7827	11.81928	7	0	-0.37194	false
+backtestfv.json	/fairValue/design/0	NA	chart_proxy	13	146	-0.8681	22.82132	9	2	-1.74713	NA
+backtestfv.json	/fairValue/design/1	NA	chart_proxy	13	131	-1.7344	22.54756	9	0	-0.63222	NA
+backtestfv.json	/fairValue/design/2	NA	chart_proxy	13	142	-0.9753	19.75839	10	1	-1.27281	NA
+backtestfv.json	/fairValue/design/3	NA	chart_proxy	13	138	-0.8862	16.81738	8	1	0.31294	NA
+backtestfv.json	/fairValue/design/4	NA	chart_proxy	13	139	-0.0618	20.65842	7	2	-0.32963	NA
+backtestfv.json	/fairValue/design/5	NA	chart_proxy	13	140	-0.5514	15.98896	8	0	-0.6094	NA
+backtestfv.json	/fairValue/test	NA	chart_proxy	13	153	0.2009	13.5883	8	3	0.14873	NA
+backtestfv.json	/gradeA/periods/0/plain	NA	chart_proxy	13	133	1.4178	24.0994	7	4	0.93816	NA
+backtestfv.json	/gradeA/periods/0/filtered	NA	chart_proxy	13	123	0.9713	19.90947	7	3	0.14522	NA
+backtestfv.json	/gradeA/periods/1/plain	NA	chart_proxy	13	139	2.9594	15.15	3	3	2.56025	NA
+backtestfv.json	/gradeA/periods/1/filtered	NA	chart_proxy	13	118	-0.4951	19.38942	7	1	-1.79633	NA
+backtestfv.json	/underdog/design/0	NA	chart_proxy	13	112	-1.3414	30.79546	8	2	-1.09534	NA
+backtestfv.json	/underdog/design/1	NA	chart_proxy	13	57	-1.7874	29.97304	6	0	-1.14361	NA
+backtestfv.json	/underdog/design/2	NA	chart_proxy	13	97	-1.7599	26.37411	8	1	-0.48061	NA
+backtestfv.json	/underdog/design/3	NA	chart_proxy	13	63	-1.7787	24.62815	7	0	-1.78358	NA
+backtestfv.json	/underdog/test	NA	chart_proxy	13	125	1.2788	15.66273	5	2	0.69582	NA
+backtestkalshi.json	/design/0	Kalshi gap ≥3pt min 1–4	chart_proxy	13	88	-1.7593	24.58974	7	0	-1.79251	NA
+backtestkalshi.json	/design/1	Kalshi gap ≥3pt min 5–9	chart_proxy	13	124	-1.7935	23.53882	9	0	-1.73957	NA
+backtestkalshi.json	/design/2	Kalshi gap ≥3pt min 1–9	chart_proxy	13	83	-1.7751	24.79502	7	0	-1.78131	NA
+backtestkalshi.json	/design/3	Kalshi gap ≥5pt min 1–4	chart_proxy	13	119	-1.7982	24.94697	8	0	-1.79227	NA
+backtestkalshi.json	/design/4	Kalshi gap ≥5pt min 5–9	chart_proxy	13	81	-1.7800	23.68205	6	0	-1.79961	NA
+backtestkalshi.json	/design/5	Kalshi gap ≥5pt min 1–9	chart_proxy	13	114	-1.7554	24.3896	7	0	-1.75202	NA
+backtestkalshi.json	/design/6	Kalshi gap ≥8pt min 1–4	chart_proxy	13	150	0.0209	16.90571	6	0	-0.32722	NA
+backtestkalshi.json	/design/7	Kalshi gap ≥8pt min 5–9	chart_proxy	13	149	-1.1761	21.0904	8	1	-1.73525	NA
+backtestkalshi.json	/design/8	Kalshi gap ≥8pt min 1–9	chart_proxy	13	151	-0.2048	16.56111	7	1	-0.77622	NA
+backtestkalshi.json	/design/9	Kalshi lead-lag ≥3pt	chart_proxy	13	171	0.2734	13.4176	6	2	-0.06985	NA
+backtestkalshi.json	/design/10	Kalshi lead-lag ≥5pt	chart_proxy	13	158	0.0464	14.69855	7	1	-0.29797	NA
+backtestkalshi.json	/design/11	Kalshi lead-lag ≥8pt	chart_proxy	13	161	-0.1739	11.06364	9	2	-0.56183	NA
+backtestlate.json	/design/0	TWAP gap ≥3pt 600–834 s	chart_proxy	13	188	-0.3866	15.79958	8	1	-0.94442	NA
+backtestlate.json	/design/1	TWAP gap ≥5pt 600–834 s	chart_proxy	13	201	0.9480	15.87607	4	3	0.43771	NA
+backtestlate.json	/design/2	TWAP gap ≥8pt 600–834 s	chart_proxy	13	191	0.0002	15.84848	6	2	-0.4032	NA
+backtestlate.json	/design/3	TWAP gap ≥12pt 600–834 s	chart_proxy	13	124	-1.8034	23.76227	8	0	-1.80461	NA
+backtestlate.json	/design/4	TWAP gap ≥3pt 840–890 s	chart_proxy	13	290	-1.1804	19.27088	9	0	-1.73769	NA
+backtestlate.json	/design/5	TWAP gap ≥5pt 840–890 s	chart_proxy	13	308	-0.3088	17.24876	8	0	-1.7777	NA
+backtestlate.json	/design/6	TWAP gap ≥8pt 840–890 s	chart_proxy	13	296	-0.5884	21.69667	8	0	-1.74936	NA
+backtestlate.json	/design/7	TWAP gap ≥12pt 840–890 s	chart_proxy	13	264	-1.1198	22.39495	8	1	-1.79182	NA
+backtestlate.json	/tests/0	TWAP gap ≥5pt 600–834 s	chart_proxy	13	195	-0.7206	18.95688	8	1	-0.69486	false
+backtestopen.json	/design/0	Open gap ≥3pt 5–30 s	chart_proxy	13	175	-0.7351	12.49382	10	1	-1.00516	NA
+backtestopen.json	/design/1	Open gap ≥5pt 5–30 s	chart_proxy	13	167	-1.6378	21.35831	10	0	-1.75575	NA
+backtestopen.json	/design/2	Open gap ≥8pt 5–30 s	chart_proxy	13	168	-0.4932	18.18	7	2	-0.78206	NA
+backtestopen.json	/design/3	Open gap ≥12pt 5–30 s	chart_proxy	13	161	-0.2393	15.37639	8	1	-0.54006	NA
+backtestopen.json	/design/4	Open gap ≥3pt 31–59 s	chart_proxy	13	174	-1.0499	14.77064	10	0	-1.08409	NA
+backtestopen.json	/design/5	Open gap ≥5pt 31–59 s	chart_proxy	13	157	-1.6633	23.21159	8	0	-1.23228	NA
+backtestopen.json	/design/6	Open gap ≥8pt 31–59 s	chart_proxy	13	128	-1.7355	22.56182	9	0	-0.27776	NA
+backtestopen.json	/design/7	Open gap ≥12pt 31–59 s	chart_proxy	13	100	-1.7817	23.16235	8	0	-1.74229	NA
+backtestshort.json	/results/0	T1	chart_proxy	13	140	-1.2558	19.16813	10	0	-1.39313	false
+backtestshort.json	/results/1	T2	chart_proxy	13	127	-1.1118	16.64898	10	0	-1.28219	false
+backtestshort.json	/results/2	H1	chart_proxy	13	45	-0.5943	9.48581	9	0	-0.42451	false
+backtestshort.json	/results/3	T0	chart_proxy	13	143	-1.7480	22.72402	10	0	-1.738	NA
+backtestshort.json	/results/4	T1	chart_proxy	13	120	-1.7842	23.19422	10	0	-1.7432	NA
+backtestshort.json	/results/5	T2	chart_proxy	13	107	-1.7843	23.19552	9	0	-1.74284	NA
+backtestshort.json	/results/6	H1	chart_proxy	13	54	-0.7554	11.40139	9	0	-0.62304	NA
+backtestshort.json	/results/7	T0	chart_proxy	13	193	-0.6519	19.52321	7	0	-0.67631	NA
+backtestzones.json	/design/0	NA	chart_proxy	13	101	-1.7407	23.30643	7	0	-1.7849	NA
+backtestzones.json	/design/1	NA	chart_proxy	13	81	-1.7570	23.51841	8	0	-1.73012	NA
+backtestzones.json	/design/2	NA	chart_proxy	13	93	-1.7600	23.55747	8	0	-1.7623	NA
+backtestzones.json	/design/3	NA	chart_proxy	13	78	-1.7384	23.27579	8	0	-1.76275	NA
+backtestzones.json	/test	NA	chart_proxy	13	158	-1.5523	26.16882	8	0	-1.73066	NA
+research/books/basis.json	/design/0/design/base	basis shift · |z|≥0.1	historical_displayed_book	13	97	-1.7691	23.894187	4	0	NA	NA
+research/books/basis.json	/design/0/design/stress	basis shift · |z|≥0.1	historical_displayed_book	13	95	-1.7454	22.922004	4	0	NA	NA
+research/books/basis.json	/design/0/design/slow	basis shift · |z|≥0.1	historical_displayed_book	13	94	-1.7690	22.997558	5	0	NA	NA
+research/books/basis.json	/design/1/design/base	basis shift · |z|≥0.2	historical_displayed_book	13	78	-1.7381	22.595373	6	0	NA	NA
+research/books/basis.json	/design/1/design/stress	basis shift · |z|≥0.2	historical_displayed_book	13	75	-1.7345	22.548242	6	0	NA	NA
+research/books/basis.json	/design/1/design/slow	basis shift · |z|≥0.2	historical_displayed_book	13	67	-1.7323	22.874212	6	0	NA	NA
+research/books/bell.json	/design/0/design/base	US open · underdog · s60	historical_displayed_book	13	13	0.1287	4.04	4	0	NA	NA
+research/books/bell.json	/design/0/design/stress	US open · underdog · s60	historical_displayed_book	13	13	0.0947	4.04	4	0	NA	NA
+research/books/bell.json	/design/0/design/slow	US open · underdog · s60	historical_displayed_book	13	12	0.4170	3.03	4	0	NA	NA
+research/books/bell.json	/design/1/design/base	US open · underdog · s120	historical_displayed_book	13	14	0.4520	3.03	4	0	NA	NA
+research/books/bell.json	/design/1/design/stress	US open · underdog · s120	historical_displayed_book	13	14	0.3954	3.03	4	0	NA	NA
+research/books/bell.json	/design/1/design/slow	US open · underdog · s120	historical_displayed_book	13	9	0.7002	2.02	3	0	NA	NA
+research/books/bell.json	/design/2/design/base	US open · underdog · s240	historical_displayed_book	13	11	-0.3549	6.552908	7	0	NA	NA
+research/books/bell.json	/design/2/design/stress	US open · underdog · s240	historical_displayed_book	13	12	-0.4495	7.627576	8	0	NA	NA
+research/books/bell.json	/design/2/design/slow	US open · underdog · s240	historical_displayed_book	13	14	0.2364	4.04	4	0	NA	NA
+research/books/bell.json	/design/3/design/base	seasonal fair · r≥1.3 · s120	historical_displayed_book	13	13	0.7295	4.04	4	0	NA	NA
+research/books/bell.json	/design/3/design/stress	seasonal fair · r≥1.3 · s120	historical_displayed_book	13	13	0.6604	4.04	4	0	NA	NA
+research/books/bell.json	/design/3/design/slow	seasonal fair · r≥1.3 · s120	historical_displayed_book	13	12	0.2518	3.03	3	0	NA	NA
+research/books/bell.json	/design/4/design/base	seasonal fair · r≥1.3 · s300	historical_displayed_book	13	17	0.6380	4.04	2	1	NA	NA
+research/books/bell.json	/design/4/design/stress	seasonal fair · r≥1.3 · s300	historical_displayed_book	13	18	0.9910	4.04	2	1	NA	NA
+research/books/bell.json	/design/4/design/slow	seasonal fair · r≥1.3 · s300	historical_displayed_book	13	19	0.3896	5.05	2	0	NA	NA
+research/books/composite.json	/variants/0/all/base	decile	historical_displayed_book	26	349	-0.8688	40.422122	9	1	NA	NA
+research/books/composite.json	/variants/0/all/stress	decile	historical_displayed_book	26	257	-0.8884	29.236959	7	1	NA	NA
+research/books/composite.json	/variants/0/all/slow	decile	historical_displayed_book	26	349	-0.8701	41.347317	8	3	NA	NA
+research/books/composite.json	/variants/0/design/base	decile	historical_displayed_book	13	317	-0.9858	38.037492	8	1	NA	NA
+research/books/composite.json	/variants/0/design/stress	decile	historical_displayed_book	13	257	-1.7767	29.236959	7	1	NA	NA
+research/books/composite.json	/variants/0/design/slow	decile	historical_displayed_book	13	288	-0.1128	26.537222	6	3	NA	NA
+research/books/composite.json	/variants/0/later/base	decile	historical_displayed_book	13	123	-1.7380	22.594079	4	0	NA	NA
+research/books/composite.json	/variants/0/later/stress	decile	historical_displayed_book	13	104	-1.7394	22.612548	3	0	NA	NA
+research/books/composite.json	/variants/0/later/slow	decile	historical_displayed_book	13	63	-1.7827	24.997092	2	0	NA	NA
+research/books/composite.json	/variants/1/all/base	tail2.5	historical_displayed_book	26	187	-0.8808	32.800739	12	1	NA	NA
+research/books/composite.json	/variants/1/all/stress	tail2.5	historical_displayed_book	26	187	-0.8862	25.027305	13	0	NA	NA
+research/books/composite.json	/variants/1/all/slow	tail2.5	historical_displayed_book	26	203	-0.2723	27.969863	14	2	NA	NA
+research/books/composite.json	/variants/1/design/base	tail2.5	historical_displayed_book	13	102	-0.0931	14.461833	7	1	NA	NA
+research/books/composite.json	/variants/1/design/stress	tail2.5	historical_displayed_book	13	106	-0.7019	15.666626	8	0	NA	NA
+research/books/composite.json	/variants/1/design/slow	tail2.5	historical_displayed_book	13	89	0.7220	8.320166	6	1	NA	NA
+research/books/composite.json	/variants/1/later/base	tail2.5	historical_displayed_book	13	115	-1.7359	27.576666	7	0	NA	NA
+research/books/composite.json	/variants/1/later/stress	tail2.5	historical_displayed_book	13	113	-1.7305	28.278	7	0	NA	NA
+research/books/composite.json	/variants/1/later/slow	tail2.5	historical_displayed_book	13	114	-1.2666	27.969863	8	1	NA	NA
+research/books/consensus.json	/designs/0/design/base	external-15-0.03	historical_displayed_book	9	73	-2.6051	26.293681	2	0	NA	NA
+research/books/consensus.json	/designs/0/design/stress	external-15-0.03	historical_displayed_book	9	71	-2.5354	25.095525	2	0	NA	NA
+research/books/consensus.json	/designs/0/design/slow	external-15-0.03	historical_displayed_book	9	200	-2.5538	33.574632	4	0	NA	NA
+research/books/consensus.json	/designs/1/design/base	external-15-0.06	historical_displayed_book	9	122	-2.5836	26.348926	3	0	NA	NA
+research/books/consensus.json	/designs/1/design/stress	external-15-0.06	historical_displayed_book	9	115	-2.5622	25.568043	3	0	NA	NA
+research/books/consensus.json	/designs/1/design/slow	external-15-0.06	historical_displayed_book	9	181	-2.5443	29.952607	4	0	NA	NA
+research/books/consensus.json	/designs/2/design/base	external-15-0.1	historical_displayed_book	9	129	-2.5023	30.849914	3	0	NA	NA
+research/books/consensus.json	/designs/2/design/stress	external-15-0.1	historical_displayed_book	9	126	-2.5112	29.464801	3	0	NA	NA
+research/books/consensus.json	/designs/2/design/slow	external-15-0.1	historical_displayed_book	9	133	-2.5444	27.811323	4	0	NA	NA
+research/books/consensus.json	/designs/3/design/base	agreement-15-0.03	historical_displayed_book	9	136	-2.5038	26.768545	4	0	NA	NA
+research/books/consensus.json	/designs/3/design/stress	agreement-15-0.03	historical_displayed_book	9	100	-2.5850	26.660334	3	0	NA	NA
+research/books/consensus.json	/designs/3/design/slow	agreement-15-0.03	historical_displayed_book	9	149	-2.5975	33.579507	4	0	NA	NA
+research/books/consensus.json	/designs/4/design/base	agreement-15-0.06	historical_displayed_book	9	136	-2.5811	28.416742	4	0	NA	NA
+research/books/consensus.json	/designs/4/design/stress	agreement-15-0.06	historical_displayed_book	9	126	-2.5042	27.039399	3	0	NA	NA
+research/books/consensus.json	/designs/4/design/slow	agreement-15-0.06	historical_displayed_book	9	197	-2.5076	28.936494	4	0	NA	NA
+research/books/consensus.json	/designs/5/design/base	fade-15-0.08	historical_displayed_book	9	193	-2.5424	33.819431	3	0	NA	NA
+research/books/consensus.json	/designs/5/design/stress	fade-15-0.08	historical_displayed_book	9	152	-2.5067	32.500242	3	0	NA	NA
+research/books/consensus.json	/designs/5/design/slow	fade-15-0.08	historical_displayed_book	9	245	-2.5223	44.615445	4	1	NA	NA
+research/books/consensus.json	/designs/6/design/base	external-45-0.03	historical_displayed_book	9	46	-2.5005	22.504541	2	0	NA	NA
+research/books/consensus.json	/designs/6/design/stress	external-45-0.03	historical_displayed_book	9	46	-2.5669	23.102457	2	0	NA	NA
+research/books/consensus.json	/designs/6/design/slow	external-45-0.03	historical_displayed_book	9	371	-1.7426	23.95143	6	1	NA	NA
+research/books/consensus.json	/designs/7/design/base	external-45-0.06	historical_displayed_book	9	76	-2.5003	22.502718	2	0	NA	NA
+research/books/consensus.json	/designs/7/design/stress	external-45-0.06	historical_displayed_book	9	75	-2.5432	22.88884	2	0	NA	NA
+research/books/consensus.json	/designs/7/design/slow	external-45-0.06	historical_displayed_book	9	204	-2.5349	24.726421	4	0	NA	NA
+research/books/consensus.json	/designs/8/design/base	external-45-0.1	historical_displayed_book	9	79	-2.5063	24.697035	3	0	NA	NA
+research/books/consensus.json	/designs/8/design/stress	external-45-0.1	historical_displayed_book	9	71	-2.5154	24.305445	2	0	NA	NA
+research/books/consensus.json	/designs/8/design/slow	external-45-0.1	historical_displayed_book	9	360	-0.4084	32.454152	4	1	NA	NA
+research/books/consensus.json	/designs/9/design/base	agreement-45-0.03	historical_displayed_book	9	79	-2.5883	26.243078	3	0	NA	NA
+research/books/consensus.json	/designs/9/design/stress	agreement-45-0.03	historical_displayed_book	9	77	-2.5358	25.355234	2	0	NA	NA
+research/books/consensus.json	/designs/9/design/slow	agreement-45-0.03	historical_displayed_book	9	218	-2.5550	28.299333	3	0	NA	NA
+research/books/consensus.json	/designs/10/design/base	agreement-45-0.06	historical_displayed_book	9	155	-2.5850	27.5502	4	0	NA	NA
+research/books/consensus.json	/designs/10/design/stress	agreement-45-0.06	historical_displayed_book	9	146	-2.5987	27.133509	4	0	NA	NA
+research/books/consensus.json	/designs/10/design/slow	agreement-45-0.06	historical_displayed_book	9	170	-2.6072	31.352684	4	0	NA	NA
+research/books/consensus.json	/designs/11/design/base	fade-45-0.08	historical_displayed_book	9	398	-2.5374	35.368941	5	1	NA	NA
+research/books/consensus.json	/designs/11/design/stress	fade-45-0.08	historical_displayed_book	9	215	-2.5095	33.020045	3	0	NA	NA
+research/books/consensus.json	/designs/11/design/slow	fade-45-0.08	historical_displayed_book	9	482	-0.5991	33.333067	5	1	NA	NA
+research/books/maturity.json	/designs/0/design/base	short-3	historical_displayed_book	11	187	-2.0755	28.728388	5	0	NA	NA
+research/books/maturity.json	/designs/0/design/stress	short-3	historical_displayed_book	11	172	-2.0607	27.730152	5	0	NA	NA
+research/books/maturity.json	/designs/0/design/slow	short-3	historical_displayed_book	11	84	-2.1014	25.755123	3	0	NA	NA
+research/books/maturity.json	/designs/1/design/base	short-6	historical_displayed_book	11	252	-2.0980	25.290228	6	1	NA	NA
+research/books/maturity.json	/designs/1/design/stress	short-6	historical_displayed_book	11	143	-2.0928	23.020925	4	0	NA	NA
+research/books/maturity.json	/designs/1/design/slow	short-6	historical_displayed_book	11	209	-2.0529	28.485631	6	0	NA	NA
+research/books/maturity.json	/designs/2/design/base	short-10	historical_displayed_book	11	119	-0.1774	13.361218	6	1	NA	NA
+research/books/maturity.json	/designs/2/design/stress	short-10	historical_displayed_book	11	119	-0.5247	13.521416	6	1	NA	NA
+research/books/maturity.json	/designs/2/design/slow	short-10	historical_displayed_book	11	106	0.7413	15.322519	6	1	NA	NA
+research/books/maturity.json	/designs/3/design/base	short-fade	historical_displayed_book	11	306	-0.3680	21.486333	7	1	NA	NA
+research/books/maturity.json	/designs/3/design/stress	short-fade	historical_displayed_book	11	303	-0.5505	21.240951	8	1	NA	NA
+research/books/maturity.json	/designs/3/design/slow	short-fade	historical_displayed_book	11	235	-2.0797	28.924951	7	1	NA	NA
+research/books/maturity.json	/designs/4/design/base	hour-3	historical_displayed_book	11	192	-2.0871	28.829021	4	0	NA	NA
+research/books/maturity.json	/designs/4/design/stress	hour-3	historical_displayed_book	11	71	-2.0766	28.33567	3	0	NA	NA
+research/books/maturity.json	/designs/4/design/slow	hour-3	historical_displayed_book	11	148	-2.0765	32.473537	4	0	NA	NA
+research/books/maturity.json	/designs/5/design/base	hour-6	historical_displayed_book	11	49	-2.0753	25.181806	2	0	NA	NA
+research/books/maturity.json	/designs/5/design/stress	hour-6	historical_displayed_book	11	49	-2.1269	25.564596	2	0	NA	NA
+research/books/maturity.json	/designs/5/design/slow	hour-6	historical_displayed_book	11	55	-2.0946	27.036818	3	0	NA	NA
+research/books/maturity.json	/designs/6/design/base	hour-10	historical_displayed_book	11	156	1.3872	10.982724	3	2	NA	NA
+research/books/maturity.json	/designs/6/design/stress	hour-10	historical_displayed_book	11	157	1.4860	11.464156	3	2	NA	NA
+research/books/maturity.json	/designs/6/design/slow	hour-10	historical_displayed_book	11	140	-1.6741	25.148968	5	0	NA	NA
+research/books/maturity.json	/designs/7/design/base	hour-fade	historical_displayed_book	11	206	0.1265	15.504867	4	1	NA	NA
+research/books/maturity.json	/designs/7/design/stress	hour-fade	historical_displayed_book	11	201	-0.1099	15.485514	5	1	NA	NA
+research/books/maturity.json	/designs/7/design/slow	hour-fade	historical_displayed_book	11	119	-2.1164	23.280091	4	0	NA	NA
+research/books/maturity.json	/designs/8/design/base	bound-3	historical_displayed_book	11	7	0.5539	1.01	0	0	NA	NA
+research/books/maturity.json	/designs/8/design/stress	bound-3	historical_displayed_book	11	7	0.5230	1.01	0	0	NA	NA
+research/books/maturity.json	/designs/8/design/slow	bound-3	historical_displayed_book	11	8	0.2351	1.488377	1	0	NA	NA
+research/books/maturity.json	/designs/9/design/base	bound-6	historical_displayed_book	11	5	0.6052	0	0	1	NA	NA
+research/books/maturity.json	/designs/9/design/stress	bound-6	historical_displayed_book	11	5	0.5762	0	0	0	NA	NA
+research/books/maturity.json	/designs/9/design/slow	bound-6	historical_displayed_book	11	5	0.3840	1.01	1	0	NA	NA
+research/books/pullback.json	/variants/full/design/base	NA	See source	13	198	-0.0224	0.2977250685159021	11	0	NA	NA
+research/books/pullback.json	/variants/full/design/stress	NA	See source	13	198	-0.0285	0.3765399923759212	11	0	NA	NA
+research/books/pullback.json	/variants/full/design/gross	NA	See source	13	198	0.0021	0.10932196602277955	7	0	NA	NA
+research/books/pullback.json	/variants/full/later/base	NA	See source	13	264	-0.0400	0.6033830463339243	11	0	NA	NA
+research/books/pullback.json	/variants/full/later/stress	NA	See source	13	264	-0.0481	0.691307597483636	12	0	NA	NA
+research/books/pullback.json	/variants/full/later/gross	NA	See source	13	264	-0.0075	0.2921931360927985	6	0	NA	NA
+research/books/pullback.json	/variants/pullback/design/base	NA	See source	13	778	-0.1019	1.389559161754633	11	0	NA	NA
+research/books/pullback.json	/variants/pullback/design/stress	NA	See source	13	778	-0.1259	1.6791599308697869	12	0	NA	NA
+research/books/pullback.json	/variants/pullback/design/gross	NA	See source	13	778	-0.0058	0.3274072353855395	9	0	NA	NA
+research/books/pullback.json	/variants/pullback/later/base	NA	See source	13	971	-0.0878	1.2984922696600592	11	0	NA	NA
+research/books/pullback.json	/variants/pullback/later/stress	NA	See source	13	971	-0.1177	1.6260667890136453	12	0	NA	NA
+research/books/pullback.json	/variants/pullback/later/gross	NA	See source	13	971	0.0317	0.29569611726383016	4	0	NA	NA
+research/books/pullback.json	/variants/trend/design/base	NA	See source	13	1937	-0.2232	2.952042913846885	12	0	NA	NA
+research/books/pullback.json	/variants/trend/design/stress	NA	See source	13	1937	-0.2828	3.7213174998205325	12	0	NA	NA
+research/books/pullback.json	/variants/trend/design/gross	NA	See source	13	1937	0.0161	0.3386983517480715	9	0	NA	NA
+research/books/pullback.json	/variants/trend/later/base	NA	See source	13	2178	-0.2787	3.6322755761176566	13	0	NA	NA
+research/books/pullback.json	/variants/trend/later/stress	NA	See source	13	2178	-0.3457	4.503018096566596	13	0	NA	NA
+research/books/pullback.json	/variants/trend/later/gross	NA	See source	13	2178	-0.0108	0.6518770050962317	7	0	NA	NA
+research/books/quiet.json	/design/0/design/base	seasonal fair · all · s120	historical_displayed_book	13	164	-1.7693	23.000454	7	0	NA	NA
+research/books/quiet.json	/design/0/design/stress	seasonal fair · all · s120	historical_displayed_book	13	99	-1.7623	22.909667	5	0	NA	NA
+research/books/quiet.json	/design/0/design/slow	seasonal fair · all · s120	historical_displayed_book	13	143	-1.7687	22.993128	5	0	NA	NA
+research/books/quiet.json	/design/1/design/base	seasonal fair · r≤0.85 · s120	historical_displayed_book	13	87	0.0609	17.970706	5	0	NA	NA
+research/books/quiet.json	/design/1/design/stress	seasonal fair · r≤0.85 · s120	historical_displayed_book	13	86	-0.1022	18.4942	6	0	NA	NA
+research/books/quiet.json	/design/1/design/slow	seasonal fair · r≤0.85 · s120	historical_displayed_book	13	78	-0.6282	22.791117	5	0	NA	NA
+research/books/quiet.json	/design/2/design/base	seasonal fair · all · s300	historical_displayed_book	13	245	-1.2800	21.615551	7	1	NA	NA
+research/books/quiet.json	/design/2/design/stress	seasonal fair · all · s300	historical_displayed_book	13	228	-1.8064	27.393419	8	1	NA	NA
+research/books/quiet.json	/design/2/design/slow	seasonal fair · all · s300	historical_displayed_book	13	67	-1.7997	23.396097	4	0	NA	NA
+research/books/quiet.json	/design/3/design/base	seasonal fair · r≤0.85 · s300	historical_displayed_book	13	67	0.4217	7.07	4	0	NA	NA
+research/books/quiet.json	/design/3/design/stress	seasonal fair · r≤0.85 · s300	historical_displayed_book	13	64	0.2950	7.07	4	0	NA	NA
+research/books/quiet.json	/design/3/design/slow	seasonal fair · r≤0.85 · s300	historical_displayed_book	13	66	0.4940	7.457501	4	0	NA	NA
+research/books/results.json	/originalControl/0	NA	historical_displayed_book	13	133	1.4178	24.099397	7	4	NA	NA
+research/books/results.json	/originalControl/1	NA	historical_displayed_book	13	139	2.9594	15.15	3	3	NA	NA
+research/books/results.json	/control/designs/0/design/base	reselected	historical_displayed_book	13	105	-0.4107	23.011948	6	1	NA	NA
+research/books/results.json	/control/designs/0/design/stress	reselected	historical_displayed_book	13	105	-0.7104	24.656666	6	1	NA	NA
+research/books/results.json	/control/designs/0/design/slow	reselected	historical_displayed_book	13	101	0.1797	17.865322	6	2	NA	NA
+research/books/results.json	/control/designs/1/design/base	frozen	historical_displayed_book	13	58	0.4880	12.667406	5	1	NA	NA
+research/books/results.json	/control/designs/1/design/stress	frozen	historical_displayed_book	13	58	0.2935	12.884796	5	1	NA	NA
+research/books/results.json	/control/designs/1/design/slow	frozen	historical_displayed_book	13	54	1.0191	13.724938	4	2	NA	NA
+research/books/results.json	/control/later/0/test/base	reselected	historical_displayed_book	13	128	0.6554	11.11	7	2	NA	NA
+research/books/results.json	/control/later/0/test/stress	reselected	historical_displayed_book	13	126	0.0317	11.11	8	1	NA	NA
+research/books/results.json	/control/later/0/test/slow	reselected	historical_displayed_book	13	124	0.1141	16.16	7	1	NA	NA
+research/books/results.json	/control/later/1/test/base	frozen	historical_displayed_book	13	92	1.6372	9.09	2	1	NA	NA
+research/books/results.json	/control/later/1/test/stress	frozen	historical_displayed_book	13	92	1.3279	9.09	2	1	NA	NA
+research/books/results.json	/control/later/1/test/slow	frozen	historical_displayed_book	13	84	1.7607	9.09	4	2	NA	NA
+research/books/results.json	/protocol9/designs/0/design/base	funding-first-120-fade	historical_displayed_book	13	161	-1.2552	19.695712	8	0	NA	NA
+research/books/results.json	/protocol9/designs/0/design/stress	funding-first-120-fade	historical_displayed_book	13	160	-1.4449	21.760979	8	0	NA	NA
+research/books/results.json	/protocol9/designs/0/design/slow	funding-first-120-fade	historical_displayed_book	13	152	-1.2822	23.490558	8	0	NA	NA
+research/books/results.json	/protocol9/designs/1/design/base	funding-first-120-follow	historical_displayed_book	13	144	-0.9378	22.629416	9	2	NA	NA
+research/books/results.json	/protocol9/designs/1/design/stress	funding-first-120-follow	historical_displayed_book	13	144	-1.1796	24.538728	9	2	NA	NA
+research/books/results.json	/protocol9/designs/1/design/slow	funding-first-120-follow	historical_displayed_book	13	131	-0.7493	24.350695	6	2	NA	NA
+research/books/results.json	/protocol9/designs/2/design/base	funding-all-120-fade	historical_displayed_book	13	133	-1.7599	22.879122	5	0	NA	NA
+research/books/results.json	/protocol9/designs/2/design/stress	funding-all-120-fade	historical_displayed_book	13	107	-1.7616	22.900925	5	0	NA	NA
+research/books/results.json	/protocol9/designs/2/design/slow	funding-all-120-fade	historical_displayed_book	13	96	-1.7611	22.894294	5	1	NA	NA
+research/books/results.json	/protocol9/designs/3/design/base	funding-all-120-follow	historical_displayed_book	13	342	-0.2611	22.723243	7	1	NA	NA
+research/books/results.json	/protocol9/designs/3/design/stress	funding-all-120-follow	historical_displayed_book	13	340	-0.9559	29.835102	7	1	NA	NA
+research/books/results.json	/protocol9/designs/3/design/slow	funding-all-120-follow	historical_displayed_book	13	323	0.1568	23.512334	6	3	NA	NA
+research/books/results.json	/protocol9/designs/4/design/base	funding-first-360-fade	historical_displayed_book	13	122	1.5398	8.060238	6	3	NA	NA
+research/books/results.json	/protocol9/designs/4/design/stress	funding-first-360-fade	historical_displayed_book	13	118	1.0947	8.665046	6	3	NA	NA
+research/books/results.json	/protocol9/designs/4/design/slow	funding-first-360-fade	historical_displayed_book	13	113	0.7284	9.973254	6	3	NA	NA
+research/books/results.json	/protocol9/designs/5/design/base	funding-first-360-follow	historical_displayed_book	13	111	0.6841	11.672914	7	1	NA	NA
+research/books/results.json	/protocol9/designs/5/design/stress	funding-first-360-follow	historical_displayed_book	13	111	0.4198	11.591124	7	2	NA	NA
+research/books/results.json	/protocol9/designs/5/design/slow	funding-first-360-follow	historical_displayed_book	13	104	-0.3702	19.063246	9	1	NA	NA
+research/books/results.json	/protocol9/designs/6/design/base	funding-all-360-fade	historical_displayed_book	13	106	-1.7352	22.557388	6	1	NA	NA
+research/books/results.json	/protocol9/designs/6/design/stress	funding-all-360-fade	historical_displayed_book	13	87	-1.7902	23.272993	5	0	NA	NA
+research/books/results.json	/protocol9/designs/6/design/slow	funding-all-360-fade	historical_displayed_book	13	51	-1.7854	23.210042	6	0	NA	NA
+research/books/results.json	/protocol9/designs/7/design/base	funding-all-360-follow	historical_displayed_book	13	275	0.2045	21.531061	8	2	NA	NA
+research/books/results.json	/protocol9/designs/7/design/stress	funding-all-360-follow	historical_displayed_book	13	276	-0.4811	23.509086	8	2	NA	NA
+research/books/results.json	/protocol9/designs/7/design/slow	funding-all-360-follow	historical_displayed_book	13	263	-0.9003	26.605103	9	1	NA	NA
+research/books/results.json	/protocol9/designs/8/design/base	depth-120-follow	historical_displayed_book	13	3	-0.2331	3.03	1	0	NA	NA
+research/books/results.json	/protocol9/designs/8/design/stress	depth-120-follow	historical_displayed_book	13	3	-0.2331	3.03	1	0	NA	NA
+research/books/results.json	/protocol9/designs/8/design/slow	depth-120-follow	historical_displayed_book	13	3	-0.2331	3.03	1	0	NA	NA
+research/books/results.json	/protocol9/designs/9/design/base	depth-120-fade	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol9/designs/9/design/stress	depth-120-fade	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol9/designs/9/design/slow	depth-120-fade	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol9/designs/10/design/base	outside-120-0.05	historical_displayed_book	13	51	-1.7516	22.770299	4	0	NA	NA
+research/books/results.json	/protocol9/designs/10/design/stress	outside-120-0.05	historical_displayed_book	13	51	-1.8013	23.416682	4	0	NA	NA
+research/books/results.json	/protocol9/designs/10/design/slow	outside-120-0.05	historical_displayed_book	13	59	-1.7584	22.859032	5	0	NA	NA
+research/books/results.json	/protocol9/designs/11/design/base	outside-120-0.1	historical_displayed_book	13	60	-0.9846	20.043913	7	0	NA	NA
+research/books/results.json	/protocol9/designs/11/design/stress	outside-120-0.1	historical_displayed_book	13	59	-1.1023	20.135622	7	0	NA	NA
+research/books/results.json	/protocol9/designs/11/design/slow	outside-120-0.1	historical_displayed_book	13	62	-0.4959	13.687931	5	0	NA	NA
+research/books/results.json	/protocol9/designs/12/design/base	depth-300-follow	historical_displayed_book	13	3	-0.0387	2.02	1	0	NA	NA
+research/books/results.json	/protocol9/designs/12/design/stress	depth-300-follow	historical_displayed_book	13	5	0.2959	3.03	0	0	NA	NA
+research/books/results.json	/protocol9/designs/12/design/slow	depth-300-follow	historical_displayed_book	13	5	-0.1647	4.04	1	0	NA	NA
+research/books/results.json	/protocol9/designs/13/design/base	depth-300-fade	historical_displayed_book	13	2	-0.1554	2.02	1	0	NA	NA
+research/books/results.json	/protocol9/designs/13/design/stress	depth-300-fade	historical_displayed_book	13	2	-0.1554	2.02	1	0	NA	NA
+research/books/results.json	/protocol9/designs/13/design/slow	depth-300-fade	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol9/designs/14/design/base	outside-300-0.05	historical_displayed_book	13	125	-1.7829	31.785568	8	0	NA	NA
+research/books/results.json	/protocol9/designs/14/design/stress	outside-300-0.05	historical_displayed_book	13	88	-1.7402	30.41262	6	0	NA	NA
+research/books/results.json	/protocol9/designs/14/design/slow	outside-300-0.05	historical_displayed_book	13	109	-1.7951	31.653955	7	1	NA	NA
+research/books/results.json	/protocol9/designs/15/design/base	outside-300-0.1	historical_displayed_book	13	51	0.0291	6.06	7	0	NA	NA
+research/books/results.json	/protocol9/designs/15/design/stress	outside-300-0.1	historical_displayed_book	13	52	-0.1530	6.06	7	0	NA	NA
+research/books/results.json	/protocol9/designs/15/design/slow	outside-300-0.1	historical_displayed_book	13	53	0.5315	7.397822	4	1	NA	NA
+research/books/results.json	/protocol9/designs/16/design/base	depth-480-follow	historical_displayed_book	13	4	-0.3108	4.04	1	0	NA	NA
+research/books/results.json	/protocol9/designs/16/design/stress	depth-480-follow	historical_displayed_book	13	4	-0.3108	4.04	1	0	NA	NA
+research/books/results.json	/protocol9/designs/16/design/slow	depth-480-follow	historical_displayed_book	13	4	-0.3108	4.04	1	0	NA	NA
+research/books/results.json	/protocol9/designs/17/design/base	depth-480-fade	historical_displayed_book	13	1	-0.0777	1.01	1	0	NA	NA
+research/books/results.json	/protocol9/designs/17/design/stress	depth-480-fade	historical_displayed_book	13	1	-0.0777	1.01	1	0	NA	NA
+research/books/results.json	/protocol9/designs/17/design/slow	depth-480-fade	historical_displayed_book	13	1	-0.0777	1.01	1	0	NA	NA
+research/books/results.json	/protocol9/designs/18/design/base	outside-480-0.05	historical_displayed_book	13	82	-1.7392	30.016558	5	0	NA	NA
+research/books/results.json	/protocol9/designs/18/design/stress	outside-480-0.05	historical_displayed_book	13	80	-1.7320	29.220898	5	0	NA	NA
+research/books/results.json	/protocol9/designs/18/design/slow	outside-480-0.05	historical_displayed_book	13	70	-1.7664	31.368821	6	0	NA	NA
+research/books/results.json	/protocol9/designs/19/design/base	outside-480-0.1	historical_displayed_book	13	39	-0.8501	13.734729	7	0	NA	NA
+research/books/results.json	/protocol9/designs/19/design/stress	outside-480-0.1	historical_displayed_book	13	39	-0.8929	14.093985	7	0	NA	NA
+research/books/results.json	/protocol9/designs/19/design/slow	outside-480-0.1	historical_displayed_book	13	40	-0.8174	13.650233	7	0	NA	NA
+research/books/results.json	/protocol9/designs/20/design/base	recovery-follow	historical_displayed_book	13	234	1.3998	11.380785	6	1	NA	NA
+research/books/results.json	/protocol9/designs/20/design/stress	recovery-follow	historical_displayed_book	13	234	0.9022	12.193663	6	1	NA	NA
+research/books/results.json	/protocol9/designs/20/design/slow	recovery-follow	historical_displayed_book	13	228	2.2480	10.1	4	3	NA	NA
+research/books/results.json	/protocol9/designs/21/design/base	recovery-fade	historical_displayed_book	13	159	-1.7394	24.826619	6	0	NA	NA
+research/books/results.json	/protocol9/designs/21/design/stress	recovery-fade	historical_displayed_book	13	82	-1.7373	24.705191	5	0	NA	NA
+research/books/results.json	/protocol9/designs/21/design/slow	recovery-fade	historical_displayed_book	13	213	-0.3725	26.539685	6	0	NA	NA
+research/books/results.json	/protocol9/designs/22/design/base	stall-follow	historical_displayed_book	13	6	0.2165	1.01	1	0	NA	NA
+research/books/results.json	/protocol9/designs/22/design/stress	stall-follow	historical_displayed_book	13	6	0.2041	1.01	1	0	NA	NA
+research/books/results.json	/protocol9/designs/22/design/slow	stall-follow	historical_displayed_book	13	8	0.2051	1.01	2	0	NA	NA
+research/books/results.json	/protocol9/designs/23/design/base	stall-fade	historical_displayed_book	13	36	-0.7984	15.247522	6	0	NA	NA
+research/books/results.json	/protocol9/designs/23/design/stress	stall-fade	historical_displayed_book	13	37	-0.9310	16.622597	6	0	NA	NA
+research/books/results.json	/protocol9/designs/23/design/slow	stall-fade	historical_displayed_book	13	34	-0.8304	16.368719	5	0	NA	NA
+research/books/results.json	/protocol10/designs/0/design/base	large-10-follow	historical_displayed_book	13	134	-1.7740	24.759764	5	1	NA	NA
+research/books/results.json	/protocol10/designs/0/design/stress	large-10-follow	historical_displayed_book	13	131	-1.7493	24.260466	5	0	NA	NA
+research/books/results.json	/protocol10/designs/0/design/slow	large-10-follow	historical_displayed_book	13	103	-1.7450	22.684705	6	0	NA	NA
+research/books/results.json	/protocol10/designs/1/design/base	large-10-fade	historical_displayed_book	13	126	-1.7708	23.020004	6	0	NA	NA
+research/books/results.json	/protocol10/designs/1/design/stress	large-10-fade	historical_displayed_book	13	100	-1.7800	23.140223	4	0	NA	NA
+research/books/results.json	/protocol10/designs/1/design/slow	large-10-fade	historical_displayed_book	13	211	-1.7491	25.601601	8	0	NA	NA
+research/books/results.json	/protocol10/designs/2/design/base	large-50-follow	historical_displayed_book	13	126	-1.8043	25.130357	5	0	NA	NA
+research/books/results.json	/protocol10/designs/2/design/stress	large-50-follow	historical_displayed_book	13	113	-1.8042	24.993577	5	0	NA	NA
+research/books/results.json	/protocol10/designs/2/design/slow	large-50-follow	historical_displayed_book	13	67	-1.7592	22.870218	3	0	NA	NA
+research/books/results.json	/protocol10/designs/3/design/base	large-50-fade	historical_displayed_book	13	186	-1.7301	27.28709	6	0	NA	NA
+research/books/results.json	/protocol10/designs/3/design/stress	large-50-fade	historical_displayed_book	13	172	-1.7529	26.137722	6	0	NA	NA
+research/books/results.json	/protocol10/designs/3/design/slow	large-50-fade	historical_displayed_book	13	183	-1.7478	27.162372	9	0	NA	NA
+research/books/results.json	/protocol10/designs/4/design/base	large-100-follow	historical_displayed_book	13	195	-1.7815	25.844161	9	0	NA	NA
+research/books/results.json	/protocol10/designs/4/design/stress	large-100-follow	historical_displayed_book	13	158	-1.7642	25.483574	8	0	NA	NA
+research/books/results.json	/protocol10/designs/4/design/slow	large-100-follow	historical_displayed_book	13	169	-1.7902	24.945166	6	0	NA	NA
+research/books/results.json	/protocol10/designs/5/design/base	large-100-fade	historical_displayed_book	13	81	-1.7790	23.57041	6	0	NA	NA
+research/books/results.json	/protocol10/designs/5/design/stress	large-100-fade	historical_displayed_book	13	78	-1.7848	23.201985	5	0	NA	NA
+research/books/results.json	/protocol10/designs/5/design/slow	large-100-fade	historical_displayed_book	13	72	-1.7772	25.624689	6	0	NA	NA
+research/books/results.json	/protocol10/designs/6/design/base	crowd-180-follow	historical_displayed_book	13	177	-1.7832	27.357872	5	1	NA	NA
+research/books/results.json	/protocol10/designs/6/design/stress	crowd-180-follow	historical_displayed_book	13	169	-1.7315	26.22667	6	1	NA	NA
+research/books/results.json	/protocol10/designs/6/design/slow	crowd-180-follow	historical_displayed_book	13	167	-0.9800	19.572982	6	2	NA	NA
+research/books/results.json	/protocol10/designs/7/design/base	crowd-180-fade	historical_displayed_book	13	115	0.5309	6.629269	6	1	NA	NA
+research/books/results.json	/protocol10/designs/7/design/stress	crowd-180-fade	historical_displayed_book	13	109	0.1824	7.863632	7	1	NA	NA
+research/books/results.json	/protocol10/designs/7/design/slow	crowd-180-fade	historical_displayed_book	13	105	0.0203	7.033108	5	0	NA	NA
+research/books/results.json	/protocol10/designs/8/design/base	crowd-360-follow	historical_displayed_book	13	59	-1.7442	22.741783	5	0	NA	NA
+research/books/results.json	/protocol10/designs/8/design/stress	crowd-360-follow	historical_displayed_book	13	51	-1.7339	22.564612	5	0	NA	NA
+research/books/results.json	/protocol10/designs/8/design/slow	crowd-360-follow	historical_displayed_book	13	59	-1.7781	23.115258	6	0	NA	NA
+research/books/results.json	/protocol10/designs/9/design/base	crowd-360-fade	historical_displayed_book	13	94	-0.9979	16.497115	6	0	NA	NA
+research/books/results.json	/protocol10/designs/9/design/stress	crowd-360-fade	historical_displayed_book	13	92	-0.9504	15.590533	6	0	NA	NA
+research/books/results.json	/protocol10/designs/9/design/slow	crowd-360-fade	historical_displayed_book	13	95	-1.0384	16.074184	6	0	NA	NA
+research/books/results.json	/protocol10/designs/10/design/base	crowd-540-follow	historical_displayed_book	13	50	-1.7373	22.585296	7	0	NA	NA
+research/books/results.json	/protocol10/designs/10/design/stress	crowd-540-follow	historical_displayed_book	13	44	-1.7338	22.539019	7	0	NA	NA
+research/books/results.json	/protocol10/designs/10/design/slow	crowd-540-follow	historical_displayed_book	13	75	-1.7708	23.02072	7	0	NA	NA
+research/books/results.json	/protocol10/designs/11/design/base	crowd-540-fade	historical_displayed_book	13	77	-1.0528	18.990125	6	0	NA	NA
+research/books/results.json	/protocol10/designs/11/design/stress	crowd-540-fade	historical_displayed_book	13	76	-1.1695	19.393468	7	0	NA	NA
+research/books/results.json	/protocol10/designs/11/design/slow	crowd-540-fade	historical_displayed_book	13	76	-0.9693	19.12089	5	0	NA	NA
+research/books/results.json	/protocol10/designs/12/design/base	absorbed-10-follow	historical_displayed_book	13	36	-1.7844	23.196893	3	0	NA	NA
+research/books/results.json	/protocol10/designs/12/design/stress	absorbed-10-follow	historical_displayed_book	13	36	-1.8074	23.496481	3	0	NA	NA
+research/books/results.json	/protocol10/designs/12/design/slow	absorbed-10-follow	historical_displayed_book	13	132	-1.7465	23.529617	4	1	NA	NA
+research/books/results.json	/protocol10/designs/13/design/base	absorbed-10-fade	historical_displayed_book	13	145	-1.7339	22.541138	7	0	NA	NA
+research/books/results.json	/protocol10/designs/13/design/stress	absorbed-10-fade	historical_displayed_book	13	103	-1.7411	22.63428	4	0	NA	NA
+research/books/results.json	/protocol10/designs/13/design/slow	absorbed-10-fade	historical_displayed_book	13	473	-1.3845	21.80134	9	3	NA	NA
+research/books/results.json	/protocol10/designs/14/design/base	absorbed-50-follow	historical_displayed_book	13	63	-1.8074	24.288625	4	0	NA	NA
+research/books/results.json	/protocol10/designs/14/design/stress	absorbed-50-follow	historical_displayed_book	13	61	-1.7402	23.232899	4	0	NA	NA
+research/books/results.json	/protocol10/designs/14/design/slow	absorbed-50-follow	historical_displayed_book	13	139	-1.7829	31.189972	5	1	NA	NA
+research/books/results.json	/protocol10/designs/15/design/base	absorbed-50-fade	historical_displayed_book	13	171	-1.7471	26.126319	7	0	NA	NA
+research/books/results.json	/protocol10/designs/15/design/stress	absorbed-50-fade	historical_displayed_book	13	110	-1.7319	23.16961	5	0	NA	NA
+research/books/results.json	/protocol10/designs/15/design/slow	absorbed-50-fade	historical_displayed_book	13	358	0.1030	22.287257	6	1	NA	NA
+research/books/results.json	/protocol10/designs/16/design/base	prior-30-follow	historical_displayed_book	13	10	-0.5833	7.583301	2	0	NA	NA
+research/books/results.json	/protocol10/designs/16/design/stress	prior-30-follow	historical_displayed_book	13	10	-0.5882	7.646946	2	0	NA	NA
+research/books/results.json	/protocol10/designs/16/design/slow	prior-30-follow	historical_displayed_book	13	7	-0.5438	7.07	2	0	NA	NA
+research/books/results.json	/protocol10/designs/17/design/base	prior-30-fade	historical_displayed_book	13	23	-0.2834	7.493151	4	0	NA	NA
+research/books/results.json	/protocol10/designs/17/design/stress	prior-30-fade	historical_displayed_book	13	23	-0.3172	7.730072	4	0	NA	NA
+research/books/results.json	/protocol10/designs/17/design/slow	prior-30-fade	historical_displayed_book	13	21	-0.7104	12.249041	6	0	NA	NA
+research/books/results.json	/protocol10/designs/18/design/base	prior-100-follow	historical_displayed_book	13	4	-0.1172	3.03	1	0	NA	NA
+research/books/results.json	/protocol10/designs/18/design/stress	prior-100-follow	historical_displayed_book	13	4	-0.1221	3.03	1	0	NA	NA
+research/books/results.json	/protocol10/designs/18/design/slow	prior-100-follow	historical_displayed_book	13	3	-0.2331	3.03	1	0	NA	NA
+research/books/results.json	/protocol10/designs/19/design/base	prior-100-fade	historical_displayed_book	13	19	-0.1570	5.84994	4	0	NA	NA
+research/books/results.json	/protocol10/designs/19/design/stress	prior-100-fade	historical_displayed_book	13	19	-0.1864	6.029067	4	0	NA	NA
+research/books/results.json	/protocol10/designs/19/design/slow	prior-100-fade	historical_displayed_book	13	17	-0.5493	9.219041	5	0	NA	NA
+research/books/results.json	/protocol10/later/0/test/base	crowd-180-fade	historical_displayed_book	13	167	0.6058	7.862076	6	0	NA	NA
+research/books/results.json	/protocol10/later/0/test/stress	crowd-180-fade	historical_displayed_book	13	165	0.3131	8.743119	6	0	NA	NA
+research/books/results.json	/protocol10/later/0/test/slow	crowd-180-fade	historical_displayed_book	13	158	-0.1517	8.041197	7	0	NA	NA
+research/books/results.json	/protocol11/designs/0/design/base	linked	historical_displayed_book	13	14	-0.0568	2.532605	3	0	NA	NA
+research/books/results.json	/protocol11/designs/0/design/stress	linked	historical_displayed_book	13	13	-0.1066	2.555672	3	0	NA	NA
+research/books/results.json	/protocol11/designs/0/design/slow	linked	historical_displayed_book	13	14	-0.0447	2.599998	4	0	NA	NA
+research/books/results.json	/protocol11/designs/1/design/base	full	historical_displayed_book	13	7	-0.0123	2.594897	3	0	NA	NA
+research/books/results.json	/protocol11/designs/1/design/stress	full	historical_displayed_book	13	6	-0.0536	3.03	3	0	NA	NA
+research/books/results.json	/protocol11/designs/1/design/slow	full	historical_displayed_book	13	5	-0.1492	2.565945	3	0	NA	NA
+research/books/results.json	/protocol11/designs/2/design/base	pullback	historical_displayed_book	13	69	-0.5509	12.566747	9	0	NA	NA
+research/books/results.json	/protocol11/designs/2/design/stress	pullback	historical_displayed_book	13	67	-0.7081	13.505884	9	0	NA	NA
+research/books/results.json	/protocol11/designs/2/design/slow	pullback	historical_displayed_book	13	47	-0.4471	8.612524	8	0	NA	NA
+research/books/results.json	/protocol11/designs/3/design/base	trend	historical_displayed_book	13	276	-0.3445	20.969182	7	1	NA	NA
+research/books/results.json	/protocol11/designs/3/design/stress	trend	historical_displayed_book	13	272	-0.7775	22.710249	7	0	NA	NA
+research/books/results.json	/protocol11/designs/3/design/slow	trend	historical_displayed_book	13	234	0.2151	16.343878	8	3	NA	NA
+research/books/results.json	/protocol11/later/0/test/base	linked	historical_displayed_book	13	71	-0.5372	11.886008	5	0	NA	NA
+research/books/results.json	/protocol11/later/0/test/stress	linked	historical_displayed_book	13	65	-0.8092	12.659144	6	0	NA	NA
+research/books/results.json	/protocol11/later/0/test/slow	linked	historical_displayed_book	13	57	-0.4006	9.183681	7	0	NA	NA
+research/books/results.json	/protocol11/later/1/test/base	full	historical_displayed_book	13	21	0.2060	5.469588	5	0	NA	NA
+research/books/results.json	/protocol11/later/1/test/stress	full	historical_displayed_book	13	21	0.1679	5.495565	5	0	NA	NA
+research/books/results.json	/protocol11/later/1/test/slow	full	historical_displayed_book	13	21	0.2299	5.526773	6	0	NA	NA
+research/books/results.json	/protocol11/later/2/test/base	pullback	historical_displayed_book	13	157	0.6335	9.466533	3	0	NA	NA
+research/books/results.json	/protocol11/later/2/test/stress	pullback	historical_displayed_book	13	155	0.4306	9.793247	4	0	NA	NA
+research/books/results.json	/protocol11/later/2/test/slow	pullback	historical_displayed_book	13	150	0.3725	8.009224	5	0	NA	NA
+research/books/results.json	/protocol11/later/3/test/base	trend	historical_displayed_book	13	158	-1.7513	25.333213	4	0	NA	NA
+research/books/results.json	/protocol11/later/3/test/stress	trend	historical_displayed_book	13	153	-1.7753	25.446854	5	0	NA	NA
+research/books/results.json	/protocol11/later/3/test/slow	trend	historical_displayed_book	13	420	1.1958	13.269661	4	2	NA	NA
+research/books/results.json	/protocol13/designs/0/design/base	distribution-2	historical_displayed_book	13	119	-1.7557	24.668211	3	0	NA	NA
+research/books/results.json	/protocol13/designs/0/design/stress	distribution-2	historical_displayed_book	13	107	-1.7884	24.96543	3	0	NA	NA
+research/books/results.json	/protocol13/designs/0/design/slow	distribution-2	historical_displayed_book	13	66	-1.7467	23.101102	2	0	NA	NA
+research/books/results.json	/protocol13/designs/1/design/base	distribution-5	historical_displayed_book	13	320	-0.9766	21.61922	6	1	NA	NA
+research/books/results.json	/protocol13/designs/1/design/stress	distribution-5	historical_displayed_book	13	318	-1.5406	24.404797	6	1	NA	NA
+research/books/results.json	/protocol13/designs/1/design/slow	distribution-5	historical_displayed_book	13	279	-1.1567	21.524929	6	2	NA	NA
+research/books/results.json	/protocol13/designs/2/design/base	distribution-8	historical_displayed_book	13	228	0.4277	21.867126	4	1	NA	NA
+research/books/results.json	/protocol13/designs/2/design/stress	distribution-8	historical_displayed_book	13	93	-1.7491	23.314141	3	0	NA	NA
+research/books/results.json	/protocol13/designs/2/design/slow	distribution-8	historical_displayed_book	13	187	-0.8234	20.860844	7	1	NA	NA
+research/books/results.json	/protocol13/designs/3/design/base	correction-2	historical_displayed_book	13	17	-0.0197	6.06	3	0	NA	NA
+research/books/results.json	/protocol13/designs/3/design/stress	correction-2	historical_displayed_book	13	16	-0.0797	6.06	3	0	NA	NA
+research/books/results.json	/protocol13/designs/3/design/slow	correction-2	historical_displayed_book	13	19	0.4491	2.02	2	0	NA	NA
+research/books/results.json	/protocol13/designs/4/design/base	correction-5	historical_displayed_book	13	1	0.1111	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/4/design/stress	correction-5	historical_displayed_book	13	1	0.1064	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/4/design/slow	correction-5	historical_displayed_book	13	2	0.2886	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/5/design/base	correction-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/5/design/stress	correction-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/5/design/slow	correction-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/6/design/base	futures-2	historical_displayed_book	13	43	-0.2254	7.643501	5	0	NA	NA
+research/books/results.json	/protocol13/designs/6/design/stress	futures-2	historical_displayed_book	13	42	-0.2141	7.746831	5	0	NA	NA
+research/books/results.json	/protocol13/designs/6/design/slow	futures-2	historical_displayed_book	13	49	0.5046	5.05	4	0	NA	NA
+research/books/results.json	/protocol13/designs/7/design/base	futures-5	historical_displayed_book	13	4	0.3106	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/7/design/stress	futures-5	historical_displayed_book	13	4	0.2977	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/7/design/slow	futures-5	historical_displayed_book	13	5	0.4454	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/8/design/base	futures-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/8/design/stress	futures-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/8/design/slow	futures-8	historical_displayed_book	13	0	0.0000	0	0	0	NA	NA
+research/books/results.json	/protocol13/designs/9/design/base	basket-1-catch	historical_displayed_book	13	48	0.5769	8.254941	4	1	NA	NA
+research/books/results.json	/protocol13/designs/9/design/stress	basket-1-catch	historical_displayed_book	13	47	0.4168	9.062676	4	1	NA	NA
+research/books/results.json	/protocol13/designs/9/design/slow	basket-1-catch	historical_displayed_book	13	42	0.6828	6.463566	3	1	NA	NA
+research/books/results.json	/protocol13/designs/10/design/base	basket-1-reverse	historical_displayed_book	13	45	-0.9783	12.717528	6	0	NA	NA
+research/books/results.json	/protocol13/designs/10/design/stress	basket-1-reverse	historical_displayed_book	13	43	-0.8805	11.446732	6	0	NA	NA
+research/books/results.json	/protocol13/designs/10/design/slow	basket-1-reverse	historical_displayed_book	13	41	-0.8613	11.342044	7	0	NA	NA
+research/books/results.json	/protocol13/designs/11/design/base	basket-5-catch	historical_displayed_book	13	36	0.3751	4.619602	3	0	NA	NA
+research/books/results.json	/protocol13/designs/11/design/stress	basket-5-catch	historical_displayed_book	13	35	0.2678	5.05	3	0	NA	NA
+research/books/results.json	/protocol13/designs/11/design/slow	basket-5-catch	historical_displayed_book	13	31	0.6107	6.06	3	0	NA	NA
+research/books/results.json	/protocol13/designs/12/design/base	basket-5-reverse	historical_displayed_book	13	28	-0.5034	10.30901	5	0	NA	NA
+research/books/results.json	/protocol13/designs/12/design/stress	basket-5-reverse	historical_displayed_book	13	26	-0.3969	8.700591	5	0	NA	NA
+research/books/results.json	/protocol13/designs/12/design/slow	basket-5-reverse	historical_displayed_book	13	27	-0.5146	10.411274	5	0	NA	NA
+research/books/results.json	/protocol14/designs/0/design/base	repricing-30-0	historical_displayed_book	13	33	-0.2427	4.306886	3	0	NA	NA
+research/books/results.json	/protocol14/designs/0/design/stress	repricing-30-0	historical_displayed_book	13	33	-0.3352	4.872663	4	0	NA	NA
+research/books/results.json	/protocol14/designs/0/design/slow	repricing-30-0	historical_displayed_book	13	56	-0.9676	13.826	7	0	NA	NA
+research/books/results.json	/protocol14/designs/1/design/base	repricing-30-3	historical_displayed_book	13	14	-0.3468	4.508978	6	0	NA	NA
+research/books/results.json	/protocol14/designs/1/design/stress	repricing-30-3	historical_displayed_book	13	14	-0.3769	4.899782	6	0	NA	NA
+research/books/results.json	/protocol14/designs/1/design/slow	repricing-30-3	historical_displayed_book	13	26	-0.8095	10.523593	6	0	NA	NA
+research/books/results.json	/protocol14/designs/2/design/base	repricing-30-8	historical_displayed_book	13	6	0.0096	0.560658	3	0	NA	NA
+research/books/results.json	/protocol14/designs/2/design/stress	repricing-30-8	historical_displayed_book	13	6	-0.0074	0.678002	3	0	NA	NA
+research/books/results.json	/protocol14/designs/2/design/slow	repricing-30-8	historical_displayed_book	13	12	-0.2502	3.252188	6	0	NA	NA
+research/books/results.json	/protocol14/designs/3/design/base	repricing-30-hold	historical_displayed_book	13	14	-0.0478	4.04	4	0	NA	NA
+research/books/results.json	/protocol14/designs/3/design/stress	repricing-30-hold	historical_displayed_book	13	14	-0.0690	4.04	4	0	NA	NA
+research/books/results.json	/protocol14/designs/3/design/slow	repricing-30-hold	historical_displayed_book	13	26	-1.3106	17.037462	5	0	NA	NA
+research/books/results.json	/protocol14/designs/4/design/base	repricing-90-0	historical_displayed_book	13	51	-0.5322	8.448558	5	0	NA	NA
+research/books/results.json	/protocol14/designs/4/design/stress	repricing-90-0	historical_displayed_book	13	51	-0.6690	9.775498	6	0	NA	NA
+research/books/results.json	/protocol14/designs/4/design/slow	repricing-90-0	historical_displayed_book	13	82	-1.7320	22.516552	8	0	NA	NA
+research/books/results.json	/protocol14/designs/5/design/base	repricing-90-3	historical_displayed_book	13	23	-0.0403	3.03	4	0	NA	NA
+research/books/results.json	/protocol14/designs/5/design/stress	repricing-90-3	historical_displayed_book	13	23	-0.1054	3.173451	5	0	NA	NA
+research/books/results.json	/protocol14/designs/5/design/slow	repricing-90-3	historical_displayed_book	13	41	-0.8523	11.974972	5	0	NA	NA
+research/books/results.json	/protocol14/designs/6/design/base	repricing-90-8	historical_displayed_book	13	9	0.1237	1.425027	2	0	NA	NA
+research/books/results.json	/protocol14/designs/6/design/stress	repricing-90-8	historical_displayed_book	13	9	0.1013	1.4641	2	0	NA	NA
+research/books/results.json	/protocol14/designs/6/design/slow	repricing-90-8	historical_displayed_book	13	15	-0.6060	7.878524	4	0	NA	NA
+research/books/results.json	/protocol14/designs/7/design/base	repricing-90-hold	historical_displayed_book	13	23	0.4443	3.03	3	0	NA	NA
+research/books/results.json	/protocol14/designs/7/design/stress	repricing-90-hold	historical_displayed_book	13	23	0.3854	3.114286	3	0	NA	NA
+research/books/results.json	/protocol14/designs/7/design/slow	repricing-90-hold	historical_displayed_book	13	41	-0.8238	11.604372	4	0	NA	NA
+research/books/results.json	/protocol15/designs/0/design/base	oi-low-60-follow	historical_displayed_book	13	69	-0.2040	6.997968	8	0	NA	NA
+research/books/results.json	/protocol15/designs/0/design/stress	oi-low-60-follow	historical_displayed_book	13	69	-0.3219	7.99724	8	0	NA	NA
+research/books/results.json	/protocol15/designs/0/design/slow	oi-low-60-follow	historical_displayed_book	13	53	0.4537	8.203193	5	0	NA	NA
+research/books/results.json	/protocol15/designs/1/design/base	oi-low-60-fade	historical_displayed_book	13	65	-0.9752	17.705604	7	0	NA	NA
+research/books/results.json	/protocol15/designs/1/design/stress	oi-low-60-fade	historical_displayed_book	13	63	-1.1248	19.396619	8	0	NA	NA
+research/books/results.json	/protocol15/designs/1/design/slow	oi-low-60-fade	historical_displayed_book	13	58	-0.8965	16.056767	10	0	NA	NA
+research/books/results.json	/protocol15/designs/2/design/base	oi-high-60-follow	historical_displayed_book	13	54	-0.0403	7.602184	7	0	NA	NA
+research/books/results.json	/protocol15/designs/2/design/stress	oi-high-60-follow	historical_displayed_book	13	54	-0.1302	8.094863	7	0	NA	NA
+research/books/results.json	/protocol15/designs/2/design/slow	oi-high-60-follow	historical_displayed_book	13	46	-0.1306	8.229201	6	0	NA	NA
+research/books/results.json	/protocol15/designs/3/design/base	oi-high-60-fade	historical_displayed_book	13	58	-1.0376	20.464926	9	0	NA	NA
+research/books/results.json	/protocol15/designs/3/design/stress	oi-high-60-fade	historical_displayed_book	13	57	-1.0312	20.045235	9	0	NA	NA
+research/books/results.json	/protocol15/designs/3/design/slow	oi-high-60-fade	historical_displayed_book	13	50	-0.8104	19.713827	9	0	NA	NA
+research/books/results.json	/protocol15/designs/4/design/base	positions-60-follow	historical_displayed_book	13	96	-0.9483	17.899701	8	0	NA	NA
+research/books/results.json	/protocol15/designs/4/design/stress	positions-60-follow	historical_displayed_book	13	96	-1.0947	18.93036	8	0	NA	NA
+research/books/results.json	/protocol15/designs/4/design/slow	positions-60-follow	historical_displayed_book	13	86	-0.8273	14.645178	9	0	NA	NA
+research/books/results.json	/protocol15/designs/5/design/base	positions-60-fade	historical_displayed_book	13	81	0.4796	7.185635	7	1	NA	NA
+research/books/results.json	/protocol15/designs/5/design/stress	positions-60-fade	historical_displayed_book	13	80	0.4087	7.326744	6	1	NA	NA
+research/books/results.json	/protocol15/designs/5/design/slow	positions-60-fade	historical_displayed_book	13	76	-0.2652	10.768891	8	1	NA	NA
+research/books/results.json	/protocol15/designs/6/design/base	peers-60-follow	historical_displayed_book	13	34	-0.0772	4.04	5	0	NA	NA
+research/books/results.json	/protocol15/designs/6/design/stress	peers-60-follow	historical_displayed_book	13	34	-0.1290	4.252627	5	0	NA	NA
+research/books/results.json	/protocol15/designs/6/design/slow	peers-60-follow	historical_displayed_book	13	33	-0.1289	7.07	6	0	NA	NA
+research/books/results.json	/protocol15/designs/7/design/base	peers-60-fade	historical_displayed_book	13	49	0.4565	3.483298	6	0	NA	NA
+research/books/results.json	/protocol15/designs/7/design/stress	peers-60-fade	historical_displayed_book	13	49	0.3467	3.634957	6	0	NA	NA
+research/books/results.json	/protocol15/designs/7/design/slow	peers-60-fade	historical_displayed_book	13	44	-0.3571	6.255195	9	0	NA	NA
+research/books/results.json	/protocol15/designs/8/design/base	oi-low-360-follow	historical_displayed_book	13	15	-0.1971	3.25595	4	0	NA	NA
+research/books/results.json	/protocol15/designs/8/design/stress	oi-low-360-follow	historical_displayed_book	13	15	-0.2150	3.33472	4	0	NA	NA
+research/books/results.json	/protocol15/designs/8/design/slow	oi-low-360-follow	historical_displayed_book	13	15	-0.0440	4.04	4	0	NA	NA
+research/books/results.json	/protocol15/designs/9/design/base	oi-low-360-fade	historical_displayed_book	13	45	-0.7082	13.27431	7	0	NA	NA
+research/books/results.json	/protocol15/designs/9/design/stress	oi-low-360-fade	historical_displayed_book	13	45	-0.8017	14.256851	7	0	NA	NA
+research/books/results.json	/protocol15/designs/9/design/slow	oi-low-360-fade	historical_displayed_book	13	33	0.1551	9.929598	5	0	NA	NA
+research/books/results.json	/protocol15/designs/10/design/base	oi-high-360-follow	historical_displayed_book	13	17	0.2823	3.03	3	0	NA	NA
+research/books/results.json	/protocol15/designs/10/design/stress	oi-high-360-follow	historical_displayed_book	13	17	0.2497	3.03	3	0	NA	NA
+research/books/results.json	/protocol15/designs/10/design/slow	oi-high-360-follow	historical_displayed_book	13	16	-0.1046	4.878552	4	0	NA	NA
+research/books/results.json	/protocol15/designs/11/design/base	oi-high-360-fade	historical_displayed_book	13	35	1.0684	5.871635	6	1	NA	NA
+research/books/results.json	/protocol15/designs/11/design/stress	oi-high-360-fade	historical_displayed_book	13	35	0.9306	5.920793	6	1	NA	NA
+research/books/results.json	/protocol15/designs/11/design/slow	oi-high-360-fade	historical_displayed_book	13	39	0.3016	6.39224	6	1	NA	NA
+research/books/results.json	/protocol15/designs/12/design/base	positions-360-follow	historical_displayed_book	13	41	0.2486	5.766657	8	1	NA	NA
+research/books/results.json	/protocol15/designs/12/design/stress	positions-360-follow	historical_displayed_book	13	41	0.1555	5.905925	8	1	NA	NA
+research/books/results.json	/protocol15/designs/12/design/slow	positions-360-follow	historical_displayed_book	13	37	0.1430	7.384856	6	1	NA	NA
+research/books/results.json	/protocol15/designs/13/design/base	positions-360-fade	historical_displayed_book	13	32	-1.6161	21.009484	11	0	NA	NA
+research/books/results.json	/protocol15/designs/13/design/stress	positions-360-fade	historical_displayed_book	13	33	-1.7107	22.239184	12	0	NA	NA
+research/books/results.json	/protocol15/designs/13/design/slow	positions-360-fade	historical_displayed_book	13	29	-1.3617	17.702284	9	0	NA	NA
+research/books/results.json	/protocol15/designs/14/design/base	peers-360-follow	historical_displayed_book	13	24	0.0118	4.245483	4	0	NA	NA
+research/books/results.json	/protocol15/designs/14/design/stress	peers-360-follow	historical_displayed_book	13	24	-0.1337	4.893969	5	0	NA	NA
+research/books/results.json	/protocol15/designs/14/design/slow	peers-360-follow	historical_displayed_book	13	25	-0.2748	5.867851	5	0	NA	NA
+research/books/results.json	/protocol15/designs/15/design/base	peers-360-fade	historical_displayed_book	13	37	-0.8475	17.69185	8	0	NA	NA
+research/books/results.json	/protocol15/designs/15/design/stress	peers-360-fade	historical_displayed_book	13	37	-0.9105	18.027393	8	0	NA	NA
+research/books/results.json	/protocol15/designs/15/design/slow	peers-360-fade	historical_displayed_book	13	32	0.0101	9.09	7	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/design/base	NA	See source	13	27	0.1199	8.395143	6	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/design/stress	NA	See source	13	27	0.0698	8.549199	6	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/design/slow	NA	See source	13	27	0.8683	5.591804	3	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/later/base	NA	See source	13	82	0.4729	7.528938	5	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/later/stress	NA	See source	13	81	0.3916	7.928844	6	0	NA	NA
+research/ideas/bankroll-audit/new.json	/narrowFade/later/slow	NA	See source	13	84	0.5144	8.08	5	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/design/base	NA	See source	13	6	0.0174	1.01	2	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/design/stress	NA	See source	13	6	0.0097	1.01	2	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/design/slow	NA	See source	13	3	-0.0853	2.02	2	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/later/base	NA	See source	13	30	-0.1377	6.866515	5	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/later/stress	NA	See source	13	30	-0.1752	6.95985	5	0	NA	NA
+research/ideas/bankroll-audit/new.json	/strongRecross/later/slow	NA	See source	13	30	-0.3600	8.943947	4	0	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/design/base	NA	See source	13	2	-0.1554	2.02	2	0	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/design/stress	NA	See source	13	2	-0.1554	2.02	2	0	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/design/slow	NA	See source	13	2	0.0000	1.01	1	0	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/later/base	NA	See source	13	23	0.4466	5.972341	4	1	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/later/stress	NA	See source	13	24	0.2805	7.150817	4	1	NA	NA
+research/ideas/bankroll-audit/new.json	/retracement/later/slow	NA	See source	13	23	0.4428	8.000862	3	1	NA	NA
+research/ideas/extdata/esfade-result.json	/detail/base	NA	See source	7	147	-1.0056	27.4427	5	1	NA	NA
+research/ideas/extdata/esfade-result.json	/detail/stress	NA	See source	7	143	-2.7574	36.241753	5	1	NA	NA
+research/ideas/extdata/esfade-result.json	/detail/slow	NA	See source	7	98	-3.2460	35.956775	3	1	NA	NA
+research/ideas/extdata/results.json	/design/0/design/base	CB premium 5% tails s60	See source	13	275	1.6510	11.405995	4	1	NA	NA
+research/ideas/extdata/results.json	/design/0/design/stress	CB premium 5% tails s60	See source	13	274	1.1204	12.984782	4	1	NA	NA
+research/ideas/extdata/results.json	/design/0/design/slow	CB premium 5% tails s60	See source	13	243	1.7540	9.227736	4	2	NA	NA
+research/ideas/extdata/results.json	/design/1/design/base	CB premium quintiles s60	See source	13	554	0.7694	22.451764	6	4	NA	NA
+research/ideas/extdata/results.json	/design/1/design/stress	CB premium quintiles s60	See source	13	550	-0.0076	22.945917	6	4	NA	NA
+research/ideas/extdata/results.json	/design/1/design/slow	CB premium quintiles s60	See source	13	510	-0.0805	23.936185	6	5	NA	NA
+research/ideas/extdata/results.json	/design/2/design/base	account LS fade s60	See source	13	365	-0.8028	35.471983	7	1	NA	NA
+research/ideas/extdata/results.json	/design/2/design/stress	account LS fade s60	See source	13	358	-1.7491	40.490897	9	1	NA	NA
+research/ideas/extdata/results.json	/design/2/design/slow	account LS fade s60	See source	13	319	-1.7772	33.887399	9	1	NA	NA
+research/ideas/extdata/results.json	/design/3/design/base	DVOL rich favourite s300	See source	13	226	0.0608	14.444679	5	2	NA	NA
+research/ideas/extdata/results.json	/design/3/design/stress	DVOL rich favourite s300	See source	13	217	-0.4131	16.331614	8	0	NA	NA
+research/ideas/extdata/results.json	/design/3/design/slow	DVOL rich favourite s300	See source	13	213	0.0539	15.28074	7	1	NA	NA
+research/ideas/extdata/results.json	/later/0/test/base	CB premium 5% tails s60	See source	13	150	-1.7612	23.768586	6	0	NA	NA
+research/ideas/extdata/results.json	/later/0/test/stress	CB premium 5% tails s60	See source	13	114	-1.7436	22.66741	4	0	NA	NA
+research/ideas/extdata/results.json	/later/0/test/slow	CB premium 5% tails s60	See source	13	85	-1.7718	23.033653	4	0	NA	NA
+research/ideas/renewal/limit.json	/design/base	NA	See source	13	53	0.0791	13.699495	9	1	NA	NA
+research/ideas/renewal/limit.json	/design/stress	NA	See source	13	38	0.0334	9.882986	8	1	NA	NA
+research/ideas/renewal/limit.json	/design/slow	NA	See source	13	51	0.4031	15.556579	8	2	NA	NA
+research/ideas/renewal/limit.json	/later/base	NA	See source	13	156	1.6666	6.108199	5	2	NA	NA
+research/ideas/renewal/limit.json	/later/stress	NA	See source	13	119	1.5476	5.993979	6	1	NA	NA
+research/ideas/renewal/limit.json	/later/slow	NA	See source	13	153	1.9363	7.392391	4	2	NA	NA
+research/ideas/renewal/result.json	/design/base	NA	See source	13	66	0.0447	19.113584	10	2	NA	NA
+research/ideas/renewal/result.json	/design/stress	NA	See source	13	66	-0.0744	19.542836	10	2	NA	NA
+research/ideas/renewal/result.json	/design/slow	NA	See source	13	60	0.5568	13.800057	7	2	NA	NA
+research/ideas/renewal/result.json	/later/base	NA	See source	13	188	1.4638	8.863903	5	1	NA	NA
+research/ideas/renewal/result.json	/later/stress	NA	See source	13	187	1.1718	9.303654	5	1	NA	NA
+research/ideas/renewal/result.json	/later/slow	NA	See source	13	179	1.5215	9.548896	6	1	NA	NA
+research/ideas/serial/result.json	/design/base	NA	See source	13	53	-0.5167	10.455925	6	0	NA	NA
+research/ideas/serial/result.json	/design/stress	NA	See source	13	53	-0.6028	11.070637	6	0	NA	NA
+research/ideas/serial/result.json	/design/slow	NA	See source	13	47	0.1161	5.619107	4	0	NA	NA
+research/ideas/serial/result.json	/later/base	NA	See source	13	106	0.6652	13.310323	7	2	NA	NA
+research/ideas/serial/result.json	/later/stress	NA	See source	13	108	0.2134	15.785266	7	2	NA	NA
+research/ideas/serial/result.json	/later/slow	NA	See source	13	95	-0.4622	20.849137	9	2	NA	NA

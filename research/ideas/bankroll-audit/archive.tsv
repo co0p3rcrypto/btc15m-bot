@@ -1,0 +1,80 @@
+source	weekly_cash_rows	top_level_fields
+backtest61.json	9	tier, start, end, priced, contracts, strategies
+backtest62.json	10	walk, tier, start, end, costs, strategies
+backtest63.json	12	tier, start, end, costs, strategies
+backtest64.json	16	tier, start, end, costs, delays, limit, targets, walk, strategies
+backtest64ga.json	2	tier, rule, validation, periods, pooled
+backtest64oos.json	12	tier, note, costs, limit, periods
+backtestbooks.json	0	tier, prereg, total, finalists, families, control, floor, carry
+backtestedge.json	46	tier, prereg, limit, latency, periods, design, finalists, tests, lag
+backtestfinal.json	0	tier, prereg, rule, period, quoteCheck, quoteCheck60, buyable, results
+backtestfv.json	16	tier, limit, calibration, fairValue, gradeA, underdog
+backtestkalshi.json	12	tier, prereg, limit, latency, periods, coverage, design, finalists, tests, diag, disagree
+backtestlate.json	9	tier, prereg, limit, latency, band, periods, proxy, design, finalists, tests, brier, calib
+backtestnew.json	0	tier, prereg, a, b
+backtestopen.json	8	tier, prereg, limit, latency, periods, design, finalists, tests, gaps
+backtestshort.json	8	tier, prereg, limit, source, results
+backtestthin.json	0	tier, prereg, design, test, calibration, cells, strongest, candidates, tested
+backtestzones.json	5	tier, source, limit, periods, design, chosen, test
+research/backtestinvented.json	0	tier, prereg, units, restriction, excluded, families, diagnostics
+research/books/bankroll-valid.json	0	BTC, ETH, SOL, XRP, HYPE
+research/books/basis.json	6	tier, prereg, periods, windows, design, finalists, later
+research/books/bell.json	15	tier, prereg, note, periods, openWindows, seasonWindows, design, finalists, later
+research/books/bound.json	0	tier, prereg, periods, design, finalists, later
+research/books/carry.json	0	evidence, start, end, hours, assumptions, positiveHours, negativeHours, flatNotionalRateSum, continuous, reopenWeekly, fixedNotionalIllustration
+research/books/composite.json	18	tier, prereg, stageB, variants
+research/books/consensus.json	36	tier, familySlots, periods, checks, designs, eligible, later
+research/books/decay.json	0	measure, seconds, forecastHorizon, design, later
+research/books/floor-depth.json	0	note, fills, total, sinceOct, maxCapital, bySource, byWeek, last, rows
+research/books/floor-events.json	0	tier, period, pairs, sameClose, doubleLoss, events, summary
+research/books/floors2.json	0	prereg, coins
+research/books/floors3.json	0	prereg, audit, floors, design, finalists, later
+research/books/floors4.json	0	prereg, coins
+research/books/forecast.json	0	models, weeks, design, later
+research/books/maturity.json	30	tier, familySlots, periods, checks, designs, eligible, later
+research/books/nearfloor.json	0	prereg, audit, design, finalists, later
+research/books/opening.json	0	prereg, hour15, hour5, quarter
+research/books/pullback.json	18	assumption, universe, worldTriggers, variants
+research/books/quiet.json	12	tier, prereg, note, periods, windows, design, finalists, later
+research/books/recent-bankroll.json	0	hours, empty, usable, candidates, valid, hits
+research/books/recent-split.json	0	hours, empty, usable, candidates, valid, hits
+research/books/repricing.json	0	0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21
+research/books/results.json	284	tier, familySlots, periods, weekQuality, attribution, trades, floors, originalControl, control, protocol9, protocol10, protocol11, protocol13, protocol14, protocol15
+research/books/scalp.json	0	tier, prereg, premium, periods, design, finalists, later
+research/books/selfcross.json	0	WXBTC15M, WXBTC5M, WXBTC60M
+research/books/shared.json	0	tier, prereg, periods, coverage, design, finalists, later
+research/books/split-dollar.json	0	report, rows
+research/books/spotscreen.json	0	prereg, results
+research/ideas/bankroll-audit/new.json	18	narrowFade, strongRecross, retracement
+research/ideas/calib/score-design.json	0	period, from, to, results
+research/ideas/calib/score-later.json	0	period, from, to, results
+research/ideas/carry/hold.json	0	early, later, minimumMargin, passed, legs
+research/ideas/carry/rebalance.json	0	early, later
+research/ideas/cash/history.json	0	source, minimumAvailable, rates, one, idleIllustration
+research/ideas/divergence/hourly.json	0	outcomes, hours, hits
+research/ideas/divergence/pairs.json	0	WXATP-26WIM, WXWTA-26WIM, WXBOXING-26FURJOS, WXCAGOV-26, WXCYC-26TDF, WXF1-26ABU, WXF1-26QAT, WXF1-26LAS, WXF1-26SAO, WXF1-26MEX, WXF1-26USA, WXF1-26SIN, WXF1-26OCT04GMAL, WXF1-26AZE, WXF1-26MAD, WXF1-26ITA, WXF1-26NED, WXF1-26HUN, WXF1-26BEL, WXFEDTARGET-26DEC, WXFEDTARGET-26OCT, WXFIFAWCW26-FINAL, WXLAMAYOR-26, WXMESENATE-26, WXNCSENATE-26
+research/ideas/divergence/results.json	0	coverage, mismatch, results
+research/ideas/extdata/esfade-result.json	3	replay, windowsWithX, r, tR, signals, refused, fills, wins, weekly, tStress, signP, ex5, pass, detail
+research/ideas/extdata/explore-later.json	0	60, 300
+research/ideas/extdata/explore.json	0	60, 300
+research/ideas/extdata/results.json	15	prereg, quality, design, finalists, later
+research/ideas/hip3/result.json	0	pairs, pairWeeks, weeks, firstWeek, meanNetPctWeek, tWeekClustered, half1, half2, negativeShare, meanTrailingPctYr, meanRealisedPctYr, pass, rows
+research/ideas/renewal/limit.json	6	design, later, pass
+research/ideas/renewal/result.json	6	design, later, pass
+research/ideas/serial/result.json	6	design, later, pass
+research/ideas/sports2/posthoc.json	0	WXNCAAMBB, WXNCAAFB
+research/ideas/sports2/results.json	0	skip, games, matchedEspn, variants, calibration, gap, drift
+research/ideas/vest/sources/api_v3_exchangeInfo.json	0	symbols, exchange, system
+research/ideas/vest/sources/api_v3_oi.json	0	ois
+research/ideas/vest/sources/api_v3_ticker_24hr.json	0	tickers
+research/ideas/weather2/calib.json	0	window, cities, pooled, family
+research/ideas/weather2/cities.json	0	ATL, BOS, CHI, DAL, DEN, HOU, LAS, LAX, MEX, MIA, NYC, PHX, PTY, SEA, SFO, WAS, YYZ
+research/ideas/weather2/diag.json	0	byHour, headToHead, revision, residual
+research/ideas/weather2/results.json	0	prereg, primary, sensitivity, unsettled, evening
+research/sports/aftergame.json	0	games, withEnd, postQuotes, firstAsk, lastQuoteMin, signals, filled, profit, since8Dec, medianDepth, pass, events
+research/sports/goals.json	0	audit, jumpDoneBy60s, design, later
+research/sports/ingame.json	0	prereg, games, variants
+research/sports/pairsum.json	0	games, minutes, rawSum, signals, fillProfit, since8Dec, pass, events
+research/sports/soccer.json	0	used, skipped, yesAskSum, calibration, design, finalists, later
+research/sports/sports.json	0	prereg, games, skip, variants
+research/weather/deadbucket.json	0	prereg, events, variants, lagMinutes
