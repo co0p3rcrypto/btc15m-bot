@@ -1,0 +1,173 @@
+{
+  "tests": [
+    {
+      "lag": null,
+      "mode": "base",
+      "n": 77,
+      "wins": 55,
+      "net": 50.593985,
+      "mean": 1.87768034,
+      "dd": 3.03,
+      "completeMean": 1.80172223,
+      "target": 2,
+      "losing": 4,
+      "zero": 4
+    },
+    {
+      "lag": 0,
+      "mode": "base",
+      "n": 72,
+      "wins": 53,
+      "net": 52.410428,
+      "mean": 1.94509348,
+      "dd": 3.03,
+      "completeMean": 1.89440485,
+      "target": 2,
+      "losing": 3,
+      "zero": 5
+    },
+    {
+      "lag": 1,
+      "mode": "base",
+      "n": 72,
+      "wins": 53,
+      "net": 52.410428,
+      "mean": 1.94509348,
+      "dd": 3.03,
+      "completeMean": 1.89440485,
+      "target": 2,
+      "losing": 3,
+      "zero": 5
+    },
+    {
+      "lag": 2,
+      "mode": "base",
+      "n": 72,
+      "wins": 53,
+      "net": 52.410428,
+      "mean": 1.94509348,
+      "dd": 3.03,
+      "completeMean": 1.89440485,
+      "target": 2,
+      "losing": 3,
+      "zero": 5
+    },
+    {
+      "lag": 3,
+      "mode": "base",
+      "n": 74,
+      "wins": 55,
+      "net": 53.623985,
+      "mean": 1.99013188,
+      "dd": 3.03,
+      "completeMean": 1.91826069,
+      "target": 2,
+      "losing": 3,
+      "zero": 5
+    },
+    {
+      "lag": 5,
+      "mode": "base",
+      "n": 76,
+      "wins": 55,
+      "net": 51.603985,
+      "mean": 1.91516419,
+      "dd": 3.03,
+      "completeMean": 1.84056838,
+      "target": 2,
+      "losing": 4,
+      "zero": 4
+    },
+    {
+      "lag": 10,
+      "mode": "base",
+      "n": 77,
+      "wins": 55,
+      "net": 50.593985,
+      "mean": 1.87768034,
+      "dd": 3.03,
+      "completeMean": 1.80172223,
+      "target": 2,
+      "losing": 4,
+      "zero": 4
+    },
+    {
+      "lag": 0,
+      "mode": "cap",
+      "n": 72,
+      "wins": 53,
+      "net": 35.533088,
+      "mean": 1.3187295,
+      "dd": 3.03,
+      "completeMean": 1.28374712,
+      "target": 1,
+      "losing": 3,
+      "zero": 5
+    },
+    {
+      "lag": 0,
+      "mode": "continuous",
+      "n": 55,
+      "wins": 40,
+      "net": 38.671755,
+      "mean": 1.43521397,
+      "dd": 3.54052,
+      "completeMean": 1.36599435,
+      "target": 1,
+      "losing": 2,
+      "zero": 8
+    }
+  ],
+  "removed": [
+    {
+      "t": 1781741700,
+      "s": 305,
+      "side": "yes",
+      "price": 0.64269971,
+      "at": 1781742666,
+      "profit": -1.01,
+      "win": false,
+      "sold": false
+    },
+    {
+      "t": 1785813300,
+      "s": 305,
+      "side": "no",
+      "price": 0.52492204,
+      "at": 1785814260,
+      "profit": -1.01,
+      "win": false,
+      "sold": false
+    },
+    {
+      "t": 1793262600,
+      "s": 305,
+      "side": "yes",
+      "price": 0.47934119,
+      "at": 1793263561,
+      "profit": -1.01,
+      "win": false,
+      "sold": false
+    },
+    {
+      "t": 1795104000,
+      "s": 305,
+      "side": "yes",
+      "price": 0.61340207,
+      "at": 1795104961,
+      "profit": 0.620252,
+      "win": true,
+      "sold": false
+    },
+    {
+      "t": 1797473700,
+      "s": 305,
+      "side": "no",
+      "price": 0.62371134,
+      "at": 1797474662,
+      "profit": 0.593305,
+      "win": true,
+      "sold": false
+    }
+  ]
+}
