@@ -1,6 +1,6 @@
 # H4: Hyperliquid HIP-4 outcome markets vs the Deribit smile (pre-registered)
 
-Written 2026-12-17 ~02:20 UTC. The forward recorder (`hip4_ws.mjs`) started at 02:13 UTC. No recorded outcome has settled yet, and none of the evaluation below has been run.
+Written 2026-12-17 ~02:15 UTC (commit 5c6749c, 02:15:52 UTC). The forward recorder (`hip4_ws.mjs`) started at 02:13 UTC. No recorded outcome has settled yet, and none of the evaluation below has been run.
 
 ## Why look here
 
@@ -78,9 +78,9 @@ The evaluation runs once at least 24 h has been recorded and at least 100 BTC/ET
 
 Read-only. Nothing is signed or sent. A pass leads only to a proposal for a small live test, which needs the user's explicit approval and their own Hyperliquid wallet.
 
-## Amendment 1 (2026-12-17 ~02:23 UTC, before any evaluation)
+## Amendment 1 (2026-12-17 02:17 UTC, commit 9c932cd, before any evaluation)
 
-Deribit also lists linear SOL_USDC and HYPE_USDC options. The recorder was therefore restarted at ~02:22 UTC as `data/ws2.jsonl` (books) and `data/trades2.jsonl` (trades), now covering BTC, ETH, SOL and HYPE. `ws1.jsonl` (02:13–02:22, BTC/ETH only) is kept and used together with ws2.
+Deribit also lists linear SOL_USDC and HYPE_USDC options. The recorder was therefore restarted at 02:17:18 UTC as `data/ws2.jsonl` (books) and `data/trades2.jsonl` (trades), now covering BTC, ETH, SOL and HYPE. `ws1.jsonl` (02:13–02:17, BTC/ETH only) is kept and used together with ws2.
 
 **H4b.** The same rule on SOL/HYPE outcomes, using the matching Deribit linear smile. It is evaluated and reported separately from BTC/ETH (H4) under the same pass criteria. It counts as its own family, so k = 2 within it.
 
@@ -88,7 +88,7 @@ Deribit also lists linear SOL_USDC and HYPE_USDC options. The recorder was there
 
 **Secondary 4 (descriptive).** Taker markout against the smile fair at trade time, and settlement PnL for the passive side. The question is whether makers on HIP-4 are paid, which would make a quoting strategy worth designing.
 
-## Amendment 2 (2026-12-17 ~02:35 UTC, before any evaluation): H4c final-window rule
+## Amendment 2 (2026-12-17 02:19 UTC, commit 7e54a68, before any evaluation): H4c final-window rule
 
 Several deployers settle on a price averaged over the last N seconds (`seconds:N` in the spec: skew 90 s, out 60 s, fox 60 s). Canonical dailies interpolate the mark at T, so N = 0 for them. Inside the final minutes, part of that average is already known. A model that uses this knowledge can be sharper than the plain digital.
 
