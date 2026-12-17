@@ -3029,6 +3029,23 @@ async function startQuotes(){
     const {createQuoteRecorder}=await import('./world-quotes.mjs');
     const base=new URL(CONFIG.worldMarketsUrl);
     base.search='';
+    const fetchFloorMarket=ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),{timeoutMs:4500,headers:WORLD_PROXY_HEADERS});
+    // Two-leg floor executor. Dry-run: real quote-only reads, worst-case outputs, no wallet or signing.
+    // Live stays locked (live=null) until World's Lander-co-signed route is audited into WORLD_ROUTE_POLICY.
+    try{
+      const {createFloorExecutor}=await import('./floor-exec.mjs');
+      floorExec=createFloorExecutor({file:path.join(DATA_DIR,'world-floor-exec.sqlite'),fetchMarket:fetchFloorMarket,
+        dailyLimitMicro:Math.round(CONFIG.worldMaxDailyLossUsd*MICRO),live:null,
+        quote:async({market,side,input})=>{
+          if(!(CONFIG.dflowApiKey||CONFIG.worldApiKey)||shuttingDown)return null;
+          const outputMint=market?.accounts?.[CONFIG.worldCashMint]?.[side==='yes'?'yesMint':'noMint'];
+          if(!outputMint)return null;
+          try{return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,amountBaseUnits:input,quoteOnly:true,
+            slippageBps:Math.round(CONFIG.worldSlippagePct*100)});}catch{return null;}
+        },
+        log:m=>console.log(m)});
+      every(60000,async()=>{if(!shuttingDown)try{await floorExec.settle();}catch{}});
+    }catch(e){console.warn('[floor] executor unavailable: '+errMsg(e));}
     quotes=createQuoteRecorder({file:path.join(DATA_DIR,'world-quotes.sqlite'),
       fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),{timeoutMs:4500,headers:WORLD_PROXY_HEADERS}),
       // Floor legs are quoted only (no wallet, no transaction) and only with the key while auto-trade is off.
@@ -3039,7 +3056,8 @@ async function startQuotes(){
         try{return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,amountBaseUnits,quoteOnly:true,
           slippageBps:Math.round(CONFIG.worldSlippagePct*100)});}
         catch(e){return {status:/route_not_found/i.test(e.message)?'no_route':'error'};}
-      }});
+      },
+      onFloor:ctx=>floorExec?floorExec.attempt(ctx):null});
     quotesStatus.phase='Recording';
     let busy=false,settling=false;
     every(1000,async()=>{
@@ -3062,7 +3080,7 @@ async function startQuotes(){
 }
 
 // World vs Polymarket divergence alert (research only). Public World pages + Polymarket's public search. No orders.
-let diverge=null;
+let diverge=null,floorExec=null;
 const divergeStatus={phase:'Disabled (WORLD_DIVERGE_ALERT=false)'};
 async function startDiverge(){
   const production=process.env.RAILWAY_PUBLIC_DOMAIN==='btc15m-bot-production.up.railway.app';
@@ -3280,7 +3298,7 @@ function startHttpServer() {
         return;
       }
       if (req.method === 'GET' && p === '/api/world/quotes') {
-        sendJson(res,200,quotes?{ok:true,status:quotesStatus,...quotes.report()}:{ok:false,status:quotesStatus});
+        sendJson(res,200,quotes?{ok:true,status:quotesStatus,...quotes.report(),floorExec:floorExec?.report()??null}:{ok:false,status:quotesStatus});
         return;
       }
       if (req.method === 'GET' && p === '/api/world/diverge') {

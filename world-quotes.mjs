@@ -16,7 +16,7 @@ export function tickerAt(series,ms){
 const prob=v=>{const x=Number(v);return v!=null&&v!==''&&Number.isFinite(x)&&x>=0&&x<=1?x:null;};
 const KEEP_MS=180*86400000,HEARTBEAT_MS=60000;
 
-export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFAULT_SERIES,quoteLeg=null}){
+export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFAULT_SERIES,quoteLeg=null,onFloor=null}){
   if(!file||typeof fetchMarket!=='function')throw Error('Recorder needs a file and a market fetcher');
   const db=new DatabaseSync(file);
   db.exec(`CREATE TABLE IF NOT EXISTS quotes(ticker TEXT,at INTEGER,yb REAL,ya REAL,nb REAL,na REAL);
@@ -129,6 +129,9 @@ export function createQuoteRecorder({file,fetchMarket,clock=Date.now,series=DEFA
     const total=p.every(v=>v!=null)?p[0]+p[1]:null;
     db.prepare('INSERT OR IGNORE INTO floor_quotes(at,hour,coin,pair,s,side,a1,a2,p1,p2,total,ms,status,minNetMicro) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
       .run(now,hour,f.coin,pair,s,f.side,f.a1,f.a2,p[0],p[1],total,clock()-now,status,minNetMicro);
+    // Hand a confirmed quote-level floor to the executor (dry-run unless live is enabled there).
+    if(onFloor&&status==='ok'&&minNetMicro>0)
+      void Promise.resolve(onFloor({hour,coin:f.coin,pair,side:f.side,outer,inner,inputs})).catch(()=>{});
   }
   // One call per second: the primary series every 5th call, the others in turn.
   async function tick(){
