@@ -1,0 +1,26 @@
+{
+  "early": {
+    "start": 1781183700,
+    "end": 1781512200,
+    "windows": 365,
+    "signals": 6,
+    "missing": 0,
+    "delayed": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    }
+  },
+  "recent": {
+    "start": 1797465600,
+    "end": 1797497100,
+    "windows": 35,
+    "signals": 0,
+    "missing": 0,
+    "delayed": {
+      "net": 0,
+      "trades": 0,
+      "log": []
+    }
+  }
+}
