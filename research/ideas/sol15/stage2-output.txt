@@ -1,0 +1,28 @@
+Stage 2 (untouched 75%): {
+  windows: 9576,
+  withQuotes: 7726,
+  signals: 69,
+  trades: 45,
+  wins: 20,
+  wr: '44.4%',
+  baseMean: -0.6041955263157895,
+  stressMean: -0.6351209999999999,
+  slowMean: -0.5874732105263157,
+  fullMean: -0.730925,
+  ex5: -0.8287193157894738,
+  dd: 13.578626,
+  stressT: -2.290388353868068,
+  signP: 0.990234375,
+  pass: false
+}
+Full 19-week SOL15M: {
+  trades: 63,
+  wins: 33,
+  net: -7.650173,
+  mean: -0.4026406842105263,
+  stressMean: -0.45347921052631585,
+  slowMean: -0.5552214210526316,
+  fullMean: -0.7611128421052631,
+  dd: 11.654664,
+  weeklyCorr: -0.26973137233100225
+}
