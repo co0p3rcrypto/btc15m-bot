@@ -121,6 +121,8 @@ const CONFIG = {
   solanaRpcUrl: (process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com').trim(),
   dflowApiUrl: (process.env.DFLOW_API_URL || 'https://aggregator-api-proxy.world-xyz.workers.dev').replace(/\/+$/, ''),
   dflowApiKey: (process.env.DFLOW_API_KEY || '').trim(),
+  // World's own quote API (same /order schema). Used only for quote-only reads when no DFlow key is set.
+  worldApiKey: (process.env.WORLD_API_KEY || '').trim(),
   worldMarketsUrl: (process.env.WORLD_MARKETS_URL || 'https://markets-api-proxy.world-xyz.workers.dev/api/v1/markets').trim(),
   worldCashMint: (process.env.WORLD_CASH_MINT || 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH').trim(),
   worldBetUsd: envNum('WORLD_BET_USD', 1.0, 0.25, 100),
@@ -189,6 +191,7 @@ function redact(x) {
   if (CONFIG.apiToken) out = out.split(CONFIG.apiToken).join('<api-token>');
   if (CONFIG.solanaPrivateKey) out = out.split(CONFIG.solanaPrivateKey).join('<solana-key>');
   if (CONFIG.dflowApiKey) out = out.split(CONFIG.dflowApiKey).join('<dflow-key>');
+  if (CONFIG.worldApiKey) out = out.split(CONFIG.worldApiKey).join('<world-key>');
   return out;
 }
 function errMsg(e) { return redact(String((e && (e.message || e)) || 'error')); }
@@ -1584,10 +1587,14 @@ async function fetchDflowOrder({ inputMint, outputMint, amountBaseUnits, userPub
     slippageBps:String(slippageBps),predictionMarketSlippageBps:String(slippageBps),
     transactionVersion:'v0',prioritizationFeeLamports:'auto',dynamicComputeUnitLimit:'true'});
   const headers={...WORLD_PROXY_HEADERS};
-  if(CONFIG.dflowApiKey) headers['x-api-key']=CONFIG.dflowApiKey;
+  // Quote-only reads may use World's quote API with WORLD_API_KEY when no DFlow key is set.
+  // The signing path is unchanged: it never uses the World key or endpoint.
+  const viaWorld = quoteOnly && !CONFIG.dflowApiKey && !!CONFIG.worldApiKey;
+  if(viaWorld) headers['x-api-key']=CONFIG.worldApiKey;
+  else if(CONFIG.dflowApiKey) headers['x-api-key']=CONFIG.dflowApiKey;
   const started=Date.now();
   if (quoteOnly) params.delete('userPublicKey');
-  const base = quoteOnly ? 'https://quote-api.dflow.net' : CONFIG.dflowApiUrl;
+  const base = viaWorld ? 'https://quote-api.world.xyz' : quoteOnly ? 'https://quote-api.dflow.net' : CONFIG.dflowApiUrl;
   const quote=await fetchJson(base+'/order?'+params,{timeoutMs:9000,headers});
   if (quoteOnly) invariant(quote.isNativePredictionMarketOutput === true && !quote.transaction,
     'Expected a World quote without a transaction');
@@ -3026,7 +3033,7 @@ async function startQuotes(){
       fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),base),{timeoutMs:4500,headers:WORLD_PROXY_HEADERS}),
       // Floor legs are quoted only (no wallet, no transaction) and only with the key while auto-trade is off.
       quoteLeg:async({market,side,amountBaseUnits})=>{
-        if(!CONFIG.dflowApiKey||CONFIG.worldAutoTrade||shuttingDown)return {status:'off'};
+        if(!(CONFIG.dflowApiKey||CONFIG.worldApiKey)||CONFIG.worldAutoTrade||shuttingDown)return {status:'off'};
         const outputMint=market?.accounts?.[CONFIG.worldCashMint]?.[side==='yes'?'yesMint':'noMint'];
         if(!outputMint)return {status:'no_mint'};
         try{return await fetchDflowOrder({inputMint:CONFIG.worldCashMint,outputMint,amountBaseUnits,quoteOnly:true,
