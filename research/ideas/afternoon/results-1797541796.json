@@ -1,0 +1,6263 @@
+{
+ "asof": 1797541796,
+ "coverage": {
+  "days": 238,
+  "missing": {
+   "20,17": 2,
+   "20,13": 4,
+   "20,15": 1
+  },
+  "status": {
+   "finalized": 1996,
+   "inactive": 117,
+   "active": 29
+  }
+ },
+ "hash": {
+  "ATL": [
+   "c6ab01d0f84ef67ff62540d823601300be36717eaab2a9111a58f542b9c6420d",
+   "b27f12fada85c66a08f978cc6d1785777ae42108ece45ee39d92e7ca2f342a86"
+  ],
+  "BOS": [
+   "567449f2b521d2164ed110443dec32befbc73bec29b6d4c8cfbe4c78410c4005",
+   "57ce60b0173e738342b46a6a9d77e4f0cd4501ff69647af0fc9b07716e163715"
+  ],
+  "CHI": [
+   "bdd6d1fcb890e18e4f6d78d216e7ead6912de62d0a1e0dea5f94ae8a1e568f59",
+   "dcd851918ba8dc22a41c3b341ed81b4a80634c95efbd9e6d8d5433e17cad8b8c"
+  ],
+  "DAL": [
+   "ea371fdffe7375e0c66d700c85a24d8121bb780e55be2ee4b6b5c6767f46a791",
+   "d09ed0bbbfc61400a5ffb8846192900e72634ea0bc44ee212924d9f824e86895"
+  ],
+  "DEN": [
+   "3e0398c0fe53f95ffc99840b00ad85c7dd13164409a33eae7b02931d958acbb9",
+   "86059bcedf70e91d2154cd1d7c9e57fedc7d34dc67fe8993eda139b2504dcfb1"
+  ],
+  "HOU": [
+   "61bde92109c752a68fc584573bcdb1fa7b231ea1bf73ca1972273fbad6ffd192",
+   "4bb375380b0827eacf37c6cc961457a2f29673a29d9db59e52f09e864a7c263e"
+  ],
+  "LAS": [
+   "a245f77aaa678d811c93edf73b7aad6a4a9c566386f39b80762ead1512e3d060",
+   "357a9f047225865125469bdc7475d9ecd6f10c612e929da17d0b6a3fb202619e"
+  ],
+  "LAX": [
+   "d06d98942a0ff4531747df2796de26252a222b90fb124228bc53caa43febf372",
+   "90806fd0870fdec84ea1b11d0370791626a1fa375413e1ce912cd083aafc8782"
+  ],
+  "MEX": [
+   "e8d8e7ffeb0c51012fa12e86c7c8c41757e67b74bd7eaa21475d90c1201fb1e1",
+   "1efe08ed2aba2dd966ed6e40d3fcb6bc43845b5af5179282a81495aa9f9f5644"
+  ],
+  "MIA": [
+   "b9d40765366c29fb7821dc316bae521aaadd45e6f971c38e5162277508bfd756",
+   "34997457297ccb10647a4ca1bbefa1b79c65a0ec731072fe06f53a1df704e0d4"
+  ],
+  "NYC": [
+   "dccc34f06cfda087f2cf601637b5dfa572375f2e60524c9146e68d73aa77fbeb",
+   "24950d66ab12b20c1e7177b6e086a4a455b81eea4e4fb2fb8c9915974698218b"
+  ],
+  "PHX": [
+   "d952514d7c64913b339b9bd69bed46b896f58ea733153c2472af510f346efceb",
+   "ed0e6779da50832afa788f033fa5151c2b8ff8597b38fcd890903960d1244fb3"
+  ],
+  "PTY": [
+   "bbcbecdd2f576b40c9ce3c8381dc2073fb32e4189470fb44072cefa0467d58f3",
+   "88d2b328bab76eec987557c6446d066cb8398d4d7051ccec3f1c85daf1100b20"
+  ],
+  "SEA": [
+   "fe086c21e15b927832965d4d35b227b85666e252cc919f1b55ea5e5cb4e0847a",
+   "968584d963204a623224fa83e09395a8113ae837e1cb9ed56b1237593e835f56"
+  ],
+  "SFO": [
+   "7f7795f88a951981cffbaf9580c5c6cedef4d1799dead8ab72d056ee1d958c81",
+   "96b73efca883d91312ecec2e6fefeb20bbb6a3381b709d746ee42141fb66cf6e"
+  ],
+  "WAS": [
+   "b94cd4c9ec24a61006b79ddcdad82bfaa106f8e35440b5308b18bac01ba5026e",
+   "bf487a20f9c94040a436e1ab1e72d5afae4194a6aef9cc39f55f7b74531430ac"
+  ],
+  "YYZ": [
+   "44db86151da896679cca7405e1927595cb9c75af85b87dca131c7c54dd15d86a",
+   "e0668c2aad06ba1ad2f352931d85027a917882108b5808a684072387b2ad99c8"
+  ]
+ },
+ "metadataSha": "2fff00a3b2ee101941276d98a0b0511f420cc5d5cb11195013df4931793d665b",
+ "tests": [
+  {
+   "key": "cooled/13/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 29,
+    "target": 29,
+    "usableOffer": 0,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "cooled/13/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 29,
+    "target": 29,
+    "usableOffer": 0,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "cooled/15/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 48,
+    "target": 48,
+    "usableOffer": 1,
+    "eligible": 1
+   },
+   "base": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.2065257731958763,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.21683505154639177,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.2065257731958763,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "cooled/15/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 48,
+    "target": 48,
+    "usableOffer": 1,
+    "eligible": 1
+   },
+   "base": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.2065257731958763,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.21683505154639177,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 1,
+    "wins": 0,
+    "weekly": [
+     -1.01,
+     0
+    ],
+    "count": [
+     1,
+     0
+    ],
+    "net": -1.01,
+    "mean": -0.505,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": -1.01,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC04-B8",
+      "event": "WXHIGHTEMP-YYZ-26DEC04",
+      "when": 1796414400,
+      "arrival": 1796414460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796472798,
+      "price": 0.2065257731958763,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "cooled/17/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 127,
+    "target": 127,
+    "usableOffer": 1,
+    "eligible": 1
+   },
+   "base": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "cooled/17/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 127,
+    "target": 127,
+    "usableOffer": 1,
+    "eligible": 1
+   },
+   "base": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 1,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 22.49,
+    "maxReserved": 1.01,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/13/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 203,
+    "target": 202,
+    "usableOffer": 72,
+    "eligible": 20
+   },
+   "base": {
+    "intents": 20,
+    "reject": {
+     "daily": 3,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 7,
+     "late": 0
+    },
+    "trades": 9,
+    "wins": 1,
+    "weekly": [
+     -0.101106,
+     -5.05
+    ],
+    "count": [
+     4,
+     5
+    ],
+    "net": -5.151106,
+    "mean": -2.575553,
+    "ex2": -8.08,
+    "drawdown": 5.151106,
+    "lowFree": 17.44,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -5.151106,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20247988659793817,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796776442,
+      "price": 0.20521737113402064,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC09-B56",
+      "event": "WXHIGHTEMP-ATL-26DEC09",
+      "when": 1796839200,
+      "arrival": 1796839260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797036686,
+      "price": 0.15695051546391756,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC12-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC12",
+      "when": 1797102000,
+      "arrival": 1797102060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294245,
+      "price": 0.15597684536082476,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 20,
+    "reject": {
+     "daily": 3,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 7,
+     "late": 0
+    },
+    "trades": 9,
+    "wins": 1,
+    "weekly": [
+     -0.254812,
+     -5.05
+    ],
+    "count": [
+     4,
+     5
+    ],
+    "net": -5.304812,
+    "mean": -2.652406,
+    "ex2": -8.08,
+    "drawdown": 5.304812,
+    "lowFree": 17.44,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -5.304812,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.21278916494845365,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.17550574226804125,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796776442,
+      "price": 0.21552664948453612,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.26418761855670103,
+      "win": true,
+      "profit": 2.775188
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC09-B56",
+      "event": "WXHIGHTEMP-ATL-26DEC09",
+      "when": 1796839200,
+      "arrival": 1796839260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797036686,
+      "price": 0.167259793814433,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.19576634020618558,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.16784659793814435,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC12-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC12",
+      "when": 1797102000,
+      "arrival": 1797102060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294245,
+      "price": 0.16628612371134022,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.2247814432989691,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 20,
+    "reject": {
+     "daily": 4,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 7,
+     "late": 0
+    },
+    "trades": 8,
+    "wins": 1,
+    "weekly": [
+     -0.180311,
+     -4.04
+    ],
+    "count": [
+     4,
+     4
+    ],
+    "net": -4.220311,
+    "mean": -2.1101555,
+    "ex2": -7.07,
+    "drawdown": 4.220311,
+    "lowFree": 18.45,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -4.220311,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234520,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20393188659793815,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493720,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.15040008247422681,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796776442,
+      "price": 0.20521732989690722,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.25908821649484537,
+      "win": true,
+      "profit": 2.849689
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.15578384536082476,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.1551498969072165,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC12-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC12",
+      "when": 1797102000,
+      "arrival": 1797102120,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294245,
+      "price": 0.15597688659793815,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC13-B52",
+      "event": "WXHIGHTEMP-ATL-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184920,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381336,
+      "price": 0.24660872164948455,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 19,
+    "reject": {
+     "daily": 3,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 7,
+     "late": 0
+    },
+    "trades": 8,
+    "wins": 1,
+    "weekly": [
+     -0.101106,
+     -4.04
+    ],
+    "count": [
+     4,
+     4
+    ],
+    "net": -4.141106,
+    "mean": -2.070553,
+    "ex2": -7.07,
+    "drawdown": 4.141106,
+    "lowFree": 18.45,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -4.141106,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20247988659793817,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796776442,
+      "price": 0.20521737113402064,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC12-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC12",
+      "when": 1797102000,
+      "arrival": 1797102060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294245,
+      "price": 0.15597684536082476,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 13,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 5,
+     "late": 0
+    },
+    "trades": 6,
+    "wins": 2,
+    "weekly": [
+     1.918894,
+     -0.764603
+    ],
+    "count": [
+     2,
+     4
+    ],
+    "net": 1.154291,
+    "mean": 0.5771455,
+    "ex2": -4.04,
+    "drawdown": 3.03,
+    "lowFree": 20.47,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": 1.154291,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.3053064432989691,
+      "win": true,
+      "profit": 2.265397
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/13/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 203,
+    "target": 202,
+    "usableOffer": 72,
+    "eligible": 14
+   },
+   "base": {
+    "intents": 14,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 4,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 2,
+    "weekly": [
+     0.908894,
+     -0.764603
+    ],
+    "count": [
+     3,
+     4
+    ],
+    "net": 0.144291,
+    "mean": 0.0721455,
+    "ex2": -5.05,
+    "drawdown": 3.03,
+    "lowFree": 19.46,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": 0.144291,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20247988659793817,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.3053064432989691,
+      "win": true,
+      "profit": 2.265397
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 14,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 4,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 2,
+    "weekly": [
+     0.755188,
+     -0.871591
+    ],
+    "count": [
+     3,
+     4
+    ],
+    "net": -0.116403,
+    "mean": -0.0582015,
+    "ex2": -5.05,
+    "drawdown": 3.03,
+    "lowFree": 19.46,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -0.116403,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.21278916494845365,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.17550574226804125,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.26418761855670103,
+      "win": true,
+      "profit": 2.775188
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.19576634020618558,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.16784659793814435,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.2247814432989691,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.3156157216494846,
+      "win": true,
+      "profit": 2.158409
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 14,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 4,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 2,
+    "weekly": [
+     0.829689,
+     -0.609715
+    ],
+    "count": [
+     3,
+     4
+    ],
+    "net": 0.219974,
+    "mean": 0.109987,
+    "ex2": -5.05,
+    "drawdown": 3.03,
+    "lowFree": 19.46,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": 0.219974,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234520,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20393188659793815,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493720,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.15040008247422681,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.25908821649484537,
+      "win": true,
+      "profit": 2.849689
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.15578384536082476,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.1551498969072165,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188520,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.2198286288659794,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184920,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.29152094845360826,
+      "win": true,
+      "profit": 2.420285
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 16,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 6,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 2,
+    "weekly": [
+     0.908894,
+     -0.764603
+    ],
+    "count": [
+     3,
+     4
+    ],
+    "net": 0.144291,
+    "mean": 0.0721455,
+    "ex2": -5.05,
+    "drawdown": 3.03,
+    "lowFree": 19.46,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": 0.144291,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B86",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "yes",
+      "at": 1796430264,
+      "price": 0.20247988659793817,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.3053064432989691,
+      "win": true,
+      "profit": 2.265397
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 11,
+    "reject": {
+     "daily": 2,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 6,
+    "wins": 2,
+    "weekly": [
+     1.918894,
+     -0.764603
+    ],
+    "count": [
+     2,
+     4
+    ],
+    "net": 1.154291,
+    "mean": 0.5771455,
+    "ex2": -4.04,
+    "drawdown": 3.03,
+    "lowFree": 20.47,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": 1.154291,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC05-B75",
+      "event": "WXHIGHTEMP-ATL-26DEC05",
+      "when": 1796493600,
+      "arrival": 1796493660,
+      "week": 0,
+      "side": "yes",
+      "at": 1796690010,
+      "price": 0.16519646391752577,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796752800,
+      "arrival": 1796752860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.2538783402061856,
+      "win": true,
+      "profit": 2.928894
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC12-B55",
+      "event": "WXHIGHTEMP-LAS-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294109,
+      "price": 0.18545706185567012,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC12-B55",
+      "event": "WXHIGHTEMP-SFO-26DEC12",
+      "when": 1797109200,
+      "arrival": 1797109260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294178,
+      "price": 0.15753731958762887,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC13-B44",
+      "event": "WXHIGHTEMP-CHI-26DEC13",
+      "when": 1797188400,
+      "arrival": 1797188460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797380950,
+      "price": 0.21447216494845361,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B82",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381213,
+      "price": 0.3053064432989691,
+      "win": true,
+      "profit": 2.265397
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/15/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 159,
+    "target": 155,
+    "usableOffer": 23,
+    "eligible": 12
+   },
+   "base": {
+    "intents": 12,
+    "reject": {
+     "daily": 1,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     1.150111,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -3.899889,
+    "mean": -1.9499445,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.600111,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -3.899889,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.35818161855670105,
+      "win": true,
+      "profit": 1.781879
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.29340722680412373,
+      "win": true,
+      "profit": 2.398232
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC11-B57",
+      "event": "WXHIGHTEMP-SFO-26DEC11",
+      "when": 1797030000,
+      "arrival": 1797030060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207130,
+      "price": 0.21462996907216497,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17238453608247423,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 12,
+    "reject": {
+     "daily": 1,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     0.956315,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -4.093685,
+    "mean": -2.0468425,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.406315,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -4.093685,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.36985974226804125,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.3684908969072165,
+      "win": true,
+      "profit": 1.703771
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.4111573195876289,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.2726991443298969,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.30371650515463916,
+      "win": true,
+      "profit": 2.282544
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC11-B57",
+      "event": "WXHIGHTEMP-SFO-26DEC11",
+      "when": 1797030000,
+      "arrival": 1797030060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207130,
+      "price": 0.22493924742268043,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.23938745360824742,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.1826938144329897,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.22094807216494847,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.23087320618556703,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 12,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 3,
+     "price": 1,
+     "late": 0
+    },
+    "trades": 8,
+    "wins": 2,
+    "weekly": [
+     1.561933,
+     -3.03
+    ],
+    "count": [
+     5,
+     3
+    ],
+    "net": -1.468067,
+    "mean": -0.7340335,
+    "ex2": -6.06,
+    "drawdown": 3.03,
+    "lowFree": 20.47,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -1.468067,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.23448698969072165,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.3580396907216495,
+      "win": true,
+      "profit": 1.782986
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.41613609278350516,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.2465687113402062,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.26185223711340205,
+      "win": true,
+      "profit": 2.808947
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116520,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17160274226804126,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.20607559793814434,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368520,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 12,
+    "reject": {
+     "daily": 1,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     1.150111,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -3.899889,
+    "mean": -1.9499445,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.600111,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -3.899889,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.35818161855670105,
+      "win": true,
+      "profit": 1.781879
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.29340722680412373,
+      "win": true,
+      "profit": 2.398232
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC11-B57",
+      "event": "WXHIGHTEMP-SFO-26DEC11",
+      "when": 1797030000,
+      "arrival": 1797030060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207130,
+      "price": 0.21462996907216497,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17238453608247423,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 6,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 6,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -3.03
+    ],
+    "count": [
+     3,
+     3
+    ],
+    "net": -6.06,
+    "mean": -3.03,
+    "ex2": -6.06,
+    "drawdown": 6.06,
+    "lowFree": 17.44,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -6.06,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC11-B57",
+      "event": "WXHIGHTEMP-SFO-26DEC11",
+      "when": 1797030000,
+      "arrival": 1797030060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207130,
+      "price": 0.21462996907216497,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/15/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 159,
+    "target": 155,
+    "usableOffer": 23,
+    "eligible": 11
+   },
+   "base": {
+    "intents": 11,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     1.150111,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -3.899889,
+    "mean": -1.9499445,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.600111,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -3.899889,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.35818161855670105,
+      "win": true,
+      "profit": 1.781879
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.29340722680412373,
+      "win": true,
+      "profit": 2.398232
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17238453608247423,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC14-B25",
+      "event": "WXHIGHTEMP-MEX-26DEC14",
+      "when": 1797282000,
+      "arrival": 1797282060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797337286,
+      "price": 0.20082519587628866,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 11,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     0.956315,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -4.093685,
+    "mean": -2.0468425,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.406315,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -4.093685,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.36985974226804125,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.3684908969072165,
+      "win": true,
+      "profit": 1.703771
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.4111573195876289,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.2726991443298969,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.30371650515463916,
+      "win": true,
+      "profit": 2.282544
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.23938745360824742,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.1826938144329897,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC14-B25",
+      "event": "WXHIGHTEMP-MEX-26DEC14",
+      "when": 1797282000,
+      "arrival": 1797282060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797337286,
+      "price": 0.21113447422680412,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.22094807216494847,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.23087320618556703,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 11,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 3,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 8,
+    "wins": 2,
+    "weekly": [
+     1.561933,
+     -3.03
+    ],
+    "count": [
+     5,
+     3
+    ],
+    "net": -1.468067,
+    "mean": -0.7340335,
+    "ex2": -6.06,
+    "drawdown": 3.03,
+    "lowFree": 20.47,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -1.468067,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.23448698969072165,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.3580396907216495,
+      "win": true,
+      "profit": 1.782986
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.41613609278350516,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770920,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.2465687113402062,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760120,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.26185223711340205,
+      "win": true,
+      "profit": 2.808947
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116520,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17160274226804126,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199320,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.20607559793814434,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368520,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 12,
+    "reject": {
+     "daily": 1,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 10,
+    "wins": 2,
+    "weekly": [
+     1.150111,
+     -5.05
+    ],
+    "count": [
+     5,
+     5
+    ],
+    "net": -3.899889,
+    "mean": -1.9499445,
+    "ex2": -8.08,
+    "drawdown": 5.05,
+    "lowFree": 19.600111,
+    "maxReserved": 4.04,
+    "unresolved": 0,
+    "downside": -3.899889,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B48",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517361,
+      "price": 0.35818161855670105,
+      "win": true,
+      "profit": 1.781879
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC08-B64",
+      "event": "WXHIGHTEMP-ATL-26DEC08",
+      "when": 1796760000,
+      "arrival": 1796760060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949233,
+      "price": 0.29340722680412373,
+      "win": true,
+      "profit": 2.398232
+     },
+     {
+      "ticker": "WXHIGHTEMP-SFO-26DEC11-B57",
+      "event": "WXHIGHTEMP-SFO-26DEC11",
+      "when": 1797030000,
+      "arrival": 1797030060,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207130,
+      "price": 0.21462996907216497,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B44",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797294144,
+      "price": 0.17238453608247423,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B24",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "yes",
+      "at": 1797423119,
+      "price": 0.22056392783505155,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 5,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 5,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -2.02
+    ],
+    "count": [
+     3,
+     2
+    ],
+    "net": -5.05,
+    "mean": -2.525,
+    "ex2": -5.05,
+    "drawdown": 5.05,
+    "lowFree": 18.45,
+    "maxReserved": 2.02,
+    "unresolved": 0,
+    "downside": -5.05,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B58",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796517209,
+      "price": 0.35955046391752576,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B58",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "yes",
+      "at": 1796603697,
+      "price": 0.40084804123711343,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B60",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "yes",
+      "at": 1796949099,
+      "price": 0.26238986597938146,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC11-B48",
+      "event": "WXHIGHTEMP-BOS-26DEC11",
+      "when": 1797019200,
+      "arrival": 1797019260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797207142,
+      "price": 0.22907817525773197,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-PHX-26DEC13-B62",
+      "event": "WXHIGHTEMP-PHX-26DEC13",
+      "when": 1797199200,
+      "arrival": 1797199260,
+      "week": 1,
+      "side": "yes",
+      "at": 1797381313,
+      "price": 0.21063879381443298,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/17/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 45,
+    "target": 44,
+    "usableOffer": 4,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "higher/17/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 45,
+    "target": 44,
+    "usableOffer": 4,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/13/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 203,
+    "target": 203,
+    "usableOffer": 10,
+    "eligible": 8
+   },
+   "base": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.322697
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.697303,
+    "mean": -0.3486515,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.697303,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.20368041237113402,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773507216494845,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.211343
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.808657,
+    "mean": -0.4043285,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.808657,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.2139896907216495,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.22804435051546393,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.3094688453608248,
+      "win": true,
+      "profit": 2.221343
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.41211105154639177,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 5,
+    "wins": 2,
+    "weekly": [
+     -2.02,
+     3.823568
+    ],
+    "count": [
+     2,
+     3
+    ],
+    "net": 1.803568,
+    "mean": 0.901784,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": 1.803568,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234520,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.19991280412371135,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580120,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773497938144332,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC11-B6",
+      "event": "WXHIGHTEMP-YYZ-26DEC11",
+      "when": 1797012000,
+      "arrival": 1797012120,
+      "week": 1,
+      "side": "no",
+      "at": 1797077482,
+      "price": 0.2912381237113402,
+      "win": true,
+      "profit": 2.423616
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184920,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2924017216494845,
+      "win": true,
+      "profit": 2.409952
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925720,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.4019543711340206,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.322697
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.697303,
+    "mean": -0.3486515,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.697303,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.20368041237113402,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773507216494845,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 5,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 2,
+     "late": 0
+    },
+    "trades": 2,
+    "wins": 1,
+    "weekly": [
+     0,
+     1.322697
+    ],
+    "count": [
+     0,
+     2
+    ],
+    "net": 1.322697,
+    "mean": 0.6613485,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 20.47,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": 1.322697,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/13/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 234,
+    "condition": 203,
+    "target": 203,
+    "usableOffer": 10,
+    "eligible": 8
+   },
+   "base": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.322697
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.697303,
+    "mean": -0.3486515,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.697303,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.20368041237113402,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773507216494845,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "extra": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.211343
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.808657,
+    "mean": -0.4043285,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.808657,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.2139896907216495,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.22804435051546393,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.3094688453608248,
+      "win": true,
+      "profit": 2.221343
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.41211105154639177,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "slow": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 5,
+    "wins": 2,
+    "weekly": [
+     -2.02,
+     3.823568
+    ],
+    "count": [
+     2,
+     3
+    ],
+    "net": 1.803568,
+    "mean": 0.901784,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": 1.803568,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234520,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.19991280412371135,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580120,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773497938144332,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-YYZ-26DEC11-B6",
+      "event": "WXHIGHTEMP-YYZ-26DEC11",
+      "when": 1797012000,
+      "arrival": 1797012120,
+      "week": 1,
+      "side": "no",
+      "at": 1797077482,
+      "price": 0.2912381237113402,
+      "win": true,
+      "profit": 2.423616
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184920,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2924017216494845,
+      "win": true,
+      "profit": 2.409952
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925720,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.4019543711340206,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 8,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 1,
+    "weekly": [
+     -2.02,
+     1.322697
+    ],
+    "count": [
+     2,
+     2
+    ],
+    "net": -0.697303,
+    "mean": -0.3486515,
+    "ex2": -3.03,
+    "drawdown": 2.02,
+    "lowFree": 18.45,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": -0.697303,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC02-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC02",
+      "when": 1796234400,
+      "arrival": 1796234460,
+      "week": 0,
+      "side": "no",
+      "at": 1796430264,
+      "price": 0.20368041237113402,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC06-B84",
+      "event": "WXHIGHTEMP-MIA-26DEC06",
+      "when": 1796580000,
+      "arrival": 1796580060,
+      "week": 0,
+      "side": "no",
+      "at": 1796776442,
+      "price": 0.21773507216494845,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   },
+   "both": {
+    "intents": 5,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 1,
+     "price": 2,
+     "late": 0
+    },
+    "trades": 2,
+    "wins": 1,
+    "weekly": [
+     0,
+     1.322697
+    ],
+    "count": [
+     0,
+     2
+    ],
+    "net": 1.322697,
+    "mean": 0.6613485,
+    "ex2": -1.01,
+    "drawdown": 1.01,
+    "lowFree": 20.47,
+    "maxReserved": 3.03,
+    "unresolved": 0,
+    "downside": 1.322697,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-MIA-26DEC13-B80",
+      "event": "WXHIGHTEMP-MIA-26DEC13",
+      "when": 1797184800,
+      "arrival": 1797184860,
+      "week": 1,
+      "side": "no",
+      "at": 1797381213,
+      "price": 0.2991595670103093,
+      "win": true,
+      "profit": 2.332697
+     },
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC10-B46",
+      "event": "WXHIGHTEMP-BOS-26DEC10",
+      "when": 1796925600,
+      "arrival": 1796925660,
+      "week": 1,
+      "side": "no",
+      "at": 1797446606,
+      "price": 0.40180177319587634,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/15/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 159,
+    "target": 159,
+    "usableOffer": 19,
+    "eligible": 13
+   },
+   "base": {
+    "intents": 13,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 1,
+    "weekly": [
+     -1.449163,
+     -3.03
+    ],
+    "count": [
+     4,
+     3
+    ],
+    "net": -4.479163,
+    "mean": -2.2395815,
+    "ex2": -6.06,
+    "drawdown": 5.05,
+    "lowFree": 18.010837,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -5.489163,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.38597559793814434,
+      "win": true,
+      "profit": 1.580837
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.1683198556701031,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B23",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "at": 1797423108,
+      "price": 0.3909797216494846,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.15973431958762888
+     }
+    ]
+   },
+   "extra": {
+    "intents": 13,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 1,
+    "weekly": [
+     -1.516563,
+     -3.03
+    ],
+    "count": [
+     4,
+     3
+    ],
+    "net": -4.546563,
+    "mean": -2.2732815,
+    "ex2": -6.06,
+    "drawdown": 5.05,
+    "lowFree": 17.943437,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -5.556563,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.38421181443298974,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.3962848762886598,
+      "win": true,
+      "profit": 1.513437
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.4021664845360825,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2781408865979382,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.17862913402061856,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B23",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "at": 1797423108,
+      "price": 0.40128900000000006,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.16072198969072166,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.17004359793814436
+     }
+    ]
+   },
+   "slow": {
+    "intents": 13,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 4,
+     "price": 4,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -1.01
+    ],
+    "count": [
+     3,
+     1
+    ],
+    "net": -4.04,
+    "mean": -2.02,
+    "ex2": -4.04,
+    "drawdown": 4.04,
+    "lowFree": 17.44,
+    "maxReserved": 2.02,
+    "unresolved": 1,
+    "downside": -5.05,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328120,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.2606429381443299,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418120,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.41321483505154644,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770920,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2706408247422681,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116520,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.17145558762886598,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368520,
+      "week": 1,
+      "side": "no",
+      "price": 0.15777682474226806
+     }
+    ]
+   },
+   "lagged": {
+    "intents": 13,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 1,
+    "weekly": [
+     -1.449163,
+     -3.03
+    ],
+    "count": [
+     4,
+     3
+    ],
+    "net": -4.479163,
+    "mean": -2.2395815,
+    "ex2": -6.06,
+    "drawdown": 5.05,
+    "lowFree": 18.010837,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -5.489163,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.38597559793814434,
+      "win": true,
+      "profit": 1.580837
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.1683198556701031,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B23",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "at": 1797423108,
+      "price": 0.3909797216494846,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.15973431958762888
+     }
+    ]
+   },
+   "both": {
+    "intents": 6,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 2,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -1.01
+    ],
+    "count": [
+     3,
+     1
+    ],
+    "net": -4.04,
+    "mean": -2.02,
+    "ex2": -4.04,
+    "drawdown": 4.04,
+    "lowFree": 19.46,
+    "maxReserved": 2.02,
+    "unresolved": 0,
+    "downside": -4.04,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/15/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 237,
+    "condition": 159,
+    "target": 159,
+    "usableOffer": 19,
+    "eligible": 12
+   },
+   "base": {
+    "intents": 12,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 6,
+    "wins": 1,
+    "weekly": [
+     -1.449163,
+     -2.02
+    ],
+    "count": [
+     4,
+     2
+    ],
+    "net": -3.469163,
+    "mean": -1.7345815,
+    "ex2": -5.05,
+    "drawdown": 4.04,
+    "lowFree": 19.020837,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -4.479163,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.38597559793814434,
+      "win": true,
+      "profit": 1.580837
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.1683198556701031,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.15973431958762888
+     }
+    ]
+   },
+   "extra": {
+    "intents": 12,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 6,
+    "wins": 1,
+    "weekly": [
+     -1.516563,
+     -2.02
+    ],
+    "count": [
+     4,
+     2
+    ],
+    "net": -3.536563,
+    "mean": -1.7682815,
+    "ex2": -5.05,
+    "drawdown": 4.04,
+    "lowFree": 18.953437,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -4.546563,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.38421181443298974,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.3962848762886598,
+      "win": true,
+      "profit": 1.513437
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.4021664845360825,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2781408865979382,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.17862913402061856,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.16072198969072166,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.17004359793814436
+     }
+    ]
+   },
+   "slow": {
+    "intents": 12,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 3,
+     "price": 4,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -1.01
+    ],
+    "count": [
+     3,
+     1
+    ],
+    "net": -4.04,
+    "mean": -2.02,
+    "ex2": -4.04,
+    "drawdown": 4.04,
+    "lowFree": 18.45,
+    "maxReserved": 2.02,
+    "unresolved": 1,
+    "downside": -5.05,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328120,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.2606429381443299,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418120,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.41321483505154644,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770920,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2706408247422681,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116520,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.17145558762886598,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368520,
+      "week": 1,
+      "side": "no",
+      "price": 0.15777682474226806
+     }
+    ]
+   },
+   "lagged": {
+    "intents": 13,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 2,
+     "price": 3,
+     "late": 0
+    },
+    "trades": 7,
+    "wins": 1,
+    "weekly": [
+     -1.449163,
+     -3.03
+    ],
+    "count": [
+     4,
+     3
+    ],
+    "net": -4.479163,
+    "mean": -2.2395815,
+    "ex2": -6.06,
+    "drawdown": 5.05,
+    "lowFree": 18.010837,
+    "maxReserved": 3.03,
+    "unresolved": 1,
+    "downside": -5.489163,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC03-B46",
+      "event": "WXHIGHTEMP-SEA-26DEC03",
+      "when": 1796338800,
+      "arrival": 1796338860,
+      "week": 0,
+      "side": "no",
+      "at": 1796517361,
+      "price": 0.38597559793814434,
+      "win": true,
+      "profit": 1.580837
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-SEA-26DEC12-B42",
+      "event": "WXHIGHTEMP-SEA-26DEC12",
+      "when": 1797116400,
+      "arrival": 1797116460,
+      "week": 1,
+      "side": "no",
+      "at": 1797294132,
+      "price": 0.1683198556701031,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-MEX-26DEC15-B23",
+      "event": "WXHIGHTEMP-MEX-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "at": 1797423108,
+      "price": 0.3909797216494846,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": [
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC15-B34",
+      "event": "WXHIGHTEMP-CHI-26DEC15",
+      "when": 1797368400,
+      "arrival": 1797368460,
+      "week": 1,
+      "side": "no",
+      "price": 0.15973431958762888
+     }
+    ]
+   },
+   "both": {
+    "intents": 6,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 2,
+     "late": 0
+    },
+    "trades": 4,
+    "wins": 0,
+    "weekly": [
+     -3.03,
+     -1.01
+    ],
+    "count": [
+     3,
+     1
+    ],
+    "net": -4.04,
+    "mean": -2.02,
+    "ex2": -4.04,
+    "drawdown": 4.04,
+    "lowFree": 19.46,
+    "maxReserved": 2.02,
+    "unresolved": 0,
+    "downside": -4.04,
+    "report": [
+     {
+      "ticker": "WXHIGHTEMP-BOS-26DEC03-B56",
+      "event": "WXHIGHTEMP-BOS-26DEC03",
+      "when": 1796328000,
+      "arrival": 1796328060,
+      "week": 0,
+      "side": "no",
+      "at": 1796516843,
+      "price": 0.37390253608247426,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-CHI-26DEC04-B56",
+      "event": "WXHIGHTEMP-CHI-26DEC04",
+      "when": 1796418000,
+      "arrival": 1796418060,
+      "week": 0,
+      "side": "no",
+      "at": 1796603697,
+      "price": 0.391857206185567,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-LAS-26DEC08-B58",
+      "event": "WXHIGHTEMP-LAS-26DEC08",
+      "when": 1796770800,
+      "arrival": 1796770860,
+      "week": 0,
+      "side": "no",
+      "at": 1796949099,
+      "price": 0.2678316082474227,
+      "win": false,
+      "profit": -1.01
+     },
+     {
+      "ticker": "WXHIGHTEMP-ATL-26DEC14-B66",
+      "event": "WXHIGHTEMP-ATL-26DEC14",
+      "when": 1797278400,
+      "arrival": 1797278460,
+      "week": 1,
+      "side": "no",
+      "at": 1797467685,
+      "price": 0.15041271134020617,
+      "win": false,
+      "profit": -1.01
+     }
+    ],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/17/0.06",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 45,
+    "target": 45,
+    "usableOffer": 2,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  },
+  {
+   "key": "against/17/0.12",
+   "pass": false,
+   "opportunities": {
+    "cityDays": 238,
+    "forecast": 236,
+    "condition": 45,
+    "target": 45,
+    "usableOffer": 2,
+    "eligible": 0
+   },
+   "base": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "extra": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "slow": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "lagged": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   },
+   "both": {
+    "intents": 0,
+    "reject": {
+     "daily": 0,
+     "cash": 0,
+     "unavailable": 0,
+     "price": 0,
+     "late": 0
+    },
+    "trades": 0,
+    "wins": 0,
+    "weekly": [
+     0,
+     0
+    ],
+    "count": [
+     0,
+     0
+    ],
+    "net": 0,
+    "mean": 0,
+    "ex2": 0,
+    "drawdown": 0,
+    "lowFree": 23.5,
+    "maxReserved": 0,
+    "unresolved": 0,
+    "downside": 0,
+    "report": [],
+    "pending": []
+   }
+  }
+ ]
+}

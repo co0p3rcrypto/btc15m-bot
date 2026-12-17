@@ -15,10 +15,15 @@ def get(site):
                    tz='Etc/UTC',format='onlycomma',latlon='no',missing='M',trace='T',direct='no',report_type=[3,4])
         url='https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?'+urlencode(query,doseq=True)
         t=file.with_suffix('.part')
-        subprocess.run(['curl','--compressed','-fsSL','--max-time','300','--retry','2','--retry-delay','30','-o',t,url],check=True)
+        subprocess.run(['curl','--compressed','-fsSL','--max-time','300','--retry','3','--retry-all-errors','--retry-delay','45','-o',t,url],check=True)
         with t.open('rb') as f:
             if f.readline().strip()!=b'station,valid,tmpf,metar' or not f.readline().startswith((st+',').encode()):
                 raise ValueError('bad header '+str(t))
+        with t.open() as f:
+            first=f.readline()
+            data=f.readlines()
+            if len(data)<15000 or not data[0].split(',')[1].startswith('2019-') or not data[-1].split(',')[1].startswith('2026-11'):
+                raise ValueError(f"Incomplete station archive {icao}")
         t.replace(file)
     x=file.read_bytes()
     print(icao,len(x),x.count(b'\n'),flush=True)
