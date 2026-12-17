@@ -3479,6 +3479,12 @@ async function main() {
   await startP6();
   await startQuotes();
   await startDiverge();
+  if (envBool('WORLD_FORWARD_PAPER',false) && CONFIG.worldEnabled && !CONFIG.worldAutoTrade && DATA_DIR===CONFIG.dataDir) {
+    try {
+      const {startForward}=await import('./world-forward.mjs');
+      startForward({key:process.env.WORLD_API_KEY?.trim(),dir:DATA_DIR,autoTrade:CONFIG.worldAutoTrade});
+    } catch { console.warn('[world-forward] unavailable, check paper configuration'); }
+  }
   every(3000, pollKalshi);
   every(20000, refreshWorldMarkets);
   every(60000, () => refreshBars(state.bars1m.length < 350));

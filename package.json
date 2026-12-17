@@ -7,7 +7,10 @@
   "scripts": {
     "start": "node bot.mjs",
     "check": "node --check bot.mjs && node --check quant-core.cjs && node --check world-shadow.mjs && node --check market-aware.mjs",
-    "test": "node --test *.test.mjs"
+    "test": "node --test *.test.mjs",
+    "world:paper": "node world-forward.mjs",
+    "world:status": "node world-forward.mjs --status",
+    "world:probe": "node world-forward.mjs --probe"
   },
   "engines": {
     "node": ">=24"
