@@ -107,3 +107,25 @@ Several deployers settle on a price averaged over the last N seconds (`seconds:N
 - **Scope:** binaries only (ranges and touch markets excluded). All four assets, reported by asset and venue.
 
 **PnL, statistics and pass criteria:** the same as H4, as its own family with k = 2. It needs at least 60 outcomes with entries.
+
+## Amendment 3 (before any evaluation): H4m counterfactual maker, and a program-wide bar
+
+**Check on non-crypto HIP-4 markets (descriptive, 02:25 UTC).** The Fed January 2027 market matches Polymarket to within 0.5¢: hike 0.80 vs 0.80, no change 0.206 vs 0.205. NBA champion prices match to within about 0.5¢, and Super Bowl prices to within about 1.2¢. The `out` deployer mirrors Polymarket, as World does, so these markets are not tested.
+
+**H4m (k = 2, m ∈ {0.01, 0.02}).** This uses live-recorded trades from `trades*.jsonl` only, excluding the backlog snapshot sent on subscribe. A trade counts only if its time is at or after its file's first `open` event.
+
+The idea is a maker quoting at the smile fair ± m, using the same fair-value inputs as H4. Price priority means it would have filled ahead of the existing quote whenever a taker crossed at or beyond its price:
+- **Taker buys at p ≥ f + m:** the counterfactual maker sells at f + m. PnL = (f + m) − settle − 0.0014·(f + m).
+- **Taker sells at p ≤ f − m:** the counterfactual maker buys at f − m. PnL = settle − (f − m) − 0.0014·settle.
+
+Fills are per share. Each outcome counts as one observation (the mean PnL per share). Pass criteria are the same as H4, and it covers all four assets.
+
+**This test ignores real-world obstacles:**
+- queue competition at the same price;
+- the latency of re-quoting after perp moves;
+- collateral needs;
+- the fact that a better quote could attract flow not seen in the record.
+
+So a pass means only that a quoting bot is worth designing, not that it is proven.
+
+**Program-wide bar.** There are 8 variants across H4, H4b, H4c and H4m. Any claim of a real edge needs sign-flip p ≤ 0.05/8 = 0.00625 plus every family-level criterion. A result that passes only its family-level bar (p ≤ 0.025) is reported as "promising, needs more data".

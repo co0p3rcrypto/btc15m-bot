@@ -7,11 +7,18 @@ import { digital, scalarLong, ncdf } from './fair.mjs';
 
 const args = process.argv.slice(2);
 const COUNTS = args.includes('--counts-only');
-const files = args.filter((a) => !a.startsWith('--'));
+const files = args.filter((a) => !a.startsWith('--') && !a.includes('trades'));
+const tradeFiles = args.filter((a) => !a.startsWith('--') && a.includes('trades'));
 const FEE = 0.0014, MIN_NOTIONAL = 10;
 
 const lines = [];
 for (const f of files) for (const s of readFileSync(f, 'utf8').split('\n')) { if (s) try { lines.push(JSON.parse(s)); } catch {} }
+for (const f of tradeFiles) { // live trades only: at or after the file's first 'open'
+  let openT = null;
+  for (const s of readFileSync(f, 'utf8').split('\n')) { if (!s) continue; let o; try { o = JSON.parse(s); } catch { continue; }
+    if (o.ev === 'open' && openT == null) openT = o.t;
+    if (o.c && o.tid != null && openT != null && o.t >= openT) lines.push({ t: o.t, tr: o.c, s: o.s, px: o.px, sz: o.sz }); }
+}
 lines.sort((a, b) => a.t - b.t);
 
 const specs = new Map(), settle = new Map(), smiles = {}, perp = {}, perpHist = {};
@@ -46,11 +53,25 @@ function avgFair(sp, t, S, sigma) { // H4c settlement-average model
   return ncdf((m - sp.K) / Math.sqrt(v));
 }
 
-const entries = { H4: [], H4c: [] };
+const entries = { H4: [], H4c: [], H4m: [] };
 const lastEntry = new Map();
 for (const o of lines) {
   if (o.p) { const mid = (o.b + o.a) / 2; perp[o.p] = { t: o.t, mid }; (perpHist[o.p] ||= []).push({ t: o.t, mid }); continue; }
   if (o.smile) { smiles[o.smile] = o.exps.map((e) => ({ exp: e.exp, t: e.t, F: e.F, pts: e.pts.map(([K, iv]) => ({ K, iv })) })); continue; }
+  if (o.tr) { // H4m counterfactual maker on a live trade
+    const n = +o.tr.slice(1), id = Math.floor(n / 10), side = n % 10, sp = specs.get(id);
+    if (!sp || sp.kind === 'touch') continue;
+    const S = perp[sp.asset]?.mid, sm = smiles[sp.asset]; if (!S || !sm || !sm.length || sp.t <= o.t) continue;
+    let fair = null;
+    if (sp.kind === 'digital') fair = digital(sm, S, sp.K, sp.t, o.t)?.p; else if (sp.kind === 'scalar') fair = scalarLong(sm, S, sp.L, sp.H, sp.t, o.t);
+    if (fair == null || !isFinite(fair)) continue;
+    const f = side === 0 ? fair : 1 - fair;
+    for (const m of [0.01, 0.02]) {
+      if (o.s === 'B' && o.px >= f + m) entries.H4m.push({ fam: 'H4m', X: m, id, side, t: o.t, makerSells: true, px: Math.min(0.999, f + m), sz: o.sz, venue: sp.venue, asset: sp.asset, T: sp.t });
+      if (o.s === 'A' && o.px <= f - m) entries.H4m.push({ fam: 'H4m', X: m, id, side, t: o.t, makerSells: false, px: Math.max(0.001, f - m), sz: o.sz, venue: sp.venue, asset: sp.asset, T: sp.t });
+    }
+    continue;
+  }
   if (!o.c || o.a == null) continue;
   const n = +o.c.slice(1), id = Math.floor(n / 10), side = n % 10, sp = specs.get(id);
   if (!sp || sp.kind === 'touch') continue;
@@ -88,8 +109,10 @@ function summarize(list, stress) {
   const byOut = new Map();
   for (const e of list) {
     const f = settle.get(e.id); if (f == null) continue;
-    const s = e.side === 0 ? f : 1 - f, fill = Math.min(0.999, e.ask + stress);
-    const pnl = s - fill - FEE * s;
+    const s = e.side === 0 ? f : 1 - f;
+    let pnl;
+    if (e.fam === 'H4m') pnl = e.makerSells ? (e.px - s - FEE * e.px) : (s - e.px - FEE * s);
+    else { const fill = Math.min(0.999, e.ask + stress); pnl = s - fill - FEE * s; }
     const k = e.id; if (!byOut.has(k)) byOut.set(k, { pnls: [], T: e.T, venue: e.venue, asset: e.asset });
     byOut.get(k).pnls.push(pnl);
   }
@@ -107,12 +130,12 @@ function summarize(list, stress) {
 }
 
 const out = { files, lines: lines.length, specs: specs.size, settled: settle.size, from: new Date(lines[0].t).toISOString(), to: new Date(lines[lines.length - 1].t).toISOString(), results: {} };
-const groups = [['H4', 0.02], ['H4', 0.04], ['H4b', 0.02], ['H4b', 0.04], ['H4c', 0.03], ['H4c', 0.06]];
+const groups = [['H4', 0.02], ['H4', 0.04], ['H4b', 0.02], ['H4b', 0.04], ['H4c', 0.03], ['H4c', 0.06], ['H4m', 0.01], ['H4m', 0.02]];
 for (const [fam, X] of groups) {
-  const list = (fam === 'H4c' ? entries.H4c : entries.H4).filter((e) => e.fam === fam && e.X === X);
+  const list = (fam === 'H4c' ? entries.H4c : fam === 'H4m' ? entries.H4m : entries.H4).filter((e) => e.fam === fam && e.X === X);
   const settledEntries = list.filter((e) => settle.has(e.id));
   if (COUNTS) { out.results[`${fam} X=${X}`] = { entries: list.length, settledEntries: settledEntries.length, outcomes: new Set(settledEntries.map((e) => e.id)).size }; continue; }
-  out.results[`${fam} X=${X}`] = { base: summarize(list, 0), stress: summarize(list, fam === 'H4c' ? 0.01 : 0.005) };
+  out.results[`${fam} X=${X}`] = fam === 'H4m' ? { base: summarize(list, 0) } : { base: summarize(list, 0), stress: summarize(list, fam === 'H4c' ? 0.01 : 0.005) };
 }
 const settledKinds = {}; for (const id of settle.keys()) { const sp = specs.get(id); if (sp) { const k = sp.asset + ' ' + sp.kind; settledKinds[k] = (settledKinds[k] || 0) + 1; } }
 out.settledKinds = settledKinds;
