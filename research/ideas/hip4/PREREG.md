@@ -87,3 +87,23 @@ Deribit also lists linear SOL_USDC and HYPE_USDC options. The recorder was there
 **Trades.** `hip4_trades.mjs` logs every public trade with its aggressor side. This feeds secondary analysis 4.
 
 **Secondary 4 (descriptive).** Taker markout against the smile fair at trade time, and settlement PnL for the passive side. The question is whether makers on HIP-4 are paid, which would make a quoting strategy worth designing.
+
+## Amendment 2 (2026-12-17 ~02:35 UTC, before any evaluation): H4c final-window rule
+
+Several deployers settle on a price averaged over the last N seconds (`seconds:N` in the spec: skew 90 s, out 60 s, fox 60 s). Canonical dailies interpolate the mark at T, so N = 0 for them. Inside the final minutes, part of that average is already known. A model that uses this knowledge can be sharper than the plain digital.
+
+**Model** (σ = Deribit smile vol at the strike, σ$ = σ·S per √year, r = time remaining in years, w = N seconds in years):
+- **Before the window opens** (t < T − w):
+  - A ~ N(S_t, σ$²·(T − w − t) + σ$²·w/3).
+- **Inside the window:**
+  - A = (observed integral of mid from T − w to t + r·S_t)/w, plus noise with variance σ$²·r³/(3w²).
+- **Fair value:** fair YES = Φ((m − K)/√v), using the perp BBO mids logged up to t only.
+
+**Rule** (k = 2, X ∈ {0.03, 0.06}):
+- **Entry window:** from T − 120 s to T − 5 s, buy a side when fair − ask ≥ X and ask × size ≥ $10.
+- **Entry limit:** at most one entry per (outcome, side) per 30 s.
+- **Fill check:** the entry counts only if the logged ask stayed at or below the fill price for at least 1 s. That means the next book update for that coin came at least 1 s later, or did not raise the ask above the fill.
+- **Fills:** base fill at the ask; stress fill at ask + 1¢.
+- **Scope:** binaries only (ranges and touch markets excluded). All four assets, reported by asset and venue.
+
+**PnL, statistics and pass criteria:** the same as H4, as its own family with k = 2. It needs at least 60 outcomes with entries.
