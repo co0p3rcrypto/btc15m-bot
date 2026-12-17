@@ -1,0 +1,2186 @@
+{
+  "285/5/0": {
+    "trades": 207,
+    "design": -0.54790092,
+    "later": 0.50861815,
+    "mean": -0.01964138,
+    "full": -0.46233835,
+    "drawdown": 14.970077,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0": {
+    "trades": 200,
+    "design": -0.44358123,
+    "later": -0.07561185,
+    "mean": -0.25959654,
+    "full": -0.63759519,
+    "drawdown": 18.454163,
+    "blocks": {
+      "daily": 11,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0": {
+    "trades": 206,
+    "design": -0.595532,
+    "later": 0.27581862,
+    "mean": -0.15985669,
+    "full": -0.57264819,
+    "drawdown": 15.918975,
+    "blocks": {
+      "daily": 7,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0": {
+    "trades": 194,
+    "design": 0.583143,
+    "later": 1.49658738,
+    "mean": 1.03986519,
+    "full": 0.30089873,
+    "drawdown": 9.29576,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0": {
+    "trades": 209,
+    "design": 0.07914723,
+    "later": 1.66663754,
+    "mean": 0.87289238,
+    "full": 0.19123788,
+    "drawdown": 13.699495,
+    "blocks": {
+      "daily": 10,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0": {
+    "trades": 217,
+    "design": -0.43963392,
+    "later": 1.35560315,
+    "mean": 0.45798462,
+    "full": -0.14504188,
+    "drawdown": 18.77725,
+    "blocks": {
+      "daily": 8,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0": {
+    "trades": 38,
+    "design": -1.76070008,
+    "later": 0,
+    "mean": -0.88035004,
+    "full": -0.91873792,
+    "drawdown": 23.89695,
+    "blocks": {
+      "daily": 1,
+      "funding": 344,
+      "side": 0
+    }
+  },
+  "310/5/0": {
+    "trades": 209,
+    "design": -0.818532,
+    "later": -0.97723562,
+    "mean": -0.89788381,
+    "full": -1.43793562,
+    "drawdown": 23.344979,
+    "blocks": {
+      "daily": 11,
+      "funding": 30,
+      "side": 0
+    }
+  },
+  "315/5/0": {
+    "trades": 239,
+    "design": 0.24009231,
+    "later": 0.08585154,
+    "mean": 0.16297192,
+    "full": -0.46483881,
+    "drawdown": 11.228985,
+    "blocks": {
+      "daily": 22,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0": {
+    "trades": 250,
+    "design": 0.18646138,
+    "later": 1.90860885,
+    "mean": 1.04753512,
+    "full": 0.73712942,
+    "drawdown": 13.283351,
+    "blocks": {
+      "daily": 10,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0": {
+    "trades": 226,
+    "design": 0.90160462,
+    "later": 1.42862662,
+    "mean": 1.16511562,
+    "full": 0.71395823,
+    "drawdown": 14.686799,
+    "blocks": {
+      "daily": 10,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0": {
+    "trades": 212,
+    "design": 0.79416323,
+    "later": 1.49262592,
+    "mean": 1.14339458,
+    "full": 0.54804127,
+    "drawdown": 11.950832,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0": {
+    "trades": 208,
+    "design": 0.00386562,
+    "later": 1.28494123,
+    "mean": 0.64440342,
+    "full": 0.01524992,
+    "drawdown": 15.608254,
+    "blocks": {
+      "daily": 7,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0": {
+    "trades": 208,
+    "design": -0.69811115,
+    "later": 1.63720292,
+    "mean": 0.46954588,
+    "full": -0.26243146,
+    "drawdown": 18.98357,
+    "blocks": {
+      "daily": 11,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0": {
+    "trades": 209,
+    "design": -0.03642077,
+    "later": 1.60118008,
+    "mean": 0.78237965,
+    "full": -0.00688473,
+    "drawdown": 17.10401,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0": {
+    "trades": 202,
+    "design": -0.07459831,
+    "later": 1.01367562,
+    "mean": 0.46953865,
+    "full": -0.420505,
+    "drawdown": 16.94537,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0": {
+    "trades": 202,
+    "design": 0.202493,
+    "later": 1.22551277,
+    "mean": 0.71400288,
+    "full": -0.22614158,
+    "drawdown": 16.370802,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0": {
+    "trades": 204,
+    "design": 0.40308277,
+    "later": 1.93625208,
+    "mean": 1.16966742,
+    "full": 0.16331108,
+    "drawdown": 15.556579,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0": {
+    "trades": 200,
+    "design": 0.08871692,
+    "later": 1.29595869,
+    "mean": 0.69233781,
+    "full": -0.27824038,
+    "drawdown": 19.753456,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0": {
+    "trades": 207,
+    "design": 0.02569531,
+    "later": 2.06843431,
+    "mean": 1.04706481,
+    "full": -0.00749019,
+    "drawdown": 18.300291,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0": {
+    "trades": 215,
+    "design": -0.14419408,
+    "later": 1.77901685,
+    "mean": 0.81741138,
+    "full": -0.20676985,
+    "drawdown": 22.181089,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0": {
+    "trades": 205,
+    "design": 0.353979,
+    "later": 1.55402954,
+    "mean": 0.95400427,
+    "full": -0.08098927,
+    "drawdown": 16.352632,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0": {
+    "trades": 201,
+    "design": -0.028345,
+    "later": 1.40364477,
+    "mean": 0.68764988,
+    "full": -0.47101315,
+    "drawdown": 16.416181,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0": {
+    "trades": 205,
+    "design": -0.12260062,
+    "later": 0.61513892,
+    "mean": 0.24626915,
+    "full": -0.81933642,
+    "drawdown": 20.75571,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0": {
+    "trades": 201,
+    "design": -0.41329308,
+    "later": 0.34429269,
+    "mean": -0.03450019,
+    "full": -1.05511919,
+    "drawdown": 21.310939,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0": {
+    "trades": 202,
+    "design": -0.22772808,
+    "later": 0.61128808,
+    "mean": 0.19178,
+    "full": -0.84476942,
+    "drawdown": 20.966867,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0": {
+    "trades": 194,
+    "design": -0.02009169,
+    "later": 0.83020631,
+    "mean": 0.40505731,
+    "full": -0.62430754,
+    "drawdown": 18.779976,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0": {
+    "trades": 202,
+    "design": 0.14560231,
+    "later": 1.08527315,
+    "mean": 0.61543773,
+    "full": -0.60131119,
+    "drawdown": 15.598233,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "285/5/0.01": {
+    "trades": 158,
+    "design": -0.17427931,
+    "later": 0.80945762,
+    "mean": 0.31758915,
+    "full": 0.02580865,
+    "drawdown": 9.46727,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0.01": {
+    "trades": 149,
+    "design": 0.31652762,
+    "later": -0.62869408,
+    "mean": -0.15608323,
+    "full": -0.40855042,
+    "drawdown": 11.772107,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0.01": {
+    "trades": 141,
+    "design": 0.14880354,
+    "later": -0.15497969,
+    "mean": -0.00308808,
+    "full": -0.28919015,
+    "drawdown": 8.08,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0.01": {
+    "trades": 153,
+    "design": 0.55721777,
+    "later": 1.617716,
+    "mean": 1.08746688,
+    "full": 0.507798,
+    "drawdown": 7.07,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0.01": {
+    "trades": 157,
+    "design": 0.10681562,
+    "later": 1.80537677,
+    "mean": 0.95609619,
+    "full": 0.41161858,
+    "drawdown": 9.685307,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0.01": {
+    "trades": 164,
+    "design": -0.37328854,
+    "later": 1.70125392,
+    "mean": 0.66398269,
+    "full": 0.22211985,
+    "drawdown": 13.773942,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0.01": {
+    "trades": 181,
+    "design": -0.20498723,
+    "later": 0.64657638,
+    "mean": 0.22079458,
+    "full": -0.20206381,
+    "drawdown": 15.697899,
+    "blocks": {
+      "daily": 12,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "310/5/0.01": {
+    "trades": 182,
+    "design": -0.67155269,
+    "later": -0.26661977,
+    "mean": -0.46908623,
+    "full": -0.95070277,
+    "drawdown": 21.086518,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "315/5/0.01": {
+    "trades": 171,
+    "design": 0.23611846,
+    "later": -0.60554977,
+    "mean": -0.18471565,
+    "full": -0.65816435,
+    "drawdown": 13.330222,
+    "blocks": {
+      "daily": 18,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0.01": {
+    "trades": 121,
+    "design": 0.07421246,
+    "later": 1.63226977,
+    "mean": 0.85324112,
+    "full": 0.65311065,
+    "drawdown": 7.362761,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0.01": {
+    "trades": 139,
+    "design": 0.277173,
+    "later": 0.913662,
+    "mean": 0.5954175,
+    "full": 0.26516658,
+    "drawdown": 8.606798,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0.01": {
+    "trades": 150,
+    "design": 0.636009,
+    "later": 1.32929615,
+    "mean": 0.98265258,
+    "full": 0.52528015,
+    "drawdown": 6.486352,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0.01": {
+    "trades": 156,
+    "design": 0.12240677,
+    "later": 1.290219,
+    "mean": 0.70631288,
+    "full": 0.20653362,
+    "drawdown": 8.66455,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0.01": {
+    "trades": 167,
+    "design": -0.35207592,
+    "later": 1.71771754,
+    "mean": 0.68282081,
+    "full": 0.10175758,
+    "drawdown": 14.627121,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0.01": {
+    "trades": 172,
+    "design": 0.033783,
+    "later": 1.484746,
+    "mean": 0.7592645,
+    "full": 0.12122642,
+    "drawdown": 13.643905,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0.01": {
+    "trades": 168,
+    "design": -0.16863323,
+    "later": 1.13469062,
+    "mean": 0.48302869,
+    "full": -0.26899592,
+    "drawdown": 14.076375,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0.01": {
+    "trades": 175,
+    "design": 0.21544131,
+    "later": 1.89733108,
+    "mean": 1.05638619,
+    "full": 0.26936473,
+    "drawdown": 14.723122,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0.01": {
+    "trades": 182,
+    "design": 0.74314338,
+    "later": 1.73438823,
+    "mean": 1.23876581,
+    "full": 0.3830145,
+    "drawdown": 11.009613,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0.01": {
+    "trades": 178,
+    "design": 0.40327585,
+    "later": 1.04473723,
+    "mean": 0.72400654,
+    "full": -0.11172981,
+    "drawdown": 14.97814,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0.01": {
+    "trades": 179,
+    "design": 0.51028854,
+    "later": 1.36697062,
+    "mean": 0.93862958,
+    "full": 0.03218342,
+    "drawdown": 13.195,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0.01": {
+    "trades": 185,
+    "design": 0.27786746,
+    "later": 1.50159531,
+    "mean": 0.88973138,
+    "full": 0.02980577,
+    "drawdown": 14.420262,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0.01": {
+    "trades": 185,
+    "design": 0.46517746,
+    "later": 1.08868646,
+    "mean": 0.77693196,
+    "full": -0.09731896,
+    "drawdown": 14.239084,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0.01": {
+    "trades": 177,
+    "design": 0.28207785,
+    "later": 1.36407862,
+    "mean": 0.82307823,
+    "full": -0.1889795,
+    "drawdown": 12.376181,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0.01": {
+    "trades": 182,
+    "design": -0.04017792,
+    "later": 0.91650731,
+    "mean": 0.43816469,
+    "full": -0.47990408,
+    "drawdown": 17.070701,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0.01": {
+    "trades": 180,
+    "design": -0.00727246,
+    "later": 0.80382254,
+    "mean": 0.39827504,
+    "full": -0.47687742,
+    "drawdown": 17.042671,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0.01": {
+    "trades": 181,
+    "design": 0.14739369,
+    "later": 0.76004285,
+    "mean": 0.45371827,
+    "full": -0.43171346,
+    "drawdown": 17.100284,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0.01": {
+    "trades": 172,
+    "design": 0.188937,
+    "later": 0.70972192,
+    "mean": 0.44932946,
+    "full": -0.43323788,
+    "drawdown": 17.072603,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0.01": {
+    "trades": 180,
+    "design": 0.44566385,
+    "later": 1.37481054,
+    "mean": 0.91023719,
+    "full": -0.14840758,
+    "drawdown": 12.707433,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "285/5/0.02": {
+    "trades": 115,
+    "design": -0.12700738,
+    "later": -0.41320769,
+    "mean": -0.27010754,
+    "full": -0.46173062,
+    "drawdown": 14.070533,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0.02": {
+    "trades": 98,
+    "design": 0.27619285,
+    "later": -0.84521023,
+    "mean": -0.28450869,
+    "full": -0.46334808,
+    "drawdown": 13.558386,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0.02": {
+    "trades": 98,
+    "design": 0.54841392,
+    "later": 0.30919954,
+    "mean": 0.42880673,
+    "full": 0.24614619,
+    "drawdown": 6.06,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0.02": {
+    "trades": 119,
+    "design": 0.65955231,
+    "later": 0.89388377,
+    "mean": 0.77671804,
+    "full": 0.32391458,
+    "drawdown": 6.06,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0.02": {
+    "trades": 121,
+    "design": 0.51683308,
+    "later": 1.39243369,
+    "mean": 0.95463338,
+    "full": 0.53231623,
+    "drawdown": 6.143461,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0.02": {
+    "trades": 118,
+    "design": -0.56000146,
+    "later": 1.15150115,
+    "mean": 0.29574985,
+    "full": -0.03051038,
+    "drawdown": 13.526011,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0.02": {
+    "trades": 139,
+    "design": -0.27860415,
+    "later": 0.710203,
+    "mean": 0.21579942,
+    "full": -0.06862662,
+    "drawdown": 21.656408,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "310/5/0.02": {
+    "trades": 142,
+    "design": -0.49921231,
+    "later": -0.34736554,
+    "mean": -0.42328892,
+    "full": -0.78706765,
+    "drawdown": 18.654213,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "315/5/0.02": {
+    "trades": 144,
+    "design": -0.25127477,
+    "later": -0.51457592,
+    "mean": -0.38292535,
+    "full": -0.73982192,
+    "drawdown": 12.688173,
+    "blocks": {
+      "daily": 9,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0.02": {
+    "trades": 67,
+    "design": 0.20629808,
+    "later": 1.08209892,
+    "mean": 0.6441985,
+    "full": 0.52940758,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0.02": {
+    "trades": 92,
+    "design": -0.19187931,
+    "later": 1.04197031,
+    "mean": 0.4250455,
+    "full": 0.19386888,
+    "drawdown": 8.356869,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0.02": {
+    "trades": 108,
+    "design": 0.219944,
+    "later": 1.63213654,
+    "mean": 0.92604027,
+    "full": 0.5888355,
+    "drawdown": 5.528233,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0.02": {
+    "trades": 122,
+    "design": 0.05008215,
+    "later": 1.14077277,
+    "mean": 0.59542746,
+    "full": 0.21717115,
+    "drawdown": 7.51479,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0.02": {
+    "trades": 136,
+    "design": -0.00016338,
+    "later": 1.19724046,
+    "mean": 0.59853854,
+    "full": 0.1456935,
+    "drawdown": 11.029438,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0.02": {
+    "trades": 139,
+    "design": 0.34419454,
+    "later": 0.86333808,
+    "mean": 0.60376631,
+    "full": 0.09215473,
+    "drawdown": 7.949436,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0.02": {
+    "trades": 154,
+    "design": 0.142136,
+    "later": 1.26370315,
+    "mean": 0.70291958,
+    "full": 0.08701612,
+    "drawdown": 10.146754,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0.02": {
+    "trades": 153,
+    "design": 0.51656823,
+    "later": 2.00810677,
+    "mean": 1.2623375,
+    "full": 0.61025277,
+    "drawdown": 11.188263,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0.02": {
+    "trades": 153,
+    "design": 0.42960023,
+    "later": 1.70556792,
+    "mean": 1.06758408,
+    "full": 0.35943742,
+    "drawdown": 10.25707,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0.02": {
+    "trades": 157,
+    "design": 0.15042277,
+    "later": 0.82463969,
+    "mean": 0.48753123,
+    "full": -0.21643196,
+    "drawdown": 14.036103,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0.02": {
+    "trades": 151,
+    "design": 0.38917715,
+    "later": 1.10145154,
+    "mean": 0.74531435,
+    "full": -0.01835988,
+    "drawdown": 12.866511,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0.02": {
+    "trades": 160,
+    "design": 0.16108931,
+    "later": 1.25815623,
+    "mean": 0.70962277,
+    "full": -0.00574838,
+    "drawdown": 13.812559,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0.02": {
+    "trades": 160,
+    "design": 0.10398369,
+    "later": 0.74846346,
+    "mean": 0.42622358,
+    "full": -0.30763212,
+    "drawdown": 14.326415,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0.02": {
+    "trades": 154,
+    "design": -0.01587831,
+    "later": 1.21045346,
+    "mean": 0.59728758,
+    "full": -0.28839892,
+    "drawdown": 12.73669,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0.02": {
+    "trades": 156,
+    "design": -0.25841962,
+    "later": 0.56222746,
+    "mean": 0.15190392,
+    "full": -0.64356038,
+    "drawdown": 16.42121,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0.02": {
+    "trades": 153,
+    "design": -0.119365,
+    "later": 0.31613146,
+    "mean": 0.09838323,
+    "full": -0.65275438,
+    "drawdown": 16.39323,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0.02": {
+    "trades": 154,
+    "design": 0.24443823,
+    "later": 0.76264062,
+    "mean": 0.50353942,
+    "full": -0.25333231,
+    "drawdown": 12.755318,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0.02": {
+    "trades": 152,
+    "design": 0.34339238,
+    "later": 0.11212992,
+    "mean": 0.22776115,
+    "full": -0.528136,
+    "drawdown": 14.079148,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0.02": {
+    "trades": 163,
+    "design": 0.27355238,
+    "later": 0.97727954,
+    "mean": 0.62541596,
+    "full": -0.28497027,
+    "drawdown": 11.840747,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "285/5/0.03": {
+    "trades": 77,
+    "design": 0.06807115,
+    "later": -0.17817531,
+    "mean": -0.05505208,
+    "full": -0.176301,
+    "drawdown": 12.147424,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0.03": {
+    "trades": 64,
+    "design": -0.11495762,
+    "later": -0.87446192,
+    "mean": -0.49470977,
+    "full": -0.61606969,
+    "drawdown": 15.540325,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0.03": {
+    "trades": 71,
+    "design": 0.24081423,
+    "later": 0.23587562,
+    "mean": 0.23834492,
+    "full": 0.12990115,
+    "drawdown": 8.542562,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0.03": {
+    "trades": 91,
+    "design": 0.78141977,
+    "later": 0.85941331,
+    "mean": 0.82041654,
+    "full": 0.47354888,
+    "drawdown": 4.708073,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0.03": {
+    "trades": 96,
+    "design": 0.43213631,
+    "later": 1.11773469,
+    "mean": 0.7749355,
+    "full": 0.45323881,
+    "drawdown": 5.262771,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0.03": {
+    "trades": 87,
+    "design": -0.17153992,
+    "later": 0.50199285,
+    "mean": 0.16522646,
+    "full": -0.07821312,
+    "drawdown": 8.827648,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0.03": {
+    "trades": 100,
+    "design": -0.22113462,
+    "later": 0.55744469,
+    "mean": 0.16815504,
+    "full": -0.00838204,
+    "drawdown": 18.113979,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "310/5/0.03": {
+    "trades": 97,
+    "design": -0.28414531,
+    "later": -1.50496554,
+    "mean": -0.89455542,
+    "full": -1.10592981,
+    "drawdown": 25.881174,
+    "blocks": {
+      "daily": 1,
+      "funding": 56,
+      "side": 0
+    }
+  },
+  "315/5/0.03": {
+    "trades": 104,
+    "design": 0.18759469,
+    "later": -0.441584,
+    "mean": -0.12699465,
+    "full": -0.38381654,
+    "drawdown": 9.295576,
+    "blocks": {
+      "daily": 6,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0.03": {
+    "trades": 37,
+    "design": -0.25067869,
+    "later": 0.62580438,
+    "mean": 0.18756285,
+    "full": 0.11200342,
+    "drawdown": 5.853001,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0.03": {
+    "trades": 57,
+    "design": -0.21040962,
+    "later": 1.21114308,
+    "mean": 0.50036673,
+    "full": 0.33200981,
+    "drawdown": 8.595462,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0.03": {
+    "trades": 71,
+    "design": 0.14343977,
+    "later": 1.60510846,
+    "mean": 0.87427412,
+    "full": 0.61982758,
+    "drawdown": 4.613962,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0.03": {
+    "trades": 90,
+    "design": 0.35846108,
+    "later": 1.19327677,
+    "mean": 0.77586892,
+    "full": 0.49764273,
+    "drawdown": 4.786808,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0.03": {
+    "trades": 109,
+    "design": 0.06557546,
+    "later": 1.26148546,
+    "mean": 0.66353046,
+    "full": 0.32409035,
+    "drawdown": 10.148748,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0.03": {
+    "trades": 114,
+    "design": 0.38914423,
+    "later": 1.10468992,
+    "mean": 0.74691708,
+    "full": 0.34849596,
+    "drawdown": 7.068731,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0.03": {
+    "trades": 127,
+    "design": 0.30491662,
+    "later": 1.67348554,
+    "mean": 0.98920108,
+    "full": 0.49915815,
+    "drawdown": 8.126754,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0.03": {
+    "trades": 124,
+    "design": 0.44238715,
+    "later": 1.45021854,
+    "mean": 0.94630285,
+    "full": 0.41855781,
+    "drawdown": 9.168263,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0.03": {
+    "trades": 130,
+    "design": 0.44332992,
+    "later": 1.333645,
+    "mean": 0.88848746,
+    "full": 0.30701538,
+    "drawdown": 9.24707,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0.03": {
+    "trades": 136,
+    "design": 0.21027885,
+    "later": 0.76447962,
+    "mean": 0.48737923,
+    "full": -0.09840842,
+    "drawdown": 11.390013,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0.03": {
+    "trades": 129,
+    "design": 0.11639823,
+    "later": 0.99482823,
+    "mean": 0.55561323,
+    "full": -0.09151892,
+    "drawdown": 9.369327,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0.03": {
+    "trades": 134,
+    "design": 0.10820815,
+    "later": 0.94761923,
+    "mean": 0.52791369,
+    "full": -0.06057304,
+    "drawdown": 10.782559,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0.03": {
+    "trades": 139,
+    "design": -0.04574431,
+    "later": 0.72848423,
+    "mean": 0.34136996,
+    "full": -0.26808035,
+    "drawdown": 11.843232,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0.03": {
+    "trades": 143,
+    "design": 0.13950631,
+    "later": 1.11440715,
+    "mean": 0.62695673,
+    "full": -0.13707612,
+    "drawdown": 10.71669,
+    "blocks": {
+      "daily": 4,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0.03": {
+    "trades": 146,
+    "design": -0.18072731,
+    "later": 0.950257,
+    "mean": 0.38476485,
+    "full": -0.29093931,
+    "drawdown": 15.41121,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0.03": {
+    "trades": 142,
+    "design": 0.19140423,
+    "later": 0.53521762,
+    "mean": 0.36331092,
+    "full": -0.27021815,
+    "drawdown": 12.35323,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0.03": {
+    "trades": 139,
+    "design": 0.22325231,
+    "later": 0.61475054,
+    "mean": 0.41900142,
+    "full": -0.22132362,
+    "drawdown": 11.933898,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0.03": {
+    "trades": 140,
+    "design": 0.19360238,
+    "later": 0.65089754,
+    "mean": 0.42224996,
+    "full": -0.21320962,
+    "drawdown": 13.069148,
+    "blocks": {
+      "daily": 5,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0.03": {
+    "trades": 144,
+    "design": 0.07425462,
+    "later": 1.31877785,
+    "mean": 0.69651623,
+    "full": -0.08045396,
+    "drawdown": 15.15,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "285/5/0.04": {
+    "trades": 51,
+    "design": -0.28143362,
+    "later": 0.07231346,
+    "mean": -0.10456008,
+    "full": -0.17493435,
+    "drawdown": 12.49041,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0.04": {
+    "trades": 41,
+    "design": -0.14148746,
+    "later": -0.94959877,
+    "mean": -0.54554312,
+    "full": -0.63042869,
+    "drawdown": 16.960983,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0.04": {
+    "trades": 44,
+    "design": 0.09292877,
+    "later": 0.13817538,
+    "mean": 0.11555208,
+    "full": 0.0494515,
+    "drawdown": 6.415378,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0.04": {
+    "trades": 72,
+    "design": 0.42408292,
+    "later": 1.04237292,
+    "mean": 0.73322792,
+    "full": 0.47134292,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0.04": {
+    "trades": 67,
+    "design": 0.16384331,
+    "later": 1.63354192,
+    "mean": 0.89869262,
+    "full": 0.65963562,
+    "drawdown": 4.16931,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0.04": {
+    "trades": 69,
+    "design": -0.20275369,
+    "later": 0.62881892,
+    "mean": 0.21303262,
+    "full": 0.03783131,
+    "drawdown": 7.730083,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0.04": {
+    "trades": 70,
+    "design": -0.10974138,
+    "later": -0.31705146,
+    "mean": -0.21339642,
+    "full": -0.31620308,
+    "drawdown": 16.16,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "310/5/0.04": {
+    "trades": 84,
+    "design": -0.08298346,
+    "later": -0.371448,
+    "mean": -0.22721573,
+    "full": -0.42165269,
+    "drawdown": 19.715667,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "315/5/0.04": {
+    "trades": 78,
+    "design": -0.26008492,
+    "later": 0.05334777,
+    "mean": -0.10336858,
+    "full": -0.288584,
+    "drawdown": 8.767438,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0.04": {
+    "trades": 20,
+    "design": -0.23307692,
+    "later": 0.752241,
+    "mean": 0.25958204,
+    "full": 0.20943015,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0.04": {
+    "trades": 36,
+    "design": -0.02082238,
+    "later": 1.20460208,
+    "mean": 0.59188985,
+    "full": 0.4716175,
+    "drawdown": 3.03,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0.04": {
+    "trades": 48,
+    "design": -0.20079446,
+    "later": 1.59880554,
+    "mean": 0.69900554,
+    "full": 0.50959804,
+    "drawdown": 5.17931,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0.04": {
+    "trades": 63,
+    "design": -0.11767908,
+    "later": 1.39395015,
+    "mean": 0.63813554,
+    "full": 0.43597112,
+    "drawdown": 5.17931,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0.04": {
+    "trades": 77,
+    "design": 0.01236692,
+    "later": 1.21347369,
+    "mean": 0.61292031,
+    "full": 0.35977612,
+    "drawdown": 6.592187,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0.04": {
+    "trades": 87,
+    "design": 0.14953246,
+    "later": 1.00307731,
+    "mean": 0.57630488,
+    "full": 0.26874292,
+    "drawdown": 5.179295,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0.04": {
+    "trades": 101,
+    "design": 0.14699331,
+    "later": 1.78672523,
+    "mean": 0.96685927,
+    "full": 0.58380558,
+    "drawdown": 7.885332,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0.04": {
+    "trades": 102,
+    "design": 0.28615569,
+    "later": 1.26682831,
+    "mean": 0.776492,
+    "full": 0.35376488,
+    "drawdown": 8.926849,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0.04": {
+    "trades": 106,
+    "design": 0.11289892,
+    "later": 1.47148315,
+    "mean": 0.79219104,
+    "full": 0.32047542,
+    "drawdown": 10.787446,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0.04": {
+    "trades": 110,
+    "design": -0.14339462,
+    "later": 1.42158623,
+    "mean": 0.63909581,
+    "full": 0.16112435,
+    "drawdown": 10.446034,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0.04": {
+    "trades": 112,
+    "design": -0.02914838,
+    "later": 1.31675415,
+    "mean": 0.64380288,
+    "full": 0.10297604,
+    "drawdown": 9.923586,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0.04": {
+    "trades": 114,
+    "design": 0.12524315,
+    "later": 0.80196931,
+    "mean": 0.46360623,
+    "full": -0.01923769,
+    "drawdown": 10.897979,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0.04": {
+    "trades": 118,
+    "design": 0.28359785,
+    "later": 1.17413415,
+    "mean": 0.728866,
+    "full": 0.23109335,
+    "drawdown": 10.245087,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0.04": {
+    "trades": 122,
+    "design": 0.39971623,
+    "later": 1.159046,
+    "mean": 0.77938112,
+    "full": 0.13092808,
+    "drawdown": 10.908918,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0.04": {
+    "trades": 126,
+    "design": 0.096766,
+    "later": 0.37166423,
+    "mean": 0.23421512,
+    "full": -0.33288273,
+    "drawdown": 10.779653,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0.04": {
+    "trades": 121,
+    "design": 0.32690485,
+    "later": 0.31643892,
+    "mean": 0.32167188,
+    "full": -0.20599873,
+    "drawdown": 9.741673,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0.04": {
+    "trades": 125,
+    "design": 0.32655854,
+    "later": 0.48126262,
+    "mean": 0.40391058,
+    "full": -0.12510019,
+    "drawdown": 9.592693,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0.04": {
+    "trades": 125,
+    "design": 0.25811754,
+    "later": 0.92684208,
+    "mean": 0.59247981,
+    "full": 0.071762,
+    "drawdown": 9.467451,
+    "blocks": {
+      "daily": 2,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0.04": {
+    "trades": 131,
+    "design": 0.08592923,
+    "later": 1.24539738,
+    "mean": 0.66566331,
+    "full": 0.01133162,
+    "drawdown": 12.12,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "285/5/0.05": {
+    "trades": 30,
+    "design": -0.38640785,
+    "later": 0.10731077,
+    "mean": -0.13954854,
+    "full": -0.1820735,
+    "drawdown": 9.696904,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "290/5/0.05": {
+    "trades": 30,
+    "design": -0.06092285,
+    "later": -0.48852346,
+    "mean": -0.27472315,
+    "full": -0.34117881,
+    "drawdown": 9.919664,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "295/5/0.05": {
+    "trades": 28,
+    "design": -0.01170015,
+    "later": 0.39631438,
+    "mean": 0.19230712,
+    "full": 0.15928215,
+    "drawdown": 3.03,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "299/5/0.05": {
+    "trades": 51,
+    "design": 0.46005877,
+    "later": 0.56416731,
+    "mean": 0.51211304,
+    "full": 0.31679585,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/5/0.05": {
+    "trades": 53,
+    "design": 0.09183046,
+    "later": 1.49570377,
+    "mean": 0.79376712,
+    "full": 0.621743,
+    "drawdown": 5.05,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "301/5/0.05": {
+    "trades": 50,
+    "design": -0.21328662,
+    "later": 0.83138992,
+    "mean": 0.30905165,
+    "full": 0.19124558,
+    "drawdown": 7.07,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "305/5/0.05": {
+    "trades": 52,
+    "design": -0.16886338,
+    "later": -0.51467623,
+    "mean": -0.34176981,
+    "full": -0.40467885,
+    "drawdown": 14.832651,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "310/5/0.05": {
+    "trades": 49,
+    "design": -0.27535531,
+    "later": -0.06352323,
+    "mean": -0.16943927,
+    "full": -0.30714273,
+    "drawdown": 12.287947,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "315/5/0.05": {
+    "trades": 53,
+    "design": -0.41761754,
+    "later": -0.00466077,
+    "mean": -0.21113915,
+    "full": -0.34587169,
+    "drawdown": 7.554612,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/1/0.05": {
+    "trades": 7,
+    "design": -0.07769231,
+    "later": 0.57168046,
+    "mean": 0.24699408,
+    "full": 0.20981,
+    "drawdown": 1.01,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/2/0.05": {
+    "trades": 24,
+    "design": -0.30625262,
+    "later": 0.58438869,
+    "mean": 0.13906804,
+    "full": 0.04851215,
+    "drawdown": 5.05,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/3/0.05": {
+    "trades": 32,
+    "design": -0.22580608,
+    "later": 0.94762631,
+    "mean": 0.36091012,
+    "full": 0.21003219,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/4/0.05": {
+    "trades": 45,
+    "design": -0.29365331,
+    "later": 1.06177477,
+    "mean": 0.38406073,
+    "full": 0.23051327,
+    "drawdown": 5.05,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/6/0.05": {
+    "trades": 58,
+    "design": -0.10069546,
+    "later": 0.83942085,
+    "mean": 0.36936269,
+    "full": 0.18110015,
+    "drawdown": 6.06,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/7/0.05": {
+    "trades": 70,
+    "design": 0.11337262,
+    "later": 0.94118585,
+    "mean": 0.52727923,
+    "full": 0.29573996,
+    "drawdown": 4.04,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/8/0.05": {
+    "trades": 80,
+    "design": 0.16311254,
+    "later": 1.118464,
+    "mean": 0.64078827,
+    "full": 0.34958635,
+    "drawdown": 6.237295,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/9/0.05": {
+    "trades": 84,
+    "design": 0.239507,
+    "later": 1.45030792,
+    "mean": 0.84490746,
+    "full": 0.51751385,
+    "drawdown": 7.481259,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/10/0.05": {
+    "trades": 95,
+    "design": -0.04597477,
+    "later": 1.72788685,
+    "mean": 0.84095604,
+    "full": 0.47362669,
+    "drawdown": 8.767446,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/11/0.05": {
+    "trades": 89,
+    "design": 0.02578908,
+    "later": 1.79995215,
+    "mean": 0.91287062,
+    "full": 0.53536585,
+    "drawdown": 8.76321,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/12/0.05": {
+    "trades": 96,
+    "design": -0.17328723,
+    "later": 1.62165831,
+    "mean": 0.72418554,
+    "full": 0.28609042,
+    "drawdown": 9.09,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/13/0.05": {
+    "trades": 96,
+    "design": 0.26940723,
+    "later": 0.78001454,
+    "mean": 0.52471088,
+    "full": 0.13813612,
+    "drawdown": 10.262199,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/14/0.05": {
+    "trades": 101,
+    "design": 0.01007269,
+    "later": 1.029283,
+    "mean": 0.51967785,
+    "full": 0.11874796,
+    "drawdown": 8.947636,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/15/0.05": {
+    "trades": 95,
+    "design": 0.38774477,
+    "later": 1.52695938,
+    "mean": 0.95735208,
+    "full": 0.41299531,
+    "drawdown": 7.078803,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/16/0.05": {
+    "trades": 104,
+    "design": 0.29497046,
+    "later": 1.02793177,
+    "mean": 0.66145112,
+    "full": 0.19710431,
+    "drawdown": 6.739653,
+    "blocks": {
+      "daily": 0,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/17/0.05": {
+    "trades": 104,
+    "design": 0.24055285,
+    "later": 0.54469954,
+    "mean": 0.39262619,
+    "full": -0.03553796,
+    "drawdown": 9.270844,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/18/0.05": {
+    "trades": 113,
+    "design": 0.09074946,
+    "later": 0.65874892,
+    "mean": 0.37474919,
+    "full": -0.0482305,
+    "drawdown": 11.259878,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/19/0.05": {
+    "trades": 109,
+    "design": 0.02780523,
+    "later": 0.50683454,
+    "mean": 0.26731988,
+    "full": -0.14708735,
+    "drawdown": 11.681697,
+    "blocks": {
+      "daily": 1,
+      "funding": 0,
+      "side": 0
+    }
+  },
+  "300/20/0.05": {
+    "trades": 118,
+    "design": 0.21504377,
+    "later": 1.29231008,
+    "mean": 0.75367692,
+    "full": 0.22037608,
+    "drawdown": 10.752463,
+    "blocks": {
+      "daily": 3,
+      "funding": 0,
+      "side": 0
+    }
+  }
+}
