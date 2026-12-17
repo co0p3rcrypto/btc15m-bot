@@ -1,0 +1,125 @@
+{
+  "start": 1797237000,
+  "stop": 1797465600,
+  "days": 2.64583333,
+  "signals": 21,
+  "eligible": 21,
+  "original": {
+    "base": {
+      "pnl": 0.999715,
+      "trades": 15,
+      "wins": 7,
+      "drawdown": 4.04,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 0
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    },
+    "stress": {
+      "pnl": 0.624275,
+      "trades": 15,
+      "wins": 7,
+      "drawdown": 4.04,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 0
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    },
+    "slow": {
+      "pnl": 1.057809,
+      "trades": 15,
+      "wins": 7,
+      "drawdown": 4.212382,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 0
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    }
+  },
+  "limited": {
+    "base": {
+      "pnl": 2.009715,
+      "trades": 14,
+      "wins": 7,
+      "drawdown": 4.04,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 1
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    },
+    "stress": {
+      "pnl": 2.644275,
+      "trades": 13,
+      "wins": 7,
+      "drawdown": 4.04,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 2
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    },
+    "slow": {
+      "pnl": 2.240191,
+      "trades": 12,
+      "wins": 6,
+      "drawdown": 4.04,
+      "refused": {
+        "noQuote": 0,
+        "depth": 0,
+        "price": 0,
+        "drift": 6,
+        "late": 0,
+        "scenario": 3
+      },
+      "blocks": {
+        "daily": 0,
+        "funding": 0,
+        "side": 0
+      }
+    }
+  }
+}

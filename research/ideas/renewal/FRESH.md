@@ -1,1 +1,5 @@
 Frozen before reading fresh outcomes. Replay both original and price-limited recrossing rules from December 14 at 08:30 UTC through December 17 at 00:00 UTC. Keep all decisions and account settings. Use only checksum-verified daily Binance 1-second bars and synchronized displayed World books. Score partial-week cash P&L and report counts. Keep the first result regardless of sign. This is an initial out-of-period checkpoint. Continue the same rule through the first 13 full weeks for statistical comparison, without changing thresholds or selecting on interim returns.
+
+## First checkpoint
+
+The sample is 254 completed 15-minute windows over 2 days and 15.5 hours. The strict rule returned +2.009715 CASH on 14 simulated trades. The original returned +0.999715 CASH on 15. The strict rule had a 4.04 CASH drawdown. Adding one cent to the price also changes which orders clear the fixed entry cap, so stressed P&L can exceed base P&L. The partial window is too short to extrapolate a weekly profit. The books are displayed historical quotes.
