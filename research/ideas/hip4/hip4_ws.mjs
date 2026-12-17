@@ -11,6 +11,8 @@ const OUT = process.argv[2] || 'data/ws.jsonl';
 const HOURS = +(process.argv[3] || 24);
 const API = 'https://api.hyperliquid.xyz/info';
 const WS = 'wss://api.hyperliquid.xyz/ws';
+const ASSETS = ['BTC', 'ETH', 'SOL', 'HYPE'];
+const DERIBIT = { BTC: ['BTC', 'BTC'], ETH: ['ETH', 'ETH'], SOL: ['USDC', 'SOL_USDC'], HYPE: ['USDC', 'HYPE_USDC'] };
 const HORIZON = 48 * 36e5; // subscribe to outcomes settling within 48h (plus all touch markets)
 const log = (o) => appendFileSync(OUT, JSON.stringify(o) + '\n');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -31,7 +33,7 @@ async function refreshMeta() {
   const now = Date.now();
   for (const o of meta.outcomes) {
     const c = classify(o);
-    if (c.kind === 'other' || !['BTC', 'ETH'].includes(c.asset) || !(c.t > now)) continue;
+    if (c.kind === 'other' || !ASSETS.includes(c.asset) || !(c.t > now)) continue;
     if (c.kind !== 'touch' && c.t - now > HORIZON) continue;
     if (!specs.has(o.outcome)) {
       specs.set(o.outcome, c);
@@ -45,12 +47,15 @@ async function refreshMeta() {
 }
 
 async function refreshDeribit() {
-  for (const c of ['BTC', 'ETH']) {
+  const cache = {};
+  for (const a of ASSETS) {
+    const [cur, prefix] = DERIBIT[a];
     try {
-      const j = await (await fetch(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${c}&kind=option`)).json();
-      const sm = buildSmiles(j.result).filter((e) => e.t - Date.now() < 21 * 864e5); // next 3 weeks only
-      log({ t: Date.now(), smile: c, exps: sm.map((e) => ({ exp: e.exp, t: e.t, F: e.F, pts: e.pts.map((p) => [p.K, +p.iv.toFixed(4)]) })) });
-    } catch (e) { log({ t: Date.now(), err: 'deribit ' + c + ' ' + e }); }
+      if (!cache[cur]) cache[cur] = (await (await fetch(`https://www.deribit.com/api/v2/public/get_book_summary_by_currency?currency=${cur}&kind=option`)).json()).result;
+      const rows = cache[cur].filter((o) => o.instrument_name.startsWith(prefix + '-'));
+      const sm = buildSmiles(rows).filter((e) => e.t - Date.now() < 21 * 864e5); // next 3 weeks only
+      log({ t: Date.now(), smile: a, exps: sm.map((e) => ({ exp: e.exp, t: e.t, F: e.F, pts: e.pts.map((p) => [p.K, +p.iv.toFixed(4)]) })) });
+    } catch (e) { log({ t: Date.now(), err: 'deribit ' + a + ' ' + e }); }
   }
 }
 
@@ -90,7 +95,7 @@ function connect() {
   ws = new WebSocket(WS);
   ws.onopen = () => {
     log({ t: Date.now(), ev: 'open' });
-    for (const c of ['BTC', 'ETH']) sub(c, 'bbo');
+    for (const c of ASSETS) sub(c, 'bbo');
     for (const coin of subscribed) sub(coin);
     lastTop.clear();
   };
