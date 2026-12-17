@@ -1,0 +1,127 @@
+S1 universe bases 224 {'BN:ok:daily': 215, 'BY:ok:daily': 216, 'OK:ok:snapshot': 144, 'BN:rejected': 1, 'BY:unverified:none': 3, 'BY:ok:snapshot': 2, 'OK:unverified:none': 3, 'BY:rejected': 1, 'OK:rejected': 1}
+
+=== S1 primary HL-vs-(BN|BY): positions 5028, weeks 2023-06-26 .. 2026-12-07, later half from 2025-03-17  PASS=False
+  primary_taker      design n=90/90 mean +0.287%  t +8.94  pos 86%  worst -0.45%  APR on capital +22.5% (calendar +22.5%)  on gross notional +7.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  primary_taker      later  n=91/91 mean +0.164%  t +4.15  pos 76%  worst -0.88%  APR on capital +12.8% (calendar +12.8%)  on gross notional +4.3%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  maker              design n=90/90 mean +0.412%  t +12.83  pos 94%  worst -0.32%  APR on capital +32.3% (calendar +32.3%)  on gross notional +10.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  maker              later  n=91/91 mean +0.289%  t +7.32  pos 95%  worst -0.76%  APR on capital +22.6% (calendar +22.6%)  on gross notional +7.5%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  taker_2x           design n=90/90 mean +0.092%  t +2.87  pos 58%  worst -0.64%  APR on capital +7.2% (calendar +7.2%)  on gross notional +2.4%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  taker_2x           later  n=91/91 mean -0.031%  t -0.79  pos 30%  worst -1.08%  APR on capital -2.5% (calendar -2.5%)  on gross notional -0.8%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  top5_taker         design n=90/90 mean +0.491%  t +8.34  pos 84%  worst -0.87%  APR on capital +38.4% (calendar +38.4%)  on gross notional +12.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  top5_taker         later  n=91/91 mean +0.558%  t +3.68  pos 69%  worst -2.84%  APR on capital +43.7% (calendar +43.7%)  on gross notional +14.6%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  top5_taker_2x      design n=90/90 mean +0.300%  t +5.12  pos 70%  worst -1.06%  APR on capital +23.5% (calendar +23.5%)  on gross notional +7.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  top5_taker_2x      later  n=91/91 mean +0.362%  t +2.39  pos 49%  worst -3.04%  APR on capital +28.3% (calendar +28.3%)  on gross notional +9.4%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  holdover_taker     design n=90/90 mean +0.366%  t +10.61  pos 89%  worst -0.41%  APR on capital +28.6% (calendar +28.6%)  on gross notional +9.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  holdover_taker     later  n=91/91 mean +0.218%  t +5.44  pos 81%  worst -0.85%  APR on capital +17.0% (calendar +17.0%)  on gross notional +5.7%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  holdover_taker_2x  design n=90/90 mean +0.249%  t +6.74  pos 74%  worst -0.58%  APR on capital +19.4% (calendar +19.4%)  on gross notional +6.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.8
+  holdover_taker_2x  later  n=91/91 mean +0.076%  t +1.88  pos 52%  worst -1.02%  APR on capital +6.0% (calendar +6.0%)  on gross notional +2.0%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  lag1_taker         design n=90/90 mean +0.174%  t +5.80  pos 73%  worst -0.65%  APR on capital +13.6% (calendar +13.6%)  on gross notional +4.5%  flip 17%  trail 44%/yr -> realised 22%/yr  pos/wk 28.8
+  lag1_taker         later  n=90/91 mean +0.109%  t +3.01  pos 60%  worst -0.49%  APR on capital +8.5% (calendar +8.4%)  on gross notional +2.8%  flip 24%  trail 47%/yr -> realised 15%/yr  pos/wk 26.5
+
+=== S1 HL-BN only: positions 3698, weeks 2023-06-26 .. 2026-12-07, later half from 2025-03-17  PASS=False
+  primary_taker      design n=90/90 mean +0.277%  t +7.82  pos 84%  worst -0.74%  APR on capital +21.7% (calendar +21.7%)  on gross notional +7.2%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  primary_taker      later  n=91/91 mean +0.100%  t +2.54  pos 71%  worst -1.70%  APR on capital +7.8% (calendar +7.8%)  on gross notional +2.6%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  maker              design n=90/90 mean +0.397%  t +11.21  pos 94%  worst -0.62%  APR on capital +31.0% (calendar +31.0%)  on gross notional +10.3%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  maker              later  n=91/91 mean +0.220%  t +5.60  pos 89%  worst -1.58%  APR on capital +17.2% (calendar +17.2%)  on gross notional +5.7%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  taker_2x           design n=90/90 mean +0.087%  t +2.45  pos 58%  worst -0.93%  APR on capital +6.8% (calendar +6.8%)  on gross notional +2.3%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  taker_2x           later  n=91/91 mean -0.090%  t -2.30  pos 21%  worst -1.89%  APR on capital -7.1% (calendar -7.1%)  on gross notional -2.4%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  top5_taker         design n=90/90 mean +0.468%  t +9.34  pos 90%  worst -0.30%  APR on capital +36.6% (calendar +36.6%)  on gross notional +12.2%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  top5_taker         later  n=91/91 mean +0.222%  t +2.16  pos 70%  worst -4.53%  APR on capital +17.4% (calendar +17.4%)  on gross notional +5.8%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  top5_taker_2x      design n=90/90 mean +0.287%  t +5.82  pos 66%  worst -0.40%  APR on capital +22.4% (calendar +22.4%)  on gross notional +7.5%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  top5_taker_2x      later  n=91/91 mean +0.036%  t +0.35  pos 35%  worst -4.72%  APR on capital +2.8% (calendar +2.8%)  on gross notional +0.9%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  holdover_taker     design n=90/90 mean +0.369%  t +9.60  pos 88%  worst -0.70%  APR on capital +28.9% (calendar +28.9%)  on gross notional +9.6%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  holdover_taker     later  n=91/91 mean +0.161%  t +4.07  pos 82%  worst -1.62%  APR on capital +12.6% (calendar +12.6%)  on gross notional +4.2%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  holdover_taker_2x  design n=90/90 mean +0.271%  t +6.50  pos 73%  worst -0.84%  APR on capital +21.2% (calendar +21.2%)  on gross notional +7.1%  flip 10%  trail 43%/yr -> realised 28%/yr  pos/wk 23.5
+  holdover_taker_2x  later  n=91/91 mean +0.032%  t +0.80  pos 51%  worst -1.73%  APR on capital +2.5% (calendar +2.5%)  on gross notional +0.8%  flip 17%  trail 43%/yr -> realised 16%/yr  pos/wk 17.4
+  lag1_taker         design n=90/90 mean +0.156%  t +5.16  pos 69%  worst -0.64%  APR on capital +12.2% (calendar +12.2%)  on gross notional +4.1%  flip 16%  trail 43%/yr -> realised 22%/yr  pos/wk 23.5
+  lag1_taker         later  n=90/91 mean +0.116%  t +1.74  pos 52%  worst -0.36%  APR on capital +9.1% (calendar +9.0%)  on gross notional +3.0%  flip 23%  trail 42%/yr -> realised 13%/yr  pos/wk 17.3
+
+=== S1 HL-BY only: positions 3996, weeks 2023-06-26 .. 2026-12-07, later half from 2025-03-17  PASS=True
+  primary_taker      design n=88/90 mean +0.258%  t +7.79  pos 85%  worst -0.84%  APR on capital +20.2% (calendar +19.7%)  on gross notional +6.7%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  primary_taker      later  n=91/91 mean +0.206%  t +3.78  pos 66%  worst -0.90%  APR on capital +16.1% (calendar +16.1%)  on gross notional +5.4%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  maker              design n=88/90 mean +0.388%  t +11.72  pos 94%  worst -0.71%  APR on capital +30.3% (calendar +29.7%)  on gross notional +10.1%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  maker              later  n=91/91 mean +0.336%  t +6.17  pos 89%  worst -0.77%  APR on capital +26.3% (calendar +26.3%)  on gross notional +8.8%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  taker_2x           design n=88/90 mean +0.058%  t +1.75  pos 52%  worst -1.04%  APR on capital +4.5% (calendar +4.4%)  on gross notional +1.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  taker_2x           later  n=91/91 mean +0.006%  t +0.11  pos 32%  worst -1.10%  APR on capital +0.5% (calendar +0.5%)  on gross notional +0.2%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  top5_taker         design n=88/90 mean +0.459%  t +7.98  pos 85%  worst -0.84%  APR on capital +35.9% (calendar +35.1%)  on gross notional +12.0%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  top5_taker         later  n=91/91 mean +0.607%  t +3.99  pos 64%  worst -0.67%  APR on capital +47.4% (calendar +47.4%)  on gross notional +15.8%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  top5_taker_2x      design n=88/90 mean +0.265%  t +4.65  pos 67%  worst -1.04%  APR on capital +20.7% (calendar +20.3%)  on gross notional +6.9%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  top5_taker_2x      later  n=91/91 mean +0.408%  t +2.69  pos 42%  worst -0.87%  APR on capital +31.9% (calendar +31.9%)  on gross notional +10.6%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  holdover_taker     design n=88/90 mean +0.358%  t +9.80  pos 91%  worst -0.80%  APR on capital +28.0% (calendar +27.4%)  on gross notional +9.3%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  holdover_taker     later  n=91/91 mean +0.266%  t +4.81  pos 73%  worst -0.87%  APR on capital +20.8% (calendar +20.8%)  on gross notional +6.9%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  holdover_taker_2x  design n=88/90 mean +0.257%  t +6.42  pos 74%  worst -0.96%  APR on capital +20.1% (calendar +19.7%)  on gross notional +6.7%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 24.9
+  holdover_taker_2x  later  n=91/91 mean +0.125%  t +2.23  pos 52%  worst -1.03%  APR on capital +9.8% (calendar +9.8%)  on gross notional +3.3%  flip 20%  trail 50%/yr -> realised 19%/yr  pos/wk 19.8
+  lag1_taker         design n=88/90 mean +0.169%  t +5.62  pos 72%  worst -0.65%  APR on capital +13.2% (calendar +12.9%)  on gross notional +4.4%  flip 18%  trail 44%/yr -> realised 22%/yr  pos/wk 24.9
+  lag1_taker         later  n=90/91 mean +0.115%  t +2.42  pos 49%  worst -0.38%  APR on capital +9.0% (calendar +8.9%)  on gross notional +3.0%  flip 28%  trail 50%/yr -> realised 15%/yr  pos/wk 19.6
+
+=== S1 HL-OKX (3 months): positions 111, weeks 2026-09-28 .. 2026-12-07, later half from 2026-11-02  PASS=False
+  primary_taker      design n=5/5 mean +0.218%  t +0.43  pos 20%  worst -0.82%  APR on capital +17.0% (calendar +17.0%)  on gross notional +5.7%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  primary_taker      later  n=6/6 mean +0.184%  t +0.92  pos 50%  worst -0.23%  APR on capital +14.4% (calendar +14.4%)  on gross notional +4.8%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  maker              design n=5/5 mean +0.338%  t +0.67  pos 60%  worst -0.70%  APR on capital +26.4% (calendar +26.4%)  on gross notional +8.8%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  maker              later  n=6/6 mean +0.304%  t +1.52  pos 67%  worst -0.11%  APR on capital +23.8% (calendar +23.8%)  on gross notional +7.9%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  taker_2x           design n=5/5 mean +0.028%  t +0.06  pos 20%  worst -1.01%  APR on capital +2.2% (calendar +2.2%)  on gross notional +0.7%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  taker_2x           later  n=6/6 mean -0.006%  t -0.03  pos 33%  worst -0.42%  APR on capital -0.5% (calendar -0.5%)  on gross notional -0.2%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  top5_taker         design n=5/5 mean +0.347%  t +0.76  pos 40%  worst -0.17%  APR on capital +27.1% (calendar +27.1%)  on gross notional +9.0%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  top5_taker         later  n=6/6 mean +0.127%  t +0.53  pos 33%  worst -0.39%  APR on capital +9.9% (calendar +9.9%)  on gross notional +3.3%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  top5_taker_2x      design n=5/5 mean +0.187%  t +0.42  pos 20%  worst -0.36%  APR on capital +14.7% (calendar +14.7%)  on gross notional +4.9%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  top5_taker_2x      later  n=6/6 mean -0.057%  t -0.24  pos 33%  worst -0.58%  APR on capital -4.4% (calendar -4.4%)  on gross notional -1.5%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  holdover_taker     design n=5/5 mean +0.241%  t +0.47  pos 20%  worst -0.82%  APR on capital +18.8% (calendar +18.8%)  on gross notional +6.3%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  holdover_taker     later  n=6/6 mean +0.237%  t +1.12  pos 50%  worst -0.20%  APR on capital +18.5% (calendar +18.5%)  on gross notional +6.2%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  holdover_taker_2x  design n=5/5 mean +0.073%  t +0.14  pos 20%  worst -1.01%  APR on capital +5.7% (calendar +5.7%)  on gross notional +1.9%  flip 14%  trail 37%/yr -> realised 17%/yr  pos/wk 11.2
+  holdover_taker_2x  later  n=6/6 mean +0.100%  t +0.45  pos 33%  worst -0.37%  APR on capital +7.8% (calendar +7.8%)  on gross notional +2.6%  flip 31%  trail 54%/yr -> realised 14%/yr  pos/wk 9.2
+  lag1_taker         design n=5/5 mean -0.196%  t -1.68  pos 20%  worst -0.60%  APR on capital -15.3% (calendar -15.3%)  on gross notional -5.1%  flip 16%  trail 37%/yr -> realised 5%/yr  pos/wk 11.2
+  lag1_taker         later  n=5/6 mean +0.077%  t +0.52  pos 40%  worst -0.19%  APR on capital +6.1% (calendar +5.0%)  on gross notional +2.0%  flip 38%  trail 60%/yr -> realised 13%/yr  pos/wk 7.8
+
+=== S1 BN-BY (within HL universe): positions 2037, weeks 2020-04-06 .. 2026-12-07, later half from 2023-08-07  PASS=False
+  primary_taker      design n=120/174 mean +0.257%  t +5.29  pos 62%  worst -0.52%  APR on capital +20.1% (calendar +13.8%)  on gross notional +6.7%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  primary_taker      later  n=175/175 mean -0.020%  t -0.46  pos 48%  worst -5.39%  APR on capital -1.6% (calendar -1.6%)  on gross notional -0.5%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  maker              design n=120/174 mean +0.387%  t +7.97  pos 81%  worst -0.39%  APR on capital +30.2% (calendar +20.8%)  on gross notional +10.1%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  maker              later  n=175/175 mean +0.110%  t +2.53  pos 74%  worst -5.26%  APR on capital +8.6% (calendar +8.6%)  on gross notional +2.9%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  taker_2x           design n=120/174 mean +0.047%  t +0.96  pos 41%  worst -0.73%  APR on capital +3.6% (calendar +2.5%)  on gross notional +1.2%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  taker_2x           later  n=175/175 mean -0.230%  t -5.30  pos 17%  worst -5.60%  APR on capital -18.0% (calendar -18.0%)  on gross notional -6.0%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  top5_taker         design n=120/174 mean +0.179%  t +5.46  pos 64%  worst -0.33%  APR on capital +14.0% (calendar +9.7%)  on gross notional +4.7%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  top5_taker         later  n=175/175 mean +0.018%  t +0.38  pos 51%  worst -3.28%  APR on capital +1.4% (calendar +1.4%)  on gross notional +0.5%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  top5_taker_2x      design n=120/174 mean +0.066%  t +2.14  pos 42%  worst -0.54%  APR on capital +5.2% (calendar +3.6%)  on gross notional +1.7%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  top5_taker_2x      later  n=175/175 mean -0.152%  t -3.22  pos 21%  worst -3.49%  APR on capital -11.9% (calendar -11.9%)  on gross notional -4.0%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  holdover_taker     design n=120/174 mean +0.340%  t +6.39  pos 70%  worst -0.52%  APR on capital +26.6% (calendar +18.3%)  on gross notional +8.9%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  holdover_taker     later  n=175/175 mean +0.036%  t +0.81  pos 62%  worst -5.39%  APR on capital +2.8% (calendar +2.8%)  on gross notional +0.9%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  holdover_taker_2x  design n=120/174 mean +0.213%  t +3.66  pos 50%  worst -0.73%  APR on capital +16.6% (calendar +11.5%)  on gross notional +5.5%  flip 12%  trail 44%/yr -> realised 28%/yr  pos/wk 4.0
+  holdover_taker_2x  later  n=175/175 mean -0.118%  t -2.60  pos 31%  worst -5.60%  APR on capital -9.2% (calendar -9.2%)  on gross notional -3.1%  flip 22%  trail 45%/yr -> realised 11%/yr  pos/wk 8.9
+  lag1_taker         design n=120/174 mean +0.148%  t +3.21  pos 43%  worst -0.69%  APR on capital +11.6% (calendar +8.0%)  on gross notional +3.9%  flip 18%  trail 44%/yr -> realised 22%/yr  pos/wk 4.0
+  lag1_taker         later  n=174/175 mean -0.058%  t -2.38  pos 29%  worst -2.00%  APR on capital -4.6% (calendar -4.5%)  on gross notional -1.5%  flip 28%  trail 45%/yr -> realised 8%/yr  pos/wk 8.9
+
+=== S1 excl. unverified: positions 5022, weeks 2023-06-26 .. 2026-12-07, later half from 2025-03-17  PASS=False
+  primary_taker      design n=90/90 mean +0.288%  t +8.95  pos 86%  worst -0.45%  APR on capital +22.5% (calendar +22.5%)  on gross notional +7.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  primary_taker      later  n=91/91 mean +0.164%  t +4.15  pos 76%  worst -0.88%  APR on capital +12.8% (calendar +12.8%)  on gross notional +4.3%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  maker              design n=90/90 mean +0.413%  t +12.83  pos 94%  worst -0.32%  APR on capital +32.3% (calendar +32.3%)  on gross notional +10.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  maker              later  n=91/91 mean +0.289%  t +7.32  pos 95%  worst -0.76%  APR on capital +22.6% (calendar +22.6%)  on gross notional +7.5%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  taker_2x           design n=90/90 mean +0.093%  t +2.88  pos 59%  worst -0.64%  APR on capital +7.3% (calendar +7.3%)  on gross notional +2.4%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  taker_2x           later  n=91/91 mean -0.031%  t -0.79  pos 30%  worst -1.08%  APR on capital -2.5% (calendar -2.5%)  on gross notional -0.8%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  top5_taker         design n=90/90 mean +0.491%  t +8.34  pos 84%  worst -0.87%  APR on capital +38.4% (calendar +38.4%)  on gross notional +12.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  top5_taker         later  n=91/91 mean +0.558%  t +3.68  pos 69%  worst -2.84%  APR on capital +43.7% (calendar +43.7%)  on gross notional +14.6%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  top5_taker_2x      design n=90/90 mean +0.300%  t +5.12  pos 70%  worst -1.06%  APR on capital +23.5% (calendar +23.5%)  on gross notional +7.8%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  top5_taker_2x      later  n=91/91 mean +0.362%  t +2.39  pos 49%  worst -3.04%  APR on capital +28.3% (calendar +28.3%)  on gross notional +9.4%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  holdover_taker     design n=90/90 mean +0.366%  t +10.62  pos 89%  worst -0.41%  APR on capital +28.6% (calendar +28.6%)  on gross notional +9.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  holdover_taker     later  n=91/91 mean +0.218%  t +5.44  pos 81%  worst -0.85%  APR on capital +17.0% (calendar +17.0%)  on gross notional +5.7%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  holdover_taker_2x  design n=90/90 mean +0.249%  t +6.74  pos 74%  worst -0.58%  APR on capital +19.5% (calendar +19.5%)  on gross notional +6.5%  flip 10%  trail 44%/yr -> realised 29%/yr  pos/wk 28.7
+  holdover_taker_2x  later  n=91/91 mean +0.076%  t +1.88  pos 52%  worst -1.02%  APR on capital +6.0% (calendar +6.0%)  on gross notional +2.0%  flip 18%  trail 47%/yr -> realised 18%/yr  pos/wk 26.8
+  lag1_taker         design n=90/90 mean +0.176%  t +5.80  pos 73%  worst -0.65%  APR on capital +13.7% (calendar +13.7%)  on gross notional +4.6%  flip 17%  trail 44%/yr -> realised 22%/yr  pos/wk 28.7
+  lag1_taker         later  n=90/91 mean +0.109%  t +3.01  pos 60%  worst -0.49%  APR on capital +8.5% (calendar +8.4%)  on gross notional +2.8%  flip 24%  trail 47%/yr -> realised 15%/yr  pos/wk 26.5
+
+=== S1 excl. HL-delisted: positions 4006, weeks 2023-06-26 .. 2026-12-07, later half from 2025-03-17  PASS=False
+  primary_taker      design n=90/90 mean +0.283%  t +9.49  pos 88%  worst -0.23%  APR on capital +22.2% (calendar +22.2%)  on gross notional +7.4%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  primary_taker      later  n=91/91 mean +0.068%  t +1.89  pos 63%  worst -1.20%  APR on capital +5.3% (calendar +5.3%)  on gross notional +1.8%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  maker              design n=90/90 mean +0.408%  t +13.67  pos 94%  worst -0.10%  APR on capital +31.9% (calendar +31.9%)  on gross notional +10.6%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  maker              later  n=91/91 mean +0.193%  t +5.39  pos 90%  worst -1.07%  APR on capital +15.1% (calendar +15.1%)  on gross notional +5.0%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  taker_2x           design n=90/90 mean +0.088%  t +2.96  pos 59%  worst -0.43%  APR on capital +6.9% (calendar +6.9%)  on gross notional +2.3%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  taker_2x           later  n=91/91 mean -0.128%  t -3.57  pos 15%  worst -1.40%  APR on capital -10.0% (calendar -10.0%)  on gross notional -3.3%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  top5_taker         design n=90/90 mean +0.461%  t +9.28  pos 87%  worst -0.44%  APR on capital +36.1% (calendar +36.1%)  on gross notional +12.0%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  top5_taker         later  n=91/91 mean +0.219%  t +1.71  pos 57%  worst -2.84%  APR on capital +17.1% (calendar +17.1%)  on gross notional +5.7%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  top5_taker_2x      design n=90/90 mean +0.275%  t +5.62  pos 62%  worst -0.64%  APR on capital +21.5% (calendar +21.5%)  on gross notional +7.2%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  top5_taker_2x      later  n=91/91 mean +0.026%  t +0.20  pos 33%  worst -3.04%  APR on capital +2.0% (calendar +2.0%)  on gross notional +0.7%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  holdover_taker     design n=90/90 mean +0.358%  t +11.02  pos 88%  worst -0.23%  APR on capital +28.0% (calendar +28.0%)  on gross notional +9.3%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  holdover_taker     later  n=91/91 mean +0.115%  t +3.15  pos 75%  worst -1.18%  APR on capital +9.0% (calendar +9.0%)  on gross notional +3.0%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  holdover_taker_2x  design n=90/90 mean +0.238%  t +6.75  pos 73%  worst -0.43%  APR on capital +18.6% (calendar +18.6%)  on gross notional +6.2%  flip 9%  trail 43%/yr -> realised 29%/yr  pos/wk 22.0
+  holdover_taker_2x  later  n=91/91 mean -0.033%  t -0.87  pos 37%  worst -1.37%  APR on capital -2.5% (calendar -2.5%)  on gross notional -0.8%  flip 18%  trail 42%/yr -> realised 15%/yr  pos/wk 22.2
+  lag1_taker         design n=90/90 mean +0.175%  t +5.69  pos 71%  worst -0.67%  APR on capital +13.7% (calendar +13.7%)  on gross notional +4.6%  flip 15%  trail 43%/yr -> realised 22%/yr  pos/wk 22.0
+  lag1_taker         later  n=90/91 mean +0.027%  t +1.06  pos 48%  worst -0.46%  APR on capital +2.1% (calendar +2.1%)  on gross notional +0.7%  flip 24%  trail 42%/yr -> realised 11%/yr  pos/wk 22.0

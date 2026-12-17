@@ -1,0 +1,24 @@
+S3 listings 150 underlyings 103
+  xyz   listings  88 live  88  2025-11-12 .. 2026-12-16  listing-days 17839
+  flx   listings   4 live   0  2025-11-13 .. 2026-12-16  listing-days 1504
+  km    listings   9 live   0  2026-01-15 .. 2026-12-16  listing-days 2778
+  cash  listings  10 live   0  2026-01-22 .. 2026-12-16  listing-days 3159
+  para  listings  22 live  22  2026-05-21 .. 2026-12-16  listing-days 2851
+  io    listings  17 live  17  2026-08-19 .. 2026-12-16  listing-days 830
+rebalance dates ['2025-12-01', '2026-01-05', '2026-02-02', '2026-03-02', '2026-04-06', '2026-05-04', '2026-06-01', '2026-07-06', '2026-08-03', '2026-09-07', '2026-10-05', '2026-11-02'] PASS False
+  primary_taker      design n=5/6 mean -0.216%  t -0.91  pos 20%  worst -0.74%  APR on capital -1.9% (calendar -1.6%)  on gross notional -1.3%  flip 5%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  primary_taker      later  n=6/6 mean +0.558%  t +1.77  pos 83%  worst -0.23%  APR on capital +5.0% (calendar +5.0%)  on gross notional +3.3%  flip 8%  trail 37%/yr -> realised 19%/yr  pos/month 15.3
+  maker              design n=5/6 mean -0.096%  t -0.40  pos 40%  worst -0.62%  APR on capital -0.9% (calendar -0.7%)  on gross notional -0.6%  flip 5%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  maker              later  n=6/6 mean +0.678%  t +2.15  pos 83%  worst -0.11%  APR on capital +6.1% (calendar +6.1%)  on gross notional +4.1%  flip 8%  trail 37%/yr -> realised 19%/yr  pos/month 15.3
+  taker_2x           design n=5/6 mean -1.396%  t -5.86  pos 0%  worst -1.92%  APR on capital -12.6% (calendar -10.5%)  on gross notional -8.4%  flip 5%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  taker_2x           later  n=6/6 mean -0.622%  t -1.97  pos 33%  worst -1.41%  APR on capital -5.6% (calendar -5.6%)  on gross notional -3.7%  flip 8%  trail 37%/yr -> realised 19%/yr  pos/month 15.3
+  holdover_taker     design n=5/6 mean -0.030%  t -0.12  pos 60%  worst -0.74%  APR on capital -0.3% (calendar -0.2%)  on gross notional -0.2%  flip 5%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  holdover_taker     later  n=6/6 mean +0.863%  t +2.63  pos 83%  worst -0.04%  APR on capital +7.8% (calendar +7.8%)  on gross notional +5.2%  flip 8%  trail 37%/yr -> realised 19%/yr  pos/month 15.3
+  holdover_taker_2x  design n=5/6 mean -1.024%  t -3.31  pos 0%  worst -1.92%  APR on capital -9.2% (calendar -7.7%)  on gross notional -6.1%  flip 5%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  holdover_taker_2x  later  n=6/6 mean -0.011%  t -0.03  pos 33%  worst -1.02%  APR on capital -0.1% (calendar -0.1%)  on gross notional -0.1%  flip 8%  trail 37%/yr -> realised 19%/yr  pos/month 15.3
+  lag1w_taker        design n=5/6 mean -0.233%  t -0.78  pos 40%  worst -0.85%  APR on capital -2.1% (calendar -1.7%)  on gross notional -1.4%  flip 14%  trail 43%/yr -> realised 17%/yr  pos/month 4.4
+  lag1w_taker        later  n=6/6 mean +0.361%  t +1.27  pos 67%  worst -0.31%  APR on capital +3.3% (calendar +3.3%)  on gross notional +2.2%  flip 10%  trail 37%/yr -> realised 17%/yr  pos/month 15.3
+  weekly_marks       design n=24/24 mean -0.031%  t -0.35  pos 46%  worst -0.79%  APR on capital -1.2% (calendar -1.2%)  on gross notional -0.8%
+  weekly_marks       later  n=25/25 mean +0.120%  t +1.65  pos 56%  worst -0.48%  APR on capital +4.7% (calendar +4.7%)  on gross notional +3.1%
+basis premium {"listings": 69, "us_cash_hours": {"p1": -0.0018943922, "p5": -0.0005809616399999999, "p50": 0.000281827, "p95": 0.0014571625799999993, "p99": 0.00311051427599999, "mean_abs_bp": 5.724931643561942, "n": 61517}, "off_hours": {"p1": -0.0048790091679999995, "p5": -0.00202021126, "p50": 0.0002211411, "p95": 0.002703825759999999, "p99": 0.005952758212000061, "mean_abs_bp": 10.126070219645671, "n": 282505}}
+by underlying (n, mean net %/month): [('URNM', 6, 0.09007883833333347), ('COHR', 4, 0.7593029875000002), ('LLY', 3, 0.3450379099999998), ('USAR', 3, 0.27058823666666687), ('BMNR', 3, 1.3695821400000001), ('NBIS', 3, 0.008890096666666653), ('SMH', 3, -0.7139626000000002), ('AVGO', 3, 1.9238948233333335), ('GLW', 3, 0.05483159333333371), ('CRDO', 3, 0.543429686666667), ('AAOI', 3, 1.14279528), ('NVDA', 2, -0.71194151), ('AMZN', 2, -0.13882917499999978), ('CRCL', 2, -0.9830315450000002), ('MU', 2, -0.1816386799999999), ('META', 2, 0.5414458500000002), ('RIVN', 2, 0.3501541099999999), ('BABA', 2, -0.3724142800000001), ('CRWV', 2, 0.7170561700000001), ('HIMS', 2, 0.622755935), ('DKNG', 2, -1.4084977949999997), ('GME', 2, 1.2994549050000008), ('MRVL', 2, 0.4907823600000006), ('EWZ', 2, -1.2639614499999998), ('BB', 2, -0.3450327600000002)]
