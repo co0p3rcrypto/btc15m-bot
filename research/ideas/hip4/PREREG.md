@@ -1,0 +1,79 @@
+# H4: Hyperliquid HIP-4 outcome markets vs the Deribit smile (pre-registered)
+
+Written 2026-12-17 ~02:20 UTC. The forward recorder (`hip4_ws.mjs`) started at 02:13 UTC. No recorded outcome has settled yet, and none of the evaluation below has been run.
+
+## Why look here
+
+HIP-4 is Hyperliquid's native binary-outcome venue, live since May 2026 and usable from NZ. Fees follow the spot schedule and are charged only on close or settle, so they come to about 0.07–0.14% of value. World costs about 3% + 1.5¢ per leg. On HIP-4, an edge of 1–2¢ against fair value would therefore be real money, where on World it is eaten by costs.
+
+Several deployers (`skew`, `out`, `fox`, plus the canonical recurring dailies) quote BTC/ETH binaries, ranges and touch markets with expiries from 5 minutes to 2 weeks. Deribit's option smile gives an independent fair value for all of them.
+
+## What the exploratory snapshot showed (2026-12-17 ~02:05 UTC, `data/snap1.json`)
+
+This snapshot was used only for description. It is not part of the test.
+
+- **Sports books:** extremely tight. Soccer three-way YES ask sums are 0.999–1.010, with spreads down to 0.005¢. No edge after fees.
+- **BTC/ETH books:** most asks sit above the smile fair, which is the normal market-maker spread. A few showed positive edge:
+  - canonical BTC daily (06:00): +2.2¢;
+  - long-dated BTC touch NO: +1 to +4¢, but the touch model is approximate;
+  - two 5–6-minute markets: +6 to +9¢, but the model is crude at those horizons.
+- **Structure:** no YES+NO ask sums below 1 and no bid sums above 1.
+
+## Hypothesis
+
+Taking HIP-4 asks that sit at least X below the Deribit-smile fair earns money at settlement, after fees.
+
+## Data
+
+`data/ws1.jsonl` (and later files from the same recorder), starting 2026-12-17 02:13 UTC. It holds:
+- top-of-book changes for every live BTC/ETH outcome settling within 48 h, plus touch markets;
+- Hyperliquid perp BBO;
+- Deribit smiles every 5 minutes;
+- settlements from `settledOutcome`.
+
+## Fair value (no future information)
+
+At each book update time t:
+- **Spot:** the last perp BBO mid logged at or before t.
+- **Smile:** the last Deribit smile logged at or before t.
+
+Using those inputs (`fair.mjs`):
+- **Binaries:** smile-adjusted digital, N(d2) − vega·dσ/dK. The smile is read at the strike with the same moneyness; the vol comes from the first Deribit expiry at or after settlement.
+- **Ranges (scalar):** (C(L) − C(H))/(H − L).
+
+Side fair values: YES/Long = fair; NO/Short = 1 − fair.
+
+## Rule (k = 2 variants, X ∈ {0.02, 0.04})
+
+**Entry trigger.** For each outcome side, at each top-of-book update, enter when all of these hold:
+- edge = side fair − best ask ≥ X;
+- time to settlement is between 2 minutes and 48 hours;
+- best ask × size ≥ $10 (Hyperliquid's minimum).
+
+**Entry limits.** At most one entry per (outcome, side) per 10 minutes.
+
+**Fills.** Base fill is the ask. The stress fill is ask + 0.5¢, capped at 0.999.
+
+**PnL per share.** PnL = settle value − fill − 0.0014 × settle value. The fee charge is double the spot taker rate on settlement, which is conservative. Touch markets are excluded because they settle 1 Jan.
+
+## Statistics and pass criteria
+
+Each outcome counts as one observation (the mean PnL of its entries). The rule passes, for a given X, only if all of these hold:
+- at least 60 outcomes with entries;
+- mean PnL > 0 at both the base and the stress fill;
+- t > 2.4 across outcomes;
+- sign-flip permutation p ≤ 0.025 (0.05/k);
+- positive in both halves of the window, split by settlement time;
+- not carried by a single venue: results are reported by venue, and a pass needs at least 2 venues positive.
+
+The evaluation runs once at least 24 h has been recorded and at least 100 BTC/ETH binary or range outcomes have settled.
+
+## Secondary (descriptive, no pass/fail)
+
+1. **Quote staleness.** After perp moves of 0.1% or more within 10 s, how long HIP-4 asks stay at least 2¢ below the new fair.
+2. **Cross-venue ladder violations.** For the same asset and the same expiry minute, with K1 ≤ K2: cases where YES ask(K1) + NO ask(K2) < 1, and how long they persist.
+3. **Calibration.** Smile fair at entry versus settled outcomes (Brier score), against the HIP-4 mid's Brier score.
+
+## Constraints
+
+Read-only. Nothing is signed or sent. A pass leads only to a proposal for a small live test, which needs the user's explicit approval and their own Hyperliquid wallet.
