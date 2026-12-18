@@ -1,5 +1,6 @@
 // Read-only. No wallet, signing, transaction submission, proxy or custom API hosts.
 import assert from 'node:assert/strict';
+import {features,startSearch} from './research/cloud/search.mjs';
 import {DatabaseSync} from 'node:sqlite';
 import {mkdirSync} from 'node:fs';
 import {join} from 'node:path';
@@ -122,9 +123,9 @@ export async function decision(api,a,t,s){
   const dir=signals(j=>book(t,j),180,model(t,btc,sol)(180))?.[0];
   return {h,o:dir?limitOrder(t,s,'residual',dir>0?'yes':'no',book(t,s),book(t,s+5),0):null};
  }
- if(s===420){const {h,book}=await data;return {h,o:timeRule(t,book)};}
+ if(s===420){const {h,book}=await data;return {h,book,o:timeRule(t,book)};}
  const [{h,book},px,b,p,e]=await Promise.all([data,bars('BTC',t-60,1,366),bars('BTC',t-18360,60,311),bars('BTC',t-18360,60,311,true),bars('ETH',t-18360,60,311)]);
- return {h,o:early(t,book,u=>Math.fround(+px[u-t+60][4]),votes(t,b,p,e))};
+ return {h,book,o:early(t,book,u=>Math.fround(+px[u-t+60][4]),votes(t,b,p,e))};
 }
 const risk=1010000,day=86400000;
 export function ledger(file){
@@ -204,15 +205,16 @@ export function startForward({key,dir,autoTrade=false,continuous=false}){
      const id=asset+'/'+t,step=id+'/'+k;
      if(s<k+7||s>=k+35)continue;
      if(db.get('check/'+step)||!db.save('check/'+step,{at:now}))continue;
-     let o,h,reason;
+     let o,h,book,reason;
      if(s>=k+11)reason='missed';
      else if(db.get('attempt/'+id))reason='already attempted';
      else try{
-      ({o,h}=await decision(api,asset,t,k));
+      ({o,h,book}=await decision(api,asset,t,k));
       if(Date.now()>(t+k+11)*1000){o=null;reason='late inputs';}
      }catch(e){reason=['reference unavailable','trigger unavailable','HTTP 401','HTTP 403','HTTP 429','paused'].includes(e.message)?e.message:'missing inputs';}
      const ready=Date.now();
-     db.save('signal/'+step,{ready,o:o??null,reason:reason??null});
+     const research=search&&book&&!reason&&!o?features(book,t,k,h):undefined;
+     db.save('signal/'+step,{ready,o:o??null,reason:reason??null,research});
      if(o&&!db.save('attempt/'+id,{step,ready}))continue;
      const target=Math.max((t+k+6+(o?.wait??5))*1000,ready+(o?.wait??0)*1000);
      if(target>Date.now())await new Promise(r=>setTimeout(r,target-Date.now()));
@@ -237,10 +239,15 @@ export function startForward({key,dir,autoTrade=false,continuous=false}){
    }
   }catch{console.warn('[world-forward] observation unavailable');}finally{busy=false;}
  }
+ let search=null;
+ if(continuous){
+  try{search=startSearch(dir,db.get,client(key).market)}
+  catch{console.warn('[research] unavailable')}
+ }
  const timer=setInterval(tick,250);
  console.log('[world-forward] paper only',new Date(start*1000).toISOString(),continuous?'continuous v2':new Date(end*1000).toISOString());
  let cached,until=0;
- return {db,stop:()=>clearInterval(timer),snapshot(){
+ return {db,research:()=>search?.snapshot(),stop:()=>{clearInterval(timer);search?.stop()},snapshot(){
   if(Date.now()>=until){cached={...db.summary(),finished,continuous,captureVersion:2,end:continuous?null:end,expected:checksDue(start,Date.now()/1000,continuous)};until=Date.now()+5000;}
   return cached;
  }};

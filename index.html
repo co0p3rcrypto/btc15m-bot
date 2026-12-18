@@ -54,7 +54,7 @@ form{margin:14vh auto;width:min(395px,92%)}form h1{font-size:24px;margin-bottom:
 <div class="scroll"><table><thead><tr><th>UTC</th><th>Market</th><th class="wide">Ask</th><th>Quote</th><th>Worst</th><th class="wide">Estimate</th><th>Outcome</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p class="muted caption">$1 per attempt · 70¢ maximum · $5 daily risk limit. Samples are price checks only.</p></article>
 </main>
-<footer><span id="sync">Connecting…</span><a href="/legacy">Legacy terminal</a></footer>
+<footer><span id="sync">Connecting…</span><a href="/research">Research</a><a href="/legacy">Legacy terminal</a></footer>
 <script>
 const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
 const money=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'—';

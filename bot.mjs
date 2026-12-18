@@ -3223,6 +3223,10 @@ function startHttpServer() {
         res.end(indexHtmlBuf);
         return;
       }
+      if (req.method === 'GET' && (p === '/research'||p === '/research/')) {
+        const html=fs.readFileSync(new URL('./research/cloud/index.html',import.meta.url));
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"});res.end(html);return;
+      }
       if (req.method === 'GET' && (p === '/legacy' || p === '/legacy.html')) {
         if (!legacyHtmlBuf) { sendJson(res, 404, { ok: false, error: 'legacy.html not found' }); return; }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': legacyHtmlBuf.length, 'Cache-Control': 'no-store, must-revalidate' });
@@ -3240,6 +3244,13 @@ function startHttpServer() {
       }
       const needsAuth = p === '/export' || p.startsWith('/api/');
       if (needsAuth && !isAuthorized(req, url)) { sendJson(res, 401, { ok: false, error: 'Missing or wrong bot token (BOT_API_TOKEN)' }); return; }
+      if (req.method === 'GET' && p === '/api/research') {
+        if(!CONFIG.apiToken){sendJson(res,403,{ok:false});return;}
+        const state=forwardPaper?.research?.();
+        if(!state){sendJson(res,503,{ok:false});return;}
+        const {quotes,errors,rows}=forwardPaper.snapshot();
+        sendJson(res,200,{...state,quotes,errors,latest:rows[0]?.received});return;
+      }
       if (req.method === 'GET' && p === '/api/terminal') {
         const windowId=Math.floor(Date.now()/900000);
         sendJson(res,200,{now:Date.now(),windowId,spot:getCompositeUsdSpot()||lastClose()||null,

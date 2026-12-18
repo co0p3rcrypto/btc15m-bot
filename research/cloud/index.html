@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SPOTTER · Research</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1015;color:#edf3f9;font:14px/1.5 system-ui;font-variant-numeric:tabular-nums}main{max-width:1120px;margin:auto;padding:0 20px 48px}header,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{height:70px;border-bottom:1px solid #293441;letter-spacing:.07em}a,.pos{color:#78dfc1}a{text-decoration:none}h1{font-size:clamp(25px,5vw,34px);letter-spacing:-.04em;margin:24px 0 16px}h2{font-size:17px;margin:0}p,small,summary,th,label{color:#a3b4c6}section,article,details{background:#121922;border:1px solid #273441;border-radius:13px;padding:18px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:12px}article b{display:block;font-size:24px;margin:5px 0}.scroll{overflow:auto}table{width:100%;white-space:nowrap;border-collapse:collapse;text-align:right}td,th{padding:10px 8px;border-bottom:1px solid #25313c}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-size:12px;font-weight:500}select,button,input{background:#192430;border:1px solid #394958;color:inherit;padding:9px;border-radius:7px}button,summary,select{cursor:pointer}.neg,#error{color:#ff9c91}#activity{max-height:270px;overflow:auto}#activity p{border-bottom:1px solid #263340;padding:9px 0;margin:0}#status{border-radius:18px;padding:5px 12px;background:#1a2c31}#login{margin-top:22px}#login input{max-width:65%}@media(max-width:540px){main{padding:0 12px 30px}.grid{grid-template-columns:1fr 1fr;gap:8px}article{margin:0;padding:11px}article b{font-size:19px}.grid{margin-bottom:12px}section{padding:13px}}
+</style>
+<main><header><strong>◈ SPOTTER / RESEARCH</strong><a href="/">← Terminal</a></header>
+<div class="line"><h1>Research monitor</h1><b id="status">Connecting</b></div>
+<form hidden id="login"><label for="token">Bot API token</label><br><input type="password" id="token" required autocomplete="current-password"> <button>Sign in</button></form><p id="error" role="alert"></p>
+<div hidden id="content">
+<div class="grid"><article><label>Rules under test</label><b id="count"></b><small>BTC · paper only</small></article><article><label>Checks evaluated</label><b id="checks"></b><small id="missing"></small></article><article><label>Recorder quotes</label><b id="quotes"></b><small id="latest"></small></article><article><label>Next evaluation</label><b id="next"></b><small>UTC · minutes 5 and 7</small></article></div>
+<section><div class="line"><h2>Forward signal search</h2><select id="sort" aria-label="Sort signals"><option value="n">Most settled</option><option value="net">Highest net</option><option value="dd">Lowest drawdown</option></select></div>
+<p id="period"></p><div class="scroll"><table><thead><tr><th>Rule</th><th>Settled</th><th>Wins</th><th>Pending</th><th>Refused</th><th>Risk blocks</th><th>Net</th><th>Drawdown</th><th>Avg / wk</th></tr></thead><tbody id="rules"></tbody></table></div>
+<p>Each rule follows or fades a World price move of at least 3 or 6 percentage points over 15, 30 or 60 seconds. Only unused BTC control quotes qualify. Results overlap across rules. Never add them together.</p>
+<small>Separate $23.50 simulations · $1 stake plus 1¢ overhead · 70¢ cap · $5 daily risk including pending exposure. Uses minimum quoted shares and finalized outcomes. No real fills or automatic promotion. Weekly averages include completed weeks only.</small></section>
+<section><h2>Research activity · UTC</h2><div id="activity"></div></section>
+<details><summary>Historical shortlist · all rejected</summary><p>Original ten-week audit, separate from forward research. Weekly changes versus the BTC + SOL simulation.</p><div id="history"></div></details>
+<small id="sync"></small></div></main>
+<script>
+const el=id=>document.getElementById(id),put=(id,s)=>el(id).textContent=s,utc=t=>new Date(t).toISOString().slice(11,19),money=n=>(n<0?'−':'')+'$'+Math.abs(n).toFixed(2);
+let token='',data,busy=false;
+try{token=localStorage.getItem('spotterToken')||''}catch{}
+function render(){
+ const d=data;if(!d)return;
+ put('status',d.failed||Date.now()-d.last>60000?'Check worker':d.checks?'Running · paper':'Waiting for first check');
+ put('count',d.rules.length);put('checks',d.checks);put('missing',d.eligible+' eligible · '+d.missing+' missed');put('quotes',d.quotes.toLocaleString());put('latest',d.latest?'Latest '+utc(d.latest)+' UTC':'Awaiting quotes');put('next',utc(d.next*1000));
+ put('period','Started '+new Date(d.start*1000).toISOString().slice(0,16).replace('T',' ')+' UTC · '+d.weeks+' full weeks · exploratory');
+ const sort=el('sort').value;
+ el('rules').replaceChildren();
+ for(const r of [...d.rules].sort((a,b)=>(b[sort]-a[sort])*(sort==='dd'?-1:1))){
+  const row=el('rules').insertRow();
+  const cells=['M'+r.k/60+' · '+(r.follow?'Follow':'Fade')+' '+r.look+'s / '+r.gap+'pt',r.n,r.wins,r.pending,r.refused,r.blocked,money(r.net),money(r.dd),d.weeks?money(r.weekly.reduce((s,x)=>s+x,0)/d.weeks):'—'];
+  cells.forEach((v,i)=>{const c=row.insertCell();c.textContent=v;if(i===6&&r.net)c.className=r.net>0?'pos':'neg'});
+ }
+ function list(id,items){el(id).replaceChildren();for(const s of items){const p=document.createElement('p');p.textContent=s;el(id).append(p)}}
+ list('activity',d.events.length?d.events.map(x=>new Date(x.time).toISOString().slice(0,19).replace('T',' ')+' · '+x.message):['Waiting for the next BTC checkpoint.']);
+ list('history',d.history.map(r=>r.name+' · '+money(r.net)+'/wk · worst scenario '+money(r.worst)+'/wk · '+r.fills+' fills'));
+ put('sync','Worker heartbeat '+utc(d.last)+' UTC · auto-refresh every 15 seconds');
+}
+async function load(){
+ if(busy)return;busy=true;
+ try{
+ const r=await fetch('/api/research',{cache:'no-store',headers:{'x-bot-token':token},signal:AbortSignal.timeout(9000)});
+ if(r.status===401){el('login').hidden=false;el('content').hidden=true;put('status','Sign in');put('error',token?'Token not accepted. Use your terminal token.':'');return}
+ if(!r.ok)throw Error();
+ data=await r.json();el('login').hidden=true;el('content').hidden=false;put('error','');render();
+ }catch{put('status','Unavailable');put('error','Research unavailable. Any displayed results may be stale. Retrying automatically.')}
+ finally{busy=false}
+}
+el('sort').onchange=render;el('login').onsubmit=e=>{e.preventDefault();token=el('token').value.trim();el('token').value='';load()};load();setInterval(load,15000);
+</script></html>
