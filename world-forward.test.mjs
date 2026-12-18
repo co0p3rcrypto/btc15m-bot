@@ -79,3 +79,69 @@ test('three-day diagnostic never schedules a fourth day, including after restart
  for(const [s,count] of [[-1,0],[186,0],[187,1],[307,2],[427,3],[86400,288],[259200,864],[604800,864]])
   assert.equal(checksDue(start,start+s),count);
 });
+test('stale book refresh is bounded, pinned to mint and never retries the quote',async()=>{
+ for(const mode of ['fresh','stale','mint','slot','depth','expired','high']){
+  const now=Date.now(),t=Math.floor(now/900000)*900-900;
+  let books=0,quotes=0;
+  const api=client('test',async(url,opts)=>{
+   if(url.startsWith('https://quote-api.world.xyz/')){quotes++;return Response.json(q)}
+   const retry=++books===2;
+   assert(books<=2);
+   if(retry){
+    assert.equal(opts.cache,'no-store');assert.equal(opts.headers['cache-control'],'no-cache');
+    assert(new URL(url).searchParams.has('_'));
+   }
+   const row={ts:Math.floor(now/1000)-(!retry||mode==='stale'?9:0),slotId:4,bid:.4,ask:mode==='high'?.69:.48,askQty:retry&&mode==='depth'?1:5};
+   if(mode==='expired'&&retry)throw Error('timeout');
+   return Response.json({status:'active',yesMint:retry&&mode==='mint'?'B'.repeat(44):mint,yes:row,no:{...row,slotId:mode==='slot'?5:4}});
+  });
+  if(['mint','expired'].includes(mode)){
+   await assert.rejects(api.sample('BTC',t,'yes'));assert.equal(quotes,0);
+  }else{
+   const r=await api.sample('BTC',t,'yes');
+   assert.equal(r.valid,['fresh','high'].includes(mode));assert.equal(quotes,1);
+   assert.equal(r.refresh.ts,Math.floor(now/1000)-9);
+  }
+  assert.equal(books,2);
+ }
+});
+test('refresh cannot reset the original time budget or bypass rate limiting',async t=>{
+ const now=1797582018000,open=1797581700;
+ t.mock.timers.enable({apis:['Date'],now});
+ let calls=0;
+ const api=client('test',async()=>{
+  calls++;
+  t.mock.timers.tick(1400);
+  if(calls===3)return Response.json(q);
+  const row={ts:Math.floor(Date.now()/1000)-(calls===1?9:0),slotId:3,bid:.48,ask:.49,askQty:5};
+  return Response.json({status:'active',yesMint:mint,yes:row,no:row});
+ });
+ const result=await api.sample('BTC',open,'yes');
+ assert.equal(result.received-result.begin,4200);
+ assert.equal(result.valid,false);
+ let hits=0;
+ const limited=client('test',async()=>{
+  if(++hits===1)return Response.json({status:'active',yesMint:mint,yes:{ts:open+310}});
+  return new Response(null,{status:429});
+ });
+ await assert.rejects(limited.sample('BTC',open,'yes'),/HTTP 429/);
+ await assert.rejects(limited.sample('BTC',open,'yes'),/paused/);
+ assert.equal(hits,2);
+});
+test('continuous paper service resumes the original ledger beyond 72 hours',()=>{
+ const dir=mkdtempSync(join(tmpdir(),'world-resume-')),file=join(dir,'world-forward.sqlite');
+ const start=Math.floor(Date.now()/900000)*900-4*86400;
+ const before=ledger(file);
+ before.save('start',start);before.save('check/BTC/'+start+'/300',{at:start*1000});before.close();
+ let recorder;
+ try{
+  recorder=startForward({key:'fixture',dir,continuous:true});
+  const snap=recorder.snapshot();
+  assert.equal(snap.start,start);assert.equal(snap.end,null);
+  assert.equal(snap.continuous,true);assert.equal(snap.captureVersion,2);
+  assert.equal(snap.checks,1);assert(snap.expected>=1152);
+  assert.equal(checksDue(start,start+studySeconds+187,true),865);
+  assert.equal(checksDue(start,start+studySeconds+187),864);
+  assert.throws(()=>startForward({key:'fixture',dir,continuous:true,autoTrade:true}));
+ }finally{recorder?.stop();recorder?.db.close();rmSync(dir,{recursive:true,force:true});}
+});

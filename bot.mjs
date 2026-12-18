@@ -3517,7 +3517,7 @@ async function main() {
   if (envBool('WORLD_FORWARD_PAPER',false) && CONFIG.worldEnabled && !CONFIG.worldAutoTrade && DATA_DIR===CONFIG.dataDir) {
     try {
       const {startForward}=await import('./world-forward.mjs');
-      forwardPaper=startForward({key:process.env.WORLD_API_KEY?.trim(),dir:DATA_DIR,autoTrade:CONFIG.worldAutoTrade});
+      forwardPaper=startForward({key:process.env.WORLD_API_KEY?.trim(),dir:DATA_DIR,autoTrade:CONFIG.worldAutoTrade,continuous:true});
     } catch { console.warn('[world-forward] unavailable, check paper configuration'); }
   }
   every(3000, pollKalshi);

@@ -27,10 +27,10 @@ export function bounds(q,mint){
 export function client(key,fetcher=fetch){
  assert(key&&key.trim()===key);
  let paused=0;
- async function get(url){
+ async function get(url,refresh=false){
   assert(url.startsWith(meta)||url.startsWith(quote));
   if(Date.now()<paused)throw Error('paused');
-  const r=await fetcher(url,{headers:{'x-api-key':key},redirect:'error',signal:AbortSignal.timeout(3800)});
+  const r=await fetcher(url,{headers:{'x-api-key':key,...(refresh?{'cache-control':'no-cache'}:{})},cache:refresh?'no-store':'default',redirect:'error',signal:AbortSignal.timeout(3800)});
   if(!r.ok){
    if([401,403].includes(r.status))paused=Infinity;
    if(r.status===429)paused=Date.now()+Math.max(60000,Number(r.headers.get('retry-after')||0)*1000||0);
@@ -53,7 +53,7 @@ export function client(key,fetcher=fetch){
     if([first.yes,first.no].some(rows=>rows.some(x=>x.ts===hi))||
        Date.now()+1200>(hi+6)*1000)throw Error('trigger unavailable');
     await new Promise(resolve=>setTimeout(resolve,750));
-    const next=await get(url);
+    const next=await get(url,true);
     validateHistory(next,lo,hi);
     assert(next.yesMint===first.yesMint&&next.noMint===first.noMint);
     b[s+5]=indexed(next,hi,1)[0];
@@ -61,16 +61,33 @@ export function client(key,fetcher=fetch){
    }
    return {h:first,book:(_,j)=>b[j]};
   },
-  async sample(a,t,side){
-   const begin=Date.now(),b=await get(market(a,t)+'/orderbook'),bookAt=Date.now();
+  async sample(a,t,side,pinnedMint){
+   const begin=Date.now(),url=market(a,t)+'/orderbook';
+   const validMint=m=>typeof m==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m);
+   const requestQuote=m=>get(quote+new URLSearchParams({inputMint:CASH,outputMint:m,amount:'1000000',slippageBps:'300',predictionMarketSlippageBps:'300'}),true);
+   // Only a signal with an already identified token can overlap the requests.
+   if(pinnedMint!==undefined)assert(validMint(pinnedMint));
+   const pending=pinnedMint?requestQuote(pinnedMint).then(value=>({value,at:Date.now()}),error=>({error})):null;
+   let b=await get(url+'?_='+begin,true),bookAt=Date.now(),refresh=null;
+   // Only refresh stale snapshots. Never retry a price, a quote or an order.
+   const first=b[side];
+   if(b.status==='active'&&Number.isSafeInteger(first?.ts)&&bookAt-first.ts*1000>4000&&bookAt-begin<2500){
+    refresh={bookAt,ts:first.ts,ask:first.ask};
+    const next=await get(url+'?_='+bookAt+'&refresh=1',true);
+    bookAt=Date.now();
+    assert(next.yesMint===b.yesMint&&next.noMint===b.noMint&&next[side]?.ts>=first.ts);
+    b=next;
+   }
    const mint=b[side+'Mint'],q=b[side];
-   assert(b.status==='active'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)&&q);
-   const v=await get(quote+new URLSearchParams({inputMint:CASH,outputMint:mint,amount:'1000000',slippageBps:'300',predictionMarketSlippageBps:'300'}));
-   const received=Date.now(),p=bounds(v,mint);
-   const valid=b.yes?.ts===b.no?.ts&&[b.yes,b.no].every(x=>x&&x.bid>0&&x.bid<=x.ask&&x.ask<1&&Number.isSafeInteger(x.ts)&&x.ts>=t&&x.ts*1000<=bookAt+250&&bookAt-x.ts*1000<=4000)&&
+   assert(b.status==='active'&&validMint(mint)&&q&&(!pending||mint===pinnedMint));
+   const parallel=await pending;
+   if(parallel?.error)throw parallel.error;
+   const v=parallel?parallel.value:await requestQuote(mint);
+   const received=Date.now(),quoteAt=parallel?.at??received,p=bounds(v,mint);
+   const valid=quoteAt>=begin&&received>=bookAt&&b.yes?.ts===b.no?.ts&&[b.yes,b.no].every(x=>x&&x.bid>0&&x.bid<=x.ask&&x.ask<1&&Number.isSafeInteger(x.ts)&&x.ts>=t&&x.ts*1000<=Math.min(bookAt,quoteAt)+250&&received-x.ts*1000<=4000)&&
     Number.isSafeInteger(q.slotId)&&b.yes.slotId===b.no.slotId&&q.ask*q.askQty>=1&&received-begin<=4000;
    const proxy=(q.ask+.005)/.97;
-   return {a,t,side,mint,begin,bookAt,received,ts:q.ts,slot:q.slotId,bid:q.bid,ask:q.ask,qty:q.askQty,valid,...p,proxy,gap:p.worst-proxy};
+   return {captureVersion:2,parallel:!!pending,quoteAt,a,t,side,mint,begin,bookAt,refresh,received,ts:q.ts,slot:q.slotId,bid:q.bid,ask:q.ask,qty:q.askQty,valid,...p,proxy,gap:p.worst-proxy};
   }
  };
 }
@@ -154,18 +171,19 @@ export function ledger(file){
  return {save,get,all,status,buy,summary,close:()=>db.close()};
 }
 export const studySeconds=72*3600;
-export function checksDue(start,now){
+export function checksDue(start,now,continuous=false){
  if(!start)return 0;
- return [187,307,427].reduce((n,k)=>n+Math.max(0,Math.min(studySeconds/900,Math.floor((now-start-k)/900)+1)),0);
+ return [187,307,427].reduce((n,k)=>n+Math.max(0,Math.min(continuous?Infinity:studySeconds/900,Math.floor((now-start-k)/900)+1)),0);
 }
-export function startForward({key,dir,autoTrade=false}){
- assert(!autoTrade&&key&&dir);
+export function startForward({key,dir,autoTrade=false,continuous=false}){
+ assert(!autoTrade&&key&&dir&&typeof continuous==='boolean');
  const api=client(key);
  mkdirSync(dir,{recursive:true});
  const db=ledger(join(dir,'world-forward.sqlite'));
  db.save('start',Math.ceil(Date.now()/900000)*900);
- const start=db.get('start'),end=start+studySeconds;
- let busy=false,nextSettlement=0,finished=false;
+ if(continuous)db.save('continuous-v2',{at:Date.now()});
+ const start=db.get('start'),end=continuous?Infinity:start+studySeconds;
+ let busy=false,settling=false,nextSettlement=0,finished=false;
  async function settle(){
   for(const o of db.status().pending){
    if(Date.now()<(o.t+960)*1000)continue;
@@ -200,7 +218,7 @@ export function startForward({key,dir,autoTrade=false}){
      if(target>Date.now())await new Promise(r=>setTimeout(r,target-Date.now()));
      for(const side of o?[o.side]:['yes','no']){
       try{
-       const q=await api.sample(asset,t,side);
+       const q=await api.sample(asset,t,side,o?h[side+'Mint']:undefined);
        const eligible=o&&q.mint===h[side+'Mint']&&q.begin<=target+500&&q.received<=target+4000&&q.ts>=t+k+5;
        const accepted=!!eligible&&db.buy(id,q,o.limit);
        db.save('quote/'+step+'/'+side,{...q,target,control:!o,accepted});
@@ -208,18 +226,22 @@ export function startForward({key,dir,autoTrade=false}){
      }
     }
    }
-   if(now>=nextSettlement){
+   if(!settling&&now>=nextSettlement){
     nextSettlement=now+30000;
-    await settle();
-    if(t>=end&&!db.status().pending.length){clearInterval(timer);finished=true;}
+    settling=true;
+    // Settlement must never hold the capture loop across a checkpoint.
+    void settle().then(()=>{
+     if(t>=end&&!db.status().pending.length){clearInterval(timer);finished=true;}
+    }).catch(()=>console.warn('[world-forward] settlement unavailable'))
+      .finally(()=>{settling=false;});
    }
   }catch{console.warn('[world-forward] observation unavailable');}finally{busy=false;}
  }
  const timer=setInterval(tick,250);
- console.log('[world-forward] paper only',new Date(start*1000).toISOString(),new Date(end*1000).toISOString());
+ console.log('[world-forward] paper only',new Date(start*1000).toISOString(),continuous?'continuous v2':new Date(end*1000).toISOString());
  let cached,until=0;
  return {db,stop:()=>clearInterval(timer),snapshot(){
-  if(Date.now()>=until){cached={...db.summary(),finished,end,expected:checksDue(start,Date.now()/1000)};until=Date.now()+5000;}
+  if(Date.now()>=until){cached={...db.summary(),finished,continuous,captureVersion:2,end:continuous?null:end,expected:checksDue(start,Date.now()/1000,continuous)};until=Date.now()+5000;}
   return cached;
  }};
 }
@@ -243,8 +265,8 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   }
   console.log({comparison,reasons});
   const now=Math.floor(Date.now()/1000),start=db.get('start');
-  const expected=checksDue(start,now);
-  console.log({start,end:start?start+studySeconds:null,expected,probes:db.all('probe/').length,checks:db.all('check/').length,errors:db.all('error/').length,
+  const continuous=!!db.get('continuous-v2'),expected=checksDue(start,now,continuous);
+  console.log({start,continuous,end:start&&!continuous?start+studySeconds:null,expected,probes:db.all('probe/').length,checks:db.all('check/').length,errors:db.all('error/').length,
    quotes:rows.length,valid:rows.filter(q=>q.valid).length,attempts:db.all('attempt/').length,
    ...z,pending:z.pending.length});
   db.close();
