@@ -124,7 +124,12 @@ export async function decision(api,a,t,s){
   return {h,o:dir?limitOrder(t,s,'residual',dir>0?'yes':'no',book(t,s),book(t,s+5),0):null};
  }
  if(s===420){const {h,book}=await data;return {h,book,o:timeRule(t,book)};}
- const [{h,book},px,b,p,e]=await Promise.all([data,bars('BTC',t-60,1,366),bars('BTC',t-18360,60,311),bars('BTC',t-18360,60,311,true),bars('ETH',t-18360,60,311)]);
+ const external=Promise.all([bars('BTC',t-60,1,366),bars('BTC',t-18360,60,311),bars('BTC',t-18360,60,311,true),bars('ETH',t-18360,60,311)]).catch(()=>null);
+ const {h,book}=await data;
+ const bundle=await external;
+ // Missing bars veto the main order. World-only observations still have an independent clock.
+ if(!bundle)return {h,book,o:null,reason:'missing inputs'};
+ const [px,b,p,e]=bundle;
  return {h,book,o:early(t,book,u=>Math.fround(+px[u-t+60][4]),votes(t,b,p,e))};
 }
 const risk=1010000,day=86400000;
@@ -209,11 +214,11 @@ export function startForward({key,dir,autoTrade=false,continuous=false}){
      if(s>=k+11)reason='missed';
      else if(db.get('attempt/'+id))reason='already attempted';
      else try{
-      ({o,h,book}=await decision(api,asset,t,k));
+      ({o,h,book,reason}=await decision(api,asset,t,k));
       if(Date.now()>(t+k+11)*1000){o=null;reason='late inputs';}
      }catch(e){reason=['reference unavailable','trigger unavailable','HTTP 401','HTTP 403','HTTP 429','paused'].includes(e.message)?e.message:'missing inputs';}
      const ready=Date.now();
-     const research=search&&book&&!reason&&!o?features(book,t,k,h):undefined;
+     const research=search&&book&&(!reason||reason==='missing inputs')&&!o?features(book,t,k,h):undefined;
      db.save('signal/'+step,{ready,o:o??null,reason:reason??null,research});
      if(o&&!db.save('attempt/'+id,{step,ready}))continue;
      const target=Math.max((t+k+6+(o?.wait??5))*1000,ready+(o?.wait??0)*1000);

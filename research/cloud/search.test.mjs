@@ -52,3 +52,15 @@ test('restart preserves state and summary excludes raw market tokens',ctx=>{
  }finally{rmSync(dir,{recursive:true,force:true})}
 });
 test('dashboard script parses',()=>new Function(readFileSync(new URL('index.html',import.meta.url),'utf8').split('<script>')[1].split('</script>')[0]));
+test('missing external bars never create a main intent and do not erase valid World evidence',async ctx=>{
+ const {decision}=await import('../../world-forward.mjs');
+ ctx.mock.method(globalThis,'fetch',async()=>{throw Error('offline')});
+ const h={yesMint:'aaa',noMint:'bbb'},book=(_,s)=>({spread:.02,mid:s<300?.4:.5});
+ const r=await decision({history:async()=>({h,book})},'BTC',start,300);
+ assert.equal(r.o,null);assert.equal(r.reason,'missing inputs');
+ for(const reason of [r.reason,'late inputs']){
+  const s=fresh(start);
+  observe(s,id=>id.startsWith('signal')?{...feed(start)(id),reason,research:features(r.book,start,300,r.h)}:feed(start)(id),(start+335)*1000);
+  assert.equal(s.rules[0].open.length,Number(reason===r.reason));
+ }
+});

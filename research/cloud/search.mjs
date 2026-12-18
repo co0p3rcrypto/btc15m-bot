@@ -32,8 +32,9 @@ export function observe(s,get,now){
  const signal=get('signal/'+step),f=signal?.research;
  let intents=0,accepted=0;
  s.checks++;
- if(!signal||signal.reason&&signal.reason!=='already attempted')s.missing++;
- if(f&&!signal.reason&&!signal.o&&Number.isSafeInteger(signal.ready)&&signal.ready>=(t+k+6)*1000&&signal.ready<=(t+k+11)*1000){
+ const usable=f&&(!signal.reason||signal.reason==='missing inputs')&&!signal.o;
+ if(!usable&&!signal?.o&&signal?.reason!=='already attempted')s.missing++;
+ if(usable&&Number.isSafeInteger(signal.ready)&&signal.ready>=(t+k+6)*1000&&signal.ready<=(t+k+11)*1000){
   s.eligible++;
   const m=f.mids[k],u=f.mids[k+5];
   for(const r of s.rules){
@@ -52,7 +53,7 @@ export function observe(s,get,now){
    r.open.push({t,side,mint:q.mint,min:q.min});accepted++;
   }
  }
- event(s,now,'BTC minute '+k/60+' · '+(!signal?'missing checkpoint':signal.reason|| (signal.o?'reserved by paper strategy':intents+' signals · '+accepted+' qualifying quotes')));
+ event(s,now,'BTC minute '+k/60+' · '+(!signal?'missing checkpoint':(!usable&&signal.reason)|| (signal.o?'reserved by paper strategy':intents+' signals · '+accepted+' qualifying quotes')));
  s.next+=k===420?900:0;s.k=k===300?420:300;
  return true;
 }
