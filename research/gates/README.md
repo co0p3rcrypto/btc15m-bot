@@ -27,3 +27,4 @@ All nine combinations of RSI pullback, funding fade and Donchian breakout on BTC
 Two new ideas, all REJECT on BTC, ETH and SOL. Held-out results:
 - volshock_fade (fade a >z·σ hour on >m× median volume, hold h): PF 0.89 / 0.69 / 0.92 (184 / 353 / 321 trades).
 - hour_season (trade next clock hour if its trailing-day mean return has |t| above a cut): PF 0.59 / 0.25 / 0.00 (19 / 54 / 7 trades).
+- btc_leadlag (alt under-reacted to a >z·σ BTC hour, follow BTC for 1–2 h): REJECT on all seven alts. Held-out PF 0.65–0.87 on six; LTC 1.07 (154 trades) passes only the out-of-sample gate and fails the rest, consistent with 1-in-7 noise.
