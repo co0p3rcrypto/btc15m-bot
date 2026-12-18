@@ -21,3 +21,9 @@ The earlier hourly factory files allocated each realized funding rate over prior
 Other corrections include charging both fees on flips without double counting, excluding earlier profits from held-out trades, including terminal costs and initial losses, giving every day a chance to appear in resampled blocks, using unrounded threshold checks and fixing a one-bar extension of the funding-fade holding period.
 
 All nine combinations of RSI pullback, funding fade and Donchian breakout on BTC, ETH and SOL remain rejected. In an intermediate check, BTC funding fade moved from a held-out profit factor of 1.77 to 0.97 after fixing cash flows and accounting. Correcting the extra bar of holding changed the winning training configuration again. The final test had seven trades with no gains. ETH Donchian had a 1.30 profit factor and 0.70 annualized Sharpe on the test slice, but walk-forward efficiency was negative. Do not use these simulated returns to raise stakes.
+
+## 18 December 2026 UTC screens (cost 0.045%/side, HL taker)
+
+Two new ideas, all REJECT on BTC, ETH and SOL. Held-out results:
+- volshock_fade (fade a >z·σ hour on >m× median volume, hold h): PF 0.89 / 0.69 / 0.92 (184 / 353 / 321 trades).
+- hour_season (trade next clock hour if its trailing-day mean return has |t| above a cut): PF 0.59 / 0.25 / 0.00 (19 / 54 / 7 trades).
