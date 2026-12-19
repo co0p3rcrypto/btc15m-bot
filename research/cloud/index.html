@@ -7,9 +7,13 @@
 <form hidden id="login"><label for="token">Bot API token</label><br><input type="password" id="token" required autocomplete="current-password"> <button>Sign in</button></form><p id="error" role="alert"></p>
 <div hidden id="content">
 <div class="grid"><article><label>Rules under test</label><b id="count"></b><small>BTC · paper only</small></article><article><label>Checks evaluated</label><b id="checks"></b><small id="missing"></small></article><article><label>Recorder quotes</label><b id="quotes"></b><small id="latest"></small></article><article><label>Next evaluation</label><b id="next"></b><small>UTC · minutes 5 and 7</small></article></div>
-<section><div class="line"><h2>Forward signal search</h2><select id="sort" aria-label="Sort signals"><option value="n">Most settled</option><option value="net">Highest net</option><option value="dd">Lowest drawdown</option></select></div>
+<section><div class="line"><h2>Strategy generator</h2><strong id="generated" class="pos"></strong></div>
+<p id="batch"></p><div id="latestRules" style="overflow:auto;max-height:230px"></div>
+<details style="margin:14px 0 0"><summary>How rules evolve · completed experiments</summary>
+<p>Four new combinations per day. Each starts next market, runs for 28 days, then stays unchanged for 28 confirmation days. To seed a variation it needs 20 settlements and positive net in each period, drawdown at most $5 and positive total after removing the five largest gains. Up to one daily variation comes from a qualifying parent. These are exploratory screens, not proof of profitability.</p><div id="archive"></div></details></section>
+<section><div class="line"><h2>Forward signal search</h2><select id="kind" aria-label="Rule group"><option value="all">All rules</option><option value="generated">Generated</option><option value="original">Original 24</option></select><select id="sort" aria-label="Sort signals"><option value="n">Most settled</option><option value="net">Highest net</option><option value="dd">Lowest drawdown</option></select></div>
 <p id="period"></p><div class="scroll"><table><thead><tr><th>Rule</th><th>Settled</th><th>Wins</th><th>Pending</th><th>Refused</th><th>Risk blocks</th><th>Net</th><th>Drawdown</th><th>Avg / wk</th></tr></thead><tbody id="rules"></tbody></table></div>
-<p>Each rule follows or fades a World price move of at least 3 or 6 percentage points over 15, 30 or 60 seconds. Only unused BTC control quotes qualify. Results overlap across rules. Never add them together.</p>
+<p>The original 24 rules follow or fade simple moves. Generated rules also test turns, acceleration, breakouts, pullbacks and drift. Only unused BTC control quotes qualify. Results overlap across rules. Never add them together.</p>
 <small>Separate $23.50 simulations · $1 stake plus 1¢ overhead · 70¢ cap · $5 daily risk including pending exposure. Uses minimum quoted shares and finalized outcomes. No real fills or automatic promotion. Weekly averages include completed weeks only.</small></section>
 <section><h2>Research activity · UTC</h2><div id="activity"></div></section>
 <details><summary>Historical shortlist · all rejected</summary><p>Original ten-week audit, separate from forward research. Weekly changes versus the BTC + SOL simulation.</p><div id="history"></div></details>
@@ -23,12 +27,18 @@ function render(){
  put('status',d.failed||Date.now()-d.last>60000?'Check worker':d.checks?'Running · paper':'Waiting for first check');
  put('count',d.rules.length);put('checks',d.checks);put('missing',d.eligible+' eligible · '+d.missing+' missed');put('quotes',d.quotes.toLocaleString());put('latest',d.latest?'Latest '+utc(d.latest)+' UTC':'Awaiting quotes');put('next',utc(d.next*1000));
  put('period','Started '+new Date(d.start*1000).toISOString().slice(0,16).replace('T',' ')+' UTC · '+d.weeks+' full weeks · exploratory');
- const sort=el('sort').value;
+ const g=d.generator,stamp=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+ put('generated',g.count+' created · '+g.closed+' completed');
+ put('batch',(g.next?'Next batch '+stamp(g.next):'All combinations tested')+' · '+g.parents.length+' parent rules');
+ const phase=r=>Date.now()<r.born*1000?'Queued':Date.now()>=r.until*1000?'Settling':Date.now()>=(r.born+28*86400)*1000?'Confirmation':'Testing';
+ list('latestRules',d.rules.filter(r=>r.id).slice(-4).reverse().map(r=>r.id+' · '+r.name+' · '+phase(r)+(r.parent?' · from '+r.parent:'')));
+ list('archive',g.recent.length?g.recent.map(r=>r.id+' · '+r.name+' · '+r.n+' settled · '+money(r.net)+(r.promising?' · passed screen':' · rejected')):['No completed experiments yet.']);
+ const sort=el('sort').value,kind=el('kind').value;
  el('rules').replaceChildren();
- for(const r of [...d.rules].sort((a,b)=>(b[sort]-a[sort])*(sort==='dd'?-1:1))){
+ for(const r of d.rules.filter(r=>kind==="all"||(kind==="generated")===!!r.id).sort((a,b)=>(b[sort]-a[sort])*(sort==='dd'?-1:1))){
   const row=el('rules').insertRow();
-  const cells=['M'+r.k/60+' · '+(r.follow?'Follow':'Fade')+' '+r.look+'s / '+r.gap+'pt',r.n,r.wins,r.pending,r.refused,r.blocked,money(r.net),money(r.dd),d.weeks?money(r.weekly.reduce((s,x)=>s+x,0)/d.weeks):'—'];
-  cells.forEach((v,i)=>{const c=row.insertCell();c.textContent=v;if(i===6&&r.net)c.className=r.net>0?'pos':'neg'});
+  const cells=[r.id?r.id+' · '+r.name:'M'+r.k/60+' · '+(r.follow?'Follow':'Fade')+' '+r.look+'s / '+r.gap+'pt',r.n,r.wins,r.pending,r.refused,r.blocked,money(r.net),money(r.dd),r.weekly.length?money(r.weekly.reduce((s,x)=>s+x,0)/r.weekly.length):'—'];
+  cells.forEach((v,i)=>{const c=row.insertCell();c.textContent=v;if(i===0&&r.id){const note=document.createElement('small');note.style.display='block';note.textContent=phase(r)+' · '+stamp(r.born*1000)+' · test '+money(r.phases[0].net)+' / confirm '+money(r.phases[1].net);c.append(note)}if(i===6&&r.net)c.className=r.net>0?'pos':'neg'});
  }
  function list(id,items){el(id).replaceChildren();for(const s of items){const p=document.createElement('p');p.textContent=s;el(id).append(p)}}
  list('activity',d.events.length?d.events.map(x=>new Date(x.time).toISOString().slice(0,19).replace('T',' ')+' · '+x.message):['Waiting for the next BTC checkpoint.']);
@@ -45,5 +55,5 @@ async function load(){
  }catch{put('status','Unavailable');put('error','Research unavailable. Any displayed results may be stale. Retrying automatically.')}
  finally{busy=false}
 }
-el('sort').onchange=render;el('login').onsubmit=e=>{e.preventDefault();token=el('token').value.trim();el('token').value='';load()};load();setInterval(load,15000);
+el('kind').onchange=render;el('sort').onchange=render;el('login').onsubmit=e=>{e.preventDefault();token=el('token').value.trim();el('token').value='';load()};load();setInterval(load,15000);
 </script></html>
