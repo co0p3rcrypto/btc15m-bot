@@ -28,10 +28,12 @@ export function bounds(q,mint){
 export function client(key,fetcher=fetch){
  assert(key&&key.trim()===key);
  let paused=0;
- async function get(url,refresh=false){
+ async function get(url,refresh=false,deadline=Infinity){
   assert(url.startsWith(meta)||url.startsWith(quote));
   if(Date.now()<paused)throw Error('paused');
-  const r=await fetcher(url,{headers:{'x-api-key':key,...(refresh?{'cache-control':'no-cache'}:{})},cache:refresh?'no-store':'default',redirect:'error',signal:AbortSignal.timeout(3800)});
+  const budget=Math.min(3800,deadline-Date.now());
+  if(budget<=0)throw Error("deadline");
+  const r=await fetcher(url,{headers:{'x-api-key':key,...(refresh?{'cache-control':'no-cache'}:{})},cache:refresh?'no-store':'default',redirect:'error',signal:AbortSignal.timeout(budget)});
   if(!r.ok){
    if([401,403].includes(r.status))paused=Infinity;
    if(r.status===429)paused=Date.now()+Math.max(60000,Number(r.headers.get('retry-after')||0)*1000||0);
@@ -62,19 +64,25 @@ export function client(key,fetcher=fetch){
    }
    return {h:first,book:(_,j)=>b[j]};
   },
-  async sample(a,t,side,pinnedMint){
+  async sample(a,t,side,pinnedMint,target=Date.now(),shared=null){
+   const deadline=target+4000;
+   if(Date.now()<target||Date.now()>=deadline)throw Error('deadline');
+   function snapshot(key,url){
+    if(!shared)return get(url,true,deadline);
+    return shared[key]??=get(url,true,deadline);
+   }
    const begin=Date.now(),url=market(a,t)+'/orderbook';
    const validMint=m=>typeof m==='string'&&/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m);
-   const requestQuote=m=>get(quote+new URLSearchParams({inputMint:CASH,outputMint:m,amount:'1000000',slippageBps:'300',predictionMarketSlippageBps:'300'}),true);
+   const requestQuote=m=>get(quote+new URLSearchParams({inputMint:CASH,outputMint:m,amount:'1000000',slippageBps:'300',predictionMarketSlippageBps:'300'}),true,deadline);
    // Only a signal with an already identified token can overlap the requests.
    if(pinnedMint!==undefined)assert(validMint(pinnedMint));
    const pending=pinnedMint?requestQuote(pinnedMint).then(value=>({value,at:Date.now()}),error=>({error})):null;
-   let b=await get(url+'?_='+begin,true),bookAt=Date.now(),refresh=null;
+   let b=await snapshot('first',url+'?_='+begin),bookAt=Date.now(),refresh=null;
    // Only refresh stale snapshots. Never retry a price, a quote or an order.
    const first=b[side];
    if(b.status==='active'&&Number.isSafeInteger(first?.ts)&&bookAt-first.ts*1000>4000&&bookAt-begin<2500){
     refresh={bookAt,ts:first.ts,ask:first.ask};
-    const next=await get(url+'?_='+bookAt+'&refresh=1',true);
+    const next=await snapshot('refresh',url+'?_='+bookAt+'&refresh=1');
     bookAt=Date.now();
     assert(next.yesMint===b.yesMint&&next.noMint===b.noMint&&next[side]?.ts>=first.ts);
     b=next;
@@ -85,10 +93,10 @@ export function client(key,fetcher=fetch){
    if(parallel?.error)throw parallel.error;
    const v=parallel?parallel.value:await requestQuote(mint);
    const received=Date.now(),quoteAt=parallel?.at??received,p=bounds(v,mint);
-   const valid=quoteAt>=begin&&received>=bookAt&&b.yes?.ts===b.no?.ts&&[b.yes,b.no].every(x=>x&&x.bid>0&&x.bid<=x.ask&&x.ask<1&&Number.isSafeInteger(x.ts)&&x.ts>=t&&x.ts*1000<=Math.min(bookAt,quoteAt)+250&&received-x.ts*1000<=4000)&&
+   const valid=received<=deadline&&quoteAt>=begin&&received>=bookAt&&b.yes?.ts===b.no?.ts&&[b.yes,b.no].every(x=>x&&x.bid>0&&x.bid<=x.ask&&x.ask<1&&Number.isSafeInteger(x.ts)&&x.ts>=t&&x.ts*1000<=Math.min(bookAt,quoteAt)+250&&received-x.ts*1000<=4000)&&
     Number.isSafeInteger(q.slotId)&&b.yes.slotId===b.no.slotId&&q.ask*q.askQty>=1&&received-begin<=4000;
    const proxy=(q.ask+.005)/.97;
-   return {captureVersion:2,parallel:!!pending,quoteAt,a,t,side,mint,begin,bookAt,refresh,received,ts:q.ts,slot:q.slotId,bid:q.bid,ask:q.ask,qty:q.askQty,valid,...p,proxy,gap:p.worst-proxy};
+   return {captureVersion:2,sharedBook:!!shared,parallel:!!pending,quoteAt,a,t,side,mint,begin,bookAt,refresh,received,ts:q.ts,slot:q.slotId,bid:q.bid,ask:q.ask,qty:q.askQty,valid,...p,proxy,gap:p.worst-proxy};
   }
  };
 }
@@ -223,14 +231,20 @@ export function startForward({key,dir,autoTrade=false,continuous=false}){
      if(o&&!db.save('attempt/'+id,{step,ready}))continue;
      const target=Math.max((t+k+6+(o?.wait??5))*1000,ready+(o?.wait??0)*1000);
      if(target>Date.now())await new Promise(r=>setTimeout(r,target-Date.now()));
-     for(const side of o?[o.side]:['yes','no']){
+     const shared=o?null:{};
+     await Promise.all((o?[o.side]:['yes','no']).map(async side=>{
       try{
-       const q=await api.sample(asset,t,side,o?h[side+'Mint']:undefined);
+       const q=await api.sample(asset,t,side,h?.[side+'Mint'],target,shared);
        const eligible=o&&q.mint===h[side+'Mint']&&q.begin<=target+500&&q.received<=target+4000&&q.ts>=t+k+5;
        const accepted=!!eligible&&db.buy(id,q,o.limit);
        db.save('quote/'+step+'/'+side,{...q,target,control:!o,accepted});
-      }catch{db.save('error/'+step+'/'+side,{at:Date.now()});}
-     }
+      }catch(e){
+       const at=Date.now();
+       const reason=at>=target+4000||e?.name==='TimeoutError'||e?.message==='deadline'?'timeout':
+        ['HTTP 401','HTTP 403','HTTP 429','paused'].includes(e?.message)?e.message:'capture failed';
+       db.save('error/'+step+'/'+side,{at,target,reason});
+      }
+     }));
     }
    }
    if(!settling&&now>=nextSettlement){
