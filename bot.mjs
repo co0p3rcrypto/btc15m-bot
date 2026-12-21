@@ -116,7 +116,7 @@ const CONFIG = {
   publicUrl: (process.env.PUBLIC_URL || '').replace(/\/+$/, ''),
   notifySettle: envBool('NOTIFY_SETTLE', true),
   worldEnabled: envBool('WORLD_ENABLED', true),
-  worldAutoTrade: envBool('WORLD_AUTO_TRADE', false),
+  worldAutoTrade: false, // Manual scanner only.
   solanaPrivateKey: (process.env.SOLANA_PRIVATE_KEY || '').trim(),
   solanaRpcUrl: (process.env.SOLANA_RPC_URL || 'https://api.mainnet-beta.solana.com').trim(),
   dflowApiUrl: (process.env.DFLOW_API_URL || 'https://aggregator-api-proxy.world-xyz.workers.dev').replace(/\/+$/, ''),
@@ -2708,7 +2708,7 @@ function tick() {
     if (winId !== state.currentWindowId) onWindowRollover(winId);
     resolvePtb();
     processSettleJobs(nowMs);
-    evaluateSignal(nowMs, nowSec);
+    // Only the World scanner may issue new calls.
   } catch (e) {
     logThrottled('tick', 30000, `[tick] error: ${(e && e.stack) || e}`);
   } finally {
@@ -2894,6 +2894,7 @@ function shadowStatus() {
   catch { return { phase: 'Shadow storage unavailable' }; }
 }
 
+let scanner;
 function shadowSignal(strike, now) {
   if (shuttingDown || !state.modelTrained || state.isStale || now - state.lastTickMs > 15000 ||
       state.currentWindowId !== Math.floor(now / 900000)) return null;
@@ -3253,8 +3254,9 @@ function startHttpServer() {
       }
       if (req.method === 'GET' && p === '/api/terminal') {
         const windowId=Math.floor(Date.now()/900000);
-        sendJson(res,200,{now:Date.now(),windowId,spot:getCompositeUsdSpot()||lastClose()||null,
-          stale:state.isStale,strike:state.currentWindowId===windowId?state.priceToBeat:null,
+        const scan=scanner?.snapshot();
+        sendJson(res,200,{scan,now:Date.now(),windowId,spot:getCompositeUsdSpot()||lastClose()||null,
+          stale:state.isStale,strike:scan?.strike??null,
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null});
@@ -3519,6 +3521,21 @@ async function main() {
   saveNow();
 
   every(1000, tick);
+  if(CONFIG.worldEnabled && CONFIG.worldApiKey && DATA_DIR===CONFIG.dataDir){
+    try {
+      const {createScanner}=await import('./scanner.mjs');
+      const {client}=await import('./world-forward.mjs');
+      scanner=createScanner({api:client(CONFIG.worldApiKey),file:path.join(DATA_DIR,'scanner.sqlite'),
+        cash:CONFIG.worldCashMint,signal:shadowSignal,
+        onCall:({direction,worst,at})=>void notifyPhone({
+          title:'BTC 15m Grade A - '+direction,
+          body:'World $1 quote up to '+(worst*100).toFixed(2)+'c at '+new Date(at).toISOString().slice(11,19)+' UTC. Recheck price and time before manual entry.'
+        }).catch(()=>{}),
+        spot:()=>getCompositeUsdSpot()||lastClose()});
+      every(1000,scanner.tick);
+      every(60000,scanner.settle);
+    } catch { console.warn('[scanner] initialization failed'); }
+  }
   every(5000, () => sampleSpot());
   await startShadow();
   await startP5B();

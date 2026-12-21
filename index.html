@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<title>Spotter · BTC & SOL</title>
+<title>Spotter · World BTC scanner</title>
 <style>
 *{box-sizing:border-box}html{color-scheme:dark;--ink:#eef2f6;--muted:#9aa6b5;--edge:#28313b;--mint:#65e4bb;--amber:#ffc682}
 body{margin:0;background:#0b0f14;color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
@@ -44,23 +44,24 @@ form{margin:14vh auto;width:min(395px,92%)}form h1{font-size:24px;margin-bottom:
 <article><div class="row"><h1>BTC / USD <small>· 15 min</small></h1><time id="timer"></time></div>
 <div id="spot" class="big">—</div><p class="muted">Price to beat <span id="strike"></span> <span id="delta"></span></p>
 <div id="chart"></div></article>
-<article><div class="row"><h2>Paper balance</h2><span class="muted">BTC + SOL</span></div>
-<div class="big" id="bank">—</div><p class="muted">Net profit <span id="profit"></span></p>
-<dl><div><dt>Available cash</dt><dd id="free"></dd></div><div><dt>Reserved</dt><dd id="locked"></dd></div>
-<div><dt>Daily risk used</dt><dd id="risk"></dd></div><div><dt>Open positions</dt><dd id="open"></dd></div><div><dt>Settled · wins / losses</dt><dd id="record"></dd></div></dl></article>
-</div>
-<article id="quotes"><div class="head row"><div><h2>World quotes</h2><p class="muted" id="counts"></p></div>
-<div class="filters" aria-label="Filter quotes" role="group"><button aria-pressed="true">All</button><button aria-pressed="false">BTC</button><button aria-pressed="false">SOL</button></div></div>
-<div class="scroll"><table><thead><tr><th>UTC</th><th>Market</th><th class="wide">Ask</th><th>Quote</th><th>Worst</th><th class="wide">Estimate</th><th>Outcome</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted caption">$1 per attempt · 70¢ maximum · $5 daily risk limit. Samples are price checks only.</p></article>
+<article><div class="row"><h2>World · Grade A only</h2><span class="badge">≤ 70¢</span></div>
+<div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p>
+<dl><div><dt>Worst price · $1 quote</dt><dd id="price">—</dd></div>
+<div><dt>Calls · last 24h</dt><dd id="recent"></dd></div>
+<div><dt>Settled · wins / losses</dt><dd id="record"></dd></div>
+<div><dt>Win rate · all settled</dt><dd id="rate"></dd></div></dl></article></div>
+<article id="quotes"><h2>Recent signals</h2>
+<p class="muted">One call per market · at least 5 minutes remaining · check World before entering</p>
+<div class="scroll"><table><thead><tr><th>Time UTC</th><th>Side</th><th>Worst price</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="muted caption">Results track direction at World settlement. Prices are quotes, not fills.</p></article>
 </main>
-<footer><span id="sync">Connecting…</span><a href="/research">Research</a><a href="/legacy">Legacy terminal</a></footer>
+<footer><span id="sync">Connecting…</span></footer>
 <script>
 const el=id=>document.getElementById(id),put=(id,v)=>el(id).textContent=v;
 const money=n=>Number.isFinite(n)?n.toLocaleString('en-US',{style:'currency',currency:'USD'}):'—';
 const cents=n=>Number.isFinite(n)?(n*100).toFixed(2)+'¢':'—';
 const utc=t=>new Date(t).toISOString().slice(11,19);
-let token='',filter='All',data,offset=0,generation=0,loading=false;
+let token='',data,offset=0,generation=0,loading=false;
 try{token=localStorage.getItem('spotterToken')||''}catch{}
 const incoming=new URLSearchParams(location.search).get('token');
 if(incoming){history.replaceState(null,'',location.pathname);token=incoming;try{localStorage.setItem('spotterToken',token)}catch{}}
@@ -91,55 +92,53 @@ function chart(){
  box.innerHTML='<svg role="img" aria-label="BTC price and target in current UTC window">'+svg+'</svg>';
 }
 function table(){
- const f=data.forward,rows=el('rows');rows.replaceChildren();
- const list=(f?.rows||[]).filter(q=>filter==='All'||q.a===filter);
- for(const q of list){
- const tr=rows.insertRow();
- const label=!q.valid?'Invalid':q.accepted?'Paper buy':q.control?'Sample':'Rejected';
- [utc(q.received),q.a+' '+q.side.toUpperCase(),cents(q.ask),cents(q.price),cents(q.worst),cents(q.proxy),label].forEach((v,i)=>{
- const td=tr.insertCell();td.textContent=v;
- if(i===2||i===5)td.className='wide';
- if(i===6)td.className=q.accepted?'green':!q.valid||!q.control?'warn':'muted';
- });
+ const rows=el('rows');rows.replaceChildren();
+ for(const r of data.scan?.rows||[]){
+  const tr=rows.insertRow();
+  for(const value of [new Date(r.at).toISOString().slice(5,16).replace('T',' '),r.side==='yes'?'UP':'DOWN',cents(r.worst),!r.result?'Pending':r.side===r.result?'Win':'Loss'])
+   tr.insertCell().textContent=value;
  }
- if(!list.length){const td=rows.insertRow().insertCell();td.colSpan=7;td.className='empty';td.textContent=!f?'Paper recorder unavailable':!f.quotes?'Waiting for the first scheduled quote':'No matching quotes in the latest 12';}
+ if(!rows.rows.length){const cell=rows.insertRow().insertCell();cell.colSpan=4;cell.textContent='No Grade A calls recorded yet.'}
 }
-document.querySelectorAll('.filters button').forEach(b=>b.onclick=()=>{
- filter=b.textContent;document.querySelectorAll('.filters button').forEach(x=>x.setAttribute('aria-pressed',String(b===x)));table();
-});
+let online=false;
 function clock(){
  if(!data)return;
+ const f=data.scan;
+ const live=online&&!data.stale&&!data.auto&&f?.live?.until>Date.now()+offset?f.live:null;
+ put('call',live?.direction||'Scanning');
+ el('call').className='big '+(live?.direction==='UP'?'green':live?'warn':'');
+ put('price',cents(live?.worst));
+ put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
  const remaining=Math.max(0,Math.ceil(((data.windowId+1)*900000-Date.now()-offset)/1000));
  put('timer',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')+' left');
 }
 function render(){
- const f=data.forward;
+ const f=data.scan;
  el('login').hidden=true;el('dashboard').hidden=el('out').hidden=el('mode').hidden=false;
- put('mode',data.auto?'Live flag ON':f?.finished?'Study ended':f?'Paper only':'Paper off');
- el('mode').className='badge'+(data.auto||!f?' warn':'');
- put('note',[data.auto?'Automatic trading is enabled.':'',data.stale?'BTC feed is stale.':'',!f&&data.requested?'Paper recorder could not start. Check server configuration.':'',f&&!f.finished&&data.now-f.start*1000>900000&&(!f.rows.length||data.now-f.rows[0].received>1200000)?'No recent World quotes. Check the recorder.':''].filter(Boolean).join(' '));
+ el('mode').className='badge';put('mode','Signals only');
+ put('note',data.stale?'BTC feed is stale.':'');
  put('spot',money(data.spot));put('strike',money(data.strike));
  const d=data.spot!=null&&data.strike!=null?data.spot-data.strike:null;
  put('delta',d==null?'':(d>0?'+':'')+money(d));el('delta').className=d>=0?'green':'warn';
- for(const [id,v] of Object.entries({bank:f?.bank,free:f?f.bank-f.locked:null,locked:f?.locked,risk:f?f.loss+f.locked:null,profit:f?f.bank-23500000:null}))put(id,v==null?'—':money(v/1e6));
- put('open',f?.pending??'—');put('record',f?f.wins+' / '+(f.trades-f.wins):'—');
- const study=f?.continuous?'Continuous · v'+f.captureVersion:f?.finished?'72h complete':f?.end&&data.now>=f.end*1000?'Settling':f?.end?'Ends '+new Date(f.end*1000).toISOString().slice(5,16).replace('T',' ')+' UTC':'';
- put('counts',f?[study,f.checks+'/'+f.expected+' checks',f.quotes+' quotes',f.errors+' request errors'].filter(Boolean).join(' · '):'Recorder offline');
+ put('recent',f?.recent??'—');
+ put('record',f?f.wins+' / '+(f.settled-f.wins):'—');
+ put('rate',f?.settled?(100*f.wins/f.settled).toFixed(1)+'%':'—');
  put('sync','Updated '+utc(data.now)+' UTC');clock();chart();table();
 }
 async function load(){
  if(loading)return;loading=true;const g=generation;
  try{
+ const started=Date.now();
  const r=await fetch('/api/terminal',{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});
  if(g!==generation)return;
  if(r.status===401)return gate(!!token);
  if(!r.ok)throw Error();
  const next=await r.json();if(g!==generation)return;
- data=next;offset=data.now-Date.now();try{if(token)localStorage.setItem('spotterToken',token)}catch{}
+ online=true;data=next;offset=data.now-started;try{if(token)localStorage.setItem('spotterToken',token)}catch{}
  render();
- }catch{if(g===generation){put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
+ }catch{if(g===generation){online=false;clock();put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
  finally{if(g===generation)loading=false;}
 }
-load();setInterval(()=>{if(el('login').hidden)load()},5000);setInterval(clock,1000);window.addEventListener('resize',chart);
+load();setInterval(()=>{if(el('login').hidden)load()},1500);setInterval(clock,250);window.addEventListener('resize',chart);
 </script>
 </body></html>

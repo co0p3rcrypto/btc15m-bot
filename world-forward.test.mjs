@@ -145,3 +145,30 @@ test('continuous paper service resumes the original ledger beyond 72 hours',()=>
   assert.throws(()=>startForward({key:'fixture',dir,continuous:true,autoTrade:true}));
  }finally{recorder?.stop();recorder?.db.close();rmSync(dir,{recursive:true,force:true});}
 });
+test('late reference and trigger do not replace already observed seconds',async()=>{
+ const t=Math.floor(Date.now()/1000)-185;
+ let calls=0;
+ const api=client('private',async()=>{
+  calls++;
+  const rows=calls===1?[]:[{ts:t+180,slotId:2,bid:.4,ask:calls===2?.47:.5,askQty:10}];
+  if(calls===3)rows.push({ts:t+185,slotId:3,bid:.4,ask:.46,askQty:10});
+  return Response.json({yesMint:'a',noMint:'b',yes:rows,no:rows});
+ });
+ const {book}=await api.history('SOL',t,180);
+ assert.equal(calls,3);assert.equal(book(t,180).yes.ask,.47);
+ assert.equal(book(t,185).yes.ask,.46);
+});
+test('bar collection retries a transient failure but respects rate limits',async t=>{
+ const {bars}=await import('./world-forward.mjs');
+ const time=Math.floor(Date.now()/1000)-1;
+ let calls=0;
+ t.mock.method(globalThis,'fetch',async()=>{
+  calls++;
+  if(calls===1)return new Response(null,{status:503});
+  if(calls===2)return Response.json([[time*1000,0,0,0,1,5,time*1000+999,0,0,1]]);
+  return new Response(null,{status:429});
+ });
+ assert.equal((await bars('BTC',time,1,1)).length,1);
+ await assert.rejects(bars('BTC',time,1,1),{name:'BarHTTP'});
+ assert.equal(calls,3);
+});

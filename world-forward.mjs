@@ -46,21 +46,22 @@ export function client(key,fetcher=fetch){
   async history(a,t,s){
    const lo=t+(s===300?0:s===420?300:180),hi=t+s+5;
    const url=market(a,t)+'/price-history?'+new URLSearchParams({startTs:lo,endTs:hi,resolution:1});
-   const first=await get(url);
+   const deadline=(hi+6)*1000;
+   const first=await get(url,true);
    validateHistory(first,lo,hi);
    const b=indexed(first,t,s+6);
-   if(!b[s])throw Error('reference unavailable');
-   if(!b[s+5]){
-    // A not-yet-published trigger may arrive later. Never replace an
-    // existing crossed or conflicting observation, nor the earlier path.
-    if([first.yes,first.no].some(rows=>rows.some(x=>x.ts===hi))||
-       Date.now()+1200>(hi+6)*1000)throw Error('trigger unavailable');
-    await new Promise(resolve=>setTimeout(resolve,750));
-    const next=await get(url,true);
-    validateHistory(next,lo,hi);
-    assert(next.yesMint===first.yesMint&&next.noMint===first.noMint);
-    b[s+5]=indexed(next,hi,1)[0];
-    if(!b[s+5])throw Error('trigger unavailable');
+   let latest=first;
+   // Only fill unpublished seconds. Never replace a partial or invalid pair.
+   for(let retry=0;!b[s]||!b[s+5];retry++){
+    const missing=b[s]?'trigger unavailable':'reference unavailable';
+    const absent=[s,s+5].filter(j=>!b[j]);
+    if(retry>=3||Date.now()+950>deadline||
+       absent.some(j=>[latest.yes,latest.no].some(rows=>rows.some(x=>x.ts===t+j))))throw Error(missing);
+    await new Promise(resolve=>setTimeout(resolve,600));
+    latest=await get(url,true,deadline);
+    validateHistory(latest,lo,hi);
+    assert(latest.yesMint===first.yesMint&&latest.noMint===first.noMint);
+    for(const j of absent)b[j]=indexed(latest,t+j,1)[0];
    }
    return {h:first,book:(_,j)=>b[j]};
   },
@@ -100,10 +101,21 @@ export function client(key,fetcher=fetch){
   }
  };
 }
-async function bars(asset,t,step,count,perp=false){
+export async function bars(asset,t,step,count,perp=false){
+ const deadline=(t+step*count+(step===60?11:5))*1000;
+ try{return await readBars(asset,t,step,count,perp,2500)}
+ catch(e){
+  if(!['TimeoutError','TypeError','AssertionError','TransientHTTP'].includes(e.name)||Date.now()+850>deadline)throw e;
+  await new Promise(resolve=>setTimeout(resolve,350));
+  const left=deadline-Date.now();
+  if(left<=0)throw e;
+  return readBars(asset,t,step,count,perp,Math.min(1500,left));
+ }
+}
+async function readBars(asset,t,step,count,perp,timeout){
  const base=perp?'https://fapi.binance.com/fapi/v1':'https://api.binance.com/api/v3';
- const r=await fetch(base+'/klines?'+new URLSearchParams({symbol:asset+'USDT',startTime:t*1000,interval:step===1?'1s':'1m',limit:count}),{redirect:'error',signal:AbortSignal.timeout(3700)});
- assert(r.ok);
+ const r=await fetch(base+'/klines?'+new URLSearchParams({symbol:asset+'USDT',startTime:t*1000,interval:step===1?'1s':'1m',limit:count}),{redirect:'error',signal:AbortSignal.timeout(timeout)});
+ if(!r.ok)throw Object.assign(Error("bar response unavailable"),{name:r.status>=500?"TransientHTTP":"BarHTTP"});
  const rows=await r.json();
  assert(rows.length===count&&rows.every((v,i)=>v[0]===(t+i*step)*1000&&v[6]===v[0]+step*1000-1&&v[6]<Date.now()&&+v[4]>0&&+v[5]>=+v[9]&&+v[9]>=0));
  return rows;
