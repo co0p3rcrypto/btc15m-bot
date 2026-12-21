@@ -5,6 +5,27 @@ import { bookFrom, tickerFor } from './world-shadow.mjs';
 export function createScanner({api, file, cash, signal, spot, onCall, now=Date.now}) {
   const db=new DatabaseSync(file);
   db.exec('CREATE TABLE IF NOT EXISTS calls(t INTEGER PRIMARY KEY, at INTEGER, side TEXT, mint TEXT, worst REAL, result TEXT)');
+  db.exec('CREATE TABLE IF NOT EXISTS scalps(t INTEGER PRIMARY KEY, entry INTEGER, cost REAL, shares REAL, hit INTEGER, exitBid REAL)');
+  const scalp=db.prepare('SELECT * FROM scalps WHERE t=?');
+  let watching=false, lastBid=null;
+  async function watch(){
+    const t=windowAt(now()), trade=scalp.get(t);
+    if(watching||!trade)return;
+    watching=true;
+    try{
+      const r=get.get(t), b=await api.orderbook('BTC',t), at=now(), q=b[r.side];
+      lastBid=null;
+      if(windowAt(at)!==t||b.status!=='active'||b[r.side+'Mint']!==r.mint||
+        !Number.isSafeInteger(q?.ts)||q.ts*1000<=trade.entry||q.ts*1000>at||at-q.ts*1000>=4000||
+        !(q.bid>0&&q.bid<=q.ask&&q.ask<1&&q.bidQty>=trade.shares))return;
+      lastBid={t,bid:q.bid,until:Math.min((t+900)*1000,q.ts*1000+4000)};
+      if(!trade.hit&&q.bid>=.70){
+        db.prepare('UPDATE scalps SET hit=?,exitBid=? WHERE t=?').run(at,q.bid,t);
+        onCall?.({direction:r.side==='yes'?'UP':'DOWN',at,exit:q.bid});
+      }
+    }catch{lastBid=null;}
+    finally{watching=false;}
+  }
   const get=db.prepare('SELECT * FROM calls WHERE t=?');
   let book, pending, live, busy=false, next=0, status='Waiting for World';
   const windowAt=ms=>Math.floor(ms/900000)*900;
@@ -54,7 +75,9 @@ export function createScanner({api, file, cash, signal, spot, onCall, now=Date.n
       if(!prior)db.prepare('INSERT INTO calls VALUES(?,?,?,?,?,NULL)').run(t,at,side,mint,q.worst);
       live={direction:s.side,worst:q.worst,until:Math.min(cutoff,q.ts*1000+5000)};
       status='Refreshing World quote';
-      if(!prior)onCall?.({...live,at});
+      const entry=q.worst<=.50&&q.ask<=.50&&Number.isSafeInteger(q.n)&&q.n>=2000000&&!scalp.get(t);
+      if(entry)db.prepare('INSERT INTO scalps VALUES(?,?,?,?,NULL,NULL)').run(t,at,q.worst,q.n/1e6);
+      if(!prior||entry)onCall?.({...live,at,entry});
     } catch {clear('World data unavailable');}
     finally {busy=false;}
   }
@@ -74,9 +97,11 @@ export function createScanner({api, file, cash, signal, spot, onCall, now=Date.n
   function snapshot(){
     const ms=now(),t=windowAt(ms);
     const stats=db.prepare('SELECT count(result) settled,coalesce(sum(result=side),0) wins,count(*) FILTER(WHERE at>=?) recent FROM calls').get(ms-86400000);
-    return {...stats,status,strike:book?.t===t?book.strike:null,
+    const trade=scalp.get(t), call=get.get(t);
+    const bid=lastBid?.t===t&&lastBid.until>ms?lastBid:null;
+    return {...stats,status,call:call?{at:call.at,side:call.side}:null,trade,bid,strike:book?.t===t?book.strike:null,
       live:book?.t===t&&live?.until>ms&&signal(book.strike,ms)?.side===live.direction?live:null,
       rows:db.prepare('SELECT at,side,worst,result FROM calls ORDER BY t DESC LIMIT 20').all()};
   }
-  return {tick,settle,snapshot};
+  return {tick,watch,settle,snapshot};
 }

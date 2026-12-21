@@ -2775,7 +2775,7 @@ function sampleSpot(t=Date.now()) {
   const v=getCompositeUsdSpot(t);
   if (!v || state.isStale || t-Math.max(state.cbSpotMs||0,state.krakenSpotMs||0)>5000) return;
   spotTrace.push({t,v});
-  if(spotTrace.length>180)spotTrace.shift();
+  if(spotTrace.length>900)spotTrace.shift();
 }
 function statusPayload() {
   const rec = getRecordSummary();
@@ -3527,16 +3527,17 @@ async function main() {
       const {client}=await import('./world-forward.mjs');
       scanner=createScanner({api:client(CONFIG.worldApiKey),file:path.join(DATA_DIR,'scanner.sqlite'),
         cash:CONFIG.worldCashMint,signal:shadowSignal,
-        onCall:({direction,worst,at})=>void notifyPhone({
-          title:'BTC 15m Grade A - '+direction,
-          body:'World $1 quote up to '+(worst*100).toFixed(2)+'c at '+new Date(at).toISOString().slice(11,19)+' UTC. Recheck price and time before manual entry.'
+        onCall:({direction,worst,at,entry,exit})=>void notifyPhone({
+          title:'BTC 15m '+(exit?'SCALP SELL ':entry?'Grade A SCALP BUY ':'Grade A ')+direction,
+          body:exit?'World bid '+(exit*100).toFixed(2)+'c at '+new Date(at).toISOString().slice(11,19)+' UTC. Check bid before selling if holding.':'World $1 quote up to '+(worst*100).toFixed(2)+'c at '+new Date(at).toISOString().slice(11,19)+' UTC. Recheck price and time before manual entry.'
         }).catch(()=>{}),
         spot:()=>getCompositeUsdSpot()||lastClose()});
       every(1000,scanner.tick);
+      every(1000,scanner.watch);
       every(60000,scanner.settle);
     } catch { console.warn('[scanner] initialization failed'); }
   }
-  every(5000, () => sampleSpot());
+  every(1000, () => sampleSpot());
   await startShadow();
   await startP5B();
   await startP6();

@@ -43,6 +43,7 @@ export function client(key,fetcher=fetch){
  }
  return {
   market:(a,t)=>get(market(a,t)),
+  orderbook:(a,t)=>get(market(a,t)+"/orderbook?_="+Date.now(),true),
   async history(a,t,s){
    const lo=t+(s===300?0:s===420?300:180),hi=t+s+5;
    const url=market(a,t)+'/price-history?'+new URLSearchParams({startTs:lo,endTs:hi,resolution:1});

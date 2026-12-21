@@ -41,9 +41,11 @@ form{margin:14vh auto;width:min(395px,92%)}form h1{font-size:24px;margin-bottom:
 <main id="dashboard" hidden>
 <p role="status" id="note"></p>
 <div class="grid">
-<article><div class="row"><h1>BTC / USD <small>· 15 min</small></h1><time id="timer"></time></div>
+<article><div class="row"><h1>BTC / USD <small>· 15 min / 1s</small></h1><time id="timer"></time></div>
 <div id="spot" class="big">—</div><p class="muted">Price to beat <span id="strike"></span> <span id="delta"></span></p>
-<div id="chart"></div></article>
+<div id="chart"></div>
+<div class="row" style="margin-top:16px"><h2>Scalp</h2><span class="muted">Buy ≤50¢ · sell bid ≥70¢</span></div>
+<strong id="scalp" aria-live="polite"></strong><div class="muted" id="bid"></div></article>
 <article><div class="row"><h2>World · Grade A only</h2><span class="badge">≤ 70¢</span></div>
 <div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p>
 <dl><div><dt>Worst price · $1 quote</dt><dd id="price">—</dd></div>
@@ -89,6 +91,19 @@ function chart(){
  }
  if(Number.isFinite(data.strike))svg+='<path stroke="#ffc682" stroke-dasharray="4 5" d="M0 '+y(data.strike)+'h'+(w-66)+'"/>';
  svg+='<polygon fill="url(#fill)" points="'+x(p[0].t)+','+(h-26)+' '+points+' '+x(last.t)+','+(h-26)+'"/><polyline stroke="#65e4bb" stroke-width="2" fill="none" points="'+points+'"/><circle fill="#65e4bb" r="4" cx="'+x(last.t)+'" cy="'+y(last.v)+'"/>';
+ const {call,trade}=data.scan||{};
+ function mark(at,label,color,lane){
+  if(!at||at<start||at>=start+900000)return;
+  const px=x(at),py=y(p.reduce((a,b)=>Math.abs(a.t-at)<Math.abs(b.t-at)?a:b).v);
+  const left=px>(w-66)/2;
+  svg+='<path stroke="'+color+'" stroke-dasharray="2 3" d="M'+px+' '+lane+'V'+py+'"/><circle cx="'+px+'" cy="'+py+'" r="4" fill="'+color+'"/><text style="fill:'+color+';font-weight:bold" text-anchor="'+(left?'end':'start')+'" x="'+(px+(left?-4:4))+'" y="'+lane+'">'+label+'</text>';
+ }
+ const side=call?.side==='yes'?'UP':'DOWN';
+ if(call&&call.at!==trade?.entry)mark(call.at,'A '+side,'#90baff',16);
+ if(trade){
+  mark(trade.entry,'BUY '+side+' '+cents(trade.cost),'#65e4bb',33);
+  mark(trade.hit,'SELL '+cents(trade.exitBid),'#ffc682',51);
+ }
  box.innerHTML='<svg role="img" aria-label="BTC price and target in current UTC window">'+svg+'</svg>';
 }
 function table(){
@@ -105,10 +120,17 @@ function clock(){
  if(!data)return;
  const f=data.scan;
  const live=online&&!data.stale&&!data.auto&&f?.live?.until>Date.now()+offset?f.live:null;
- put('call',live?.direction||'Scanning');
+ const trade=f?.trade, fresh=online&&f?.bid?.until>Date.now()+offset?f.bid:null;
+ const side=f?.call?.side==='yes'?'UP':'DOWN';
+ const sell=fresh?.bid>=.70;
+ const buy=trade&&!trade.hit&&live?.worst<=.50;
+ put('scalp',!online?'Offline':!trade?'Waiting for Grade A at 50¢ or less':sell?'SELL '+side+' · if holding':trade.hit?'Target seen · quote expired or below target':buy?'BUY '+side:'Watching '+side+' for exit');
+ el('scalp').className=sell?'warn':buy?'green':'';
+ put('bid',trade?'First quote '+cents(trade.cost)+' · Sell bid '+cents(fresh?.bid):'');
+ put('call',trade?.hit?'Called':live?.direction||'Scanning');
  el('call').className='big '+(live?.direction==='UP'?'green':live?'warn':'');
- put('price',cents(live?.worst));
- put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
+ put('price',cents(trade?.hit?null:live?.worst));
+ put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':trade?.hit?'Scalp target already seen':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
  const remaining=Math.max(0,Math.ceil(((data.windowId+1)*900000-Date.now()-offset)/1000));
  put('timer',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')+' left');
 }
@@ -139,6 +161,6 @@ async function load(){
  }catch{if(g===generation){online=false;clock();put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
  finally{if(g===generation)loading=false;}
 }
-load();setInterval(()=>{if(el('login').hidden)load()},1500);setInterval(clock,250);window.addEventListener('resize',chart);
+load();setInterval(()=>{if(el('login').hidden)load()},1000);setInterval(clock,250);window.addEventListener('resize',chart);
 </script>
 </body></html>
