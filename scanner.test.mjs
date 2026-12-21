@@ -42,3 +42,7 @@ for(const side of ['UP','DOWN'])test('scalp '+side+' uses fresh sell depth after
  x.ms+=4000;assert.equal(x.snapshot().bid,null);
  x.ms+=300000;assert.equal(x.snapshot().trade,undefined);
 });
+test('history includes a scalp once beside its standard call',async()=>{
+ const x=setup();x.ask=.49;x.worst=.50;await x.tick();x.ms+=1000;await x.tick();
+ assert.equal(x.history().length,1);assert.equal(x.history()[0].entry,x.ms);
+});

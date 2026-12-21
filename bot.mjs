@@ -3252,6 +3252,10 @@ function startHttpServer() {
         const {quotes,errors,rows}=forwardPaper.snapshot();
         sendJson(res,200,{...state,quotes,errors,latest:rows[0]?.received});return;
       }
+      if (req.method === 'GET' && p === '/api/call-history') {
+        const {callHistory}=await import('./call-history.mjs');
+        sendJson(res,200,callHistory(journal,scanner?.history()??[]));return;
+      }
       if (req.method === 'GET' && p === '/api/terminal') {
         const windowId=Math.floor(Date.now()/900000);
         const scan=scanner?.snapshot();

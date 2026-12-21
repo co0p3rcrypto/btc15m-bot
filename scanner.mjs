@@ -103,5 +103,5 @@ export function createScanner({api, file, cash, signal, spot, onCall, now=Date.n
       live:book?.t===t&&live?.until>ms&&signal(book.strike,ms)?.side===live.direction?live:null,
       rows:db.prepare('SELECT at,side,worst,result FROM calls ORDER BY t DESC LIMIT 20').all()};
   }
-  return {tick,watch,settle,snapshot};
+  return {tick,watch,settle,snapshot,history:()=>db.prepare('SELECT t,at,side,worst,result,entry,cost,hit FROM calls LEFT JOIN scalps USING(t) ORDER BY t DESC').all()};
 }

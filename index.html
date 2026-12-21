@@ -40,22 +40,28 @@ form{margin:14vh auto;width:min(395px,92%)}form h1{font-size:24px;margin-bottom:
 <form hidden id="login"><h1>Open your terminal</h1><label for="token">Bot API token</label><input type="password" id="token" required autocomplete="current-password"><button>Sign in</button><p class="muted" id="message">Use your bot token, not your World API key.</p></form>
 <main id="dashboard" hidden>
 <p role="status" id="note"></p>
+<div class="filters" style="margin-bottom:16px;width:fit-content" role="group" aria-label="Call type"><button id="whole" aria-pressed="true">Whole market</button><button id="fast" aria-pressed="false">Scalp</button></div>
 <div class="grid">
 <article><div class="row"><h1>BTC / USD <small>· 15 min / 1s</small></h1><time id="timer"></time></div>
 <div id="spot" class="big">—</div><p class="muted">Price to beat <span id="strike"></span> <span id="delta"></span></p>
 <div id="chart"></div>
-<div class="row" style="margin-top:16px"><h2>Scalp</h2><span class="muted">Buy ≤50¢ · sell bid ≥70¢</span></div>
-<strong id="scalp" aria-live="polite"></strong><div class="muted" id="bid"></div></article>
-<article><div class="row"><h2>World · Grade A only</h2><span class="badge">≤ 70¢</span></div>
-<div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p>
-<dl><div><dt>Worst price · $1 quote</dt><dd id="price">—</dd></div>
+</article>
+<article><div id="regularPanel"><div class="row"><h2>Grade A · settlement</h2><span class="badge">≤ 70¢</span></div>
+<div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p></div>
+<div id="fastPanel" hidden><h2>Grade A · buy ≤50¢ / sell bid ≥70¢</h2>
+<div class="big" id="scalp" aria-live="polite"></div><p class="muted" id="bid"></p></div>
+<dl><div><dt id="priceLabel">Worst price · $1 quote</dt><dd id="price">—</dd></div>
 <div><dt>Calls · last 24h</dt><dd id="recent"></dd></div>
-<div><dt>Settled · wins / losses</dt><dd id="record"></dd></div>
-<div><dt>Win rate · all settled</dt><dd id="rate"></dd></div></dl></article></div>
-<article id="quotes"><h2>Recent signals</h2>
+<div><dt id="recordLabel">Recorded · wins / losses</dt><dd id="record"></dd></div>
+<div><dt id="rateLabel">Recorded win rate</dt><dd id="rate"></dd></div><div><dt id="backLabel">Replay · wins / losses</dt><dd id="backrate">—</dd></div></dl>
+<p class="muted" id="coverage"></p></article></div>
+<article id="quotes"><div class="head"><h2>Signal history</h2>
+<div class="filters"><button id="recorded" aria-pressed="true">Recorded</button><button id="replay" aria-pressed="false">Replay</button></div>
+<p class="muted" id="summary"></p></div>
 <p class="muted">One call per market · at least 5 minutes remaining · check World before entering</p>
-<div class="scroll"><table><thead><tr><th>Time UTC</th><th>Side</th><th>Worst price</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
-<p class="muted caption">Results track direction at World settlement. Prices are quotes, not fills.</p></article>
+<div class="scroll"><table><thead><tr><th>Time UTC</th><th>Side</th><th>Price</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="row caption"><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></div>
+<p class="muted caption">Legacy calls use estimated prices and World outcomes. Scanner calls use World quotes. Replays simulate Grade A signals from minute bars and historical books. Target hits are not fills.</p></article>
 </main>
 <footer><span id="sync">Connecting…</span></footer>
 <script>
@@ -68,7 +74,9 @@ try{token=localStorage.getItem('spotterToken')||''}catch{}
 const incoming=new URLSearchParams(location.search).get('token');
 if(incoming){history.replaceState(null,'',location.pathname);token=incoming;try{localStorage.setItem('spotterToken',token)}catch{}}
 function gate(error){
- generation++;loading=false;data=null;token='';try{localStorage.removeItem('spotterToken')}catch{}
+ generation++;archive=null;lastKey='';retry=0;page=0;tab='recorded';showHistory();
+ for(const id of ['record','rate','backrate','coverage'])put(id,'—');
+ loading=false;data=null;token='';try{localStorage.removeItem('spotterToken')}catch{}
  el('dashboard').hidden=el('out').hidden=el('mode').hidden=true;el('login').hidden=false;
  put('sync','Signed out');put('message',error?'Token not accepted. Check your bot API token.':'Use your bot token, not your World API key.');
 }
@@ -99,21 +107,62 @@ function chart(){
   svg+='<path stroke="'+color+'" stroke-dasharray="2 3" d="M'+px+' '+lane+'V'+py+'"/><circle cx="'+px+'" cy="'+py+'" r="4" fill="'+color+'"/><text style="fill:'+color+';font-weight:bold" text-anchor="'+(left?'end':'start')+'" x="'+(px+(left?-4:4))+'" y="'+lane+'">'+label+'</text>';
  }
  const side=call?.side==='yes'?'UP':'DOWN';
- if(call&&call.at!==trade?.entry)mark(call.at,'A '+side,'#90baff',16);
- if(trade){
+ if(call&&!fast)mark(call.at,'A '+side,'#90baff',16);
+ if(fast&&trade){
   mark(trade.entry,'BUY '+side+' '+cents(trade.cost),'#65e4bb',33);
   mark(trade.hit,'SELL '+cents(trade.exitBid),'#ffc682',51);
  }
  box.innerHTML='<svg role="img" aria-label="BTC price and target in current UTC window">'+svg+'</svg>';
 }
-function table(){
+let fast=false,archive=null,tab='recorded',page=0,lastKey='',retry=0,fetching=false;
+const day=t=>new Date(t*1000).toISOString().slice(0,10);
+function stats(rows){
+ const w=rows.filter(r=>r[3]==='Win'||r[3]==='Target hit').length;
+ const n=rows.filter(r=>r[3]!=='Pending').length;
+ return {n,record:w+' / '+(n-w),rate:n?(100*w/n).toFixed(1)+'%':'—'};
+}
+function showHistory(){
  const rows=el('rows');rows.replaceChildren();
- for(const r of data.scan?.rows||[]){
+ const recorded=(fast?archive?.scalpCalls:archive?.recorded)||[],replay=(fast?archive?.scalps:archive?.replay)||[];
+ const live=stats(recorded),past=stats(replay);
+ put('record',live.record);put('rate',live.rate);put('backrate',past.record+' · '+past.rate);
+ put('recordLabel',fast?'Recorded · hits / misses':'Recorded · wins / losses');
+ put('backLabel',fast?'Replay · hits / misses':'Replay · wins / losses');
+ put('rateLabel',fast?'Recorded target hit rate':'Recorded win rate');
+ put('priceLabel',fast?'Current sell bid':'Worst price · $1 quote');
+ const list=tab==='recorded'?recorded:replay,total=Math.max(1,Math.ceil(list.length/20));
+ page=Math.min(page,total-1);
+ for(const id of ['recorded','replay'])el(id).setAttribute('aria-pressed',String(id===tab));
+ const st=stats(list);
+ put('summary',!archive?'Loading history…':!list.length?'No calls yet':day(list.at(-1)[0])+' – '+day(list[0][0])+' · '+list.length+' calls · '+st.record+(fast?' hits / misses':' W / L')+' · '+st.rate);
+ for(const [t,side,c,result,source] of list.slice(page*20,page*20+20)){
   const tr=rows.insertRow();
-  for(const value of [new Date(r.at).toISOString().slice(5,16).replace('T',' '),r.side==='yes'?'UP':'DOWN',cents(r.worst),!r.result?'Pending':r.side===r.result?'Win':'Loss'])
-   tr.insertCell().textContent=value;
+  for(const v of [day(t)+' '+utc(t*1000).slice(0,5),side==='yes'?'UP':'DOWN',cents(c/100),result+(source?' · '+source:'')])tr.insertCell().textContent=v;
  }
- if(!rows.rows.length){const cell=rows.insertRow().insertCell();cell.colSpan=4;cell.textContent='No Grade A calls recorded yet.'}
+ put('page',page+1+' / '+total);el('prev').disabled=!page;el('next').disabled=page+1>=total;
+}
+for(const id of ['recorded','replay'])el(id).onclick=()=>{tab=id;page=0;showHistory()};
+el('prev').onclick=()=>{page--;showHistory()};el('next').onclick=()=>{page++;showHistory()};
+for(const id of ['whole','fast'])el(id).onclick=()=>{
+ fast=id==='fast';page=0;
+ el('regularPanel').hidden=fast;el('fastPanel').hidden=!fast;
+ el('whole').setAttribute('aria-pressed',String(!fast));el('fast').setAttribute('aria-pressed',String(fast));
+ showHistory();clock();chart();
+};
+async function table(){
+ const f=data.scan,key=JSON.stringify([f?.settled,f?.rows?.[0]?.at,f?.trade?.entry,f?.trade?.hit,data.windowId,!!f]),g=generation;
+ if(fetching||key===lastKey||Date.now()<retry)return;
+ fetching=true;
+ try{
+  const r=await fetch('/api/call-history',{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});
+  if(!r.ok)throw Error();
+  const a=await r.json();if(g!==generation)return;
+  archive={scalpCalls:a.scalpCalls,recorded:a.recorded,replay:a.rows.filter(x=>['Win','Loss'].includes(x[3])),scalps:a.rows.filter(x=>!['Win','Loss'].includes(x[3]))};
+  lastKey=key;
+  put('coverage','Replay '+day(a.start)+' – '+day(a.end)+' UTC · separate from recorded calls');
+  showHistory();
+ }catch{if(g===generation){retry=Date.now()+10000;put('coverage','History unavailable · retrying')}}
+ finally{fetching=false}
 }
 let online=false;
 function clock(){
@@ -124,13 +173,14 @@ function clock(){
  const side=f?.call?.side==='yes'?'UP':'DOWN';
  const sell=fresh?.bid>=.70;
  const buy=trade&&!trade.hit&&live?.worst<=.50;
- put('scalp',!online?'Offline':!trade?'Waiting for Grade A at 50¢ or less':sell?'SELL '+side+' · if holding':trade.hit?'Target seen · quote expired or below target':buy?'BUY '+side:'Watching '+side+' for exit');
- el('scalp').className=sell?'warn':buy?'green':'';
- put('bid',trade?'First quote '+cents(trade.cost)+' · Sell bid '+cents(fresh?.bid):'');
- put('call',trade?.hit?'Called':live?.direction||'Scanning');
+ put('recent',fast?archive?.scalpCalls.filter(x=>x[0]*1000>=data.now-86400000).length??'—':f?.recent??'—');
+ put('scalp',!online?'Offline':!trade?'Scanning':sell?'SELL '+side:trade.hit?'Target seen':buy?'BUY '+side:'Watch '+side);
+ el('scalp').className='big '+(sell?'warn':buy?'green':'');
+ put('bid',trade?(sell?'If holding · ':'')+'First quote '+cents(trade.cost):'Waiting for Grade A at 50¢ or less');
+ put('call',live?.direction||'Scanning');
  el('call').className='big '+(live?.direction==='UP'?'green':live?'warn':'');
- put('price',cents(trade?.hit?null:live?.worst));
- put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':trade?.hit?'Scalp target already seen':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
+ put('price',cents(fast?fresh?.bid:live?.worst));
+ put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
  const remaining=Math.max(0,Math.ceil(((data.windowId+1)*900000-Date.now()-offset)/1000));
  put('timer',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')+' left');
 }
@@ -142,9 +192,7 @@ function render(){
  put('spot',money(data.spot));put('strike',money(data.strike));
  const d=data.spot!=null&&data.strike!=null?data.spot-data.strike:null;
  put('delta',d==null?'':(d>0?'+':'')+money(d));el('delta').className=d>=0?'green':'warn';
- put('recent',f?.recent??'—');
- put('record',f?f.wins+' / '+(f.settled-f.wins):'—');
- put('rate',f?.settled?(100*f.wins/f.settled).toFixed(1)+'%':'—');
+
  put('sync','Updated '+utc(data.now)+' UTC');clock();chart();table();
 }
 async function load(){
