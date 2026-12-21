@@ -78,11 +78,28 @@ footer{font-size:11px}footer a{font-size:inherit}
 #market.expanded #chart{flex:1;min-height:160px}
 body:has(#market.expanded){overflow:hidden}
 #expand{font-size:16px!important}
+.buy{display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border-radius:8px;font:700 13px system-ui,sans-serif;color:#07231c;background:var(--mint);text-decoration:none;box-shadow:0 0 18px #52ebcb33}
+.buy:hover{filter:brightness(1.12)}.buy.quiet{background:none;color:var(--mint);box-shadow:inset 0 0 0 1px #52ebcb55}
+#boardToggle[aria-pressed=true]{color:var(--mint);box-shadow:inset 0 0 0 1px #52ebcb55}
+#board{position:fixed;inset:0 0 auto 0;z-index:4;max-height:50vh;overflow:auto;padding:14px 3% 16px;background:linear-gradient(#0a1524f2,#081120f2);border-bottom:1px solid #2b4563;box-shadow:0 18px 40px #000a;backdrop-filter:blur(8px)}
+#board .row{margin:0 auto 10px;width:min(1340px,100%)}#board h2{font-size:14px;color:#dfe9f6}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:min(1340px,100%);margin:auto}
+.card{display:block;text-decoration:none;color:inherit;background:#0f1d30;border:1px solid #27405d;border-radius:12px;padding:12px 14px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--mint);transform:translateY(-1px)}.card.stale{opacity:.55}
+.card .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
+.card .coin{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;margin-right:8px;font:800 11px system-ui;color:#fff}
+.card time{font-size:11px;padding:3px 7px}.card .ptb{font:12px ui-monospace,monospace;color:var(--amber);margin:6px 0 8px}
+.card .sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card .side{border-radius:8px;padding:6px 8px;font:700 13px ui-monospace,monospace;text-align:center}
+.card .up{background:#123a30;color:#55f0c0}.card .dn{background:#3d1b27;color:#ff8399}.card .side small{display:block;font:600 10px system-ui;color:var(--muted)}
+.card .go{margin-top:8px;font-size:12px;font-weight:700;color:var(--mint)}.card .tag{font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px;background:#52ebcb22;color:var(--mint)}
+@media(max-width:580px){#board{padding:10px 3%}#cards{grid-template-columns:1fr 1fr}.card{padding:10px}.card .top{font-size:13px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><path d="M14 0v7m0 14v7M0 14h7m14 0h7"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg>SPOTTER</div>
-<div class="row"><span id="mode" class="badge" hidden></span><button id="out" hidden>Sign out</button></div></header>
+<div class="row"><button id="boardToggle" hidden aria-pressed="false" aria-controls="board">▦ All 15m markets</button><span id="mode" class="badge" hidden></span><button id="out" hidden>Sign out</button></div></header>
+<section id="board" hidden aria-label="All World 15-minute markets"><div class="row"><h2>World 15-minute markets · live prices</h2><button id="boardClose" aria-label="Hide markets">✕</button></div>
+<div id="cards"></div><p class="muted" style="width:min(1340px,100%);margin:8px auto 0;font-size:11px">Prices are World's displayed ask, not a $1 quote. Grade A calls cover BTC only. Tap a market to open it on World.</p></section>
 <form hidden id="login"><h1>Open your terminal</h1><label for="token">Bot API token</label><input type="password" id="token" required autocomplete="current-password"><button>Sign in</button><p class="muted" id="message">Use your bot token, not your World API key.</p></form>
 <main id="dashboard" hidden>
 <p role="status" id="note"></p>
@@ -100,9 +117,11 @@ body:has(#market.expanded){overflow:hidden}
 <div id="ohlc"></div><div id="chart"></div>
 </article>
 <article><div id="regularPanel"><div class="row"><h2>Grade A · settlement</h2><span class="badge">≤ 70¢</span></div>
-<div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p></div>
+<div class="big" id="call" aria-live="polite">Scanning</div><p id="reason" class="muted"></p>
+<a class="buy quiet" id="buyWhole" href="https://world.xyz/event/WXBTC15M" target="_blank" rel="noopener noreferrer">Open BTC 15m on World ↗</a></div>
 <div id="fastPanel" hidden><h2>Grade A · buy ≤50¢ / sell bid ≥70¢</h2>
-<div class="big" id="scalp" aria-live="polite"></div><p class="muted" id="bid"></p></div>
+<div class="big" id="scalp" aria-live="polite"></div><p class="muted" id="bid"></p>
+<a class="buy quiet" id="buyScalp" href="https://world.xyz/event/WXBTC15M" target="_blank" rel="noopener noreferrer">Open BTC 15m on World ↗</a></div>
 <dl><div><dt id="priceLabel">Worst price · $1 quote</dt><dd id="price">—</dd></div>
 <div><dt>Calls · last 24h</dt><dd id="recent"></dd></div>
 <div><dt id="recordLabel">Recorded · wins / losses</dt><dd id="record"></dd></div>
@@ -133,7 +152,7 @@ function gate(error){
  generation++;archive=null;lastKey='';retry=0;page=0;tab='recorded';showHistory();
  for(const id of ['record','rate','backrate','coverage'])put(id,'—');
  loading=false;data=null;token='';try{localStorage.removeItem('spotterToken')}catch{}
- el('dashboard').hidden=el('out').hidden=el('mode').hidden=true;el('login').hidden=false;
+ el('dashboard').hidden=el('out').hidden=el('mode').hidden=el('boardToggle').hidden=el('board').hidden=true;el('login').hidden=false;el('cards').replaceChildren();
  put('sync','Signed out');put('message',error?'Token not accepted. Check your bot API token.':'Use your bot token, not your World API key.');
 }
 el('out').onclick=()=>gate(false);
@@ -283,7 +302,39 @@ async function table(){
  }catch{if(g===generation){retry=Date.now()+10000;put('coverage','History unavailable · retrying')}}
  finally{fetching=false}
 }
-let online=false;
+let online=false,boardOpen=true;
+try{boardOpen=localStorage.getItem('spotterBoard')!=='0'}catch{}
+const COIN={BTC:['#f7931a','₿'],ETH:['#627eea','Ξ'],SOL:['#9945ff','S'],XRP:['#2a7de1','X'],HYPE:['#2bb5a3','H']};
+function showBoard(open){
+ boardOpen=open;try{localStorage.setItem('spotterBoard',open?'1':'0')}catch{}
+ el('board').hidden=!open||el('dashboard').hidden;el('boardToggle').setAttribute('aria-pressed',String(open));
+}
+el('boardToggle').onclick=()=>showBoard(!boardOpen);el('boardClose').onclick=()=>showBoard(false);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&boardOpen&&!el('market').classList.contains('expanded'))showBoard(false)});
+function left(close){const s=Math.max(0,Math.ceil((close-Date.now()-offset)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function renderBoard(){
+ const list=data?.board,box=el('cards');
+ if(!Array.isArray(list)){box.replaceChildren();return}
+ const f=data.scan,live=online&&!data.stale&&!data.auto&&f?.live?.until>Date.now()+offset?f.live:null;
+ box.replaceChildren(...list.map(m=>{
+  const a=document.createElement('a');a.className='card'+(m.stale?' stale':'');a.href=m.url;a.target='_blank';a.rel='noopener noreferrer';
+  const [color,glyph]=COIN[m.asset]||['#567','?'];
+  const top=document.createElement('div');top.className='top';
+  const name=document.createElement('span'),coin=document.createElement('span');coin.className='coin';coin.style.background=color;coin.textContent=glyph;
+  name.append(coin,m.asset);
+  if(m.asset==='BTC'&&live){const tag=document.createElement('span');tag.className='tag';tag.textContent=' A '+live.direction;tag.style.marginLeft='8px';name.append(tag)}
+  const t=document.createElement('time');t.dataset.close=m.close;t.textContent=left(m.close);top.append(name,t);
+  const ptb=document.createElement('div');ptb.className='ptb';
+  ptb.textContent=m.stale&&m.yesAsk==null?'Waiting for World prices':'To beat '+(Number.isFinite(m.priceToBeat)?'$'+m.priceToBeat.toLocaleString('en-US',{maximumFractionDigits:m.priceToBeat<10?4:2}):'—');
+  const sides=document.createElement('div');sides.className='sides';
+  for(const [cls,label,ask] of [['up','UP',m.yesAsk],['dn','DOWN',m.noAsk]]){
+   const s=document.createElement('div');s.className='side '+cls;s.textContent=Number.isFinite(ask)?Math.round(ask*100)+'¢':'—';
+   const sm=document.createElement('small');sm.textContent=label;s.prepend(sm);sides.append(s);
+  }
+  const go=document.createElement('div');go.className='go';go.textContent=m.stale?'Prices stale · open on World ↗':'Open on World ↗';
+  a.append(top,ptb,sides,go);return a;
+ }));
+}
 function clock(){
  if(!data)return;
  const f=data.scan;
@@ -302,10 +353,15 @@ function clock(){
  put('reason',!online?'Reconnecting':data.stale?'Waiting for fresh BTC data':live?'Grade A · manual entry':f?.status||'Scanner unavailable');
  const remaining=Math.max(0,Math.ceil(((data.windowId+1)*900000-Date.now()-offset)/1000));
  put('timer',String(Math.floor(remaining/60)).padStart(2,'0')+':'+String(remaining%60).padStart(2,'0')+' left');
+ const bw=el('buyWhole'),bs=el('buyScalp');
+ bw.textContent=live?'Buy '+live.direction+' on World ↗':'Open BTC 15m on World ↗';bw.classList.toggle('quiet',!live);
+ bs.textContent=buy?'Buy '+side+' on World ↗':sell?'Sell on World ↗':'Open BTC 15m on World ↗';bs.classList.toggle('quiet',!(buy||sell));
+ for(const t of el('cards').querySelectorAll('time[data-close]'))t.textContent=left(Number(t.dataset.close));
 }
 function render(){
  const f=data.scan;
- el('login').hidden=true;el('dashboard').hidden=el('out').hidden=el('mode').hidden=false;
+ el('login').hidden=true;el('dashboard').hidden=el('out').hidden=el('mode').hidden=el('boardToggle').hidden=false;
+ el('board').hidden=!boardOpen;el('boardToggle').setAttribute('aria-pressed',String(boardOpen));renderBoard();
  el('mode').className='badge';put('mode','Signals only');
  put('note',data.stale?'BTC feed is stale.':'');
  put('spot',money(data.spot));put('strike',money(data.strike));

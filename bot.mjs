@@ -112,7 +112,7 @@ const CONFIG = {
   ntfyServer: (process.env.NTFY_SERVER || 'https://ntfy.sh').replace(/\/+$/, ''),
   ntfyToken: (process.env.NTFY_TOKEN || '').trim(),
   discordWebhookUrl: (process.env.DISCORD_WEBHOOK_URL || '').trim(),
-  alertTradeUrl: (process.env.ALERT_TRADE_URL || 'https://world.xyz').trim(),
+  alertTradeUrl: (process.env.ALERT_TRADE_URL || 'https://world.xyz/event/WXBTC15M').trim(),
   publicUrl: (process.env.PUBLIC_URL || '').replace(/\/+$/, ''),
   notifySettle: envBool('NOTIFY_SETTLE', true),
   worldEnabled: envBool('WORLD_ENABLED', true),
@@ -3212,6 +3212,7 @@ async function p5bReport() {
 }
 
 let forwardPaper=null;
+let board=null; // display-only overview of every World 15m market
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3268,7 +3269,8 @@ function startHttpServer() {
           stale:state.isStale,strike:scan?.strike??null,
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
-          requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null});
+          requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
+          board:board?.snapshot()??null});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3547,6 +3549,14 @@ async function main() {
     } catch { console.warn('[scanner] initialization failed'); }
   }
   every(1000, () => sampleSpot());
+  try {
+    const {createBoard}=await import('./world-board.mjs');
+    const marketBase=new URL(CONFIG.worldMarketsUrl);marketBase.search='';
+    board=createBoard({fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),marketBase),
+      {timeoutMs:3500,headers:WORLD_PROXY_HEADERS})});
+    every(4000,board.tick);
+    void board.tick();
+  } catch { console.warn('[board] initialization failed'); }
   await startShadow();
   await startP5B();
   await startP6();
