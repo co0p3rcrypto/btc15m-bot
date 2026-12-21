@@ -1,7 +1,7 @@
 {
   "name": "spotter",
   "version": "5.0.0",
-  "description": "Spotter \u2014 BTC 15m Directional Quant Predictor & Cloud Bot",
+  "description": "Spotter — BTC 15m Directional Quant Predictor & Cloud Bot",
   "main": "bot.mjs",
   "type": "module",
   "scripts": {
@@ -16,6 +16,7 @@
     "node": ">=24"
   },
   "dependencies": {
+    "lightweight-charts": "5.0.8",
     "ws": "^8.18.0"
   }
 }

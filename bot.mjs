@@ -3218,6 +3218,11 @@ function startHttpServer() {
     try { url = new URL(req.url || '/', 'http://localhost'); } catch (_) { sendJson(res, 400, { ok: false }); return; }
     const p = url.pathname;
     try {
+      if (req.method === 'GET' && p === '/assets/lightweight-charts-5.0.8.js') {
+        const js=fs.readFileSync(new URL('./node_modules/lightweight-charts/dist/lightweight-charts.standalone.production.js',import.meta.url));
+        res.writeHead(200,{'Content-Type':'text/javascript; charset=utf-8','Cache-Control':'public, max-age=31536000, immutable'});
+        res.end(js);return;
+      }
       if (req.method === 'GET' && (p === '/' || p === '/index.html')) {
         if (!indexHtmlBuf) { sendJson(res, 404, { ok: false, error: 'index.html not found' }); return; }
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': indexHtmlBuf.length, 'Cache-Control': 'no-store, must-revalidate' });
