@@ -148,7 +148,7 @@ export function createCap70({model, cuts = model.cuts, klines, starts, prices, m
   }
   // Open and finished calls, newest first, for one coin or all.
   const list = (page = 0, size = 20, coin = null) => pageOf([...calls.values()].filter(c => !coin || c.coin === coin).sort((a, b) => b.at - a.at), page, size);
-  return {second, trade, whole, settle, snapshot, list, tapes, start: () => Promise.all(coins.map(c => heal(c))), tick: () => { for (const c of coins) if (!feed[c].ready || feed[c].queue.length) heal(c); }, ready: c => feed[c].ready};
+  return {second, trade, whole, settle, snapshot, list, tapes, start: () => Promise.all(coins.map(c => heal(c))), tick: () => { for (const c of coins) if (!feed[c].ready || feed[c].queue.length) heal(c); }, ready: c => feed[c].ready, intact: seen};
 }
 // Quick look at one market with the last price World showed: true when the coin has moved ahead of it on a side that may be cheap, so a fresh
 // price is worth asking for. A number is how many milliseconds to leave between asks: BLANK when no price is known, NEAR when only World's price has to move, CLOSE when it only has to move a little.
@@ -206,14 +206,14 @@ export function openCap70({file, modelFile = new URL('./cap70-model.bin.gz', imp
     quote: ask && (async (ticker, side) => ask(raw.get(ticker) ?? await rawMarket(ticker), side)),
   });
   // The stream sends every trade, and every coin's second as it closes. If it goes quiet or drops, connect again; missing seconds are filled from the candles.
-  let ws = null, heard = 0, tries = 0, due = 0;
+  let ws = null, heard = 0, tries = 0, due = 0; const ears = [];
   function connect() {
     let mine; heard = clock(); try { mine = ws = new Socket(`${stream}/stream?streams=${coins.flatMap(c => ['kline_1s', 'aggTrade'].map(k => c.toLowerCase() + 'usdt@' + k)).join('/')}`); } catch { drop(); return; } let first = true;
     mine.onmessage = e => {
       if (mine !== ws) return; let d = null; try { d = JSON.parse(e.data)?.data; } catch { return; } if (!d?.s) return;
       heard = clock(); tries = 0; if (first) { first = false; for (const c of coins) svc.whole(c, d.E); }
       const coin = String(d.s).slice(0, -4), k = d.k; if (!coins.includes(coin)) return;
-      if (d.e === 'aggTrade') svc.trade(coin, d.T, Number(d.p)); else if (k?.x === true && Number(k.c) > 0) svc.second(coin, k.t / 1000, Number(k.c));
+      if (d.e === 'aggTrade') { svc.trade(coin, d.T, Number(d.p)); for (const f of ears) f(coin, d.T); } else if (k?.x === true && Number(k.c) > 0) svc.second(coin, k.t / 1000, Number(k.c));
     };
     mine.onclose = mine.onerror = () => { if (mine === ws) drop(); };
   }
@@ -221,7 +221,8 @@ export function openCap70({file, modelFile = new URL('./cap70-model.bin.gz', imp
   return {
     start() { connect(); return svc.start(); },
     tick() { if (ws && clock() - heard > 6000) drop(); if (!ws && clock() >= due) connect(); svc.tick(); },
-    settle: svc.settle, snapshot: () => ({...svc.snapshot(), tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
+    // hear(f): f(coin, ms) after every Binance trade, for the automatic buyer.
+    hear: f => ears.push(f), settle: svc.settle, snapshot: () => ({...svc.snapshot(), tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
     // One page of live or past calls for the history list, for one coin or all. Null when the request makes no sense.
     calls(list, page, coin = null) {
       if (!['live', 'past'].includes(list) || !Number.isInteger(page) || page < 0 || page > 1e5 || (coin !== null && !coins.includes(coin))) return null;

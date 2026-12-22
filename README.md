@@ -39,6 +39,33 @@ Live calls and World's official results go to `/data/hyper5-calls.ndjson`. The f
 
 `GET /api/hyper5?mode=strict|main|max&list=live|past&page=0&coin=SOL` lists calls (leave out `coin` for all five). `GET /api/terminal?coin=SOL` adds that coin's price chart.
 
+## 70¢ or less
+
+One call per 5-minute, 15-minute and 1-hour market for the same five coins, made when the model is at least 82% sure (79% on 1 hour) while World shows 70¢ or less. `cap70.mjs` reads every Binance trade and World's prices.
+
+| Past tests, 17 November to 21 December 2026 | |
+|---|---|
+| Right | 84.9% of 1,559 |
+| Calls a day | 44 |
+| World's price at the call | 56¢ on average |
+| Still 70¢ or less one second later | 16.7% |
+
+The rule was fixed first and scored once. Most of these prices last under a second, so **nobody clicking by hand gets this win rate**: five seconds later about 4 or 5 a day were left, and 70% to 72% of those were right.
+
+### Automatic buyer
+
+`cap70-buyer.mjs` looks at the same markets at every Binance trade and every change of World's price. It starts in **practice**: no wallet and no orders. It writes down what World's price was 0.2 to 1 second after each pick and how the market ended, in `/data/cap70-buys.ndjson`. The page counts a pick as bought if the price was still 70¢ or less 0.4 seconds later. That is a guess at how long an order takes, and only real orders can show the true figure.
+
+Real orders need three things on the server, and nothing on the page can turn them on:
+
+- `WORLD_LIVE_OK=yes`, set only once World has agreed. World's terms list places where its services may not be used, and Singapore, where the server runs, is one of them.
+- `SOLANA_PRIVATE_KEY` for a wallet used for nothing else, with CASH and a little SOL.
+- `CAP70_BUYER=live`.
+
+It then buys $1 at a time, at most once per market, with a hard limit of 70¢ on World's page. It takes every order apart and checks it before signing. It stops for the day at $5 lost and for good at $10 lost, counting money in open markets as lost, and it also stops after 60 orders in a day or 4 errors in a row. `CAP70_BUYER=off` turns practice off too. `WORLD_AUTO_TRADE` has nothing to do with it and stays off.
+
+`GET /api/cap70` returns calls, the record and the buyer. `GET /api/cap70/calls?list=live|past&page=0&coin=SOL` lists calls. `POST /api/cap70/buyer` with `{"stop":true}` or `{"stop":false}` stops real orders or lets them go on.
+
 ## Spotter Sports
 
 Calls on World's game-winner markets in 18 leagues: NBA, NFL, NHL, MLB, college basketball and football, and 12 soccer leagues. `sports.mjs` blends World's price with Kalshi's public price, looks every 15 minutes for the day before a game and every minute of play, and calls a side once it is sure enough two checks in a row. World must still sell that side at 97¢ or less with at least $1 on offer, confirmed in its live order book. There is one call per game and setting, and it never changes. World's official result settles it, and a game without exactly one winner counts neither way. It reads public prices, scores and results only. It cannot quote, sign or trade.

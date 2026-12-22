@@ -57,13 +57,15 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 .game.turned{border-color:#8a6b3b}.turned .gcall,.turned .gside.pick :is(.nm,.pc){color:var(--amber)}.turned .gside.pick .meter i{background:var(--amber)}.called.turned .pick .px{background:none;color:var(--amber);box-shadow:inset 0 0 0 1px #8a6b3b}.gwhy{font-size:12px;line-height:1.45;color:var(--soft);padding:5px 0 3px}.gwhy:empty{display:none}
 #byLeague{margin-top:14px}#byLeague :is(th,td){padding:6px 0;font-size:12px;font-family:inherit;background:none;font-weight:500}#byLeague :is(th,td):nth-child(2){text-align:right}#byLeague :is(th,td):first-child{white-space:normal}#byLeague th{border-top:0;color:var(--muted)}
 /* 70 cents or less */
-#cheapNow{grid-area:calls}#cheapGone{grid-area:live}.sgrid>#quotes{grid-area:next;margin-top:0}.sgrid>#quotes :is(th,td){padding-inline:14px}.sgrid>#quotes :is(th,td):first-child{padding-left:22px}.sgrid>#quotes :is(th,td):last-child{padding-right:22px}#cheapPanel{grid-area:side;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow:auto}
+#cheapNow{grid-area:calls}#cheapGone{grid-area:live}#cheap .sgrid{grid-template-areas:"calls side" "live side" "auto side" "next side";grid-template-rows:auto auto auto 1fr}#cheapAuto{grid-area:auto;padding:18px 22px;border:1px solid var(--edge);border-radius:14px;background:var(--panel)}#cheapAuto h2{margin:0}#cheapAuto>.muted{margin-top:7px;max-width:64ch;line-height:1.5}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;margin:15px 0 0}.tally div{display:block;padding:0;border:0}.tally dt{font-size:12px;color:var(--muted)}.tally dd{text-align:left;font:700 19px/1.4 var(--mono)}
+#aLast{margin-top:13px}#aLast :is(th,td){padding:7px 0 7px 14px;font-size:12.5px;background:none;text-align:right}#aLast :is(th,td):first-child{padding-left:0;text-align:left;font-family:inherit;font-weight:600}#aLast th{font-weight:500!important;color:var(--muted)}#aLast .off{color:var(--muted)}#aTodo{margin:15px 0 0;padding:13px 0 0;border-top:1px solid var(--edge);list-style:none;font-size:13px;color:var(--soft)}#aTodo li{display:flex;gap:9px;padding:3px 0}#aTodo b{font-weight:650;color:var(--muted);min-width:44px}#aTodo .done b{color:var(--green)}#aStop{margin-top:14px;font-size:13px;font-weight:650}.sgrid>#quotes{grid-area:next;margin-top:0}.sgrid>#quotes :is(th,td){padding-inline:14px}.sgrid>#quotes :is(th,td):first-child{padding-left:22px}.sgrid>#quotes :is(th,td):last-child{padding-right:22px}#cheapPanel{grid-area:side;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow:auto}
 .pay{display:grid;grid-template-columns:1fr 1fr auto;gap:0 14px;align-items:end;margin:9px 0 3px}.pay span{font-size:12px;color:var(--muted)}.pay b{display:block;font:700 19px/1.3 var(--mono);color:var(--soft)}.pay .now b{color:var(--ink)}.pay a{font-weight:750;font-size:13px;padding:9px 14px;border-radius:8px;text-decoration:none;color:var(--on);background:var(--ink)}.pay a:hover{background:#dcdcd8}
 .moved{background:var(--panel)!important}.moved .now b{color:var(--amber)}.moved .pay a{background:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--edge2)}.moved .pay a:hover{background:var(--hover)}
 .game .lg{display:flex;align-items:center;gap:7px;color:var(--soft)}#cheap .lg .dot{width:20px;height:20px;font-size:10px}#cSound{margin-top:12px;font-size:13px;font-weight:650;color:var(--soft)}#cSound[aria-pressed=true]{color:var(--on);background:var(--ink);border-color:var(--ink)}
 #byLength{margin-top:14px}#byLength :is(th,td){padding:6px 0 6px 10px;font-size:12px;font-family:inherit;background:none;font-weight:500;white-space:normal}#byLength :is(th,td):first-child{padding-left:0}#byLength :is(th,td):nth-child(2){text-align:right}#byLength th{border-top:0;color:var(--muted);vertical-align:bottom}
 @media(max-width:1100px){.coin{padding:10px}.coin .say{font-size:17px}.coin .say small{display:block;margin:0}}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side-panel{padding:16px}dl div{padding:9px 0}.sgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"calls" "live" "side" "next";grid-template-rows:none}:is(#sportsPanel,#cheapPanel){position:static;max-height:none;margin-bottom:22px}#chart{height:280px}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side-panel{padding:16px}dl div{padding:9px 0}.sgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"calls" "live" "side" "next";grid-template-rows:none}#cheap .sgrid{grid-template-areas:"calls" "live" "auto" "side" "next";grid-template-rows:none}#cheapAuto{padding:16px}.tally{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}:is(#sportsPanel,#cheapPanel){position:static;max-height:none;margin-bottom:22px}#chart{height:280px}}
 @media(max-width:760px){header{height:auto;flex-wrap:wrap;padding:12px 0 10px;gap:10px}#tabs{order:3;width:100%}#tabs button{flex:1;padding:9px 6px}
 #cards{gap:6px}.coin{padding:9px 3px 8px;text-align:center}.coin .top{justify-content:center}.coin .id{flex-direction:column;gap:4px;font-size:13px}.coin time,.coin .sides{display:none}.coin .say{margin:3px 0 0;font-size:14px;line-height:1.3}.coin .say.quiet{font-size:11px;line-height:1.35;font-weight:600}.coin .say small{font-size:11px}.coin .rec{margin-top:3px;font-size:11px}.coin .rec .w{display:none}}
 @media(max-width:700px){.gamegrid{grid-template-columns:minmax(0,1fr);gap:8px}.game{padding:10px 12px 7px}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-3vw;padding:2px 3vw;scrollbar-width:none}.chips button{flex:none}}
@@ -89,6 +91,12 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <div class="sgrid">
 <section class="gamebox" id="cheapNow" aria-labelledby="nowHead"><h2 id="nowHead">Still 70¢ or less</h2><div class="gamegrid" id="nowCalls"></div></section>
 <section class="gamebox" id="cheapGone" aria-labelledby="goneHead"><h2 id="goneHead">Price has moved</h2><div class="gamegrid" id="goneCalls"></div></section>
+<section class="gamebox" id="cheapAuto" aria-labelledby="autoHead"><div class="row"><h2 id="autoHead">Automatic buyer</h2><span class="badge" id="aMode">Starting</span></div>
+<p class="muted" id="aHow">Starting. This takes about half a minute after a restart.</p>
+<dl class="tally"><div><dt>Picks, last 24 hours</dt><dd id="aPicks">—</dd></div><div><dt>Bought in time</dt><dd id="aIn">—</dd></div><div><dt>Of those, right</dt><dd id="aRight">—</dd></div><div><dt id="aMadeName">$1 on each made</dt><dd id="aMade">—</dd></div></dl>
+<table id="aLast" hidden><thead><tr><th>Latest picks</th><th>At the pick</th><th id="aThen">0.4 s later</th><th>Result</th></tr></thead><tbody></tbody></table>
+<ul id="aTodo" aria-label="Before it can use real money"></ul>
+<button type="button" id="aStop" hidden>Stop buying</button></section>
 <article id="cheapPanel" class="side-panel"><div class="row"><h2 id="cName">70¢ or less</h2><span class="badge" id="cCut"></span></div>
 <div class="big" id="cBig" aria-live="polite">Loading</div><p class="muted" id="cHow"></p>
 <button type="button" id="cSound" aria-pressed="false">Sound for new calls: off</button>
@@ -395,7 +403,26 @@ function placeCheap(id,list,none){
 function ping(){const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(sound.destination);o.start();o.stop(t+.31)}
 el('cSound').onclick=()=>{if(sound){sound.close();sound=null}else{sound=new AudioContext();ping()}el('cSound').setAttribute('aria-pressed',String(!!sound));put('cSound','Sound for new calls: '+(sound?'on':'off'))};
 for(const c of ['',...Object.keys(COIN)]){const b=mk('button','',el('cheapCoins'));b.type='button';b.dataset.coin=c;b.textContent=c||'All coins';b.onclick=()=>{cheapCoin=c;page=0;render()}}
+// The automatic buyer: what it does right now, what it would have made, and what is still missing before it can use real money. Nothing here can switch real orders on.
+const money=v=>(v<0?'−$':'+$')+Math.abs(v).toFixed(2);
+let stopNote='';
+el('aStop').onclick=async()=>{
+ el('aStop').disabled=true;stopNote='';try{const r=await fetch('/api/cap70/buyer',{method:'POST',headers:{'x-bot-token':token,'content-type':'application/json'},body:JSON.stringify({stop:!data.cap70.buyer.stopped}),signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();data.cap70=await r.json()}catch{stopNote='That did not go through. Try again.';setTimeout(()=>stopNote='',6000)}
+ el('aStop').disabled=false;render();
+};
+function renderAuto(a){
+ el('cheapAuto').hidden=!a;if(!a)return;const live=a.mode==='live',d=a.day,why=a.stopped||a.held;
+ put('aMode',live?(why?'Real money, on hold':'Real money'):'Practice, no real money');el('aMode').className='badge'+(live&&why?' warn':'');
+ put('aHow',live?(why?why+'. ':'')+'It buys $1 of a call at 70¢ or less, once per market, and stops for the day at $'+a.rules.dayLoss+' lost.':'It practises on live prices with pretend money. It looks many times a second, more often than the calls above, so its picks can differ. A pick counts as bought if World still had it at 70¢ or less '+a.wait+' seconds later, our best guess for how long an order takes.');if(stopNote)put('aHow',stopNote);
+ el('aStop').hidden=!live;put('aStop',a.stopped?'Start buying again':'Stop buying');
+ put('aPicks',count(d.picks));put('aIn',d.known?count(d.in)+' of '+count(d.known):'—');put('aRight',d.in?count(d.right)+' of '+count(d.in):'—');put('aMade',d.in?money(d.made):'—');el('aMade').className=d.in?(d.made>=0?'green':'down'):'';put('aMadeName',live?'Won or lost':'$1 on each made');put('aThen',live?'Paid':a.wait+' s later');
+ const body=el('aLast').tBodies[0],sig=a.last.map(c=>[c.ms,c.in,c.won,c.note].join()).join('|');el('aLast').hidden=!a.last.length;
+ if(body.dataset.key!==sig){body.dataset.key=sig;body.replaceChildren(...a.last.map(c=>{const tr=mk('tr');for(const [v,k,why] of [[c.coin+' '+c.side+', '+span(c.H/60)],[cents(c.ask)],[c.in===null?'…':c.in?cents(live?c.price*.91/(1-.09*c.price):c.price):live&&c.note!=='The price had moved'?'Not bought':'Too late',c.in===false?'off':'',c.note],[c.won===null?'Open':c.won?'Right':'Wrong',c.in===false?'off':c.won===null?'':c.won?'green':'down']]){const d=mk('td',k||'',tr);d.textContent=v;if(why)d.title=why}return tr}))}
+ const list=el('aTodo'),left=a.todo.filter(x=>!x.done).length,key=a.todo.map(x=>+x.done).join();list.hidden=!left;
+ if(list.dataset.key!==key){list.dataset.key=key;const head=mk('li');head.textContent='Before it can use real money:';list.replaceChildren(head,...a.todo.map(x=>{const li=mk('li',x.done?'done':'');mk('b','',li).textContent=x.done?'Done':'To do';li.append(x.what);return li}))}
+}
 function renderCheap(){
+ renderAuto(data.cap70?data.cap70.buyer:null);
  const s=data.cap70;for(const b of el('cheapCoins').children)b.setAttribute('aria-pressed',String(b.dataset.coin===cheapCoin));
  put('note',s&&!s.ready.length?'Loading prices. This takes about half a minute after a restart.':'');put('sync','Updated '+utc(s?.now??data.now)+' UTC');
  if(!s){put('cBig','Starting');placeCheap('nowCalls',[],'Calls start about half a minute after the server does.');placeCheap('goneCalls',[]);el('cheapGone').hidden=true;return}
@@ -492,7 +519,7 @@ function render(){
  // With "70 cents or less" on, the history sits under the calls, beside the numbers. Otherwise it comes after everything else.
  const home=cheapOn()?el('cheapNow').parentNode:el('dashboard');if(el('quotes').parentNode!==home)home.append(el('quotes'));
  renderLevels(stats());if(view==='sports'){renderSports();return}
- if(!data)return;el('mode').className='badge';put('mode','Signals only');
+ if(!data)return;const real=data.cap70?.buyer?.mode==='live';el('mode').className='badge'+(real?' warn':'');put('mode',real?'Buying with real money':'Signals only');
  el('cheap').hidden=!cheap;el('fifteen').hidden=cheap;if(cheap){renderCheap();return}
  renderCards();
  const f=feed(),strike=beat(),d=Number.isFinite(f.spot)&&strike!=null?f.spot-strike:null;put('note',f.stale?coin+' prices are delayed.':'');

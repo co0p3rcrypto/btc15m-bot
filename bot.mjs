@@ -3216,6 +3216,8 @@ let board=null; // display-only overview of every World 15m market
 let hyper5=null; // display-only calls for those five markets
 let sports=null; // display-only calls for World's sports markets
 let cap70=null; // display-only calls while World shows 70 cents or less
+let buyer=null; // automatic buyer for those calls: practice unless a wallet, the switch and World's yes are all set
+const cap70Shown=()=>cap70?{...cap70.snapshot(),buyer:buyer?.snapshot()??null}:null;
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3277,7 +3279,7 @@ function startHttpServer() {
         sendJson(res,out?200:sports?400:503,out??{ok:false});return;
       }
       if (req.method === 'GET' && p === '/api/cap70') {
-        sendJson(res,cap70?200:503,cap70?.snapshot()??{ok:false});return;
+        sendJson(res,cap70?200:503,cap70Shown()??{ok:false});return;
       }
       if (req.method === 'GET' && p === '/api/cap70/calls') {
         const q=url.searchParams,out=cap70?.calls(q.get('list')??'live',Number(q.get('page')??0),q.get('coin'));
@@ -3291,7 +3293,7 @@ function startHttpServer() {
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
-          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,cap70:cap70?.snapshot()??null,market:hyper5?.trace(url.searchParams.get('coin'))??null});
+          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,cap70:cap70Shown(),market:hyper5?.trace(url.searchParams.get('coin'))??null});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3397,6 +3399,11 @@ function startHttpServer() {
 
         });
         return;
+      }
+      // Stops the automatic buyer or lets it go on. It cannot turn practice into real orders: only the server's settings can.
+      if (req.method === 'POST' && p === '/api/cap70/buyer') {
+        const body=await readBodyJson(req,res,1024),ok=typeof body?.stop==='boolean'&&buyer?.mode==='live';
+        if(ok)buyer.stop(body.stop,'Stopped by you');sendJson(res,ok?200:409,ok?cap70Shown():{ok:false});return;
       }
       if (req.method === 'POST' && p === '/api/world/refresh-balance') {
         const balances = await fetchWorldWalletBalances({ force: true });
@@ -3515,6 +3522,7 @@ async function shutdown(signal, code = 0) {
   hard.unref();
   for (const t of timers) clearInterval(t);
   for (const s of sockets) s.stop();
+  try { buyer?.close(); } catch (_) {}
   try { saveNow(); } catch (_) {}
   try { server && server.close(); } catch (_) {}
   process.exit(code);
@@ -3604,6 +3612,23 @@ async function main() {
     every(1000,cap70.tick);
     every(15000,cap70.settle);
   } catch { console.warn('[cap70] initialization failed'); }
+  // Automatic buyer. CAP70_BUYER: practice (default), off, or live. Live also needs WORLD_LIVE_OK=yes, set only once World has agreed to live orders from this key and place,
+  // and a wallet. Until all three are there it only practises. It is separate from WORLD_AUTO_TRADE, which stays off.
+  const buyerMode=envChoice('CAP70_BUYER','practice',['practice','off','live']);
+  if(cap70&&CONFIG.worldApiKey&&buyerMode!=='off')try {
+    const {openBuyer}=await import('./cap70-buyer.mjs');
+    buyer=openBuyer({file:path.join(DATA_DIR,'cap70-buys.ndjson'),cap70,key:CONFIG.worldApiKey,get:fetchJson,Socket:WsLib||globalThis.WebSocket,rpc:CONFIG.solanaRpcUrl,
+      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,want:buyerMode,agreed:envBool('WORLD_LIVE_OK',false),
+      wallet:worldKeypair?{address:worldKeypair.pubKeyBase58,sign:bytes=>crypto.sign(null,bytes,worldKeypair.privKey)}:null,funds:async()=>{const b=await fetchWorldWalletBalances({force:true});return b.error?null:b},
+      onBuy:c=>void notifyPhone({title:'Bought $1 of '+c.coin+' '+c.side,body:c.id+' for '+(100*c.paid/c.got).toFixed(1)+'c a share',tags:'zap'}).catch(()=>{})});
+    buyer.start();
+    every(1000,buyer.tick);
+    every(300,buyer.stock);
+    every(15000,buyer.settle);
+    every(60000,buyer.count);
+    every(600000,buyer.rehearse);
+    setTimeout(buyer.rehearse,90000).unref();
+  } catch { console.warn('[buyer] initialization failed'); }
   await startShadow();
   await startP5B();
   await startP6();

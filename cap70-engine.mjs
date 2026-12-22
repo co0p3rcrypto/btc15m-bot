@@ -95,7 +95,8 @@ export class Market {
 }
 
 // Reads one market at one second for the side that is on sale at the cap. Returns null when there is nothing to read.
-export function read(tapes, mk, s, model) {
+// d: how many tenths of that second have been traded. The calls on the page always read at DEL; the automatic buyer reads at any moment.
+export function read(tapes, mk, s, model, d = DEL) {
   const {coin, H, open, off, L} = mk, k = s - off, t = open + s, i = t - 1, tp = tapes[coin];
   if (k < Math.max(START - off, 1) || k >= H - END - off || k >= L) return null;
   for (const c of COINS) if (c !== 'HYPE' || coin === 'HYPE') if (!tapes[c].has(i) || tapes[c].span(i) < 10806) return null;   // HYPE only matters for its own markets
@@ -105,7 +106,7 @@ export function read(tapes, mk, s, model) {
   const roll = (a, b) => { let sum = 0, n = 0; for (let j = Math.max(k - a, 0); j <= k - b; j++) { const g = gap(j); if (!Number.isNaN(g)) { sum += g; n++; } } return k - b >= 0 && n >= (a - b + 1) / 3 ? f32(sum / Math.max(n, 1)) : NaN; };
   const z = Z(k), w = ZW(k), g12 = roll(12, 3), ua = mk.held(mk.up, k), da = mk.held(mk.dn, k), out = [];
   if (!fin(z)) return null;
-  const b0 = tp.marks.get(open), D0 = b0 === undefined ? NaN : 0.8 * (tp.usual(t - 10) - b0), D = fin(D0) ? D0 : 0, now = tp.tenth(t, DEL);
+  const b0 = tp.marks.get(open), D0 = b0 === undefined ? NaN : 0.8 * (tp.usual(t - 10) - b0), D = fin(D0) ? D0 : 0, now = tp.tenth(t, d);
   const zs = f32(clip(zAt(tp, open, H, s, MIX, 0.6e-4, 0, now).z, -5, 5)), zcs = f32(clip(zAt(tp, open, H, s, MIX, 1e-4, D, now).z, -5, 5)), zc12 = Number.isNaN(g12) ? zs : f32(zs - g12);
   for (const g of [1, -1]) {
     const ask = g > 0 ? ua : da, clean = g > 0 ? mk.up[k] : mk.dn[k];
@@ -123,8 +124,8 @@ export function read(tapes, mk, s, model) {
   for (const c of COINS) if (c !== coin && c !== 'HYPE') { const q = tapes[c], so = Math.sqrt(Math.max(0.5 * q.var(i, 300) + 0.5 * q.var(i, 1800), 4e-12)); R[c] = n => (q.lp[m(i)] - q.lp[m(i - n)]) / (so * Math.sqrt(n)); }
   const oth = n => { let a = 0, b = 0; for (const c in R) { a += R[c](n); b++; } return a / b; };
   // What happened inside the last second, in tenths: s+0.3 back to s-1.0.
-  const ln = Math.log, x0 = ln(now), back = Array.from({length: 14}, (_, n) => ln(n ? tp.tenth(t, DEL - n) : now)), low = Math.min(...back), high = Math.max(...back), sq = Math.sqrt(Math.max(own.v, 4e-12)), v3s = Math.max(v300, 1e-12), v9 = tp.var(i, 900), v36 = tp.var(i, 3600);
-  const RS = {}; for (const c in R) { const q = tapes[c], so = Math.sqrt(Math.max(0.5 * q.var(i, 300) + 0.5 * q.var(i, 1800), 4e-12)); RS[c] = (ln(q.tenth(t, DEL)) - ln(q.tenth(t, DEL - 5))) / (so * Math.sqrt(0.5)); }
+  const ln = Math.log, x0 = ln(now), back = Array.from({length: 14}, (_, n) => ln(n ? tp.tenth(t, d - n) : now)), low = Math.min(...back), high = Math.max(...back), sq = Math.sqrt(Math.max(own.v, 4e-12)), v3s = Math.max(v300, 1e-12), v9 = tp.var(i, 900), v36 = tp.var(i, 3600);
+  const RS = {}; for (const c in R) { const q = tapes[c], so = Math.sqrt(Math.max(0.5 * q.var(i, 300) + 0.5 * q.var(i, 1800), 4e-12)); RS[c] = (ln(q.tenth(t, d)) - ln(q.tenth(t, d - 5))) / (so * Math.sqrt(0.5)); }
   const others = Object.values(RS), othS = others.reduce((a, b) => a + b, 0) / others.length, zWin = n => clip(zAt(tp, open, H, s, MIX, 1e-4, D, now, n).z, -5, 5), z9 = zWin(900), z36 = zWin(3600);
   return {t, k, s, travel, alive: travel >= f32(ALIVE), sides: out.map(({g, ask}) => {
     const opp = g > 0 ? da : ua, lead = n => f32(g * (w + z - Z(k - n))), l2 = g * (w + z - Z(k - 2)), ls = n => g * (w + zs - Z(k - n)), above = (x0 - low) / sq, below = (high - x0) / sq; let am5 = Infinity, am15 = Infinity;
