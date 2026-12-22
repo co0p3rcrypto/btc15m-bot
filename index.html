@@ -24,7 +24,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 #bar{position:sticky;top:0;z-index:4;margin:-20px calc(50% - 50vw) 6px;padding:12px calc(50vw - 50%)}#bar.stuck{background:#18191bf5;box-shadow:0 1px 0 var(--edge),0 14px 30px #0006}
 .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.modes button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline;text-align:left;padding:11px 16px 12px;border-radius:13px;background:var(--panel)}.modes button:hover{border-color:var(--edge2);background:var(--raised)}
 .modes button[aria-pressed=true]{background:var(--raised);border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.modes .name{font-weight:750;color:var(--soft)}.modes .cut,.modes .count{font-size:12px;color:var(--muted)}.modes .rate{grid-column:1;font:700 27px/1.2 var(--mono);letter-spacing:-1px;color:var(--soft)}.modes [aria-pressed=true] :is(.name,.rate){color:var(--ink)}
-.modes .rate.test{color:var(--muted)!important}.modes .kind{align-self:center;text-align:right;font-size:12px;font-weight:650;color:var(--soft)}.modes .count{grid-column:1/-1}
+.modes.four{grid-template-columns:repeat(4,minmax(0,1fr))}.modes .rate.test{color:var(--muted)!important}.modes .kind{align-self:center;text-align:right;font-size:12px;font-weight:650;color:var(--soft)}.modes .count{grid-column:1/-1}
 /* One tab for each coin */
 #callnote{font-size:13px;color:var(--muted);margin:0 0 8px}#cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .coin{position:relative;background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:12px 14px;transition:background .15s,border-color .15s}.coin:hover{background:var(--raised);border-color:var(--edge2)}.coin.on{background:var(--raised);border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}.coin .cover{position:absolute;inset:0;border:0;border-radius:12px;background:none;padding:0}
@@ -56,13 +56,19 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 .px{display:block;text-align:center;border-radius:7px;padding:5px 4px;font:700 13px var(--mono);text-decoration:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--edge2)}.px:hover{background:var(--hover)}.called .pick .px{background:var(--ink);color:var(--on);box-shadow:none}.called .pick .px:hover{background:#dcdcd8}.px.off,.called .pick .px.off{background:none;color:var(--muted);box-shadow:none;pointer-events:none}
 .game.turned{border-color:#8a6b3b}.turned .gcall,.turned .gside.pick :is(.nm,.pc){color:var(--amber)}.turned .gside.pick .meter i{background:var(--amber)}.called.turned .pick .px{background:none;color:var(--amber);box-shadow:inset 0 0 0 1px #8a6b3b}.gwhy{font-size:12px;line-height:1.45;color:var(--soft);padding:5px 0 3px}.gwhy:empty{display:none}
 #byLeague{margin-top:14px}#byLeague :is(th,td){padding:6px 0;font-size:12px;font-family:inherit;background:none;font-weight:500}#byLeague :is(th,td):nth-child(2){text-align:right}#byLeague :is(th,td):first-child{white-space:normal}#byLeague th{border-top:0;color:var(--muted)}
+/* 70 cents or less */
+#cheapNow{grid-area:calls}#cheapGone{grid-area:live}.sgrid>#quotes{grid-area:next;margin-top:0}.sgrid>#quotes :is(th,td){padding-inline:14px}.sgrid>#quotes :is(th,td):first-child{padding-left:22px}.sgrid>#quotes :is(th,td):last-child{padding-right:22px}#cheapPanel{grid-area:side;position:sticky;top:112px;max-height:calc(100vh - 128px);overflow:auto}
+.pay{display:grid;grid-template-columns:1fr 1fr auto;gap:0 14px;align-items:end;margin:9px 0 3px}.pay span{font-size:12px;color:var(--muted)}.pay b{display:block;font:700 19px/1.3 var(--mono);color:var(--soft)}.pay .now b{color:var(--ink)}.pay a{font-weight:750;font-size:13px;padding:9px 14px;border-radius:8px;text-decoration:none;color:var(--on);background:var(--ink)}.pay a:hover{background:#dcdcd8}
+.moved{background:var(--panel)!important}.moved .now b{color:var(--amber)}.moved .pay a{background:none;color:var(--soft);box-shadow:inset 0 0 0 1px var(--edge2)}.moved .pay a:hover{background:var(--hover)}
+.game .lg{display:flex;align-items:center;gap:7px;color:var(--soft)}#cheap .lg .dot{width:20px;height:20px;font-size:10px}#cSound{margin-top:12px;font-size:13px;font-weight:650;color:var(--soft)}#cSound[aria-pressed=true]{color:var(--on);background:var(--ink);border-color:var(--ink)}
+#byLength{margin-top:14px}#byLength :is(th,td){padding:6px 0 6px 10px;font-size:12px;font-family:inherit;background:none;font-weight:500;white-space:normal}#byLength :is(th,td):first-child{padding-left:0}#byLength :is(th,td):nth-child(2){text-align:right}#byLength th{border-top:0;color:var(--muted);vertical-align:bottom}
 @media(max-width:1100px){.coin{padding:10px}.coin .say{font-size:17px}.coin .say small{display:block;margin:0}}
-@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side-panel{padding:16px}dl div{padding:9px 0}.sgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"calls" "live" "side" "next";grid-template-rows:none}#sportsPanel{position:static;max-height:none;margin-bottom:22px}#chart{height:280px}}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.side-panel{padding:16px}dl div{padding:9px 0}.sgrid{grid-template-columns:minmax(0,1fr);grid-template-areas:"calls" "live" "side" "next";grid-template-rows:none}:is(#sportsPanel,#cheapPanel){position:static;max-height:none;margin-bottom:22px}#chart{height:280px}}
 @media(max-width:760px){header{height:auto;flex-wrap:wrap;padding:12px 0 10px;gap:10px}#tabs{order:3;width:100%}#tabs button{flex:1;padding:9px 6px}
 #cards{gap:6px}.coin{padding:9px 3px 8px;text-align:center}.coin .top{justify-content:center}.coin .id{flex-direction:column;gap:4px;font-size:13px}.coin time,.coin .sides{display:none}.coin .say{margin:3px 0 0;font-size:14px;line-height:1.3}.coin .say.quiet{font-size:11px;line-height:1.35;font-weight:600}.coin .say small{font-size:11px}.coin .rec{margin-top:3px;font-size:11px}.coin .rec .w{display:none}}
 @media(max-width:700px){.gamegrid{grid-template-columns:minmax(0,1fr);gap:8px}.game{padding:10px 12px 7px}.chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:-3vw;padding:2px 3vw;scrollbar-width:none}.chips button{flex:none}}
 @media(max-width:580px){main{padding-top:12px}.brand{font-size:14px;letter-spacing:2px;gap:6px}.brand svg{width:22px}header .row{gap:8px}header .row button{padding:5px 9px;font-size:12px}#mode{font-size:11px}
-#bar{margin-top:-12px;padding-block:8px}.modes{gap:6px}.modes button{padding:8px 9px 9px;border-radius:11px;grid-template-columns:minmax(0,1fr)}.modes .name{font-size:12.5px}.modes :is(.cut,.kind,.more){display:none}.modes .rate{font-size:20px}.modes .count{font-size:11px;line-height:1.35}
+#bar{margin-top:-12px;padding-block:8px}.modes{gap:6px}.modes button{padding:8px 9px 9px;border-radius:11px;grid-template-columns:minmax(0,1fr)}.modes .name{font-size:12.5px}.modes :is(.cut,.kind,.more){display:none}.modes .rate{font-size:20px}.modes .count{font-size:11px;line-height:1.35}.modes.four{grid-template-columns:repeat(2,minmax(0,1fr))}.modes.four button{padding:6px 10px 7px}.modes.four .rate{font-size:18px}
 #market{padding:12px 10px 4px}h1{font-size:15px}h1 small,#timer{font-size:11px}h1 .dot{width:24px;height:24px;font-size:13px}#spot{font-size:26px}.ticker{display:grid;gap:3px;margin:8px 0}#tools button{padding:5px 7px;font-size:11px}#chart{height:237px}#ohlc{font-size:10px;line-height:18px;padding:4px 0}
 .head{padding:12px;gap:8px}.head h2{flex-basis:100%}.filters{flex:1}.filters button{flex:1;padding:7px 4px;font-size:12px}th,td{padding:10px 5px;font-size:11px}:is(td,th):first-child{padding-left:10px;white-space:normal}:is(td,th):last-child{padding-right:10px}.caption{padding:12px}footer{gap:6px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -78,6 +84,27 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <span id="barTop" aria-hidden="true"></span>
 <section id="bar" aria-label="How sure SPOTTER must be before it calls"><div class="modes" id="levels" role="group" aria-label="Call setting"></div></section>
 <div id="crypto" role="tabpanel" aria-labelledby="tabCrypto">
+<div id="cheap" hidden>
+<div class="chips" id="cheapCoins" role="group" aria-label="Coin"></div>
+<div class="sgrid">
+<section class="gamebox" id="cheapNow" aria-labelledby="nowHead"><h2 id="nowHead">Still 70¢ or less</h2><div class="gamegrid" id="nowCalls"></div></section>
+<section class="gamebox" id="cheapGone" aria-labelledby="goneHead"><h2 id="goneHead">Price has moved</h2><div class="gamegrid" id="goneCalls"></div></section>
+<article id="cheapPanel" class="side-panel"><div class="row"><h2 id="cName">70¢ or less</h2><span class="badge" id="cCut"></span></div>
+<div class="big" id="cBig" aria-live="polite">Loading</div><p class="muted" id="cHow"></p>
+<button type="button" id="cSound" aria-pressed="false">Sound for new calls: off</button>
+<dl><div><dt>Live win rate</dt><dd id="cRate" class="lead">—</dd></div>
+<div><dt>Live wins / losses</dt><dd id="cRecord">—</dd></div>
+<div><dt>Calls in the last 24 hours</dt><dd id="cRecent">—</dd></div>
+<div><dt>World's price at the call</dt><dd id="cAsk">—</dd></div>
+<div><dt>Could still be bought</dt><dd id="cHad">—</dd></div>
+<div><dt>Win rate in past tests</dt><dd id="cTest">—</dd></div>
+<div><dt>Past test wins / losses</dt><dd id="cTestRecord">—</dd></div>
+<div><dt>Could still be bought then</dt><dd id="cTestHad">—</dd></div></dl>
+<table id="byLength"><thead><tr><th>Market</th><th>Live</th><th>Past tests</th><th>Could be bought</th></tr></thead><tbody></tbody></table>
+<p class="muted foot" id="cCover"></p></article>
+</div>
+</div>
+<div id="fifteen">
 <p id="callnote"></p>
 <div id="cards" role="group" aria-label="Choose a market"></div>
 <div class="grid">
@@ -102,6 +129,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <div><dt>Past test wins / losses</dt><dd id="testrecord">—</dd></div>
 <div><dt>All five coins, live</dt><dd id="allrate">—</dd></div></dl>
 <p class="muted foot" id="coverage"></p></article></div>
+</div>
 </div>
 <div id="sports" role="tabpanel" aria-labelledby="tabSports" hidden>
 <div class="chips" id="leagues" role="group" aria-label="League"></div>
@@ -133,7 +161,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <script>
 const el=id=>document.getElementById(id),text=(e,v)=>{if(e.textContent!==String(v))e.textContent=v},put=(id,v)=>text(el(id),v);
 const utc=t=>new Date(t).toISOString().slice(11,19);
-let token='',data,offset=0,generation=0,loading=false,view='crypto',sport=null,sportNext=0;
+let token='',data,offset=0,generation=0,loading=false,view='crypto',sport=null,sportNext=0,termNext=0;
 try{token=localStorage.getItem('spotterToken')||''}catch{}
 const incoming=new URLSearchParams(location.search).get('token');
 if(incoming){history.replaceState(null,'',location.pathname+location.hash);token=incoming;try{localStorage.setItem('spotterToken',token)}catch{}}
@@ -243,20 +271,22 @@ const mk=(tag,cls,up)=>{const n=document.createElement(tag);if(cls)n.className=c
 const COIN={BTC:['#f7931a','₿'],ETH:['#627eea','Ξ'],SOL:['#9945ff','S'],XRP:['#2a7de1','X'],HYPE:['#1f9d8b','H']};
 function left(close){const s=Math.max(0,Math.ceil((close-Date.now()-offset)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 const LEVEL={strict:'Strict',main:'More calls',max:'Most calls'},cent=x=>Math.round(x*100),cents=x=>(cent(x)>0&&cent(x)<100?cent(x):Math.min(99.9,Math.max(.1,100*x)).toFixed(1))+'¢',count=n=>n.toLocaleString('en-US'),pct=(w,n)=>n?(100*w/n).toFixed(1)+'%':'—';
-let level='strict',coin='BTC',scope='one';try{const v=localStorage.getItem('spotterCalls'),c=localStorage.getItem('spotterCoin');if(LEVEL[v])level=v;if(COIN[c])coin=c}catch{}
+let level='strict',coin='BTC',scope='one',cheap=false;try{const v=localStorage.getItem('spotterCalls'),c=localStorage.getItem('spotterCoin');if(LEVEL[v])level=v;if(COIN[c])coin=c;cheap=localStorage.getItem('spotterCheap')==='1'}catch{}
+const cheapOn=()=>cheap&&view==='crypto';
 // The switcher: one big button per setting, always on screen, each showing its own live win rate.
 const levels={};
-for(const k in LEVEL){
+for(const k of [...Object.keys(LEVEL),'cheap']){
  const b=document.createElement('button'),part={};b.type='button';b.dataset.level=k;
  for(const c of ['name','cut','rate','kind','count','more']){part[c]=document.createElement('span');part[c].className=c;(c==='more'?part.line:b).append(part[c]);if(c==='count'){part.line=part.count;part.count=document.createTextNode('');part.line.append(part.count)}}
- part.name.textContent=LEVEL[k];b.onclick=()=>{level=k;page=0;try{localStorage.setItem('spotterCalls',k)}catch{}if(stats())render()};
+ part.name.textContent=LEVEL[k]||'70¢ or less';b.onclick=()=>{cheap=k==='cheap';if(!cheap)level=k;page=0;expandChart(false);try{localStorage.setItem('spotterCheap',cheap?'1':'');localStorage.setItem('spotterCalls',level)}catch{}if(stats())render();if(data)load()};
  levels[k]={b,...part};el('levels').append(b);
 }
 function renderLevels(s){
+ const four=view==='crypto';el('levels').classList.toggle('four',four);levels.cheap.b.hidden=!four;
  for(const k in levels){
-  const b=levels[k],d=s?.record[k].all,t=s?.tested[k],on=k===level;
+  const cap=k==='cheap',c=data?.cap70,b=levels[k],d=cap?c?.record.all:s?.record[k].all,t=cap?c?.tested.all:s?.tested[k],on=cap?cheapOn():k===level&&!cheapOn();
   if(b.b.getAttribute('aria-pressed')!==String(on))b.b.setAttribute('aria-pressed',String(on));
-  text(b.cut,s?cent(s.cuts[k])+'% sure or more':'');b.rate.classList.toggle('test',!d?.n);
+  text(b.cut,cap?'when called':s?cent(s.cuts[k])+'% sure or more':'');b.rate.classList.toggle('test',!d?.n);
   text(b.rate,d?.n?pct(d.w,d.n):t?pct(t.w,t.n):'—');text(b.kind,d?.n?'live win rate':t?'in past tests':'');
   text(b.count,d?.n?d.w+' of '+d.n+' live':t?'In tests. No results yet':'Loading');text(b.more,d?.n?' calls right'+(t?', '+pct(t.w,t.n)+' in tests':''):'');
  }
@@ -312,26 +342,29 @@ function renderPanel(){
 }
 let hist=null,painted,histKey='',histBusy=false,histRetry=0,tab='live',page=0;
 const stamp=t=>new Date(t*1000).toISOString().slice(0,16).replace('T',' '),longDay=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
-const only=()=>view==='crypto'&&scope==='one'?coin:null,wanted=()=>{const r=stats()?.record[level];return r?[view,level,only(),tab,page,tab==='live'?r.all.n+'/'+r.open:''].join():''};
+const listed=()=>cheapOn()?'cheap':view,only=()=>cheapOn()?cheapCoin||null:view==='crypto'&&scope==='one'?coin:null,wanted=()=>{
+ if(cheapOn()){const c=data?.cap70;return c?['cheap',only(),tab,page,tab==='live'?c.record.all.n+'/'+c.record.all.had+'/'+c.open.length:''].join():''}
+ const r=stats()?.record[level];return r?[view,level,only(),tab,page,tab==='live'?r.all.n+'/'+r.open:''].join():'';
+};
 async function loadHistory(){
  const key=wanted();if(!key||key===histKey||histBusy||Date.now()<histRetry)return;
- histBusy=true;const g=generation,of=view,q=new URLSearchParams({mode:level,list:tab,page,...(only()?{coin}:{})});
+ histBusy=true;const g=generation,of=listed(),q=new URLSearchParams({mode:level,list:tab,page,...(only()?{coin}:{})});
  try{
-  const r=await fetch((of==='sports'?'/api/sports/calls?':'/api/hyper5?')+q,{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();
+  const r=await fetch((of==='sports'?'/api/sports/calls?':of==='cheap'?'/api/cap70/calls?':'/api/hyper5?')+q,{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();
   const a=await r.json();if(g!==generation)return;a.view=of;hist=a;histKey=key;showHistory();
  }catch{if(g===generation){histRetry=Date.now()+8000;put('summary','History unavailable. Trying again.')}}
  finally{histBusy=false;if(g===generation&&wanted()!==key)loadHistory()}
 }
 function showHistory(){
- for(const id of ['live','past'])el(id).setAttribute('aria-pressed',String(id===tab));el('scopes').hidden=view==='sports';put('oneCoin',coin);el('oneCoin').setAttribute('aria-pressed',String(scope==='one'));el('allCoins').setAttribute('aria-pressed',String(scope==='all'));put('histName',(only()?coin+' call':view==='sports'?'Sports call':'Call')+' history');
- const a=hist?.view===view&&hist.mode===level&&hist.list===tab&&(hist.coin??null)===only()?hist:null,rows=el('rows'),games=view==='sports';if(a&&a===painted)return;painted=a;if(!a){put('summary','Loading');return}
+ for(const id of ['live','past'])el(id).setAttribute('aria-pressed',String(id===tab));const cap=cheapOn();el('scopes').hidden=cap||view==='sports';put('oneCoin',coin);el('oneCoin').setAttribute('aria-pressed',String(scope==='one'));el('allCoins').setAttribute('aria-pressed',String(scope==='all'));put('histName',(only()?only()+' call':view==='sports'?'Sports call':'Call')+' history');
+ const a=hist?.view===listed()&&(cap||hist.mode===level)&&hist.list===tab&&(hist.coin??null)===only()?hist:null,rows=el('rows'),games=view==='sports';if(a&&a===painted)return;painted=a;if(!a){put('summary','Loading');return}
  const total=Math.max(1,Math.ceil(a.total/20));if(a.page>=total){page=total-1;loadHistory();return}
- put('summary',(only()?coin+', ':'')+LEVEL[level]+': '+(a.n?count(a.w)+' of '+count(a.n)+' right, '+pct(a.w,a.n)+'. '+(tab==='past'?longDay(a.from)+' to '+longDay(a.to)+'.':'Since '+longDay(a.from)+'.'):a.total?'waiting for the first result.':'no live calls yet.'));
- rows.replaceChildren();rows.className=games?'sportrows':'';(games?['Called','Game','Pick','World price','Result']:['Time UTC','Coin','Call','World price','Result']).forEach((v,i)=>text(el('heads').cells[i],v));
+ put('summary',(only()?only()+', ':'')+(cap?'70¢ or less':LEVEL[level])+': '+(a.n?count(a.w)+' of '+count(a.n)+' right, '+pct(a.w,a.n)+'. '+(tab==='past'?longDay(a.from)+' to '+longDay(a.to)+'.':'Since '+longDay(a.from)+'.'):a.total?'waiting for the first result.':'no live calls yet.'));
+ rows.replaceChildren();rows.className=games?'sportrows':'';(games?['Called','Game','Pick','World price','Result']:['Time UTC',cap?'Market':'Coin','Call',cap?'Price, then 1 s later':'World price','Result']).forEach((v,i)=>text(el('heads').cells[i],v));
  for(const r of a.rows){
-  const [when,what,pick,ask,won]=games?[callTime(r[0]+60*r[5]),leagueName(r[1])+': '+r[3].filter(n=>n!=='Draw').join(' v '),r[3][r[4]]+(r[6]?', '+sure(r[6]):''),r[7],r[8]]:[stamp(r[0]+r[3]),r[1],r[2],r[5],r[6]],tr=rows.insertRow();
-  for(const v of [when,what,pick,Number.isFinite(ask)?cents(ask):'—',games&&r[9]?'Cancelled':won===null?'Waiting':won?'Win':'Loss'])tr.insertCell().textContent=v;
-  if(!games)tr.cells[2].className=pick==='UP'?'green':'down';tr.cells[4].className=games&&r[9]?'quiet':won===null?'warn':won?'green':'down';
+  const [when,what,pick,ask,won]=games?[callTime(r[0]+60*r[5]),leagueName(r[1])+': '+r[3].filter(n=>n!=='Draw').join(' v '),r[3][r[4]]+(r[6]?', '+sure(r[6]):''),r[7],r[8]]:cap?[stamp(r[0]),r[1]+' '+span(r[3]),r[2],r[5],r[6]]:[stamp(r[0]+r[3]),r[1],r[2],r[5],r[6]],off=games?r[9]:false,tr=rows.insertRow();
+  for(const v of [when,what,pick,(Number.isFinite(ask)?cents(ask):'—')+(cap?', then '+(r[7]===null?'—':cents(r[7])):''),off?'Cancelled':won===null?'Waiting':won?'Win':'Loss'])tr.insertCell().textContent=v;
+  if(!games)tr.cells[2].className=pick==='UP'?'green':'down';tr.cells[4].className=off?'quiet':won===null?'warn':won?'green':'down';
  }
  if(!a.rows.length){const c=rows.insertRow().insertCell();c.colSpan=5;c.className='empty';c.textContent='The first calls will appear here.'}
  put('page',count(a.page+1)+' of '+count(total));el('prev').disabled=!a.page;el('next').disabled=a.page+1>=total;
@@ -339,6 +372,45 @@ function showHistory(){
 for(const id of ['live','past'])el(id).onclick=()=>{tab=id;page=0;showHistory();loadHistory()};
 for(const [id,v] of [['oneCoin','one'],['allCoins','all']])el(id).onclick=()=>{scope=v;page=0;showHistory();loadHistory()};
 el('prev').onclick=()=>{page=Math.max(0,page-1);loadHistory()};el('next').onclick=()=>{page++;loadHistory()};
+// 70 cents or less: calls on the 5, 15 and 60-minute markets, made only while World shows 70 cents or less. Those prices move within seconds,
+// so each card sets World's price now beside the price at the call, and the calls that can still be had stay on top.
+const cheapCards=new Map(),span=m=>m===60?'1 hour':m+' min',ago=s=>s<90?Math.max(0,Math.round(s))+' s':Math.round(s/60)+' min';
+let cheapCoin='',sound=null,heardCalls=null;
+function cheapCard(c){
+ const box=mk('div','game called'),top=mk('div','gtop',box),lg=mk('span','lg',top),dot=mk('span','dot',lg),at=mk('span','at',top),call=mk('p','gcall',box),who=mk('span',c.side==='UP'?'green':'down',call),how=mk('small','',call),pay=mk('div','pay',box),then=mk('span','',pay),now=mk('span','now',pay),go=mk('a','',pay),why=mk('p','gwhy',box);
+ dot.textContent=COIN[c.coin][1];dot.style.background=COIN[c.coin][0];dot.setAttribute('aria-hidden','true');lg.append(c.coin+' '+span(c.H/60));who.textContent=c.coin+' '+c.side;how.textContent=sure(c.p)+' sure';then.append('At the call');now.append('Now');
+ mk('b','',then).textContent=cents(c.ask);go.target='_blank';go.rel='noopener noreferrer';go.href='https://world.xyz/event/WX'+c.coin+c.H/60+'M';return {box,at,now:mk('b','',now),go,why};
+}
+const still=c=>c.nowAsk!==null&&c.nowAsk<=.7001&&!c.gone&&nowMs()/1000<c.close-1;
+function fillCheap(k,c){
+ const t=nowMs()/1000,over=t>=c.close,ok=still(c);k.box.classList.toggle('moved',!ok);
+ text(k.at,over?'Finished':left(c.close*1000)+' left');text(k.now,over||c.nowAsk===null?'—':cents(c.nowAsk));text(k.go,over?'Open ↗':(ok?'Buy ':'Open ')+c.side+' ↗');k.go.setAttribute('aria-label',(ok?'Buy ':'Open ')+c.coin+' '+c.side+', '+span(c.H/60)+', on World');
+ text(k.why,over?"Waiting for World's official result.":'Called '+ago(t-c.at)+' ago. '+(c.gone?"World's real price was already over 70¢ when asked.":ok?'It has to win '+Math.ceil(100*c.nowAsk/(1-.11*(1-c.nowAsk)))+'% of the time to pay at this price.':c.nowAsk===null?'World is not selling it right now.':'Too dear now for a 70¢ limit.'));
+}
+function placeCheap(id,list,none){
+ const box=el(id),want=list.map(c=>{let k=cheapCards.get(c.id);if(!k){k=cheapCard(c);cheapCards.set(c.id,k)}fillCheap(k,c);return k.box});
+ if(!want.length){if(!none)return box.replaceChildren();const p=box.firstChild?.className==='none'?box.firstChild:mk('p','none');p.style.gridColumn='1/-1';text(p,none);if(box.firstChild!==p||box.children.length!==1)box.replaceChildren(p);return}
+ if(want.length!==box.children.length||want.some((n,i)=>box.children[i]!==n))box.replaceChildren(...want);
+}
+function ping(){const o=sound.createOscillator(),g=sound.createGain(),t=sound.currentTime;o.frequency.value=880;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.3);o.connect(g).connect(sound.destination);o.start();o.stop(t+.31)}
+el('cSound').onclick=()=>{if(sound){sound.close();sound=null}else{sound=new AudioContext();ping()}el('cSound').setAttribute('aria-pressed',String(!!sound));put('cSound','Sound for new calls: '+(sound?'on':'off'))};
+for(const c of ['',...Object.keys(COIN)]){const b=mk('button','',el('cheapCoins'));b.type='button';b.dataset.coin=c;b.textContent=c||'All coins';b.onclick=()=>{cheapCoin=c;page=0;render()}}
+function renderCheap(){
+ const s=data.cap70;for(const b of el('cheapCoins').children)b.setAttribute('aria-pressed',String(b.dataset.coin===cheapCoin));
+ put('note',s&&!s.ready.length?'Loading prices. This takes about half a minute after a restart.':'');put('sync','Updated '+utc(s?.now??data.now)+' UTC');
+ if(!s){put('cBig','Starting');placeCheap('nowCalls',[],'Calls start about half a minute after the server does.');placeCheap('goneCalls',[]);el('cheapGone').hidden=true;return}
+ const mine=s.open.filter(c=>!cheapCoin||c.coin===cheapCoin),can=mine.filter(still),gone=mine.filter(c=>!still(c)),r=s.record,d=cheapCoin?r.by[cheapCoin]:r.all,t=cheapCoin?s.tested.by[cheapCoin]:s.tested.all,at=Object.entries(s.cuts).map(([h,v])=>[span(h/60),cent(v)]),usual=at[0][1],odd=at.filter(a=>a[1]!==usual),p=s.tested.all;
+ if(heardCalls&&sound&&s.open.some(c=>!heardCalls.has(c.id)&&!c.gone))ping();heardCalls=new Set(s.open.map(c=>c.id));for(const k of cheapCards.keys())if(!heardCalls.has(k))cheapCards.delete(k);
+ placeCheap('nowCalls',can,(cheapCoin||'Nothing')+(cheapCoin?' has nothing':'')+' at 70¢ or less right now. '+(r.day.made?r.day.made+' calls in the last 24 hours.':'Calls come in bursts, when a coin moves faster than World\'s price.'));placeCheap('goneCalls',gone);el('cheapGone').hidden=!gone.length;
+ put('nowHead',can.length?'Still 70¢ or less ('+can.length+')':'Still 70¢ or less');put('goneHead','Called, price has moved ('+gone.length+')');
+ put('cName',(cheapCoin?cheapCoin+', ':'')+'70¢ or less');put('cCut',usual+'% sure or more');put('cBig',can.length?can.length+' to look at':'Watching');put('cHow','It calls when it is at least '+usual+'% sure'+(odd.length?' ('+odd.map(a=>a[1]+'% on '+a[0]).join(', ')+')':'')+' and World shows 70¢ or less, on 5 minute, 15 minute and 1 hour markets.');
+ put('cRate',pct(d.w,d.n));put('cRecord',d.n?count(d.w)+' / '+count(d.n-d.w):'None finished yet');put('cRecent',count(r.day.made));put('cAsk',d.n?cents(d.paid/d.n)+' on average':'—');put('cTest',pct(t.w,t.n));put('cTestRecord',count(t.w)+' / '+count(t.n-t.w));
+ const body=el('byLength').tBodies[0],rows=Object.keys(s.tested.len).map(k=>[span(k/60),r.len[k],s.tested.len[k]]),sig=rows.map(x=>x[1]?.n+'/'+x[1]?.w).join();
+ if(body.dataset.key!==sig){body.dataset.key=sig;body.replaceChildren(...rows.map(([n,a,b])=>{const tr=mk('tr');for(const v of [n,a?.n?a.w+' of '+a.n:'—',b?.n?pct(b.w,b.n)+' of '+count(b.n):'—',b?.seen?Math.round(100*b.had/b.seen)+'%':'—'])mk('td','',tr).textContent=v;return tr}))}
+ put('cHad',d.seen?count(d.had)+' of '+count(d.seen)+(d.had?', '+count(d.hadW)+' right':''):'—');put('cTestHad',t.seen?Math.round(100*t.had/t.seen)+'%'+(t.had?', '+pct(t.hadW,t.had)+' right':''):'—');
+ put('cCover','Most of these prices last about a second, so most calls are gone before anyone can click. In past tests '+Math.round(100*p.had/p.seen)+'% were still 70¢ or less one second later.');
+ showHistory();loadHistory();
+}
 // SPOTTER Sports. Cards are kept and updated in place, so logos never reload and links never move under a finger.
 const gameCards=new Map(),sure=p=>Math.min(99,Math.max(1,cent(p)))+'%',leagueName=l=>sport?.names[l]||l;
 let league='',everyGame=false;
@@ -412,33 +484,38 @@ for(const [id,v] of [['tabCrypto','crypto'],['tabSports','sports']]){el(id).oncl
 try{if(localStorage.getItem('spotterView')==='sports')view='sports'}catch{}
 function clock(){
  if(!data||view!=='crypto')return;
+ if(cheap){for(const c of data.cap70?.open??[]){const k=cheapCards.get(c.id);if(k)fillCheap(k,c)}return}
  const t=left((data.windowId+1)*900000);put('timer',t+' left');renderPanel();for(const c in cards)text(cards[c].time,t);
 }
 function render(){
  el('login').hidden=true;el('dashboard').hidden=el('out').hidden=el('mode').hidden=el('tabs').hidden=false;
+ // With "70 cents or less" on, the history sits under the calls, beside the numbers. Otherwise it comes after everything else.
+ const home=cheapOn()?el('cheapNow').parentNode:el('dashboard');if(el('quotes').parentNode!==home)home.append(el('quotes'));
  renderLevels(stats());if(view==='sports'){renderSports();return}
- if(!data)return;renderCards();
- el('mode').className='badge';put('mode','Signals only');
+ if(!data)return;el('mode').className='badge';put('mode','Signals only');
+ el('cheap').hidden=!cheap;el('fifteen').hidden=cheap;if(cheap){renderCheap();return}
+ renderCards();
  const f=feed(),strike=beat(),d=Number.isFinite(f.spot)&&strike!=null?f.spot-strike:null;put('note',f.stale?coin+' prices are delayed.':'');
  put('mName',coin+' / USD');el('mDot').textContent=COIN[coin][1];el('mDot').style.background=COIN[coin][0];put('spot',dollars(f.spot));put('strike',dollars(strike));
  put('delta',d==null?'':(d>0?'+':'')+dollars(d));el('delta').className=d>=0?'green':'down';
  put('sync','Updated '+utc(data.now)+' UTC');clock();showHistory();loadHistory();chart();
 }
 async function load(){
- const games=view==='sports';if(loading||(games&&Date.now()<sportNext))return;loading=true;const g=generation;
+ const games=view==='sports',cap=cheapOn()&&!!data&&Date.now()<termNext;if(loading||(games&&Date.now()<sportNext))return;loading=true;const g=generation;
  try{
  const started=Date.now();
- const r=await fetch(games?'/api/sports':'/api/terminal?coin='+coin,{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});
+ const r=await fetch(games?'/api/sports':cap?'/api/cap70':'/api/terminal?coin='+coin,{headers:{'x-bot-token':token},cache:'no-store',signal:AbortSignal.timeout(9000)});
  if(g!==generation)return;
  if(r.status===401)return gate(!!token);
  if(games&&r.status===503){sport=null;sportNext=Date.now()+4000;online=true;if(view==='sports'){render();put('note','Sports is starting up. This can take a minute.')}return}
+ if(cap&&r.status===503){termNext=0;return}
  if(!r.ok)throw Error();
  const next=await r.json();if(g!==generation)return;
- online=true;if(games){sport=next;sportNext=Date.now()+5000}else data=next;offset=next.now-started;try{if(token)localStorage.setItem('spotterToken',token)}catch{}
+ online=true;if(games){sport=next;sportNext=Date.now()+5000}else if(cap)data.cap70=next;else{data=next;termNext=Date.now()+8000}offset=next.now-started;try{if(token)localStorage.setItem('spotterToken',token)}catch{}
  if(games===(view==='sports'))render();
  }catch{if(g===generation){online=false;if(games)sportNext=Date.now()+3000;clock();if(!games)renderCards();put('sync','Disconnected · retrying');if(games&&el('login').hidden){el('dashboard').hidden=el('out').hidden=el('tabs').hidden=false;put('note',sport?'Connection lost. Showing the last snapshot.':'Connection failed. Trying again.');put('mode','Offline');el('mode').className='badge warn'}else if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
  finally{if(g===generation){loading=false;if(games!==(view==='sports'))load()}}
 }
-new IntersectionObserver(([e])=>el('bar').classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(el('barTop'));show(location.hash==='#sports'?'sports':view);window.addEventListener('hashchange',()=>show(location.hash==='#sports'?'sports':'crypto'));load();setInterval(()=>{if(el('login').hidden)load()},1000);setInterval(clock,250);window.addEventListener('resize',chart);
+new IntersectionObserver(([e])=>el('bar').classList.toggle('stuck',!e.isIntersecting&&e.boundingClientRect.top<0)).observe(el('barTop'));show(location.hash==='#sports'?'sports':view);window.addEventListener('hashchange',()=>show(location.hash==='#sports'?'sports':'crypto'));load();setInterval(()=>{if(el('login').hidden)load()},1000);setInterval(()=>{if(cheapOn()&&el('login').hidden)load()},500);setInterval(clock,250);window.addEventListener('resize',chart);
 </script>
 </body></html>

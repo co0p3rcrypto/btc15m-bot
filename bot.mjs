@@ -3215,6 +3215,7 @@ let forwardPaper=null;
 let board=null; // display-only overview of every World 15m market
 let hyper5=null; // display-only calls for those five markets
 let sports=null; // display-only calls for World's sports markets
+let cap70=null; // display-only calls while World shows 70 cents or less
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3275,6 +3276,13 @@ function startHttpServer() {
         const q=url.searchParams,out=sports?.calls(q.get('mode'),q.get('list')??'live',Number(q.get('page')??0));
         sendJson(res,out?200:sports?400:503,out??{ok:false});return;
       }
+      if (req.method === 'GET' && p === '/api/cap70') {
+        sendJson(res,cap70?200:503,cap70?.snapshot()??{ok:false});return;
+      }
+      if (req.method === 'GET' && p === '/api/cap70/calls') {
+        const q=url.searchParams,out=cap70?.calls(q.get('list')??'live',Number(q.get('page')??0),q.get('coin'));
+        sendJson(res,out?200:cap70?400:503,out??{ok:false});return;
+      }
       if (req.method === 'GET' && p === '/api/terminal') {
         const windowId=Math.floor(Date.now()/900000);
         const scan=scanner?.snapshot();
@@ -3283,7 +3291,7 @@ function startHttpServer() {
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
-          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,market:hyper5?.trace(url.searchParams.get('coin'))??null});
+          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,cap70:cap70?.snapshot()??null,market:hyper5?.trace(url.searchParams.get('coin'))??null});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3587,6 +3595,15 @@ async function main() {
     every(2000,sports.tick);
     every(15000,sports.settle);
   } catch { console.warn('[sports] initialization failed'); }
+  if(CONFIG.worldEnabled)try {
+    const {openCap70,worldQuote}=await import('./cap70.mjs');
+    cap70=openCap70({file:path.join(DATA_DIR,'cap70-calls.ndjson'),get:fetchJson,binanceBase:CONFIG.binanceVisionBase,
+      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,
+      ask:CONFIG.worldApiKey?worldQuote({get:fetchJson,key:CONFIG.worldApiKey,cash:CONFIG.worldCashMint,headers:WORLD_PROXY_HEADERS}):null});
+    void cap70.start();
+    every(1000,cap70.tick);
+    every(15000,cap70.settle);
+  } catch { console.warn('[cap70] initialization failed'); }
   await startShadow();
   await startP5B();
   await startP6();
