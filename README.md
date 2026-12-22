@@ -5,7 +5,7 @@ BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on 
 ## Deploy on Railway
 
 1. Push this folder to a GitHub repository (repository root = this folder).
-2. Railway → New Project → Deploy from GitHub repo. Node 24 is selected from `.nvmrc` and `package.json`; `railway.json` sets `npm start` and the `/health` check.
+2. Railway → New Project → Deploy from GitHub repo. Node 24 is selected from `.nvmrc` and `package.json`. In the service's Settings, set the start command to `npm start`, the healthcheck path to `/health` with a 120 second timeout, and restarts to On Failure with 10 retries. (Railway stops reading `railway.json` on 1 January 2027, so these settings live on the service.)
 3. Add a **Volume** mounted at `/data`. The SQLite ledger and shadow database live there; without it they are lost on redeploy.
 4. Copy the variables from `.env.example` into Railway → Variables. Set `BOT_API_TOKEN`, `DFLOW_API_KEY` and `SOLANA_RPC_URL` as secrets.
 5. Open the generated domain. Enter `BOT_API_TOKEN` once (stored only in that browser), or open `https://<domain>/?token=<token>` once.
