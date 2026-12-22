@@ -12,21 +12,48 @@ BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on 
 
 The 5B collector (`WORLD_SHADOW_5B=true`) quotes both sides at Turbo minutes 2, 3, 4 and 6 (quote-only, needs `DFLOW_API_KEY`) and stores them in `/data/world-shadow-5b.sqlite`. `ENTRY_TIMING` defaults to `turbo`; changing it forces a model retrain.
 
-Pages: `/` dashboard · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
+Pages: `/` dashboard (`/#sports` opens the sports tab) · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
+
+## The dashboard
+
+- Two tabs at the top: **Spotter** (World's 15-minute crypto markets) and **Spotter Sports**.
+- One switch for both: Strict, More calls or Most calls. Each button shows its live win rate, or its past-test win rate until a live call has finished.
+- Each coin card is its own tab. Click BTC, ETH, SOL, XRP or HYPE to see its chart, call, wins and losses, and call history. The two prices on a card open World.
+- History has live calls and past tests, for one coin or all of them. The two are never added together.
 
 ## Board calls (Hyper5)
 
 The board shows one up or down call per market for BTC, ETH, SOL, XRP and HYPE. `hyper5.mjs` reads Binance one-second prices, checks every 5 seconds from 0:30 to 10:00 into the round, and makes one call when the model is sure enough. A call never changes. It cannot quote, sign or trade.
 
-| Setting | Win rate on past World results | Calls a day | Result per $1 share at World's asks |
+| Setting | Win rate on past World results | Calls a day | Buying every call, per $1 share after World's fee |
 |---|---|---|---|
-| Strict 92% | 92.3% of 37,336 | 245 | -6.3¢ |
-| More calls 85% | 85.9% of 54,291 | 357 | -6.4¢ |
-| Most calls 80% | 81.3% of 63,240 | 416 | -6.7¢ |
+| Strict 92% | 92.3% of 37,336 | 245 | -2.5¢ |
+| More calls 85% | 85.9% of 54,291 | 357 | -3.3¢ |
+| Most calls 80% | 81.3% of 63,240 | 416 | -4.0¢ |
 
-World already prices these calls in, so buying them all loses money. Each call shows a limit, the most it is worth after fees. In tests, calls bought over the limit lost about 7¢ a share and calls within it only broke even.
+World already prices these calls in, so buying them all loses money. Each call shows a limit, the most it is worth after the fee if its confidence is right. Bought 10 seconds after the call, calls within the limit lost 0.6¢, 1.1¢ and 2.4¢ a share, and calls over it 3.3¢, 4.2¢ and 4.7¢.
+
+World's fee is inside the fill price: you pay `ask / (1 - 0.11 * (1 - ask))`, measured on public trades on 22 December 2026. Until then this file used a harsher formula, which is where the older figures of 6¢ to 7¢ came from.
 
 Live calls and World's official results go to `/data/hyper5-calls.ndjson`. The file starts empty and is never filled from a replay. Calls that appear more than 12 seconds late, such as after a restart, are shown but not counted. Candles count 2 seconds after they close, because Binance can still change them before that.
+
+`GET /api/hyper5?mode=strict|main|max&list=live|past&page=0&coin=SOL` lists calls (leave out `coin` for all five). `GET /api/terminal?coin=SOL` adds that coin's price chart.
+
+## Spotter Sports
+
+Calls on World's game-winner markets in 18 leagues: NBA, NFL, NHL, MLB, college basketball and football, and 12 soccer leagues. `sports.mjs` blends World's price with Kalshi's public price, looks every 15 minutes for the day before a game and every minute of play, and calls a side once it is sure enough two checks in a row. World must still sell that side at 97¢ or less with at least $1 on offer, confirmed in its live order book. There is one call per game and setting, and it never changes. World's official result settles it, and a game without exactly one winner counts neither way. It reads public prices, scores and results only. It cannot quote, sign or trade.
+
+| Setting | Right in past tests | Calls a day | Buying every call, per $1 share after World's fee |
+|---|---|---|---|
+| Strict 92% | 92.3% of 1,883 | 45 | -1.8¢ |
+| More calls 85% | 86.9% of 2,246 | 54 | -2.3¢ |
+| Most calls 80% | 83.3% of 2,314 | 55 | -2.1¢ |
+
+The rule was fixed on the first half of World's sports history (2,732 games) and scored once on the second half (2,741 games). Calls a day are for 8 to 21 December and follow the schedule, from 12 on a quiet day to about 145 on a busy one. Confidence ran 2 points high: Strict calls said 94% and were right 92.3% of the time. Four versions that waited for a cheaper price also lost money, so **a high win rate here is not a profit**.
+
+Live calls go to `/data/sports-calls.ndjson`. The file starts empty and is never filled from a test. Past-test calls ship in `sports-past.json.gz`. The frozen rule and the checked team-name list are in `sports-model.json`, and `sports.test.mjs` fails if the rule changes. Each league is asked for prices every 25 seconds while a game is on, less often otherwise, and slows down after an error. If Kalshi is unavailable, World's price is used alone.
+
+`GET /api/sports` returns games, calls and the record. `GET /api/sports/calls?mode=strict|main|max&list=live|past&page=0` lists calls.
 
 ## Safety
 

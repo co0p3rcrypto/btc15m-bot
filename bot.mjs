@@ -3214,6 +3214,7 @@ async function p5bReport() {
 let forwardPaper=null;
 let board=null; // display-only overview of every World 15m market
 let hyper5=null; // display-only calls for those five markets
+let sports=null; // display-only calls for World's sports markets
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3263,6 +3264,17 @@ function startHttpServer() {
         const {callHistory}=await import('./call-history.mjs');
         sendJson(res,200,callHistory(journal,scanner?.history()??[]));return;
       }
+      if (req.method === 'GET' && p === '/api/hyper5') {
+        const q=url.searchParams,out=hyper5?.calls(q.get('mode'),q.get('list')??'live',Number(q.get('page')??0),q.get('coin'));
+        sendJson(res,out?200:hyper5?400:503,out??{ok:false});return;
+      }
+      if (req.method === 'GET' && p === '/api/sports') {
+        sendJson(res,sports?200:503,sports?.snapshot()??{ok:false});return;
+      }
+      if (req.method === 'GET' && p === '/api/sports/calls') {
+        const q=url.searchParams,out=sports?.calls(q.get('mode'),q.get('list')??'live',Number(q.get('page')??0));
+        sendJson(res,out?200:sports?400:503,out??{ok:false});return;
+      }
       if (req.method === 'GET' && p === '/api/terminal') {
         const windowId=Math.floor(Date.now()/900000);
         const scan=scanner?.snapshot();
@@ -3271,7 +3283,7 @@ function startHttpServer() {
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
-          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null});
+          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,market:hyper5?.trace(url.searchParams.get('coin'))??null});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3568,6 +3580,13 @@ async function main() {
     every(2000,hyper5.tick);
     every(15000,hyper5.settle);
   } catch { console.warn('[hyper5] initialization failed'); }
+  if(CONFIG.worldEnabled)try {
+    const {openSports}=await import('./sports.mjs');
+    sports=openSports({file:path.join(DATA_DIR,'sports-calls.ndjson'),get:fetchJson,kalshiBase:CONFIG.kalshiBase,
+      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS});
+    every(2000,sports.tick);
+    every(15000,sports.settle);
+  } catch { console.warn('[sports] initialization failed'); }
   await startShadow();
   await startP5B();
   await startP6();

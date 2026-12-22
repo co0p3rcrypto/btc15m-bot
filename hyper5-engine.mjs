@@ -71,6 +71,9 @@ export function createCaller(cut) {
     return call = {t, s, side: r.side > 0 ? 'UP' : 'DOWN', p: r.p, price: r.price, anchor: r.anchor};
   };
 }
-// Highest World price at which a call this confident could break even: cost per share is (ask + 0.5c) / 0.97 + 1c.
-export const breakEvenAsk = p => Math.max(0, (p - 0.01) * 0.97 - 0.005);
+// What a share really costs at World's displayed ask. World keeps 11% x (1 - ask) of the stake inside the fill price
+// (measured 22 Dec 2026 on 7,492 public purchases made while the ask was steady).
+export const FEE = 0.11, payPrice = ask => ask / (1 - FEE * (1 - ask));
+// Highest displayed ask at which a call this confident still breaks even after that fee.
+export const breakEvenAsk = p => Math.max(0, (1 - FEE) * p / (1 - FEE * p));
 export const warmMinutes = WEEK_MIN;

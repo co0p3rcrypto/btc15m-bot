@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict'; import {readFileSync} from 'node:fs'; import {createHash} from 'node:crypto';
-import {createModel, Tape, createCaller, CUTS, GRID, breakEvenAsk} from './hyper5-engine.mjs';
-import {createHyper5, openHyper5, replay, validRow, proxyResult, binanceKlines, MODES, TESTED} from './hyper5.mjs';
+import {createModel, Tape, createCaller, CUTS, GRID, breakEvenAsk, payPrice} from './hyper5-engine.mjs';
+import {createHyper5, openHyper5, openPast, replay, validRow, proxyResult, binanceKlines, COINS, MODES, TESTED} from './hyper5.mjs';
 import {tickerAt} from './world-quotes.mjs'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 const raw = readFileSync(new URL('./hyper5-model.json', import.meta.url)), model = createModel(JSON.parse(raw));
 const OPEN = 1797900300 - (1797900300 % 900), DAY = 86400;
@@ -48,7 +48,7 @@ test('results come from World, wins and losses are both counted, late calls are 
   let asked = 0; const w = world(3), res = async (c, t) => { asked++; return t === OPEN ? true : null; };
   const {h, seen} = await live(w, OPEN - 30, OPEN + 1800, {result: res, ask: () => .9}); const first = seen.get('max' + OPEN);
   assert.ok(first && asked > 0); const all = h.snapshot().record.max.all; assert.equal(all.n, 1); assert.equal(all.w, first.side === 'UP' ? 1 : 0); assert.equal(all.priced, 1);
-  assert.ok(Math.abs(all.net - (all.w - ((.9 + .005) / .97 + .01))) < 1e-9);
+  assert.ok(Math.abs(all.net - (all.w - .9 / (1 - .11 * .1))) < 1e-9);
   const b = await live(w, OPEN + 620, OPEN + 1000, {result: async () => true}); const late = b.seen.get('max' + OPEN); assert.equal(late.late, true); assert.equal(late.ask, null); assert.equal(b.h.snapshot().record.max.all.n, 0);
 });
 test('a feed hole stops calls until history is whole again', async () => {
@@ -83,7 +83,7 @@ test('saved rows are validated and reloaded once', () => {
   for (const bad of [null, {...good, coin: 'DOGE'}, {...good, t: OPEN + 1}, {...good, up: 'no'}, {...good, calls: {strict: {...good.calls.strict, s: 700}}}, {...good, calls: {other: good.calls.strict}}]) assert.equal(validRow(bad), false);
   const h = createHyper5({model, klines: async () => [], result: async () => null, clock: () => (OPEN + 1000) * 1000, history: [good, null, {x: 1}]}); h.add([good]); assert.equal(h.snapshot().record.strict.all.n, 1); assert.equal(h.snapshot().record.strict.all.by.ETH.w, 1);
 });
-test('break-even price matches the cost formula', () => { for (const p of [.8, .85, .92, .97]) { const a = breakEvenAsk(p); assert.ok(Math.abs((a + .005) / .97 + .01 - p) < 1e-12); } });
+test('break-even price matches the measured fee', () => { for (const p of [.5, .8, .85, .92, .97]) assert.ok(Math.abs(payPrice(breakEvenAsk(p)) - p) < 1e-12); assert.ok(Math.abs(payPrice(.5) - .5291) < 1e-4 && Math.abs(payPrice(.92) - .9282) < 1e-4); assert.equal(payPrice(1), 1); });
 test('settlement proxy compares one-minute averages', () => { const t = new Tape(); for (let u = OPEN - 60; u < OPEN + 900; u++) t.second(u, u < OPEN ? 100 : u < OPEN + 840 ? 200 : 99); assert.equal(proxyResult(t, OPEN), false); assert.equal(proxyResult(new Tape(), OPEN), null); });
 test('a candle is used only once it is final, two seconds after it closes', async () => { const rows = [1000, 1001, 1002, 1003].map(u => [u * 1000, 0, 0, 0, String(u / 10), 0, u * 1000 + 999]); let now = 1_004_000; const k = binanceKlines(async () => rows, 'http://x', () => now); assert.deepEqual(await k('BTC', '1s', 1000, 1004), [[1000, 100], [1001, 100.1]]); now = 1_006_000; assert.equal((await k('BTC', '1s', 1000, 1004)).length, 4); });
 test('grid is fixed', () => assert.deepEqual([GRID, CUTS], [{from: 30, to: 600, step: 5}, {strict: .92, main: .85, max: .8}]));
@@ -109,4 +109,41 @@ test('a stale or missing World price is never recorded as an ask', async () => {
   const w = world(3); let now = (OPEN - 30) * 1000; const clock = () => now, only = async (c, iv, a, b) => { if (c !== 'BTC') throw Error('off'); return feed(w, clock)(c, iv, a, b); };
   const h = openHyper5({file: path.join(os.tmpdir(), 'hyper5-none.ndjson'), klines: only, fetchMarket: async () => null, markets: () => [{asset: 'BTC', yesAsk: .91, noAsk: .12, stale: true}], clock});
   let call = null; for (; now < (OPEN + 610) * 1000; now += 2000) { await h.tick(); call ||= h.snapshot().coins[0].calls.max || null; } assert.ok(call); assert.equal(call.ask, null);
+});
+test('the history list follows one mode, newest first, and keeps waiting calls on top', async () => {
+  const w = world(11), {h} = await live(w, OPEN - 30, OPEN + 2700, {result: async (c, t) => t === OPEN ? true : t === OPEN + 900 ? false : null, ask: () => .84});
+  for (const m of MODES) {
+    const l = h.list(m), s = h.snapshot().record[m], settled = l.rows.filter(r => r[6] !== null);
+    assert.equal(l.total, s.all.n + s.open); assert.equal(settled.length, s.all.n); assert.equal(settled.filter(r => r[6]).length, s.all.w); assert.equal(l.w, s.all.w);
+    assert.deepEqual(l.rows.map(r => r[0]), l.rows.map(r => r[0]).slice().sort((a, b) => b - a));
+    for (const r of settled) assert.equal(r[6], (r[2] === 'UP') === (r[0] === OPEN));
+  }
+});
+test('each coin has its own record, list and chart, and they add up to the total', async () => {
+  const history = []; for (let i = 1; i <= 60; i++) for (const coin of COINS) history.push({coin, t: OPEN - 900 * i, up: (i + coin.length) % 4 !== 0, calls: {strict: {side: 'UP', s: 60, p: .93, ask: i % 5 ? .9 : null}}});
+  const h = createHyper5({model, klines: async () => [], result: async () => null, clock: () => (OPEN + 100) * 1000, history}), {all, day} = h.snapshot().record.strict;
+  for (const k of ['n', 'w', 'priced', 'net']) assert.ok(Math.abs(COINS.reduce((s, c) => s + all.by[c][k], 0) - all[k]) < 1e-9, k); assert.equal(day.by.SOL.n, 60);
+  for (const c of COINS) { const l = h.list('strict', 0, 20, c); assert.deepEqual([l.total, l.n, l.w], [60, 60, all.by[c].w]); assert.ok(l.rows.every(r => r[1] === c)); } assert.equal(h.list('strict').total, 300);
+  const w = world(3), {h: one} = await live(w, OPEN - 30, OPEN + 100), t = one.trace('BTC'); assert.equal(t.open, OPEN); assert.ok(t.points.length >= 95 && t.points[0][0] === OPEN); assert.equal(t.points[10][1], w.seconds.get(OPEN + 10)); assert.equal(t.spot, t.points.at(-1)[1]); assert.equal(one.trace('DOGE'), null);
+});
+test('the live win rate counts every recorded call, late ones never', () => {
+  const row = (i, up, late) => ({coin: 'BTC', t: OPEN - 900 * i, calls: {strict: {side: 'UP', s: 60, p: .93, ask: .9, ...(late ? {late: 1} : {})}}, up});
+  const history = Array.from({length: 61000}, (_, i) => row(61000 - i, i % 10 !== 0)); history.push(row(0, true, true));
+  const h = createHyper5({model, klines: async () => [], result: async () => null, clock: () => (OPEN + 900) * 1000, history}), r = h.snapshot().record.strict;
+  assert.equal(r.all.n, 61000); assert.equal(r.all.w, 54900); assert.equal(r.day.n, 95); assert.equal(h.list('strict').n, 61000); assert.equal(h.snapshot().record.main.all.n, 0);
+});
+test('past calls file matches the published test totals', () => {
+  const past = openPast(new URL('./hyper5-past.bin.gz', import.meta.url));
+  for (const m of MODES) {
+    const first = past(m, 0), last = past(m, Math.ceil(first.total / 20) - 1); assert.equal(first.total, TESTED[m].n); assert.equal(first.w, TESTED[m].w); assert.equal(first.rows.length, 20); assert.ok(TESTED[m].over < TESTED[m].ev && TESTED[m].ev < TESTED[m].within && TESTED[m].within < 0, 'the page says every group lost money'); assert.ok(last.rows.length >= 1);
+    let n = 0, w = 0, prev = Infinity; for (let p = 0; p < first.total / 20; p += 400) for (const r of past(m, p).rows) { n++; if (r[6]) w++; assert.ok(r[0] <= prev); prev = r[0]; assert.ok(r[3] >= GRID.from && r[3] <= GRID.to && COINS.includes(r[1])); assert.ok(r[5] === null || r[5] > 0 && r[5] < 1); }
+    assert.ok(w / n > .7);
+  }
+  assert.equal(past('strict', 1e4).rows.length, 0);
+  for (const m of MODES) for (const c of COINS) { const a = past(m, 0, 20, c), z = past(m, Math.floor((a.total - 1) / 20), 20, c); assert.deepEqual({n: a.n, w: a.w}, TESTED[m].by[c]); assert.ok(a.rows.every(r => r[1] === c)); assert.equal(a.to, a.rows[0][0]); assert.equal(z.rows.at(-1)[0], a.from); }
+});
+test('history requests are checked', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'h5-')), h = openHyper5({file: path.join(dir, 'x.ndjson'), klines: async () => [], fetchMarket: async () => null, markets: () => []});
+  for (const [m, l, p] of [['nope', 'live', 0], ['strict', 'all', 0], ['strict', 'live', -1], ['strict', 'live', 1.5], ['strict', 'past', NaN], [null, 'live', 0], ['constructor', 'live', 0]]) assert.equal(h.calls(m, l, p), null);
+  assert.deepEqual(h.calls('strict', 'live', 0).rows, []); assert.equal(h.calls('max', 'past', 0).total, TESTED.max.n); assert.equal(h.calls('max', 'past', 0, 'SOL').total, TESTED.max.by.SOL.n); assert.equal(h.calls('max', 'live', 0, 'DOGE'), null); assert.equal(h.trace('constructor'), null);
 });
