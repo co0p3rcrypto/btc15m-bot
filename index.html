@@ -83,7 +83,7 @@ body:has(#market.expanded){overflow:hidden}
 #boardToggle[aria-pressed=true]{color:var(--mint);box-shadow:inset 0 0 0 1px #52ebcb55}
 #board{position:fixed;inset:0 0 auto 0;z-index:4;max-height:50vh;overflow:auto;padding:14px 3% 16px;background:linear-gradient(#0a1524f2,#081120f2);border-bottom:1px solid #2b4563;box-shadow:0 18px 40px #000a;backdrop-filter:blur(8px)}
 #board .row{margin:0 auto 10px;width:min(1340px,100%)}#board h2{font-size:14px;color:#dfe9f6}
-#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;width:min(1340px,100%);margin:auto}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:10px;width:min(1340px,100%);margin:auto}
 .card{display:block;text-decoration:none;color:inherit;background:#0f1d30;border:1px solid #27405d;border-radius:12px;padding:12px 14px;transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--mint);transform:translateY(-1px)}.card.stale{opacity:.55}
 .card .top{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:15px}
@@ -91,15 +91,19 @@ body:has(#market.expanded){overflow:hidden}
 .card time{font-size:11px;padding:3px 7px}.card .ptb{font:12px ui-monospace,monospace;color:var(--amber);margin:6px 0 8px}
 .card .sides{display:grid;grid-template-columns:1fr 1fr;gap:6px}.card .side{border-radius:8px;padding:6px 8px;font:700 13px ui-monospace,monospace;text-align:center}
 .card .up{background:#123a30;color:#55f0c0}.card .dn{background:#3d1b27;color:#ff8399}.card .side small{display:block;font:600 10px system-ui;color:var(--muted)}
+.card .pick{box-shadow:inset 0 0 0 2px currentColor}.card .say{margin-top:9px;font-size:20px;font-weight:800;line-height:1.25}.card .say small{font-weight:600;margin-left:6px}.card .say.quiet{font-size:14px;font-weight:650;line-height:25px;color:var(--muted)}
+.card .why{font-size:12px;line-height:1.4;min-height:34px;color:#acbdd2}#callbar{flex-wrap:wrap;justify-content:flex-start}#callnote{flex:1 1 300px;font-size:13px;color:#cfdced}
 .card .go{margin-top:8px;font-size:12px;font-weight:700;color:var(--mint)}.card .tag{font-size:10px;font-weight:700;border-radius:5px;padding:2px 6px;background:#52ebcb22;color:var(--mint)}
-@media(max-width:580px){#board{padding:10px 3%}#cards{grid-template-columns:1fr 1fr}.card{padding:10px}.card .top{font-size:13px}}
+@media(max-width:580px){#board{padding:10px 3%;max-height:62vh}#callnote{font-size:12px;flex-basis:100%}#cards{grid-template-columns:minmax(0,1fr);gap:6px}.card{display:grid;grid-template-columns:78px minmax(0,1fr) 92px;column-gap:8px;align-items:center;padding:7px 10px}
+.card .top{grid-area:1/1/3/2;flex-direction:column;align-items:flex-start;gap:5px;font-size:14px}.card .ptb,.card .go{display:none}.card .sides{grid-area:1/3/3/4;gap:4px}.card .side{padding:5px 2px;font-size:12px}.card .say{grid-area:1/2/2/3;margin:0;font-size:17px}.card .why{grid-area:2/2/3/3;min-height:0;font-size:11.5px}}
 </style>
 </head>
 <body>
 <header><div class="brand"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="10"/><path d="M14 0v7m0 14v7M0 14h7m14 0h7"/><circle cx="14" cy="14" r="2" fill="currentColor"/></svg>SPOTTER</div>
 <div class="row"><button id="boardToggle" hidden aria-pressed="false" aria-controls="board">▦ All 15m markets</button><span id="mode" class="badge" hidden></span><button id="out" hidden>Sign out</button></div></header>
 <section id="board" hidden aria-label="All World 15-minute markets"><div class="row"><h2>World 15-minute markets · live prices</h2><button id="boardClose" aria-label="Hide markets">✕</button></div>
-<div id="cards"></div><p class="muted" style="width:min(1340px,100%);margin:8px auto 0;font-size:11px">Prices are World's displayed ask, not a $1 quote. Grade A calls cover BTC only. Tap a market to open it on World.</p></section>
+<div class="row" id="callbar" hidden><div class="filters" id="levels" role="group" aria-label="How sure before calling"></div><p id="callnote"></p></div>
+<div id="cards"></div><p class="muted" style="width:min(1340px,100%);margin:8px auto 0;font-size:11px">Calls lock in once made and are marked on World's official result. The limit is the most a call is worth after fees. In tests, calls bought over it lost about 7¢ a share and calls within it only broke even. Prices are World's displayed ask, not a $1 quote. Tap a market to open it on World.</p></section>
 <form hidden id="login"><h1>Open your terminal</h1><label for="token">Bot API token</label><input type="password" id="token" required autocomplete="current-password"><button>Sign in</button><p class="muted" id="message">Use your bot token, not your World API key.</p></form>
 <main id="dashboard" hidden>
 <p role="status" id="note"></p>
@@ -312,8 +316,26 @@ function showBoard(open){
 el('boardToggle').onclick=()=>showBoard(!boardOpen);el('boardClose').onclick=()=>showBoard(false);
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&boardOpen&&!el('market').classList.contains('expanded'))showBoard(false)});
 function left(close){const s=Math.max(0,Math.ceil((close-Date.now()-offset)/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+const LEVEL={strict:'Strict',main:'More calls',max:'Most calls'},cent=x=>Math.round(x*100);let level='strict';
+try{const v=localStorage.getItem('spotterCalls');if(LEVEL[v])level=v}catch{}
+for(const k in LEVEL){const b=document.createElement('button');b.dataset.level=k;b.textContent=LEVEL[k];b.onclick=()=>{level=k;try{localStorage.setItem('spotterCalls',k)}catch{}renderBoard()};el('levels').append(b)}
+// Which call to show for one market, in words. Nothing here can place a trade.
+function callText(m,c,cut){
+ const k=c?.calls[level],r=c?.read;
+ if(!online)return {say:'Reconnecting',why:''};
+ if(!c||c.stale)return {say:'Loading prices',why:''};
+ if(!k)return r?.s>=600?{say:'No call',why:'Never got to '+cut+'% sure.'}:{say:'Watching',why:r?.side?'Leaning '+(r.p<.5?r.side==='UP'?'DOWN':'UP':r.side)+', '+cent(Math.max(r.p,1-r.p))+'% sure. Calls at '+cut+'%.':'First check at 14:30.'};
+ const ask=m.stale?null:k.side==='UP'?m.yesAsk:m.noAsk,limit=Math.floor(100*k.maxAsk),at=Math.floor((900-k.s)/60)+':'+String((900-k.s)%60).padStart(2,'0');
+ return {side:k.side,say:k.side,sure:cent(k.p)+'% sure',why:'Called with '+at+' left. '+(Number.isFinite(ask)?cent(ask)+'¢ is '+(cent(ask)>limit?'over':'within')+' the '+limit+'¢ limit.':'Limit '+limit+'¢.')};
+}
+function renderCalls(h){
+ el('callbar').hidden=!h;if(!h)return;
+ for(const b of el('levels').children){b.textContent=LEVEL[b.dataset.level]+' '+cent(h.cuts[b.dataset.level])+'%';b.setAttribute('aria-pressed',String(b.dataset.level===level))}
+ const t=h.tested[level],d=h.record[level].day;
+ put('callnote',(100*t.w/t.n).toFixed(1)+'% right in tests, about '+t.perDay+' calls a day. '+(d.n?'Last 24 hours: '+d.w+' of '+d.n+' right'+(d.priced?', '+(d.net<0?'−':'+')+Math.abs(100*d.net/d.priced).toFixed(1)+'¢ a share if all bought.':'.'):'No finished live calls yet.'));
+}
 function renderBoard(){
- const list=data?.board,box=el('cards');
+ const list=data?.board,box=el('cards');renderCalls(data?.hyper5);
  if(!Array.isArray(list)){box.replaceChildren();return}
  const f=data.scan,live=online&&!data.stale&&!data.auto&&f?.live?.until>Date.now()+offset?f.live:null;
  box.replaceChildren(...list.map(m=>{
@@ -331,8 +353,14 @@ function renderBoard(){
    const s=document.createElement('div');s.className='side '+cls;s.textContent=Number.isFinite(ask)?Math.round(ask*100)+'¢':'—';
    const sm=document.createElement('small');sm.textContent=label;s.prepend(sm);sides.append(s);
   }
+  const h=data.hyper5,c=h?.coins.find(x=>x.coin===m.asset&&x.open*1000===m.open),text=h?callText(m,c,cent(h.cuts[level])):null,parts=[top,ptb,sides];
+  if(text){
+   const say=document.createElement('div'),why=document.createElement('div');say.className='say '+(text.side==='UP'?'green':text.side?'down':'quiet');say.textContent=text.say;
+   if(text.sure){const sure=document.createElement('small');sure.textContent=text.sure;say.append(sure)}
+   why.className='why';why.textContent=text.why;parts.push(say,why);if(text.side)sides.children[text.side==='UP'?0:1].classList.add('pick');
+  }
   const go=document.createElement('div');go.className='go';go.textContent=m.stale?'Prices stale · open on World ↗':'Open on World ↗';
-  a.append(top,ptb,sides,go);return a;
+  a.append(...parts,go);return a;
  }));
 }
 function clock(){
@@ -381,7 +409,7 @@ async function load(){
  const next=await r.json();if(g!==generation)return;
  online=true;data=next;offset=data.now-started;try{if(token)localStorage.setItem('spotterToken',token)}catch{}
  render();
- }catch{if(g===generation){online=false;clock();put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
+ }catch{if(g===generation){online=false;clock();renderBoard();put('sync','Disconnected · retrying');if(data){put('note','Connection lost. Showing the last snapshot.');put('mode',data.auto?'Live flag ON · offline':'Offline');el('mode').className='badge warn';}else if(!el('login').hidden)put('message','Connection failed. Try again.');}}
  finally{if(g===generation)loading=false;}
 }
 load();setInterval(()=>{if(el('login').hidden)load()},1000);setInterval(clock,250);window.addEventListener('resize',chart);

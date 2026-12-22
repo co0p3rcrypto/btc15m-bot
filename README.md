@@ -14,6 +14,20 @@ The 5B collector (`WORLD_SHADOW_5B=true`) quotes both sides at Turbo minutes 2, 
 
 Pages: `/` dashboard · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
 
+## Board calls (Hyper5)
+
+The board shows one up or down call per market for BTC, ETH, SOL, XRP and HYPE. `hyper5.mjs` reads Binance one-second prices, checks every 5 seconds from 0:30 to 10:00 into the round, and makes one call when the model is sure enough. A call never changes. It cannot quote, sign or trade.
+
+| Setting | Win rate on past World results | Calls a day | Result per $1 share at World's asks |
+|---|---|---|---|
+| Strict 92% | 92.3% of 37,336 | 245 | -6.3¢ |
+| More calls 85% | 85.9% of 54,291 | 357 | -6.4¢ |
+| Most calls 80% | 81.3% of 63,240 | 416 | -6.7¢ |
+
+World already prices these calls in, so buying them all loses money. Each call shows a limit, the most it is worth after fees. In tests, calls bought over the limit lost about 7¢ a share and calls within it only broke even.
+
+Live calls and World's official results go to `/data/hyper5-calls.ndjson`. The file starts empty and is never filled from a replay. Calls that appear more than 12 seconds late, such as after a restart, are shown but not counted. Candles count 2 seconds after they close, because Binance can still change them before that.
+
 ## Safety
 
 Keep `WORLD_AUTO_TRADE=false`. Grade A alerts do not authorize orders. The two research engines operate independently of signing and order submission.

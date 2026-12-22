@@ -3213,6 +3213,7 @@ async function p5bReport() {
 
 let forwardPaper=null;
 let board=null; // display-only overview of every World 15m market
+let hyper5=null; // display-only calls for those five markets
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
     let url;
@@ -3270,7 +3271,7 @@ function startHttpServer() {
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
-          board:board?.snapshot()??null});
+          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3557,6 +3558,16 @@ async function main() {
     every(4000,board.tick);
     void board.tick();
   } catch { console.warn('[board] initialization failed'); }
+  if(board)try {
+    const {openHyper5,binanceKlines}=await import('./hyper5.mjs');
+    const marketBase=new URL(CONFIG.worldMarketsUrl);marketBase.search='';
+    hyper5=openHyper5({file:path.join(DATA_DIR,'hyper5-calls.ndjson'),markets:board.snapshot,
+      klines:binanceKlines(url=>fetchJson(url,{timeoutMs:8000}),CONFIG.binanceVisionBase),
+      fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),marketBase),
+        {timeoutMs:4500,headers:WORLD_PROXY_HEADERS})});
+    every(2000,hyper5.tick);
+    every(15000,hyper5.settle);
+  } catch { console.warn('[hyper5] initialization failed'); }
   await startShadow();
   await startP5B();
   await startP6();
