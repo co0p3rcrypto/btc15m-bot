@@ -195,7 +195,7 @@ export function openCap70({file, btcFile = null, btcModel = new URL('./btc70-mod
     for (const [k, side] of [[1, j.yes], [3, j.no]]) for (const x of side) { let r = by.get(x.ts); if (!r) by.set(x.ts, r = [x.ts, null, null, null, null]); r[k] = real(x.bid, x.bidQty); r[k + 1] = real(x.ask, x.askQty); }
     return [...by.values()].sort((a, b) => a[0] - b[0]);
   }
-  let btc = null;
+  let btc = null; const takers = [];
   const svc = createCap70({
     model: openModel(gunzipSync(fs.readFileSync(modelFile))), past: lines(file), clock, coins, prices, ...(btcFile ? {apart: {BTC: () => void btc?.poll()}, rules: {BTC: BTC_RULE}, askNow: (id, side) => btc?.askNow(id, side) ?? null} : {}), record: e => fs.appendFileSync(file, JSON.stringify(e) + '\n'),
     // Closed one-second candles. The newest can still change for about 1.5 s, so a candle counts 2 s after its close.
@@ -213,7 +213,7 @@ export function openCap70({file, btcFile = null, btcModel = new URL('./btc70-mod
     async market(ticker) { const m = await rawMarket(ticker), start = price(m.metadata?.open_price); return {start: start > 0 ? start : null, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null}; },
     quote: ask && (async (ticker, side) => ask(raw.get(ticker) ?? await rawMarket(ticker), side)),
   });
-  if (btcFile) btc = createBtc70({tapes: svc.tapes, intact: at => svc.intact('BTC', at), model: openBtc(gunzipSync(fs.readFileSync(btcModel))), called: svc.called, onCall: svc.put, onAfter: svc.after, record: prices, clock,
+  if (btcFile) btc = createBtc70({tapes: svc.tapes, intact: at => svc.intact('BTC', at), model: openBtc(gunzipSync(fs.readFileSync(btcModel))), called: svc.called, onCall: c => { for (const f of takers) f(c); svc.put(c); }, onAfter: svc.after, record: prices, clock,
     past: lines(btcFile).filter(m => m.end > clock() / 1000 - 2 * DAY), keep: m => fs.appendFileSync(btcFile, JSON.stringify(m) + '\n')});
   // The stream sends every trade, and every coin's second as it closes. If it goes quiet or drops, connect again; missing seconds are filled from the candles.
   let ws = null, heard = 0, tries = 0, due = 0; const ears = [];
@@ -231,9 +231,9 @@ export function openCap70({file, btcFile = null, btcModel = new URL('./btc70-mod
   return {
     start() { connect(); return svc.start(); },
     tick() { if (ws && clock() - heard > 6000) drop(); if (!ws && clock() >= due) connect(); svc.tick(); btc?.watch(); },
-    // hear(f): f(coin, ms) after every Binance trade, for the automatic buyer.
+    // hear(f): f(coin, ms) after every Binance trade, for the automatic buyer. own: coins with a rule of their own. hearOwn(f): f(call) the moment one of those makes a call.
     // price(market, row) and before(market, rows): World's prices for Bitcoin's own calls, from whoever listens to its stream.
-    hear: f => ears.push(f), price: (id, row) => btc?.price(id, row), before: (id, rows) => btc?.before(id, rows), settle: svc.settle, snapshot: () => ({...svc.snapshot(), btc: btc?.snapshot() ?? null, tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
+    hear: f => ears.push(f), own: btcFile ? ['BTC'] : [], hearOwn: f => takers.push(f), price: (id, row) => btc?.price(id, row), before: (id, rows) => btc?.before(id, rows), settle: svc.settle, snapshot: () => ({...svc.snapshot(), btc: btc?.snapshot() ?? null, tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
     // One page of live or past calls for the history list, for one coin or all. Null when the request makes no sense.
     calls(list, page, coin = null) {
       if (!['live', 'past'].includes(list) || !Number.isInteger(page) || page < 0 || page > 1e5 || (coin !== null && !coins.includes(coin))) return null;

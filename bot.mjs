@@ -3212,11 +3212,8 @@ async function p5bReport() {
 }
 
 let forwardPaper=null;
-let board=null; // display-only overview of every World 15m market
-let hyper5=null; // display-only calls for those five markets
-let sports=null; // display-only calls for World's sports markets
 let cap70=null; // display-only calls while World shows 70 cents or less
-let buyer=null; // automatic buyer for those calls: practice unless a wallet, the switch and World's yes are all set
+let buyer=null; // automatic buyer for those calls: practice unless World's yes, an allowed country, a wallet and the switch are all set
 const cap70Shown=()=>cap70?{...cap70.snapshot(),buyer:buyer?.snapshot()??null}:null;
 function startHttpServer() {
   server = http.createServer(async (req, res) => {
@@ -3267,17 +3264,6 @@ function startHttpServer() {
         const {callHistory}=await import('./call-history.mjs');
         sendJson(res,200,callHistory(journal,scanner?.history()??[]));return;
       }
-      if (req.method === 'GET' && p === '/api/hyper5') {
-        const q=url.searchParams,out=hyper5?.calls(q.get('mode'),q.get('list')??'live',Number(q.get('page')??0),q.get('coin'));
-        sendJson(res,out?200:hyper5?400:503,out??{ok:false});return;
-      }
-      if (req.method === 'GET' && p === '/api/sports') {
-        sendJson(res,sports?200:503,sports?.snapshot()??{ok:false});return;
-      }
-      if (req.method === 'GET' && p === '/api/sports/calls') {
-        const q=url.searchParams,out=sports?.calls(q.get('mode'),q.get('list')??'live',Number(q.get('page')??0));
-        sendJson(res,out?200:sports?400:503,out??{ok:false});return;
-      }
       if (req.method === 'GET' && p === '/api/cap70') {
         sendJson(res,cap70?200:503,cap70Shown()??{ok:false});return;
       }
@@ -3293,7 +3279,7 @@ function startHttpServer() {
           points:spotTrace.filter(p=>Math.floor(p.t/900000)===windowId),
           auto:CONFIG.worldAutoTrade,enabled:CONFIG.worldEnabled,
           requested:envBool('WORLD_FORWARD_PAPER',false),forward:forwardPaper?.snapshot()??null,
-          board:board?.snapshot()??null,hyper5:hyper5?.snapshot()??null,cap70:cap70Shown(),market:hyper5?.trace(url.searchParams.get('coin'))??null});
+          cap70:cap70Shown()});
         return;
       }
       if (req.method === 'GET' && p === '/api/status') { sendJson(res, 200, statusPayload()); return; }
@@ -3578,31 +3564,6 @@ async function main() {
     } catch { console.warn('[scanner] initialization failed'); }
   }
   every(1000, () => sampleSpot());
-  try {
-    const {createBoard}=await import('./world-board.mjs');
-    const marketBase=new URL(CONFIG.worldMarketsUrl);marketBase.search='';
-    board=createBoard({fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),marketBase),
-      {timeoutMs:3500,headers:WORLD_PROXY_HEADERS})});
-    every(4000,board.tick);
-    void board.tick();
-  } catch { console.warn('[board] initialization failed'); }
-  if(board)try {
-    const {openHyper5,binanceKlines}=await import('./hyper5.mjs');
-    const marketBase=new URL(CONFIG.worldMarketsUrl);marketBase.search='';
-    hyper5=openHyper5({file:path.join(DATA_DIR,'hyper5-calls.ndjson'),markets:board.snapshot,
-      klines:binanceKlines(url=>fetchJson(url,{timeoutMs:8000}),CONFIG.binanceVisionBase),
-      fetchMarket:ticker=>fetchJson(new URL('market/'+encodeURIComponent(ticker),marketBase),
-        {timeoutMs:4500,headers:WORLD_PROXY_HEADERS})});
-    every(2000,hyper5.tick);
-    every(15000,hyper5.settle);
-  } catch { console.warn('[hyper5] initialization failed'); }
-  if(CONFIG.worldEnabled)try {
-    const {openSports}=await import('./sports.mjs');
-    sports=openSports({file:path.join(DATA_DIR,'sports-calls.ndjson'),get:fetchJson,kalshiBase:CONFIG.kalshiBase,
-      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS});
-    every(2000,sports.tick);
-    every(15000,sports.settle);
-  } catch { console.warn('[sports] initialization failed'); }
   if(CONFIG.worldEnabled)try {
     const {openCap70,worldQuote}=await import('./cap70.mjs');
     cap70=openCap70({file:path.join(DATA_DIR,'cap70-calls.ndjson'),btcFile:path.join(DATA_DIR,'btc70-markets.ndjson'),get:fetchJson,binanceBase:CONFIG.binanceVisionBase,
@@ -3612,13 +3573,13 @@ async function main() {
     every(1000,cap70.tick);
     every(15000,cap70.settle);
   } catch { console.warn('[cap70] initialization failed'); }
-  // Automatic buyer. CAP70_BUYER: practice (default), off, or live. Live also needs WORLD_LIVE_OK=yes, set only once World has agreed to live orders from this key and place,
-  // and a wallet. Until all three are there it only practises. It is separate from WORLD_AUTO_TRADE, which stays off.
+  // Automatic buyer. CAP70_BUYER: practice (default), off, or live. Live also needs WORLD_LIVE_OK=yes, set only once World has agreed to live orders from this key, a server in
+  // a country World allows (SERVER_COUNTRY, two letters; on Railway the region decides) and a wallet. Until all four are there it only practises. WORLD_AUTO_TRADE is separate and stays off.
   const buyerMode=envChoice('CAP70_BUYER','practice',['practice','off','live']);
   if(cap70&&CONFIG.worldApiKey&&buyerMode!=='off')try {
-    const {openBuyer}=await import('./cap70-buyer.mjs');
+    const {openBuyer,placeOf}=await import('./cap70-buyer.mjs');
     buyer=openBuyer({file:path.join(DATA_DIR,'cap70-buys.ndjson'),cap70,key:CONFIG.worldApiKey,get:fetchJson,Socket:WsLib||globalThis.WebSocket,rpc:CONFIG.solanaRpcUrl,
-      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,want:buyerMode,agreed:envBool('WORLD_LIVE_OK',false),
+      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,want:buyerMode,agreed:envBool('WORLD_LIVE_OK',false),place:placeOf(process.env),
       wallet:worldKeypair?{address:worldKeypair.pubKeyBase58,sign:bytes=>crypto.sign(null,bytes,worldKeypair.privKey)}:null,funds:async()=>{const b=await fetchWorldWalletBalances({force:true});return b.error?null:b},
       onBuy:c=>void notifyPhone({title:'Bought $1 of '+c.coin+' '+c.side,body:c.id+' for '+(100*c.paid/c.got).toFixed(1)+'c a share',tags:'zap'}).catch(()=>{})});
     buyer.start();

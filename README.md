@@ -12,32 +12,13 @@ BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on 
 
 The 5B collector (`WORLD_SHADOW_5B=true`) quotes both sides at Turbo minutes 2, 3, 4 and 6 (quote-only, needs `DFLOW_API_KEY`) and stores them in `/data/world-shadow-5b.sqlite`. `ENTRY_TIMING` defaults to `turbo`; changing it forces a model retrain.
 
-Pages: `/` dashboard (`/#sports` opens the sports tab) · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
+Pages: `/` dashboard · `/legacy` previous full terminal · `/health` health check. API endpoints require the token (`x-bot-token` header or `Authorization: Bearer`).
 
 ## The dashboard
 
-- Two tabs at the top: **Spotter** (World's 15-minute crypto markets) and **Spotter Sports**.
-- One switch for both: Strict, More calls or Most calls. Each button shows its live win rate, or its past-test win rate until a live call has finished.
-- Each coin card is its own tab. Click BTC, ETH, SOL, XRP or HYPE to see its chart, call, wins and losses, and call history. The two prices on a card open World.
-- History has live calls and past tests, for one coin or all of them. The two are never added together.
+One view, with only the calls whose tests made money: **70¢ or less**. The six buttons at the top are the coins, each with its own live win rate (its past-test win rate until a live call has finished), and everything below follows the button. Then come the calls that can still be bought, the automatic buyer with its account, and the call history. Live calls and past tests are never added together.
 
-## Board calls (Hyper5)
-
-The board shows one up or down call per market for BTC, ETH, SOL, XRP and HYPE. `hyper5.mjs` reads Binance one-second prices, checks every 5 seconds from 0:30 to 10:00 into the round, and makes one call when the model is sure enough. A call never changes. It cannot quote, sign or trade.
-
-| Setting | Win rate on past World results | Calls a day | Buying every call, per $1 share after World's fee |
-|---|---|---|---|
-| Strict 92% | 92.3% of 37,336 | 245 | -2.5¢ |
-| More calls 85% | 85.9% of 54,291 | 357 | -3.3¢ |
-| Most calls 80% | 81.3% of 63,240 | 416 | -4.0¢ |
-
-World already prices these calls in, so buying them all loses money. Each call shows a limit, the most it is worth after the fee if its confidence is right. Bought 10 seconds after the call, calls within the limit lost 0.6¢, 1.1¢ and 2.4¢ a share, and calls over it 3.3¢, 4.2¢ and 4.7¢.
-
-World's fee is inside the fill price: you pay `ask / (1 - 0.11 * (1 - ask))`, measured on public trades on 22 December 2026. Until then this file used a harsher formula, which is where the older figures of 6¢ to 7¢ came from.
-
-Live calls and World's official results go to `/data/hyper5-calls.ndjson`. The file starts empty and is never filled from a replay. Calls that appear more than 12 seconds late, such as after a restart, are shown but not counted. Candles count 2 seconds after they close, because Binance can still change them before that.
-
-`GET /api/hyper5?mode=strict|main|max&list=live|past&page=0&coin=SOL` lists calls (leave out `coin` for all five). `GET /api/terminal?coin=SOL` adds that coin's price chart.
+The 15-minute settings (Strict, More calls, Most calls) and Spotter Sports were taken off on 23 December 2026. They were right 80% to 92% of the time, but World's prices already included that, so buying every call lost 2¢ to 4¢ a share. Their code is in the git history up to `4fb9bc4`, and their live records stay on the server in `/data/hyper5-calls.ndjson` and `/data/sports-calls.ndjson`.
 
 ## 70¢ or less
 
@@ -58,33 +39,20 @@ Each rule was fixed first and scored once. Most of these prices last under a sec
 
 ### Automatic buyer
 
-`cap70-buyer.mjs` looks at the same markets at every Binance trade and every change of World's price. It starts in **practice**: no wallet and no orders. It writes down what World's price was 0.2 to 1 second after each pick and how the market ended, in `/data/cap70-buys.ndjson`. The page counts a pick as bought if the price was still 70¢ or less 0.4 seconds later. That is a guess at how long an order takes, and only real orders can show the true figure.
+`cap70-buyer.mjs` buys these calls by itself. For ETH, SOL, XRP and HYPE it looks at every Binance trade and every change of World's price, so it can pick some that the once-a-second calls miss. Bitcoin's picks are the calls of Bitcoin's own rule. It starts in **practice**: no wallet and no orders. It writes down what World's price was 0.2 to 1 second after each pick and how the market ended, in `/data/cap70-buys.ndjson`. A pick counts as bought if the price was still 70¢ or less 0.4 seconds later. That is a guess at how long an order takes, and only real orders can show the true figure.
 
-Real orders need three things on the server, and nothing on the page can turn them on:
+The page shows a practice account. It opened with a pretend $20 the first time this version ran, and nothing from before then is ever put in. Each stake is a quarter of the Kelly amount on the chance less 5 points, at most 10% of the balance on one pick, 30% in open markets and $10 (the size World shows its price for), and nothing under $1. That rule was fixed before any result was worked out. With the calls of the final tests (18 November to 21 December 2026) it turned $20 into $1,462 with 278 buys, 84.9% of them right, if every price still there after 0.4 seconds could really be bought. With a flat $1 on each it made $174. Buying by hand five seconds after the call ended at $26, with a better than even chance of losing money.
 
-- `WORLD_LIVE_OK=yes`, set only once World has agreed. World's terms list places where its services may not be used, and Singapore, where the server runs, is one of them.
+Real orders need four things on the server, and nothing on the page can turn them on:
+
+- `WORLD_LIVE_OK=yes`, set only once World has agreed.
+- A server in a country World allows. [World's list](https://docs.world.xyz/countries) rules out Singapore, the Netherlands and the United States, which are all the regions Railway has, so real orders cannot start there. Anywhere else, set `SERVER_COUNTRY` to the two letters of the country (`NZ`, `CA`).
 - `SOLANA_PRIVATE_KEY` for a wallet used for nothing else, with CASH and a little SOL.
 - `CAP70_BUYER=live`.
 
 It then buys $1 at a time, at most once per market, with a hard limit of 70¢ on World's page. It takes every order apart and checks it before signing. It stops for the day at $5 lost and for good at $10 lost, counting money in open markets as lost, and it also stops after 60 orders in a day or 4 errors in a row. `CAP70_BUYER=off` turns practice off too. `WORLD_AUTO_TRADE` has nothing to do with it and stays off.
 
 `GET /api/cap70` returns calls, the record and the buyer. `GET /api/cap70/calls?list=live|past&page=0&coin=SOL` lists calls. `POST /api/cap70/buyer` with `{"stop":true}` or `{"stop":false}` stops real orders or lets them go on.
-
-## Spotter Sports
-
-Calls on World's game-winner markets in 18 leagues: NBA, NFL, NHL, MLB, college basketball and football, and 12 soccer leagues. `sports.mjs` blends World's price with Kalshi's public price, looks every 15 minutes for the day before a game and every minute of play, and calls a side once it is sure enough two checks in a row. World must still sell that side at 97¢ or less with at least $1 on offer, confirmed in its live order book. There is one call per game and setting, and it never changes. World's official result settles it, and a game without exactly one winner counts neither way. It reads public prices, scores and results only. It cannot quote, sign or trade.
-
-| Setting | Right in past tests | Calls a day | Buying every call, per $1 share after World's fee |
-|---|---|---|---|
-| Strict 92% | 92.3% of 1,883 | 45 | -1.8¢ |
-| More calls 85% | 86.9% of 2,246 | 54 | -2.3¢ |
-| Most calls 80% | 83.3% of 2,314 | 55 | -2.1¢ |
-
-The rule was fixed on the first half of World's sports history (2,732 games) and scored once on the second half (2,741 games). Calls a day are for 8 to 21 December and follow the schedule, from 12 on a quiet day to about 145 on a busy one. Confidence ran 2 points high: Strict calls said 94% and were right 92.3% of the time. Four versions that waited for a cheaper price also lost money, so **a high win rate here is not a profit**.
-
-Live calls go to `/data/sports-calls.ndjson`. The file starts empty and is never filled from a test. Past-test calls ship in `sports-past.json.gz`. The frozen rule and the checked team-name list are in `sports-model.json`, and `sports.test.mjs` fails if the rule changes. Each league is asked for prices every 25 seconds while a game is on, less often otherwise, and slows down after an error. If Kalshi is unavailable, World's price is used alone.
-
-`GET /api/sports` returns games, calls and the record. `GET /api/sports/calls?mode=strict|main|max&list=live|past&page=0` lists calls.
 
 ## Safety
 

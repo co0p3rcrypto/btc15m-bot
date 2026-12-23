@@ -1,10 +1,11 @@
 // Automatic buyer for the calls at 70 cents or less.
 // It reads every open market at each Binance trade and at each change of World's price, with the same frozen model and cut-offs as the calls on the page, and picks a
-// side at most once per market. Most of these prices last under a second, so nobody can buy them by hand.
+// side at most once per market. Bitcoin's picks are the calls of its own rule (btc70.mjs). Most of these prices last under a second, so nobody can buy them by hand.
 //
-// PRACTICE is how it starts and stays: no wallet, no order. It writes down what an order would have met 0.2 to 1 second later, and how the market ended.
-// LIVE needs three things from the owner, all of them settings on the server: a wallet, the switch, and that World has said yes to live orders. Then each pick is one $1
-// order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because asking for one takes longer than the price lasts.
+// PRACTICE is how it starts and stays: no wallet, no order. It writes down what an order would have met 0.2 to 1 second later, and how the market ended, and keeps a
+// pretend account that started at $20. LIVE needs four things from the owner, all of them settings on the server: World has said yes to live orders, the server is in a
+// country World allows, a wallet, and the switch. Then each pick is one $1 order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because
+// asking for one takes longer than the price lasts.
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -21,7 +22,7 @@ export const RULES = {dayLoss: 5, allLoss: 10, orders: 60, errors: 4, cash: 1.05
 // Tenths of a second: when an order might land after the pick. FIRST is the one shown on the page. World's price stream reaches us about STREAM ms after the fact.
 export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 470;
 const CASH = 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', DESK = 'LanderCPY8SMqLtqft8QHJSWe1efUTo8BSsqyGM6jXA', SWAP = 'DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH', BUDGET = 'ComputeBudget111111111111111111111111111111', SWAP_ID = 'f8c69e91e17587c8';
-const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 5000, LANDS = 45000, HOUR15 = 900;
+const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 45000, HOUR15 = 900;
 const num = x => typeof x === 'number' && Number.isFinite(x), why = e => String(e?.message || e).slice(0, 120);
 
 // ---- World's orders. The service sends back an unsigned one; nothing is signed before openOrder has taken it apart and checkOrder has agreed with every part that matters.
@@ -70,12 +71,33 @@ export function tally(list, i = AFTER.indexOf(FIRST)) {
   return o;
 }
 
-// tapes: Binance seconds and trades by coin, kept by the calls on the page. intact(coin, second): no trade has been missed.
+// ---- The practice account: pretend dollars that start when the account is opened, never before. The stakes were fixed for research/bankroll on 23 December 2026, before any
+// result was worked out: a quarter of the Kelly amount on the chance less 5 points, at most 10% of the balance on one pick and 30% in open markets, never more than the $10
+// World shows a price for, and nothing under a dollar. A stake is tied up until its market has ended and World's result is known.
+export const ACCOUNT = {start: 20, trim: .05, part: .25, one: .10, open: .30, offer: 10, least: 1, ends: 30};
+export function account(list, {start = ACCOUNT.start, now = Infinity} = {}, i = AFTER.indexOf(FIRST), r = ACCOUNT) {
+  let cash = start, held = [], buys = 0, right = 0, low = start; const line = [], bets = new Map(), out = () => held.reduce((a, h) => a + h.stake, 0);
+  const settle = t => { for (const h of held.filter(h => h.won !== null && h.end <= t).sort((a, b) => a.end - b.end)) { held.splice(held.indexOf(h), 1); cash += h.won ? h.stake / h.cost : 0; right += h.won ? 1 : 0; buys++; const v = cash + out(); low = Math.min(low, v); line.push([h.end, +v.toFixed(4)]); } };
+  for (const c of [...list].sort((a, b) => a.ms - b.ms)) {
+    const a = c.path?.[i]; if (!num(a) || a > CAP + 1e-6) continue; settle(c.ms / 1000);
+    const cost = costAt(a), tied = out(), bank = cash + tied, stake = Math.min(r.part * (c.p - r.trim - cost) / (1 - cost) * bank, r.one * bank, r.open * bank - tied, r.offer, cash); if (!(stake >= r.least)) continue;
+    cash -= stake; held.push({end: c.open + c.H + r.ends, stake, cost, won: c.won ?? null}); bets.set(c.id, {stake, made: typeof c.won === 'boolean' ? (c.won ? stake / cost : 0) - stake : null});
+  }
+  settle(now); return {start, now: cash + out(), open: out(), buys, right, low, line, bets};
+}
+// The same line for real orders: what they have won or lost so far, in dollars, after fees.
+export function earned(list) {
+  let v = 0, low = 0; const line = [], bets = new Map(); for (const c of list.filter(c => c.end && (c.got > 0 ? typeof c.won === 'boolean' : c.fee > 0)).sort((a, b) => a.open + a.H - b.open - b.H)) { const made = (c.won ? c.got : 0) - c.paid - (c.fee || 0); v += made; low = Math.min(low, v); line.push([c.open + c.H + ACCOUNT.ends, +v.toFixed(4)]); if (c.got > 0) bets.set(c.id, {stake: c.paid, made}); }
+  return {start: 0, now: v, open: list.filter(c => c.got > 0 && typeof c.won !== 'boolean').reduce((a, c) => a + c.paid, 0), buys: bets.size, right: list.filter(c => bets.has(c.id) && c.won).length, low, line, bets};
+}
+
+// tapes: Binance seconds and trades by coin, kept by the calls on the page. apart: coins whose picks are handed in with take(), by their own rule. intact(coin, second): no trade has been missed.
 // market(id) -> {status, result: true | false | null, mints: {UP, DOWN}}. desk: order(), send(), look(), bought() (see openDesk). wallet: {address, sign(bytes)}. funds() -> {cashUsd, sol}.
-export function createBuyer({tapes, intact = () => true, model, cuts = model.cuts, market, desk = null, wallet = null, funds = null, solPrice = () => 0, record = () => {}, past = [], mode = 'practice', onBuy = () => {}, clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, rules = RULES}) {
-  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, asked = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null;
+export function createBuyer({tapes, intact = () => true, model, cuts = model.cuts, market, desk = null, wallet = null, funds = null, solPrice = () => 0, record = () => {}, past = [], mode = 'practice', onBuy = () => {}, clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, rules = RULES, apart = []}) {
+  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, asked = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null, opened = null, rev = 0;
   if (live && !(desk && wallet && funds)) throw Error('Live buying needs a desk, a wallet and its balance');
   for (const e of past) apply(e);
+  if (!live && !opened) save({e: 'account', ms: Math.round(clock()), start: ACCOUNT.start});          // the practice account opens once, with nothing in it but the pretend $20
   const safely = f => { try { return f(); } catch (e) { stats.failed++; stats.why = why(e); } };
 
   // ---- The markets being watched: opened a few seconds early so no price is missed, one-hour markets only for their last 15 minutes.
@@ -97,7 +119,7 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
   function trade(coin, ms) { lag += (Math.min(400, Math.max(0, clock() - ms)) - lag) * .02; if (due[coin]) return; due[coin] = true; wait(GATHER, () => { due[coin] = false; for (const w of open.values()) if (w.coin === coin) safely(() => look(w)); }); }
 
   function look(w) {
-    const now = clock(), {mk, H, coin} = w; if (!w.last || now - heard > QUIET || calls.has(w.id)) return;
+    const now = clock(), {mk, H, coin} = w; if (!w.last || now - heard > QUIET || calls.has(w.id) || apart.includes(coin)) return;
     let t = Infinity; for (const c of coins) if (c !== 'HYPE' || coin === 'HYPE') t = Math.min(t, tapes[c].last + 1);      // the newest second whose start every coin has reached
     let d = Math.floor((now - lag - t * 1000) / 100); if (d < 1) { t--; d += 10; }                                       // a new second with nothing in it yet: still read the one before
     const s = t - w.open; if (!(d >= 1 && d <= 13) || s < Math.max(10, mk.off) || s >= H - 4) return; stats.looks++;
@@ -105,6 +127,8 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
     const r = read(tapes, mk, s, model, d); if (!r) return; stats.reads++; if (!r.alive || !intact(coin, t)) return;
     const best = r.sides.filter(x => x.p >= cuts[H]).sort((a, b) => b.p - a.p)[0]; if (best) pick(w, best, now, s + d / 10);
   }
+  // A call by a coin's own rule, handed over the moment it is made. It is bought like any other pick.
+  function take(c) { safely(() => { const w = open.get(c?.id); if (w && apart.includes(w.coin) && !calls.has(w.id)) pick(w, c, clock(), clock() / 1000 - w.open); }); }
   function pick(w, x, now, s) {
     save({e: 'pick', id: w.id, coin: w.coin, H: w.H, open: w.open, side: x.side, ms: Math.round(now), s: +s.toFixed(1), p: +x.p.toFixed(4), ask: +x.ask.toFixed(4), mode});
     const c = calls.get(w.id), path = []; if (live) buy(w, c).catch(e => save({e: 'end', id: c.id, note: why(e)}));
@@ -161,6 +185,7 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
   }
   // ---- The record: every event is written once, before anything acts on it, and replayed the same way after a restart.
   function apply(e) {
+    rev++; if (e?.e === 'account') { if (e.ms > 0 && e.start > 0) opened = {ms: e.ms, start: e.start}; return; }
     if (e?.e === 'stop') { stopped = String(e.why || 'Stopped by you'); return; } if (e?.e === 'start') { stopped = null; errors = 0; return; }
     if (e?.e === 'pick') { if (!calls.has(e.id) && COINS.includes(e.coin) && LENGTHS.includes(e.H) && ['UP', 'DOWN'].includes(e.side)) { const {e: _, ...c} = e; calls.set(c.id, c); if (calls.size > KEEP) calls.delete(calls.keys().next().value); } return; }
     const c = calls.get(e?.id); if (!c) return;
@@ -168,14 +193,19 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
     else if (e.e === 'result' && typeof e.up === 'boolean' && c.won === undefined) c.won = (c.side === 'UP') === e.up;
   }
   function save(e) { apply(e); try { record(e); } catch { if (live && !stopped) stopped = 'The record cannot be written'; } }
+  // Everything that has to go through all the picks, worked out again only when something new was written or a second has passed.
+  const kept = {rev: -1, sec: -1, value: null};
+  function counted() {
+    const sec = Math.floor(clock() / 1000); if (kept.rev === rev && kept.sec === sec) return kept.value; kept.rev = rev; kept.sec = sec;
+    const all = [...calls.values()].filter(c => c.mode === mode && (live || c.ms >= opened.ms)), i = AFTER.indexOf(FIRST), {bets, line, ...sums} = live ? earned(all) : account(all, {start: opened.start, now: clock() / 1000});
+    return kept.value = {all: tally(all), day: tally(all.filter(c => c.ms >= clock() - DAY * 1000)), waits: AFTER.map((ms, k) => [ms / 1000, tally(all.filter(c => c.path && typeof c.won === 'boolean'), k)]), account: {...sums, since: live ? all[0]?.ms ?? null : opened.ms, most: ACCOUNT.one, line: line.slice(-3000)},
+      last: all.slice(-6).reverse().map(c => ({coin: c.coin, H: c.H, side: c.side, ms: c.ms, ask: c.ask, p: c.p, won: c.won ?? null, price: live ? (c.got > 0 ? +(c.paid / c.got).toFixed(4) : null) : c.path?.[i] ?? null, in: live ? (c.end ? c.got > 0 : null) : c.path ? num(c.path[i]) && c.path[i] <= CAP + 1e-6 : null, stake: bets.get(c.id)?.stake ?? null, made: bets.get(c.id)?.made ?? null, note: c.note ?? null}))};
+  }
   function snapshot() {
-    const all = [...calls.values()].filter(c => c.mode === mode), done = all.filter(c => typeof c.won === 'boolean'), since = clock() - DAY * 1000, i = AFTER.indexOf(FIRST);
-    return {mode, now: Math.round(clock()), stake: 1, cap: CAP, wait: FIRST / 1000, fresh: clock() - heard < QUIET, watching: open.size, stopped, held: live ? barred() : null, ready: ready.size, purse: live && purse ? {cash: purse.cash, sol: purse.sol} : null, rules, proof, since: all.length ? Math.min(...all.map(c => c.ms)) : null,
-      all: tally(all), day: tally(all.filter(c => c.ms >= since)), waits: AFTER.map((ms, k) => [ms / 1000, tally(done.filter(c => c.path), k)]),
-      last: all.slice(-6).reverse().map(c => ({coin: c.coin, H: c.H, side: c.side, ms: c.ms, ask: c.ask, p: c.p, won: c.won ?? null, price: live ? (c.got > 0 ? +(c.paid / c.got).toFixed(4) : null) : c.path?.[i] ?? null, in: live ? (c.end ? c.got > 0 : null) : c.path ? num(c.path[i]) && c.path[i] <= CAP + 1e-6 : null, note: c.note ?? null})), stats: {...stats, lag: Math.round(lag)}};
+    return {mode, now: Math.round(clock()), stake: 1, cap: CAP, wait: FIRST / 1000, fresh: clock() - heard < QUIET, watching: open.size, stopped, held: live ? barred() : null, ready: ready.size, purse: live && purse ? {cash: purse.cash, sol: purse.sol} : null, rules, proof, ...counted(), stats: {...stats, lag: Math.round(lag)}};
   }
   if (live) for (const c of calls.values()) if (c.sig && !c.end) wait(2000, () => follow(c.id));            // orders that were on their way when the server last stopped
-  return {watch, price, fill, trade, stock, settle, count, rehearse, snapshot, stop: (on, note) => save(on ? {e: 'stop', why: note} : {e: 'start'}), heard: () => heard, open};
+  return {watch, price, fill, trade, take, stock, settle, count, rehearse, snapshot, stop: (on, note) => save(on ? {e: 'stop', why: note} : {e: 'start'}), heard: () => heard, open};
 }
 
 // ---- World's order service and desk, and a public Solana server to see what became of an order. The key stays on the server.
@@ -209,17 +239,30 @@ export function openDesk({key, rpc = 'https://api.mainnet-beta.solana.com', serv
   };
 }
 
+// Places World's services may not be used from (docs.world.xyz/countries, read on 23 December 2026; the United States is on it). No real order is made from a server there, or
+// from one that does not say where it is. Railway tells its servers which of its four regions they run in, and all four are on the list, so there nothing else is believed.
+export const BARRED = 'AU BY BE BI CF CU CD ET FR DE IR IQ IT JP LB LY MM NL NI KP PL RU SG SO SS SD SY TW TH TR GB US UM VE YE ZW'.split(' ');
+const REGIONS = {'asia-southeast': 'SG', 'europe-west': 'NL', 'us-': 'US'};
+export function placeOf(env) {
+  if (env.RAILWAY_PROJECT_ID || env.RAILWAY_REPLICA_REGION) return REGIONS[Object.keys(REGIONS).find(k => String(env.RAILWAY_REPLICA_REGION).startsWith(k))] ?? null;
+  const c = String(env.SERVER_COUNTRY ?? '').trim().toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : null;
+}
+export const allowed = place => /^[A-Z]{2}$/.test(place ?? '') && !BARRED.includes(place);
+const country = c => { try { return new Intl.DisplayNames('en', {type: 'region'}).of(c); } catch { return c; } };
 // What the owner still has to do before real orders, in order. All of it is settings on the server; nothing on the page can change it.
-export function needs({agreed, wallet, on}) { return [{what: 'World agrees to real orders from this bot', done: Boolean(agreed)}, {what: 'A wallet just for the bot, with CASH and a little SOL', done: Boolean(wallet)}, {what: 'You turn real orders on', done: Boolean(on)}]; }
+export function needs({agreed, place, wallet, on}) {
+  return [{what: 'World says yes to real orders from this bot', done: Boolean(agreed)}, {what: 'The bot runs in a country World allows' + (place && !allowed(place) ? '. It is in ' + country(place) + ' now, which World does not allow' : ''), done: allowed(place)},
+    {what: 'A wallet just for the bot, with CASH and a little SOL', done: Boolean(wallet)}, {what: 'You turn real orders on', done: Boolean(on)}];
+}
 
 // ---- Server wiring. cap70: the running calls service, whose Binance stream and tapes are shared. Socket: a WebSocket that can send headers (World's price stream needs the key).
-export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', agreed = false, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
-  const todo = needs({agreed, wallet, on: want === 'live'}), mode = todo.every(x => x.done) ? 'live' : 'practice', q = encodeURIComponent;
+export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', agreed = false, place = null, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
+  const todo = needs({agreed, place, wallet, on: want === 'live'}), mode = todo.every(x => x.done) ? 'live' : 'practice', q = encodeURIComponent;
   let past = []; try { past = fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { /* first run */ }
   const world = (path, timeoutMs) => get(worldBase + path, {timeoutMs, headers: worldHeaders});
   async function market(id) { const m = await world('market/' + q(id), 4500), a = m?.accounts?.[CASH]; if (m?.ticker !== id) throw Error('unexpected market'); return {status: m.status, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null, mints: {UP: a?.yesMint, DOWN: a?.noMint}}; }
-  const svc = createBuyer({tapes: cap70.service.tapes, intact: cap70.service.intact, model: openModel(gunzipSync(fs.readFileSync(modelFile))), market, desk, wallet, funds, past, mode, onBuy, clock, coins, record: e => fs.appendFileSync(file, JSON.stringify(e) + '\n'), solPrice: () => { const t = cap70.service.tapes.SOL; return t.last > 0 ? t.px[t.last & 32767] : 0; }});
-  cap70.hear(svc.trade);
+  const svc = createBuyer({tapes: cap70.service.tapes, intact: cap70.service.intact, model: openModel(gunzipSync(fs.readFileSync(modelFile))), market, desk, wallet, funds, past, mode, onBuy, clock, coins, apart: cap70.own ?? [], record: e => fs.appendFileSync(file, JSON.stringify(e) + '\n'), solPrice: () => { const t = cap70.service.tapes.SOL; return t.last > 0 ? t.px[t.last & 32767] : 0; }});
+  cap70.hear(svc.trade); cap70.hearOwn?.(svc.take);
   let ws = null, up = false, tries = 0, next = 0, since = 0, warmed = 0; const on = new Set(), send = (type, tickers) => { if (up && tickers.length) ws.send(JSON.stringify({type, channel: 'world_prices', tickers})); };
   function connect() {
     let me; since = clock(); try { me = ws = new Socket(stream, {headers: {'x-api-key': key}}); } catch { drop(); return; }
