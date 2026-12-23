@@ -3,8 +3,8 @@
 // side at most once per market. Bitcoin's picks are the calls of its own rule (btc70.mjs). Most of these prices last under a second, so nobody can buy them by hand.
 //
 // PRACTICE is how it starts and stays: no wallet, no order. It writes down what an order would have met 0.2 to 1 second later, and how the market ended, and keeps a
-// pretend account that started at $20. LIVE needs three things from the owner, all of them settings on the server: a server in a country World allows, a wallet used for
-// nothing else, and the switch. Then each pick is one $1 order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because asking for one takes
+// pretend account that started at $20. LIVE needs four things, all of them settings on the server: an owner and a server in countries World allows (or World's yes in
+// writing for the owner), a wallet used for nothing else, and the switch. Then each pick is one $1 order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because asking for one takes
 // time and these prices do not last.
 import fs from 'node:fs';
 import http from 'node:http';
@@ -250,26 +250,31 @@ export function openDesk({key, rpc = 'https://api.mainnet-beta.solana.com', serv
   };
 }
 
-// Places World's services may not be used from (docs.world.xyz/countries, read on 23 December 2026; the United States is on it). No real order is made from a server there, or
-// from one that does not say where it is. Railway tells its servers which of its four regions they run in, and all four are on the list, so there nothing else is believed.
-export const BARRED = 'AU BY BE BI CF CU CD ET FR DE IR IQ IT JP LB LY MM NL NI KP PL RU SG SO SS SD SY TW TH TR GB US UM VE YE ZW'.split(' ');
+// Places World does not allow, from both of its lists as read on 23 December 2026: docs.world.xyz/countries (36 places) and the longer world.xyz/support/which-countries-can-use-world, which also
+// has Canada and New Zealand. The rule is about the person as much as the server. So no real order is made from a server in one of these places, or from one that does not say where it is, and
+// none for an owner who is in one of them unless World has said yes in writing. Railway tells its servers which of its four regions they run in, and all four are listed, so there nothing else
+// is believed.
+export const BARRED = 'AE AF AO AU BE BF BG BI BO BR BY CA CD CF CH CI CM CN CU DE DZ ET FR GB HT HU IE IN IQ IR IT JP KE KP LA LB LY MC ML MM MT MZ NA NE NI NL NZ PL PT RU SD SG SK SO SS SY TH TR TW UA UM US VE YE ZW'.split(' ');
 const REGIONS = {'asia-southeast': 'SG', 'europe-west': 'NL', 'us-': 'US'};
+export const countryOf = v => { const c = String(v ?? '').trim().toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : null; };
 export function placeOf(env) {
   if (env.RAILWAY_PROJECT_ID || env.RAILWAY_REPLICA_REGION) return REGIONS[Object.keys(REGIONS).find(k => String(env.RAILWAY_REPLICA_REGION).startsWith(k))] ?? null;
-  const c = String(env.SERVER_COUNTRY ?? '').trim().toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : null;
+  return countryOf(env.SERVER_COUNTRY);
 }
 export const allowed = place => /^[A-Z]{2}$/.test(place ?? '') && !BARRED.includes(place);
 const country = c => { try { return new Intl.DisplayNames('en', {type: 'region'}).of(c); } catch { return c; } };
-// What the owner still has to do before real orders, in order. All of it is settings on the server; nothing on the page can change it.
-export function needs({place, wallet, purse, on}) {
-  return [{what: 'The bot runs in a country World allows' + (place && !allowed(place) ? '. It is in ' + country(place) + ' now, which World does not allow' : ''), done: allowed(place)},
+// What is still missing before real orders, in order. All of it is settings on the server; nothing on the page can change it. owner: the country the owner is in. agreed: World has said yes to them.
+export function needs({place, owner, agreed, wallet, purse, on}) {
+  const listed = c => Boolean(c) && !allowed(c);
+  return [{what: listed(owner) ? "World's yes in writing. " + country(owner) + ' is on its list of places that may not trade' : 'You are in a country World allows', done: allowed(owner) || (listed(owner) && Boolean(agreed))},
+    {what: 'The bot runs in a country World allows' + (listed(place) ? ". It is in " + country(place) + " now, which is on World's list" : ''), done: allowed(place)},
     {what: 'A wallet just for the bot', done: Boolean(wallet)}, {what: 'CASH and a little SOL in that wallet' + (purse ? '. It holds $' + purse.cash.toFixed(2) + ' and ' + purse.sol + ' SOL now' : ''), done: Boolean(purse && purse.cash >= RULES.cash && purse.sol >= RULES.sol)},
     {what: 'You turn real orders on', done: Boolean(on)}];
 }
 
 // ---- Server wiring. cap70: the running calls service, whose Binance stream and tapes are shared. Socket: a WebSocket that can send headers (World's price stream needs the key).
-export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', place = null, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
-  const mode = want === 'live' && wallet && allowed(place) ? 'live' : 'practice', q = encodeURIComponent;
+export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', place = null, owner = null, agreed = false, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
+  const mode = needs({place, owner, agreed, wallet, on: want === 'live'}).every((x, i) => i === 3 || x.done) ? 'live' : 'practice', q = encodeURIComponent;
   let past = []; try { past = fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { /* first run */ }
   const world = (path, timeoutMs) => get(worldBase + path, {timeoutMs, headers: worldHeaders});
   async function market(id) { const m = await world('market/' + q(id), 4500), a = m?.accounts?.[CASH]; if (m?.ticker !== id) throw Error('unexpected market'); return {status: m.status, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null, mints: {UP: a?.yesMint, DOWN: a?.noMint}}; }
@@ -294,6 +299,6 @@ export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, 
   return {
     service: svc, mode, start() { connect(); svc.count(); },
     tick() { if (ws && clock() - Math.max(since, svc.heard()) > 8000) drop(); if (!ws && clock() >= next) connect(); listen(); if (mode === 'live' && clock() - warmed > 25000) { warmed = clock(); desk.warm?.(); } }, stock: svc.stock, settle: svc.settle, count: svc.count, rehearse: svc.rehearse, stop: svc.stop,
-    snapshot: () => { const s = svc.snapshot(); return {...s, address: wallet?.address ?? null, todo: needs({place, wallet, purse: s.purse, on: want === 'live'})}; }, close() { const old = ws; ws = null; up = false; next = Infinity; if (old) { old.onopen = old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
+    snapshot: () => { const s = svc.snapshot(); return {...s, address: wallet?.address ?? null, todo: needs({place, owner, agreed, wallet, purse: s.purse, on: want === 'live'})}; }, close() { const old = ws; ws = null; up = false; next = Infinity; if (old) { old.onopen = old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
   };
 }
