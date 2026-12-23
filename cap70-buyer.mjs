@@ -23,7 +23,7 @@ export const RULES = {dayLoss: 5, allLoss: 10, orders: 60, errors: 4, cash: 1.05
 // (measured on 23 December 2026: 350 in Montreal, 470 in Singapore).
 export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 350;
 const CASH = 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', DESK = 'LanderCPY8SMqLtqft8QHJSWe1efUTo8BSsqyGM6jXA', SWAP = 'DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH', BUDGET = 'ComputeBudget111111111111111111111111111111', SWAP_ID = 'f8c69e91e17587c8';
-const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900;
+const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900, AGAIN = 1000;
 const num = x => typeof x === 'number' && Number.isFinite(x), why = e => String(e?.message || e).slice(0, 120);
 
 // ---- World's orders. The service sends back an unsigned one; nothing is signed before openOrder has taken it apart and checkOrder has agreed with every part that matters.
@@ -95,7 +95,7 @@ export function earned(list) {
 // tapes: Binance seconds and trades by coin, kept by the calls on the page. apart: coins whose picks are handed in with take(), by their own rule. intact(coin, second): no trade has been missed.
 // market(id) -> {status, result: true | false | null, mints: {UP, DOWN}}. desk: order(), send(), look(), bought() (see openDesk). wallet: {address, sign(bytes)}. funds() -> {cashUsd, sol}.
 export function createBuyer({tapes, intact = () => true, model, cuts = model.cuts, market, desk = null, wallet = null, funds = null, solPrice = () => 0, record = () => {}, past = [], mode = 'practice', onBuy = () => {}, clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, rules = RULES, apart = []}) {
-  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, asked = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null, opened = null, rev = 0;
+  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), again = new Map(), due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, asked = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null, opened = null, rev = 0;
   if (live && !(desk && wallet && funds)) throw Error('Live buying needs a desk, a wallet and its balance');
   for (const e of past) apply(e);
   if (!live && !opened) save({e: 'account', ms: Math.round(clock()), start: ACCOUNT.start});          // the practice account opens once, with nothing in it but the pretend $20
@@ -108,7 +108,7 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
       const {ticker} = tickerAt(`WX${coin}${H / 60}M`, at * 1000); if (open.has(ticker) || now < at + H - Math.min(H, HOUR15) - 8) continue;
       open.set(ticker, {id: ticker, coin, H, open: at, mk: new Market(coin, H, at), first: new Map(), next: 0, last: null, at: 0});
     }
-    for (const [id, w] of open) if (now > w.open + w.H + 5) { open.delete(id); for (const side of ['UP', 'DOWN']) ready.delete(id + side); }
+    for (const [id, w] of open) if (now > w.open + w.H + 5) { open.delete(id); for (const side of ['UP', 'DOWN']) { ready.delete(id + side); again.delete(id + side); } }
     return [...open.keys()];
   }
   const askOf = (w, side) => clock() - heard < QUIET && w.last ? w.last[side === 'UP' ? 1 : 3] : null;
@@ -150,11 +150,11 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
     let slip = slipFor(STAKE / costAt(a)), at, q; for (let n = 0; n < 2; n++) { at = clock(); q = await desk.order(mint, slip, owner); const least = Number(q.outAmount) * (1 - slip / 1e4); if (hurry || (least >= LEAST * .998 && least <= LEAST * 1.02)) break; slip = slipFor(Number(q.outAmount)); }      // the price may have moved since: ask again with a limit that fits
     return {...checkOrder(q, {owner, mint}), made: at, took: clock() - at};
   }
-  // Keep an order ready for every side that could be picked. An order is good for about half a minute.
+  // Keep an order ready for every side that could be picked. An order is good for about half a minute. A side World has just refused waits a second, so it cannot hold up the others.
   function stock() {
     if (!live || barred()) return; const now = clock();
     for (const w of open.values()) { const s = now / 1000 - w.open; if (s < Math.max(6, w.H - HOUR15) || s > w.H - 6 || calls.has(w.id)) continue;
-      for (const side of ['UP', 'DOWN']) { const k = w.id + side, a = askOf(w, side), o = ready.get(k); if (!(a >= LOW && a <= CAP) || (o && now - o.made < REFRESH) || making.has(k) || making.size >= 4 || now - asked < 200) continue; asked = now; making.add(k); make(w, side, wallet.address).then(x => ready.set(k, x)).catch(e => { stats.unmade = why(e); }).finally(() => making.delete(k)); } }
+      for (const side of ['UP', 'DOWN']) { const k = w.id + side, a = askOf(w, side), o = ready.get(k); if (!(a >= LOW && a <= CAP) || (o && now - o.made < REFRESH) || making.has(k) || making.size >= 4 || now - asked < 200 || now < again.get(k)) continue; asked = now; making.add(k); make(w, side, wallet.address).then(x => ready.set(k, x)).catch(e => { stats.unmade = why(e); again.set(k, clock() + AGAIN); }).finally(() => making.delete(k)); } }
   }
   async function buy(w, c) {
     const bar = barred(); if (bar) return save({e: 'end', id: c.id, note: bar}); let o = ready.get(c.id + c.side), late = false; ready.delete(c.id + c.side);
