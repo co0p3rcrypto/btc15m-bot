@@ -107,6 +107,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <div><dt>Could still be bought</dt><dd id="cHad">—</dd></div>
 <div><dt>Win rate in past tests</dt><dd id="cTest">—</dd></div>
 <div><dt>Past test wins / losses</dt><dd id="cTestRecord">—</dd></div>
+<div><dt>Calls a day in past tests</dt><dd id="cTestDay">—</dd></div>
 <div><dt>Could still be bought then</dt><dd id="cTestHad">—</dd></div></dl>
 <table id="byLength"><thead><tr><th>Market</th><th>Live</th><th>Past tests</th><th>Could be bought</th></tr></thead><tbody></tbody></table>
 <p class="muted foot" id="cCover"></p></article>
@@ -292,9 +293,9 @@ for(const k of [...Object.keys(LEVEL),'cheap']){
 function renderLevels(s){
  const four=view==='crypto';el('levels').classList.toggle('four',four);levels.cheap.b.hidden=!four;
  for(const k in levels){
-  const cap=k==='cheap',c=data?.cap70,b=levels[k],d=cap?c?.record.all:s?.record[k].all,t=cap?c?.tested.all:s?.tested[k],on=cap?cheapOn():k===level&&!cheapOn();
+  const cap=k==='cheap',c=data?.cap70,b=levels[k],d=cap?(cheapCoin?c?.record.by[cheapCoin]:c?.record.all):s?.record[k].all,t=cap?(cheapCoin?c?.tested.by[cheapCoin]:c?.tested.all):s?.tested[k],on=cap?cheapOn():k===level&&!cheapOn();
   if(b.b.getAttribute('aria-pressed')!==String(on))b.b.setAttribute('aria-pressed',String(on));
-  text(b.cut,cap?'when called':s?cent(s.cuts[k])+'% sure or more':'');b.rate.classList.toggle('test',!d?.n);
+  text(b.cut,cap?(cheapCoin?cheapCoin+', ':'')+'when called':s?cent(s.cuts[k])+'% sure or more':'');b.rate.classList.toggle('test',!d?.n);
   text(b.rate,d?.n?pct(d.w,d.n):t?pct(t.w,t.n):'—');text(b.kind,d?.n?'live win rate':t?'in past tests':'');
   text(b.count,d?.n?d.w+' of '+d.n+' live':t?'In tests. No results yet':'Loading');text(b.more,d?.n?' calls right'+(t?', '+pct(t.w,t.n)+' in tests':''):'');
  }
@@ -426,16 +427,16 @@ function renderCheap(){
  const s=data.cap70;for(const b of el('cheapCoins').children)b.setAttribute('aria-pressed',String(b.dataset.coin===cheapCoin));
  put('note',s&&!s.ready.length?'Loading prices. This takes about half a minute after a restart.':'');put('sync','Updated '+utc(s?.now??data.now)+' UTC');
  if(!s){put('cBig','Starting');placeCheap('nowCalls',[],'Calls start about half a minute after the server does.');placeCheap('goneCalls',[]);el('cheapGone').hidden=true;return}
- const mine=s.open.filter(c=>!cheapCoin||c.coin===cheapCoin),can=mine.filter(still),gone=mine.filter(c=>!still(c)),r=s.record,d=cheapCoin?r.by[cheapCoin]:r.all,t=cheapCoin?s.tested.by[cheapCoin]:s.tested.all,at=Object.entries(s.cuts).map(([h,v])=>[span(h/60),cent(v)]),usual=at[0][1],odd=at.filter(a=>a[1]!==usual),p=s.tested.all;
+ const mine=s.open.filter(c=>!cheapCoin||c.coin===cheapCoin),can=mine.filter(still),gone=mine.filter(c=>!still(c)),r=s.record,d=cheapCoin?r.by[cheapCoin]:r.all,t=cheapCoin?s.tested.by[cheapCoin]:s.tested.all,at=Object.entries(s.cuts).map(([h,v])=>[span(h/60),cent(v)]),usual=at[0][1],odd=at.filter(a=>a[1]!==usual),own=cheapCoin==='BTC'&&s.btc,line=own?cent(s.btc.cut):usual,made=cheapCoin?r.day.by[cheapCoin]:r.day.made,p=own?t:s.tested.all;
  if(heardCalls&&sound&&s.open.some(c=>!heardCalls.has(c.id)&&!c.gone))ping();heardCalls=new Set(s.open.map(c=>c.id));for(const k of cheapCards.keys())if(!heardCalls.has(k))cheapCards.delete(k);
- placeCheap('nowCalls',can,(cheapCoin||'Nothing')+(cheapCoin?' has nothing':'')+' at 70¢ or less right now. '+(r.day.made?r.day.made+' calls in the last 24 hours.':'Calls come in bursts, when a coin moves faster than World\'s price.'));placeCheap('goneCalls',gone);el('cheapGone').hidden=!gone.length;
+ placeCheap('nowCalls',can,(cheapCoin||'Nothing')+(cheapCoin?' has nothing':'')+' at 70¢ or less right now. '+(made?made+(made===1?' call':' calls')+' in the last 24 hours.':'Calls come in bursts, when a coin moves faster than World\'s price.'));placeCheap('goneCalls',gone);el('cheapGone').hidden=!gone.length;
  put('nowHead',can.length?'Still 70¢ or less ('+can.length+')':'Still 70¢ or less');put('goneHead','Called, price has moved ('+gone.length+')');
- put('cName',(cheapCoin?cheapCoin+', ':'')+'70¢ or less');put('cCut',usual+'% sure or more');put('cBig',can.length?can.length+' to look at':'Watching');put('cHow','It calls when it is at least '+usual+'% sure'+(odd.length?' ('+odd.map(a=>a[1]+'% on '+a[0]).join(', ')+')':'')+' and World shows 70¢ or less, on 5 minute, 15 minute and 1 hour markets.');
- put('cRate',pct(d.w,d.n));put('cRecord',d.n?count(d.w)+' / '+count(d.n-d.w):'None finished yet');put('cRecent',count(r.day.made));put('cAsk',d.n?cents(d.paid/d.n)+' on average':'—');put('cTest',pct(t.w,t.n));put('cTestRecord',count(t.w)+' / '+count(t.n-t.w));
- const body=el('byLength').tBodies[0],rows=Object.keys(s.tested.len).map(k=>[span(k/60),r.len[k],s.tested.len[k]]),sig=rows.map(x=>x[1]?.n+'/'+x[1]?.w).join();
+ put('cName',(cheapCoin?cheapCoin+', ':'')+'70¢ or less');put('cCut',line+'% sure or more');put('cBig',can.length?can.length+' to look at':'Watching');put('cHow',own?'It checks Bitcoin on every trade, many times a second, and calls when it is at least '+line+'% sure and World shows 70¢ or less, on 5 minute, 15 minute and 1 hour markets. That bar moves a little each day to keep the calls coming. New rule since 23 December, so its live count starts from zero.':'It calls when it is at least '+usual+'% sure'+(odd.length?' ('+odd.map(a=>a[1]+'% on '+a[0]).join(', ')+')':'')+' and World shows 70¢ or less, on 5 minute, 15 minute and 1 hour markets.'+(!cheapCoin&&s.btc?' Bitcoin has its own rule and is checked many times a second.':''));
+ put('cRate',pct(d.w,d.n));put('cRecord',d.n?count(d.w)+' / '+count(d.n-d.w):'None finished yet');put('cRecent',count(made));put('cAsk',d.n?cents(d.paid/d.n)+' on average':'—');put('cTest',pct(t.w,t.n));put('cTestRecord',count(t.w)+' / '+count(t.n-t.w));put('cTestDay','about '+Math.round(t.n/s.tested.days));
+ const body=el('byLength').tBodies[0],rows=Object.keys(s.tested.len).map(k=>[span(k/60),(cheapCoin?d:r).len[k],(cheapCoin?t:s.tested).len[k]]),sig=cheapCoin+rows.map(x=>x[1]?.n+'/'+x[1]?.w).join();
  if(body.dataset.key!==sig){body.dataset.key=sig;body.replaceChildren(...rows.map(([n,a,b])=>{const tr=mk('tr');for(const v of [n,a?.n?a.w+' of '+a.n:'—',b?.n?pct(b.w,b.n)+' of '+count(b.n):'—',b?.seen?Math.round(100*b.had/b.seen)+'%':'—'])mk('td','',tr).textContent=v;return tr}))}
  put('cHad',d.seen?count(d.had)+' of '+count(d.seen)+(d.had?', '+count(d.hadW)+' right':''):'—');put('cTestHad',t.seen?Math.round(100*t.had/t.seen)+'%'+(t.had?', '+pct(t.hadW,t.had)+' right':''):'—');
- put('cCover','Most of these prices last about a second, so most calls are gone before anyone can click. In past tests '+Math.round(100*p.had/p.seen)+'% were still 70¢ or less one second later.');
+ put('cCover','Most of these prices last '+(own?'less than':'about')+' a second, so most calls are gone before anyone can click. In past tests '+Math.round(100*p.had/p.seen)+'% were still 70¢ or less one second later.');
  showHistory();loadHistory();
 }
 // SPOTTER Sports. Cards are kept and updated in place, so logos never reload and links never move under a finger.

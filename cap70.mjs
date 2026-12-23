@@ -3,8 +3,10 @@
 import fs from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {COINS, LENGTHS, CAP, DEL, Tape, Market, read, openModel, payPrice} from './cap70-engine.mjs';
+import {createBtc70} from './btc70.mjs';
+import {openBtc} from './btc70-engine.mjs';
 import {tickerAt} from './world-quotes.mjs';
-const WARM = 31000, MARK = 300, IDLE = 10000, BLANK = 2000, NEAR = 5000, CLOSE = 1000, ROW = 390, FRESH = 1900, WHOLE = 1200, AFTER = [1, 2, 3, 5, 10], DAY = 86400, KEEP = 20000, MAX_PER_SECOND = 15, FEE = .09;
+const WARM = 31000, MARK = 300, IDLE = 10000, BLANK = 2000, NEAR = 5000, CLOSE = 1000, ROW = 390, FRESH = 1900, WHOLE = 1200, AFTER = [1, 2, 3, 5, 10], DAY = 86400, KEEP = 20000, BTC_RULE = 2, MAX_PER_SECOND = 15, FEE = .09;
 const nameOf = (coin, H) => `WX${coin}${H / 60}M`, tickerOf = (coin, H, open) => tickerAt(nameOf(coin, H), open * 1000).ticker, num = x => typeof x === 'number' && Number.isFinite(x);
 
 // ---- Counting, the same for live and past calls. Every call counts, right or wrong, at the price World showed when it was made. had: the part a buyer with a
@@ -24,7 +26,8 @@ export function tally(list) {
 }
 // The price on World's page that costs this much with the fee: the opposite of payPrice.
 const shownFor = v => 0.89 * v / (1 - 0.11 * v);
-const groups = (list, coins = COINS, lengths = LENGTHS) => ({all: tally(list), by: Object.fromEntries(coins.map(k => [k, tally(list.filter(c => c.coin === k))])), len: Object.fromEntries(lengths.map(k => [k, tally(list.filter(c => c.H === k))]))});
+const perLength = (list, lengths) => Object.fromEntries(lengths.map(k => [k, tally(list.filter(c => c.H === k))]));
+const groups = (list, coins = COINS, lengths = LENGTHS) => ({all: tally(list), len: perLength(list, lengths), by: Object.fromEntries(coins.map(k => { const l = list.filter(c => c.coin === k); return [k, {...tally(l), len: perLength(l, lengths)}]; }))});
 function pageOf(all, page, size) {
   const t = tally(all.filter(c => typeof c.won === 'boolean'));
   return {total: all.length, n: t.n, w: t.w, from: all.at(-1)?.at ?? null, to: all[0]?.at ?? null, rows: all.slice(page * size, (page + 1) * size).map(c => [c.at, c.coin, c.side, c.H / 60, c.p, c.ask, c.won ?? null, num(costOf(c)) ? +shownFor(costOf(c)).toFixed(3) : null, gone(c)])};
@@ -40,7 +43,8 @@ export function openPast(file) {
 // prices(ticker, from, to) -> [[second, yesBid, yesAsk, noBid, noAsk], ...]
 // market(ticker) -> {start: official starting price or null, result: true (up) | false (down) | null}
 // quote(ticker, side) -> what one share really costs right now, or null
-export function createCap70({model, cuts = model.cuts, klines, starts, prices, market, quote = null, record = () => {}, past = [], clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, idle = IDLE, near = NEAR}) {
+// apart: {coin: f(second)} coins whose calls are made elsewhere and handed in with put(). rules: {coin: number} which version of a coin's rule counts; calls by an older one are left out.
+export function createCap70({model, cuts = model.cuts, klines, starts, prices, market, quote = null, record = () => {}, past = [], clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, idle = IDLE, near = NEAR, apart = {}, rules = {}, askNow = () => null}) {
   const tapes = Object.fromEntries(coins.map(c => [c, new Tape()])), feed = Object.fromEntries(coins.map(c => [c, {ready: false, busy: false, queue: [], error: 'Starting', wait: 0, fails: 0, whole: Infinity}]));
   const live = new Map(), calls = new Map(), done = []; let sent = [], sum = 0, stats = {asked: 0, read: 0, failed: 0};
   for (const e of past) apply(e);
@@ -81,7 +85,7 @@ export function createCap70({model, cuts = model.cuts, klines, starts, prices, m
   function turn(coin, t) {
     if (t % MARK === 0) wait(1300, () => mark(coin, t));
     const due = t * 1000 + ROW - clock(); if (due < ROW - 2500) return;              // catching up: too old to call
-    if (due > 5) wait(due, () => safely(() => scan(coin, t))); else scan(coin, t);
+    const go = apart[coin] ? () => apart[coin](t) : () => scan(coin, t); if (due > 5) wait(due, () => safely(go)); else go();
   }
   function scan(coin, t) {
     for (const H of lengths) {
@@ -105,9 +109,10 @@ export function createCap70({model, cuts = model.cuts, klines, starts, prices, m
     } catch (e) { failed(e); } finally { w.busy = false; }
   }
   // ---- A call. Made once per market, never revised. World is asked straight away what a share really costs, to know whether the call could have been bought.
-  function call(coin, w, at, s, side) {
-    const c = {id: w.ticker, coin, H: w.mk.H, open: w.mk.open, side: side.side, at, s, p: +side.p.toFixed(4), ask: +side.ask.toFixed(4), ms: Math.round(clock() - at * 1000)}; save({e: 'call', ...c});
-    if (quote) for (const [k, ms] of [['real', 0], ['real5', 5000]]) wait(ms, async () => { let v = null; const from = clock(); try { v = await quote(c.id, c.side); } catch { /* no quote */ } if (num(v)) save({e: 'quote', id: c.id, k, v: +v.toFixed(4), ms: Math.round((from + clock()) / 2 - at * 1000)}); });
+  const call = (coin, w, at, s, side) => put({id: w.ticker, coin, H: w.mk.H, open: w.mk.open, side: side.side, at, s, p: +side.p.toFixed(4), ask: +side.ask.toFixed(4), ms: Math.round(clock() - at * 1000)});
+  function put(c) {
+    if (calls.has(c.id)) return; save({e: 'call', ...c, ...(rules[c.coin] ? {rule: rules[c.coin]} : {})}); if (!calls.has(c.id)) return;
+    if (quote) for (const [k, ms] of [['real', 0], ['real5', 5000]]) wait(ms, async () => { let v = null; const from = clock(); try { v = await quote(c.id, c.side); } catch { /* no quote */ } if (num(v)) save({e: 'quote', id: c.id, k, v: +v.toFixed(4), ms: Math.round((from + clock()) / 2 - c.at * 1000)}); });
     wait(13500, () => later(c.id));
   }
   async function later(id, tries = 3) {
@@ -129,7 +134,7 @@ export function createCap70({model, cuts = model.cuts, klines, starts, prices, m
   }
   // ---- The record: every event is written once and replayed the same way after a restart.
   function apply(e) {
-    if (e?.e === 'call') { if (!calls.has(e.id) && COINS.includes(e.coin) && LENGTHS.includes(e.H) && ['UP', 'DOWN'].includes(e.side) && e.ask > 0 && e.ask <= .7001) { const {e: _, ...c} = e; calls.set(c.id, c); } return; }
+    if (e?.e === 'call') { if (!calls.has(e.id) && COINS.includes(e.coin) && LENGTHS.includes(e.H) && ['UP', 'DOWN'].includes(e.side) && e.ask > 0 && e.ask <= .7001 && (e.rule ?? 1) === (rules[e.coin] ?? 1)) { const {e: _, ...c} = e; calls.set(c.id, c); } return; }
     const c = calls.get(e?.id); if (!c) return; sum++;
     if (e.e === 'quote' && ['real', 'real5'].includes(e.k)) c[e.k] = e.v; else if (e.e === 'after' && Array.isArray(e.after)) c.after ||= e.after;
     else if (e.e === 'result' && typeof e.up === 'boolean' && typeof c.up !== 'boolean') { c.up = e.up; c.won = (c.side === 'UP') === e.up; done.push(c); if (done.length > KEEP) calls.delete(done.shift().id); }
@@ -141,14 +146,15 @@ export function createCap70({model, cuts = model.cuts, klines, starts, prices, m
     if (counted.at !== done.length + sum) { counted.at = done.length + sum; counted.value = groups(done, coins, lengths); }
     const shown = c => {
       const w = live.get(c.coin + c.H), mk = w?.mk.open === c.open ? w.mk : null, v = mk && mk.seen >= 0 ? mk.held(c.side === 'UP' ? mk.up : mk.dn, mk.seen) : NaN;
-      return {...c, gone: gone(c), close: c.open + c.H, nowAsk: num(v) && now - (mk.open + mk.off + mk.seen) < 12 ? +v.toFixed(3) : null};
+      return {...c, gone: gone(c), close: c.open + c.H, nowAsk: apart[c.coin] ? askNow(c.id, c.side) : num(v) && now - (mk.open + mk.off + mk.seen) < 12 ? +v.toFixed(3) : null};
     };
     return {cuts, cap: CAP, now: Math.round(clock()), ready: coins.filter(c => feed[c].ready && now - tapes[c].last < 20), waiting: Object.fromEntries(coins.filter(c => !feed[c].ready || now - tapes[c].last >= 20).map(c => [c, feed[c].error || 'No fresh prices'])),
-      open: open.map(shown), record: {...counted.value, day: {made: day.length, ...tally(day.filter(c => typeof c.up === 'boolean'))}}, since: all.length ? Math.min(...all.map(c => c.at)) : null, stats: {...stats}};
+      open: open.map(shown), record: {...counted.value, day: {made: day.length, by: Object.fromEntries(coins.map(k => [k, day.filter(c => c.coin === k).length])), ...tally(day.filter(c => typeof c.up === 'boolean'))}}, since: all.length ? Math.min(...all.map(c => c.at)) : null, stats: {...stats}};
   }
   // Open and finished calls, newest first, for one coin or all.
   const list = (page = 0, size = 20, coin = null) => pageOf([...calls.values()].filter(c => !coin || c.coin === coin).sort((a, b) => b.at - a.at), page, size);
-  return {second, trade, whole, settle, snapshot, list, tapes, start: () => Promise.all(coins.map(c => heal(c))), tick: () => { for (const c of coins) if (!feed[c].ready || feed[c].queue.length) heal(c); }, ready: c => feed[c].ready, intact: seen};
+  const after = (id, list) => { if (calls.get(id) && !calls.get(id).after) save({e: 'after', id, after: list}); };
+  return {second, trade, whole, settle, snapshot, list, tapes, put, after, called: id => calls.has(id), start: () => Promise.all(coins.map(c => heal(c))), tick: () => { for (const c of coins) if (!feed[c].ready || feed[c].queue.length) heal(c); }, ready: c => feed[c].ready, intact: seen};
 }
 // Quick look at one market with the last price World showed: true when the coin has moved ahead of it on a side that may be cheap, so a fresh
 // price is worth asking for. A number is how many milliseconds to leave between asks: BLANK when no price is known, NEAR when only World's price has to move, CLOSE when it only has to move a little.
@@ -178,12 +184,20 @@ export function worldQuote({get, key, cash, headers = {}, base = 'https://quote-
 }
 // ---- Server wiring: Binance's one-second stream, World's public prices and results, and an append-only record that starts empty.
 // ask(market, side) may return what one share would really cost right now. It is a price question only: no wallet, no order.
-export function openCap70({file, modelFile = new URL('./cap70-model.bin.gz', import.meta.url), pastFile = new URL('./cap70-past.json', import.meta.url), get, worldBase, worldHeaders = {}, binanceBase = 'https://data-api.binance.vision', stream = 'wss://data-stream.binance.vision', Socket = globalThis.WebSocket, ask = null, coins = COINS, clock = Date.now}) {
-  const tests = openPast(pastFile); let past = []; try { past = fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { /* first run */ }
+// btcFile: where Bitcoin's own calls (btc70.mjs) remember how sure each market got. Without it Bitcoin is looked at once a second like the rest.
+export function openCap70({file, btcFile = null, btcModel = new URL('./btc70-model.bin.gz', import.meta.url), modelFile = new URL('./cap70-model.bin.gz', import.meta.url), pastFile = new URL('./cap70-past.json', import.meta.url), get, worldBase, worldHeaders = {}, binanceBase = 'https://data-api.binance.vision', stream = 'wss://data-stream.binance.vision', Socket = globalThis.WebSocket, ask = null, coins = COINS, clock = Date.now}) {
+  const tests = openPast(pastFile), lines = f => { try { return fs.readFileSync(f, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { return []; /* first run */ } };
   const world = (path, timeoutMs) => get(worldBase + path, {timeoutMs, headers: worldHeaders}), q = encodeURIComponent, raw = new Map(), price = v => Number(v) / 1e11;
   async function rawMarket(ticker) { const m = await world('market/' + q(ticker), 4500); if (m?.ticker !== ticker) throw Error('Unexpected market'); raw.delete(ticker); raw.set(ticker, m); if (raw.size > 60) raw.delete(raw.keys().next().value); return m; }
+  async function prices(ticker, from, to) {
+    const j = await world(`market/${q(ticker)}/price-history?startTs=${from}&endTs=${to}&resolution=1`, 2500), by = new Map(), real = (p, n) => num(p) && num(n) && p * n >= 1 ? p : null;      // at least $1 on offer
+    if (!Array.isArray(j?.yes) || !Array.isArray(j?.no)) throw Error('Unexpected reply');
+    for (const [k, side] of [[1, j.yes], [3, j.no]]) for (const x of side) { let r = by.get(x.ts); if (!r) by.set(x.ts, r = [x.ts, null, null, null, null]); r[k] = real(x.bid, x.bidQty); r[k + 1] = real(x.ask, x.askQty); }
+    return [...by.values()].sort((a, b) => a[0] - b[0]);
+  }
+  let btc = null;
   const svc = createCap70({
-    model: openModel(gunzipSync(fs.readFileSync(modelFile))), past, clock, coins, record: e => fs.appendFileSync(file, JSON.stringify(e) + '\n'),
+    model: openModel(gunzipSync(fs.readFileSync(modelFile))), past: lines(file), clock, coins, prices, ...(btcFile ? {apart: {BTC: () => void btc?.poll()}, rules: {BTC: BTC_RULE}, askNow: (id, side) => btc?.askNow(id, side) ?? null} : {}), record: e => fs.appendFileSync(file, JSON.stringify(e) + '\n'),
     // Closed one-second candles. The newest can still change for about 1.5 s, so a candle counts 2 s after its close.
     async klines(coin, from, to) {
       const starts = [], out = []; for (let a = from; a < to; a += 1000) starts.push(a);
@@ -196,15 +210,11 @@ export function openCap70({file, modelFile = new URL('./cap70-model.bin.gz', imp
       for (const e of j.events) for (const m of e.markets ?? []) { const t = m.openTime, a = price(m.metadata?.open_price), b = price(m.metadata?.close_price); if (m.closeTime - t !== MARK || t % MARK) continue; if (a > 0) at.set(t, a); if (b > 0 && !at.has(t + MARK)) at.set(t + MARK, b); }
       return [...at].sort((a, b) => a[0] - b[0]);
     },
-    async prices(ticker, from, to) {
-      const j = await world(`market/${q(ticker)}/price-history?startTs=${from}&endTs=${to}&resolution=1`, 2500), by = new Map(), real = (p, n) => num(p) && num(n) && p * n >= 1 ? p : null;      // at least $1 on offer
-      if (!Array.isArray(j?.yes) || !Array.isArray(j?.no)) throw Error('Unexpected reply');
-      for (const [k, side] of [[1, j.yes], [3, j.no]]) for (const x of side) { let r = by.get(x.ts); if (!r) by.set(x.ts, r = [x.ts, null, null, null, null]); r[k] = real(x.bid, x.bidQty); r[k + 1] = real(x.ask, x.askQty); }
-      return [...by.values()].sort((a, b) => a[0] - b[0]);
-    },
     async market(ticker) { const m = await rawMarket(ticker), start = price(m.metadata?.open_price); return {start: start > 0 ? start : null, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null}; },
     quote: ask && (async (ticker, side) => ask(raw.get(ticker) ?? await rawMarket(ticker), side)),
   });
+  if (btcFile) btc = createBtc70({tapes: svc.tapes, intact: at => svc.intact('BTC', at), model: openBtc(gunzipSync(fs.readFileSync(btcModel))), called: svc.called, onCall: svc.put, onAfter: svc.after, record: prices, clock,
+    past: lines(btcFile).filter(m => m.end > clock() / 1000 - 2 * DAY), keep: m => fs.appendFileSync(btcFile, JSON.stringify(m) + '\n')});
   // The stream sends every trade, and every coin's second as it closes. If it goes quiet or drops, connect again; missing seconds are filled from the candles.
   let ws = null, heard = 0, tries = 0, due = 0; const ears = [];
   function connect() {
@@ -213,16 +223,17 @@ export function openCap70({file, modelFile = new URL('./cap70-model.bin.gz', imp
       if (mine !== ws) return; let d = null; try { d = JSON.parse(e.data)?.data; } catch { return; } if (!d?.s) return;
       heard = clock(); tries = 0; if (first) { first = false; for (const c of coins) svc.whole(c, d.E); }
       const coin = String(d.s).slice(0, -4), k = d.k; if (!coins.includes(coin)) return;
-      if (d.e === 'aggTrade') { svc.trade(coin, d.T, Number(d.p)); for (const f of ears) f(coin, d.T); } else if (k?.x === true && Number(k.c) > 0) svc.second(coin, k.t / 1000, Number(k.c));
+      if (d.e === 'aggTrade') { svc.trade(coin, d.T, Number(d.p)); btc?.trade(coin, d.T, Number(d.p)); for (const f of ears) f(coin, d.T); } else if (k?.x === true && Number(k.c) > 0) svc.second(coin, k.t / 1000, Number(k.c));
     };
     mine.onclose = mine.onerror = () => { if (mine === ws) drop(); };
   }
-  function drop() { const old = ws; ws = null; for (const c of coins) svc.whole(c, Infinity); due = clock() + Math.min(30000, 1000 * 2 ** tries++); if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } }
+  function drop() { const old = ws; ws = null; for (const c of coins) svc.whole(c, Infinity); btc?.missed(); due = clock() + Math.min(30000, 1000 * 2 ** tries++); if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } }
   return {
     start() { connect(); return svc.start(); },
-    tick() { if (ws && clock() - heard > 6000) drop(); if (!ws && clock() >= due) connect(); svc.tick(); },
+    tick() { if (ws && clock() - heard > 6000) drop(); if (!ws && clock() >= due) connect(); svc.tick(); btc?.watch(); },
     // hear(f): f(coin, ms) after every Binance trade, for the automatic buyer.
-    hear: f => ears.push(f), settle: svc.settle, snapshot: () => ({...svc.snapshot(), tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
+    // price(market, row) and before(market, rows): World's prices for Bitcoin's own calls, from whoever listens to its stream.
+    hear: f => ears.push(f), price: (id, row) => btc?.price(id, row), before: (id, rows) => btc?.before(id, rows), settle: svc.settle, snapshot: () => ({...svc.snapshot(), btc: btc?.snapshot() ?? null, tested: tests.tested}), service: svc, stop() { const old = ws; ws = null; due = Infinity; if (old) { old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
     // One page of live or past calls for the history list, for one coin or all. Null when the request makes no sense.
     calls(list, page, coin = null) {
       if (!['live', 'past'].includes(list) || !Number.isInteger(page) || page < 0 || page > 1e5 || (coin !== null && !coins.includes(coin))) return null;

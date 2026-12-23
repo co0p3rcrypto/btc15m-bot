@@ -3605,7 +3605,7 @@ async function main() {
   } catch { console.warn('[sports] initialization failed'); }
   if(CONFIG.worldEnabled)try {
     const {openCap70,worldQuote}=await import('./cap70.mjs');
-    cap70=openCap70({file:path.join(DATA_DIR,'cap70-calls.ndjson'),get:fetchJson,binanceBase:CONFIG.binanceVisionBase,
+    cap70=openCap70({file:path.join(DATA_DIR,'cap70-calls.ndjson'),btcFile:path.join(DATA_DIR,'btc70-markets.ndjson'),get:fetchJson,binanceBase:CONFIG.binanceVisionBase,
       worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,
       ask:CONFIG.worldApiKey?worldQuote({get:fetchJson,key:CONFIG.worldApiKey,cash:CONFIG.worldCashMint,headers:WORLD_PROXY_HEADERS}):null});
     void cap70.start();

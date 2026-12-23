@@ -41,16 +41,20 @@ Live calls and World's official results go to `/data/hyper5-calls.ndjson`. The f
 
 ## 70¢ or less
 
-One call per 5-minute, 15-minute and 1-hour market for the same five coins, made when the model is at least 82% sure (79% on 1 hour) while World shows 70¢ or less. `cap70.mjs` reads every Binance trade and World's prices.
+One call per 5-minute, 15-minute and 1-hour market (1 hour: its last 15 minutes), made only while World shows 70¢ or less. It never changes, and World's official result settles it.
 
-| Past tests, 17 November to 21 December 2026 | |
-|---|---|
-| Right | 84.9% of 1,559 |
-| Calls a day | 44 |
-| World's price at the call | 56¢ on average |
-| Still 70¢ or less one second later | 16.7% |
+| Past tests, November to December 2026 | Bitcoin | ETH, SOL, XRP, HYPE |
+|---|---|---|
+| Right | 86.6% of 868 | 84.6% of 1,230 |
+| Calls a day | 26 | 36 |
+| World's price at the call | 60¢ on average | 56¢ on average |
+| Still 70¢ or less one second later | 5.6% | 16.5% |
 
-The rule was fixed first and scored once. Most of these prices last under a second, so **nobody clicking by hand gets this win rate**: five seconds later about 4 or 5 a day were left, and 70% to 72% of those were right.
+Each rule was fixed first and scored once. Most of these prices last under a second, so **nobody clicking by hand gets these win rates**. In the older five-coin test, about 4 or 5 calls a day were still 70¢ or less five seconds later, and 70% to 72% of those were right.
+
+**Bitcoin** (`btc70.mjs`, `btc70-engine.mjs`) has its own model since 23 December 2026. It looks at every Binance trade and every change of World's price. The model says what World's own price will be 3 to 7 seconds later, and that number is the chance shown. How sure it has to be follows the last 12 and 24 hours, between 76% and 88%, so that quiet days still get about 26 calls. In the test 31 of 33 days had 20 or more, and the slowest had 19. World's record has one price a second, so the test tried ten moments after each of them, which gave as many openings as watching every trade did on 8 recorded hours. On prices that were certainly there at the moment of the call, 91% to 93% were right, at 6 to 11 calls a day. The test days had been used once before, for the older rule, so the live record is the cleaner proof. It starts from zero: older Bitcoin calls stay in the file but are not counted.
+
+**The other coins** (`cap70.mjs`) are looked at once a second and called when the model is at least 82% sure (79% on 1 hour).
 
 ### Automatic buyer
 

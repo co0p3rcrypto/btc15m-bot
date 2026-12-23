@@ -224,7 +224,7 @@ export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, 
   function connect() {
     let me; since = clock(); try { me = ws = new Socket(stream, {headers: {'x-api-key': key}}); } catch { drop(); return; }
     me.onopen = () => { if (me !== ws) return; up = true; on.clear(); listen(); }; me.onclose = me.onerror = () => { if (me === ws) drop(); };
-    me.onmessage = e => { if (me !== ws) return; let m; try { m = JSON.parse(String(e.data)); } catch { return; } if (m.channel !== 'world_prices' || !m.market_ticker) return; tries = 0; const f = v => v == null ? null : Number(v); svc.price(m.market_ticker, m.timestamp, [f(m.yes_bid), f(m.yes_ask), f(m.no_bid), f(m.no_ask)]); };
+    me.onmessage = e => { if (me !== ws) return; let m; try { m = JSON.parse(String(e.data)); } catch { return; } if (m.channel !== 'world_prices' || !m.market_ticker) return; tries = 0; const f = v => v == null ? null : Number(v); const row = [f(m.yes_bid), f(m.yes_ask), f(m.no_bid), f(m.no_ask)]; cap70.price?.(m.market_ticker, row); svc.price(m.market_ticker, m.timestamp, row); };
   }
   function drop() { const old = ws; ws = null; up = false; next = clock() + Math.min(30000, 1000 * 2 ** tries++); if (old) { old.onopen = old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } }
   // Listen to the markets that are open now or about to open; for one already under way, get the prices missed so far from World's record.
@@ -234,7 +234,7 @@ export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, 
   }
   async function backfill(id, from) {
     const j = await world(`market/${q(id)}/price-history?startTs=${from}&endTs=${Math.floor(clock() / 1000)}&resolution=1`, 4000), by = new Map(), real = (p, n) => num(p) && num(n) && p * n >= 1 ? p : null;
-    for (const [k, side] of [[1, j.yes], [3, j.no]]) for (const x of side ?? []) { let r = by.get(x.ts); if (!r) by.set(x.ts, r = [x.ts, null, null, null, null]); r[k] = real(x.bid, x.bidQty); r[k + 1] = real(x.ask, x.askQty); } svc.fill(id, [...by.values()].sort((a, b) => a[0] - b[0]));
+    for (const [k, side] of [[1, j.yes], [3, j.no]]) for (const x of side ?? []) { let r = by.get(x.ts); if (!r) by.set(x.ts, r = [x.ts, null, null, null, null]); r[k] = real(x.bid, x.bidQty); r[k + 1] = real(x.ask, x.askQty); } const rows = [...by.values()].sort((a, b) => a[0] - b[0]); svc.fill(id, rows); cap70.before?.(id, rows);
   }
   return {
     service: svc, mode, start() { connect(); svc.count(); },
