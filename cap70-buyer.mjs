@@ -23,7 +23,11 @@ export const RULES = {dayLoss: 5, allLoss: 10, orders: 60, errors: 4, cash: 1.05
 // (measured on 23 December 2026: 350 in Montreal, 470 in Singapore).
 export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 350;
 const CASH = 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', DESK = 'LanderCPY8SMqLtqft8QHJSWe1efUTo8BSsqyGM6jXA', SWAP = 'DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH', BUDGET = 'ComputeBudget111111111111111111111111111111', SWAP_ID = 'f8c69e91e17587c8';
-const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900, AGAIN = 1000;
+const GATHER = 10, QUIET = 2000, REFRESH = 23000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900, AGAIN = 1000, HUSH = 3000, AIM = 1.01;
+// World's order service refuses somewhere above 60 questions a minute (seen on 23 December 2026). Keeping orders ready stops at ROOM a minute, so there is always some left for a pick that has
+// none. The sides most picks come from go first: over 34 days 77% were on 5-minute markets and 21% on 15-minute ones, and three in four at 50 cents or more. The 15-minute markets get at most REST
+// of the questions, so the others are never short. Hourly ones are made on the spot.
+const ROOM = 50, REST = 18, worth = (H, a) => (H === 300 ? 4 : 1) * (a >= .6 ? 5 : a >= .5 ? 2.4 : a >= .4 ? 1.3 : .6);
 const num = x => typeof x === 'number' && Number.isFinite(x), why = e => String(e?.message || e).slice(0, 120);
 
 // ---- World's orders. The service sends back an unsigned one; nothing is signed before openOrder has taken it apart and checkOrder has agreed with every part that matters.
@@ -95,7 +99,7 @@ export function earned(list) {
 // tapes: Binance seconds and trades by coin, kept by the calls on the page. apart: coins whose picks are handed in with take(), by their own rule. intact(coin, second): no trade has been missed.
 // market(id) -> {status, result: true | false | null, mints: {UP, DOWN}}. desk: order(), send(), look(), bought() (see openDesk). wallet: {address, sign(bytes)}. funds() -> {cashUsd, sol}.
 export function createBuyer({tapes, intact = () => true, model, cuts = model.cuts, market, desk = null, wallet = null, funds = null, solPrice = () => 0, record = () => {}, past = [], mode = 'practice', onBuy = () => {}, clock = Date.now, wait = (ms, f) => setTimeout(f, ms), coins = COINS, lengths = LENGTHS, rules = RULES, apart = []}) {
-  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), again = new Map(), due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, asked = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null, opened = null, rev = 0;
+  const live = mode === 'live', open = new Map(), calls = new Map(), ready = new Map(), making = new Set(), again = new Map(), asks = [], due = {}; let heard = -Infinity, lag = 40, stopped = null, errors = 0, hush = 0, purse = null, stats = {looks: 0, reads: 0, failed: 0}, proof = null, opened = null, rev = 0;
   if (live && !(desk && wallet && funds)) throw Error('Live buying needs a desk, a wallet and its balance');
   for (const e of past) apply(e);
   if (!live && !opened) save({e: 'account', ms: Math.round(clock()), start: ACCOUNT.start});          // the practice account opens once, with nothing in it but the pretend $20
@@ -147,14 +151,19 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
   }
   async function make(w, side, owner, hurry = false) {
     w.mints ??= await market(w.id).then(m => { if (m.status !== 'active') throw Error('market is not open'); return m.mints; }); const mint = w.mints[side], a = askOf(w, side); if (!mint || !(a > 0 && a <= CAP)) throw Error('not on sale at 70 cents or less');
-    let slip = slipFor(STAKE / costAt(a)), at, q; for (let n = 0; n < 2; n++) { at = clock(); q = await desk.order(mint, slip, owner); const least = Number(q.outAmount) * (1 - slip / 1e4); if (hurry || (least >= LEAST * .998 && least <= LEAST * 1.02)) break; slip = slipFor(Number(q.outAmount)); }      // the price may have moved since: ask again with a limit that fits
+    let slip = slipFor(STAKE / costAt(a) / AIM), at, q; for (let n = 0; n < 2; n++) {
+      at = clock(); asks.push([at, w.H]); try { q = await desk.order(mint, slip, owner); } catch (e) { if (/429/.test(why(e))) hush = clock() + HUSH; throw e; }
+      const out = Number(q.outAmount), least = out * (1 - slip / 1e4); if (out < LEAST * .998) throw Error('not on sale at 70 cents or less'); if (least >= LEAST * .998 && (hurry || least <= LEAST * 1.04)) break; slip = slipFor(out / AIM);      // the price has moved since: ask again with a limit that fits
+    }
     return {...checkOrder(q, {owner, mint}), made: at, took: clock() - at};
   }
-  // Keep an order ready for every side that could be picked. An order is good for about half a minute. A side World has just refused waits a second, so it cannot hold up the others.
+  // Keep orders ready for the sides that could be picked, the likeliest first, one question at a time. An order is good for about half a minute. A side World has just refused waits a second,
+  // then two, then four, so it cannot hold up the others, and when World says it is asked too often nothing is asked for three seconds.
   function stock() {
-    if (!live || barred()) return; const now = clock();
-    for (const w of open.values()) { const s = now / 1000 - w.open; if (s < Math.max(6, w.H - HOUR15) || s > w.H - 6 || calls.has(w.id)) continue;
-      for (const side of ['UP', 'DOWN']) { const k = w.id + side, a = askOf(w, side), o = ready.get(k); if (!(a >= LOW && a <= CAP) || (o && now - o.made < REFRESH) || making.has(k) || making.size >= 4 || now - asked < 200 || now < again.get(k)) continue; asked = now; making.add(k); make(w, side, wallet.address).then(x => ready.set(k, x)).catch(e => { stats.unmade = why(e); again.set(k, clock() + AGAIN); }).finally(() => making.delete(k)); } }
+    if (!live || barred()) return; const now = clock(); while (asks.length && now - asks[0][0] > 60000) asks.shift(); if (asks.length >= ROOM || making.size >= 4 || now < hush) return; const full = asks.filter(x => x[1] > 300).length >= REST; let best = null;
+    for (const w of open.values()) { const s = now / 1000 - w.open; if (w.H > HOUR15 || (w.H > 300 && full) || s < 6 || s > w.H - 6 || calls.has(w.id)) continue;
+      for (const side of ['UP', 'DOWN']) { const k = w.id + side, a = askOf(w, side), o = ready.get(k); if (!(a >= LOW && a <= CAP) || (o && now - o.made < REFRESH) || making.has(k) || now < again.get(k)?.at) continue; const v = worth(w.H, a); if (!best || v > best.v) best = {w, side, k, v}; } }
+    if (best) { const {w, side, k} = best; making.add(k); make(w, side, wallet.address).then(x => { ready.set(k, x); again.delete(k); }).catch(e => { stats.unmade = why(e); const n = (again.get(k)?.n ?? 0) + 1; again.set(k, {n, at: clock() + Math.min(15000, AGAIN * 2 ** (n - 1))}); }).finally(() => making.delete(k)); }
   }
   async function buy(w, c) {
     const bar = barred(); if (bar) return save({e: 'end', id: c.id, note: bar}); let o = ready.get(c.id + c.side), late = false; ready.delete(c.id + c.side);
@@ -170,7 +179,7 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
     if (r?.done) try { const b = await desk.bought(c.sig, wallet.address, open.get(id)?.mints?.[c.side] ?? null); if (b?.shares > 0) { save({e: 'end', id, got: b.shares / 1e6, paid: b.paid / 1e6, fee: +((b.fee || 0) * solPrice()).toFixed(5)}); safely(() => onBuy(calls.get(id))); return; } } catch { /* not readable yet */ }
     if (over && !bad && !r) return save({e: 'end', id, note: 'It never landed'}); wait(over ? 15000 : 900, () => follow(id));
   }
-  async function count() { if (live) try { const f = await funds(); if (num(f?.cashUsd) && num(f?.sol)) purse = {cash: f.cashUsd, sol: f.sol, at: clock()}; } catch { /* the old balance runs out of date by itself */ } }
+  async function count() { if (wallet && funds) try { const f = await funds(); if (num(f?.cashUsd) && num(f?.sol)) purse = {cash: f.cashUsd, sol: f.sol, at: clock()}; } catch { /* the old balance runs out of date by itself */ } }
 
   // A rehearsal for practice mode: one unsigned order for an address made up on the spot, taken apart, checked and signed with a throwaway key, then dropped. It is never sent.
   async function rehearse() {
@@ -203,7 +212,7 @@ export function createBuyer({tapes, intact = () => true, model, cuts = model.cut
       last: all.slice(-6).reverse().map(c => ({coin: c.coin, H: c.H, side: c.side, ms: c.ms, ask: c.ask, p: c.p, won: c.won ?? null, price: live ? (c.got > 0 ? +(c.paid / c.got).toFixed(4) : null) : c.path?.[i] ?? null, in: live ? (c.end ? c.got > 0 : null) : c.path ? num(c.path[i]) && c.path[i] <= CAP + 1e-6 : null, stake: bets.get(c.id)?.stake ?? null, made: bets.get(c.id)?.made ?? null, note: c.note ?? null}))};
   }
   function snapshot() {
-    return {mode, now: Math.round(clock()), stake: 1, cap: CAP, wait: FIRST / 1000, fresh: clock() - heard < QUIET, watching: open.size, stopped, held: live ? barred() : null, ready: ready.size, purse: live && purse ? {cash: purse.cash, sol: purse.sol} : null, rules, proof, ...counted(), stats: {...stats, lag: Math.round(lag)}};
+    return {mode, now: Math.round(clock()), stake: 1, cap: CAP, wait: FIRST / 1000, fresh: clock() - heard < QUIET, watching: open.size, stopped, held: live ? barred() : null, ready: [...ready.values()].filter(o => clock() - o.made < GOOD).length, purse: purse ? {cash: purse.cash, sol: purse.sol} : null, rules, proof, ...counted(), stats: {...stats, lag: Math.round(lag)}};
   }
   if (live) for (const c of calls.values()) if (c.sig && !c.end) wait(2000, () => follow(c.id));            // orders that were on their way when the server last stopped
   return {watch, price, fill, trade, take, stock, settle, count, rehearse, snapshot, stop: (on, note) => save(on ? {e: 'stop', why: note} : {e: 'start'}), heard: () => heard, open};
@@ -252,14 +261,15 @@ export function placeOf(env) {
 export const allowed = place => /^[A-Z]{2}$/.test(place ?? '') && !BARRED.includes(place);
 const country = c => { try { return new Intl.DisplayNames('en', {type: 'region'}).of(c); } catch { return c; } };
 // What the owner still has to do before real orders, in order. All of it is settings on the server; nothing on the page can change it.
-export function needs({place, wallet, on}) {
+export function needs({place, wallet, purse, on}) {
   return [{what: 'The bot runs in a country World allows' + (place && !allowed(place) ? '. It is in ' + country(place) + ' now, which World does not allow' : ''), done: allowed(place)},
-    {what: 'A wallet just for the bot, with CASH and a little SOL', done: Boolean(wallet)}, {what: 'You turn real orders on', done: Boolean(on)}];
+    {what: 'A wallet just for the bot', done: Boolean(wallet)}, {what: 'CASH and a little SOL in that wallet' + (purse ? '. It holds $' + purse.cash.toFixed(2) + ' and ' + purse.sol + ' SOL now' : ''), done: Boolean(purse && purse.cash >= RULES.cash && purse.sol >= RULES.sol)},
+    {what: 'You turn real orders on', done: Boolean(on)}];
 }
 
 // ---- Server wiring. cap70: the running calls service, whose Binance stream and tapes are shared. Socket: a WebSocket that can send headers (World's price stream needs the key).
 export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', place = null, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
-  const todo = needs({place, wallet, on: want === 'live'}), mode = todo.every(x => x.done) ? 'live' : 'practice', q = encodeURIComponent;
+  const mode = want === 'live' && wallet && allowed(place) ? 'live' : 'practice', q = encodeURIComponent;
   let past = []; try { past = fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { /* first run */ }
   const world = (path, timeoutMs) => get(worldBase + path, {timeoutMs, headers: worldHeaders});
   async function market(id) { const m = await world('market/' + q(id), 4500), a = m?.accounts?.[CASH]; if (m?.ticker !== id) throw Error('unexpected market'); return {status: m.status, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null, mints: {UP: a?.yesMint, DOWN: a?.noMint}}; }
@@ -284,6 +294,6 @@ export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, 
   return {
     service: svc, mode, start() { connect(); svc.count(); },
     tick() { if (ws && clock() - Math.max(since, svc.heard()) > 8000) drop(); if (!ws && clock() >= next) connect(); listen(); if (mode === 'live' && clock() - warmed > 25000) { warmed = clock(); desk.warm?.(); } }, stock: svc.stock, settle: svc.settle, count: svc.count, rehearse: svc.rehearse, stop: svc.stop,
-    snapshot: () => ({...svc.snapshot(), todo}), close() { const old = ws; ws = null; up = false; next = Infinity; if (old) { old.onopen = old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
+    snapshot: () => { const s = svc.snapshot(); return {...s, address: wallet?.address ?? null, todo: needs({place, wallet, purse: s.purse, on: want === 'live'})}; }, close() { const old = ws; ws = null; up = false; next = Infinity; if (old) { old.onopen = old.onmessage = old.onclose = null; old.onerror = () => {}; try { old.close(); } catch { /* already gone */ } } },
   };
 }

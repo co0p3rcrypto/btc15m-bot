@@ -28,7 +28,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 /* The automatic buyer and its account */
 #auto{padding:18px 22px 20px;margin-bottom:22px}.bank{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px;margin-top:6px}.bank b{font:750 clamp(32px,3.4vw,42px)/1.25 var(--mono);letter-spacing:-1.8px}.bank span{font-weight:650;color:var(--soft)}#aHow{margin-top:6px;max-width:74ch;line-height:1.5}#aChart{height:210px;margin:14px -6px 0 0}#aChart table{width:auto}#aChart td{padding:0;border:0}
 .tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 14px;margin:14px 0 0}.tally dt{font-size:12px}.tally dd{margin:0;font:700 19px/1.4 var(--mono)}
-#aLast{margin-top:13px}#aLast :is(th,td){padding:7px 0 7px 14px;font-size:12.5px;background:none;text-align:right}#aLast :is(th,td):first-child{padding-left:0;text-align:left;font-family:inherit;font-weight:600}#aLast th{font-weight:500;color:var(--muted)}#aLast .off{color:var(--muted)}#aTodo{margin:15px 0 0;padding:13px 0 0;border-top:1px solid var(--edge);list-style:none;font-size:13px;color:var(--soft)}#aTodo li{display:flex;gap:9px;padding:3px 0}#aTodo b{font-weight:650;color:var(--muted);min-width:44px}#aTodo .done b{color:var(--up)}#aStop{margin-top:14px;font-size:13px;font-weight:650}
+#aLast{margin-top:13px}#aLast :is(th,td){padding:7px 0 7px 14px;font-size:12.5px;background:none;text-align:right}#aLast :is(th,td):first-child{padding-left:0;text-align:left;font-family:inherit;font-weight:600}#aLast th{font-weight:500;color:var(--muted)}#aLast .off{color:var(--muted)}#aTodo{margin:15px 0 0;padding:13px 0 0;border-top:1px solid var(--edge);list-style:none;font-size:13px;color:var(--soft)}#aTodo li{display:flex;gap:9px;padding:3px 0}#aTodo b{font-weight:650;color:var(--muted);min-width:44px}#aTodo .done b{color:var(--up)}#aWallet{display:flex;flex-wrap:wrap;align-items:center;gap:7px 10px;margin-top:13px;font-size:13px}#aWallet b{font:600 12.5px var(--mono);color:var(--soft);overflow-wrap:anywhere;min-width:0}#aWallet button{padding:4px 11px;font-size:12.5px;font-weight:650;color:var(--soft)}#aStop{margin-top:14px;font-size:13px;font-weight:650}
 /* Calls */
 .gamebox{margin-bottom:22px}.gamebox h2{margin-bottom:9px}.gamegrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gamebox .none{border:1px dashed var(--edge2);border-radius:12px;padding:20px;text-align:center;color:var(--soft);grid-column:1/-1}
 .game{background:var(--raised);border:1px solid var(--edge2);border-radius:12px;padding:12px 14px 9px;min-width:0}.gtop{display:flex;justify-content:space-between;gap:10px;font-size:12px;font-weight:600;color:var(--muted)}.lg{display:flex;align-items:center;gap:7px;color:var(--soft)}
@@ -68,6 +68,7 @@ form{margin:14vh auto;width:min(395px,92%);padding:24px}form h1{font-size:24px;m
 <dl class="tally"><div><dt>Picks so far</dt><dd id="aPicks">—</dd></div><div><dt>Bought in time</dt><dd id="aIn">—</dd></div><div><dt>Of those finished, right</dt><dd id="aRight">—</dd></div><div><dt>In open markets</dt><dd id="aOpen">—</dd></div></dl>
 <table id="aLast" hidden><thead><tr><th>Latest picks</th><th>At the pick</th><th id="aThen">0.4 s later</th><th>Put in</th><th>Result</th></tr></thead><tbody></tbody></table>
 <ul id="aTodo" aria-label="Before it can use real money"></ul>
+<p class="muted" id="aWallet" hidden>The bot's own wallet, on Solana: <b id="aAddress"></b><button type="button" id="aCopy">Copy address</button></p>
 <button type="button" id="aStop" hidden>Stop buying</button></article>
 <section class="gamebox" id="nowBox" aria-labelledby="nowHead"><h2 id="nowHead">Still 70¢ or less</h2><div class="gamegrid" id="nowCalls"></div></section>
 <section class="gamebox" id="goneBox" aria-labelledby="goneHead" hidden><h2 id="goneHead">Price has moved</h2><div class="gamegrid" id="goneCalls"></div></section>
@@ -130,6 +131,7 @@ el('aStop').onclick=async()=>{
  el('aStop').disabled=true;stopNote='';try{const r=await fetch('/api/cap70/buyer',{method:'POST',headers:{'x-bot-token':token,'content-type':'application/json'},body:JSON.stringify({stop:!data.buyer.stopped}),signal:AbortSignal.timeout(9000)});if(!r.ok)throw Error();data=await r.json()}catch{stopNote='That did not go through. Try again.';setTimeout(()=>stopNote='',6000)}
  el('aStop').disabled=false;render();
 };
+el('aCopy').onclick=async()=>{try{await navigator.clipboard.writeText(el('aAddress').textContent);put('aCopy','Copied')}catch{put('aCopy','Select the address to copy it')}setTimeout(()=>put('aCopy','Copy address'),2500)};
 // The balance from the start until now at evenly spaced moments on the clock, so that a quiet day is as wide as a busy one.
 function drawAccount(k){
  const L=window.LightweightCharts,end=Math.floor(nowMs()/1000),from=Math.floor((k.since??nowMs())/1000),key=[k.start,k.line.length,k.now.toFixed(2),Math.floor(end/60)].join();if(!L||drawn===key)return;drawn=key;
@@ -160,6 +162,7 @@ function renderAuto(a){
    cell(c.made!==null?money(c.made):c.won===null?'Open':c.won?'Right':'Wrong',c.made!==null?c.made>0?'green':'down':c.stake!==null?'':'off');return tr;
   }));
  }
+ el('aWallet').hidden=!a.address;put('aAddress',a.address||'');
  const list=el('aTodo'),left=a.todo.filter(x=>!x.done).length,key=a.todo.map(x=>x.what+x.done).join();list.hidden=!left;
  if(list.dataset.key!==key){list.dataset.key=key;const head=mk('li');head.textContent='Before it can use real money:';list.replaceChildren(head,...a.todo.map(x=>{const li=mk('li',x.done?'done':'');mk('b','',li).textContent=x.done?'Done':'To do';li.append(x.what);return li}))}
 }
