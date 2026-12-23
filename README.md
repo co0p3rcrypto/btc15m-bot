@@ -1,8 +1,10 @@
 # Spotter
 
-BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on Railway, collects quote-only DFlow shadow observations and **does not trade** (`WORLD_AUTO_TRADE=false`).
+BTC 15-minute research terminal for World.xyz WXBTC15M markets. It runs 24/7 on a small server in Stockholm and collects quote-only DFlow shadow observations. The terminal itself **does not trade** (`WORLD_AUTO_TRADE=false`); only the automatic buyer below can, and only once every step on its list is done.
 
 ## Deploy on Railway
+
+The bot left Railway on 23 December 2026, so a push to GitHub no longer changes the running one. These steps still work for a copy, in practice mode only: every region Railway has is in a country World does not allow.
 
 1. Push this folder to a GitHub repository (repository root = this folder).
 2. Railway → New Project → Deploy from GitHub repo. Node 24 is selected from `.nvmrc` and `package.json`. In the service's Settings, set the start command to `npm start`, the healthcheck path to `/health` with a 120 second timeout, and restarts to On Failure with 10 retries. (Railway stops reading `railway.json` on 1 January 2027, so these settings live on the service.)
@@ -46,7 +48,7 @@ The page shows a practice account. It opened with a pretend $20 the first time t
 Real orders need four things on the server, and nothing on the page can turn them on:
 
 - An owner in a country World allows: `OWNER_COUNTRY`, two letters. World has two lists, [one for developers](https://docs.world.xyz/countries) and a [longer one on its help page](https://world.xyz/support/which-countries-can-use-world) that also has New Zealand and Canada. The bot goes by both. Somebody in a listed country needs World's yes in writing first (`WORLD_LIVE_OK=yes`).
-- A server in a country World allows. The lists rule out Singapore, the Netherlands and the United States, which are all the regions Railway has, so real orders cannot start there. Anywhere else, set `SERVER_COUNTRY` to the two letters of the country (`SE`). The bot practises in Montreal since 23 December 2026, where World's prices arrive 0.12 seconds sooner than in Singapore. Canada is on the longer list, so real orders cannot start there either.
+- A server in a country World allows. The lists rule out Singapore, the Netherlands and the United States, which are all the regions Railway has, so real orders cannot start there. Anywhere else, set `SERVER_COUNTRY` to the two letters of the country (`SE`). The bot has run in Stockholm since 23 December 2026. Sweden is on neither list.
 - `SOLANA_PRIVATE_KEY` for a wallet used for nothing else, with CASH and a little SOL.
 - `CAP70_BUYER=live`.
 

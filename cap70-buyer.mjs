@@ -20,8 +20,8 @@ export const LEAST = Math.floor(STAKE / costAt(CAP));         // the fewest shar
 // The most that can go wrong. dayLoss and allLoss are dollars; money still in open markets counts as lost until they finish, so neither can be passed. cash and sol: the least the wallet must hold.
 export const RULES = {dayLoss: 5, allLoss: 10, orders: 60, errors: 4, cash: 1.05, sol: .02};
 // Tenths of a second: when an order might land after the pick. FIRST is the one shown on the page. World's price stream reaches us about STREAM ms after the fact
-// (measured on 23 December 2026: 350 in Montreal, 470 in Singapore).
-export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 350;
+// (measured on 23 December 2026: 380 in Stockholm, 350 in Montreal, 470 in Singapore).
+export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 380;
 const CASH = 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', DESK = 'LanderCPY8SMqLtqft8QHJSWe1efUTo8BSsqyGM6jXA', SWAP = 'DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH', BUDGET = 'ComputeBudget111111111111111111111111111111', SWAP_ID = 'f8c69e91e17587c8';
 const GATHER = 10, QUIET = 2000, REFRESH = 23000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900, AGAIN = 1000, HUSH = 3000, AIM = 1.01;
 // World's order service refuses somewhere above 60 questions a minute (seen on 23 December 2026). Keeping orders ready stops at ROOM a minute, so there is always some left for a pick that has
