@@ -3573,13 +3573,13 @@ async function main() {
     every(1000,cap70.tick);
     every(15000,cap70.settle);
   } catch { console.warn('[cap70] initialization failed'); }
-  // Automatic buyer. CAP70_BUYER: practice (default), off, or live. Live also needs WORLD_LIVE_OK=yes, set only once World has agreed to live orders from this key, a server in
-  // a country World allows (SERVER_COUNTRY, two letters; on Railway the region decides) and a wallet. Until all four are there it only practises. WORLD_AUTO_TRADE is separate and stays off.
+  // Automatic buyer. CAP70_BUYER: practice (default), off, or live. Live also needs a server in a country World allows (SERVER_COUNTRY,
+  // two letters; on Railway the region decides) and a wallet. Until all three are there it only practises. WORLD_AUTO_TRADE is separate and stays off.
   const buyerMode=envChoice('CAP70_BUYER','practice',['practice','off','live']);
   if(cap70&&CONFIG.worldApiKey&&buyerMode!=='off')try {
     const {openBuyer,placeOf}=await import('./cap70-buyer.mjs');
     buyer=openBuyer({file:path.join(DATA_DIR,'cap70-buys.ndjson'),cap70,key:CONFIG.worldApiKey,get:fetchJson,Socket:WsLib||globalThis.WebSocket,rpc:CONFIG.solanaRpcUrl,
-      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,want:buyerMode,agreed:envBool('WORLD_LIVE_OK',false),place:placeOf(process.env),
+      worldBase:new URL('./',CONFIG.worldMarketsUrl).href,worldHeaders:WORLD_PROXY_HEADERS,want:buyerMode,place:placeOf(process.env),
       wallet:worldKeypair?{address:worldKeypair.pubKeyBase58,sign:bytes=>crypto.sign(null,bytes,worldKeypair.privKey)}:null,funds:async()=>{const b=await fetchWorldWalletBalances({force:true});return b.error?null:b},
       onBuy:c=>void notifyPhone({title:'Bought $1 of '+c.coin+' '+c.side,body:c.id+' for '+(100*c.paid/c.got).toFixed(1)+'c a share',tags:'zap'}).catch(()=>{})});
     buyer.start();

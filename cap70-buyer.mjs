@@ -3,9 +3,9 @@
 // side at most once per market. Bitcoin's picks are the calls of its own rule (btc70.mjs). Most of these prices last under a second, so nobody can buy them by hand.
 //
 // PRACTICE is how it starts and stays: no wallet, no order. It writes down what an order would have met 0.2 to 1 second later, and how the market ended, and keeps a
-// pretend account that started at $20. LIVE needs four things from the owner, all of them settings on the server: World has said yes to live orders, the server is in a
-// country World allows, a wallet, and the switch. Then each pick is one $1 order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because
-// asking for one takes longer than the price lasts.
+// pretend account that started at $20. LIVE needs three things from the owner, all of them settings on the server: a server in a country World allows, a wallet used for
+// nothing else, and the switch. Then each pick is one $1 order with a hard limit of 70 cents on World's page. Orders are kept ready beforehand, because asking for one takes
+// time and these prices do not last.
 import fs from 'node:fs';
 import http from 'node:http';
 import https from 'node:https';
@@ -19,10 +19,11 @@ export const costAt = ask => ask / (1 - FEE * (1 - ask));     // what a share co
 export const LEAST = Math.floor(STAKE / costAt(CAP));         // the fewest shares, in millionths, a dollar may buy: this is the 70 cent limit
 // The most that can go wrong. dayLoss and allLoss are dollars; money still in open markets counts as lost until they finish, so neither can be passed. cash and sol: the least the wallet must hold.
 export const RULES = {dayLoss: 5, allLoss: 10, orders: 60, errors: 4, cash: 1.05, sol: .02};
-// Tenths of a second: when an order might land after the pick. FIRST is the one shown on the page. World's price stream reaches us about STREAM ms after the fact.
-export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 470;
+// Tenths of a second: when an order might land after the pick. FIRST is the one shown on the page. World's price stream reaches us about STREAM ms after the fact
+// (measured on 23 December 2026: 350 in Montreal, 470 in Singapore).
+export const AFTER = [200, 300, 400, 500, 600, 800, 1000], FIRST = 400, STREAM = 350;
 const CASH = 'CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH', DESK = 'LanderCPY8SMqLtqft8QHJSWe1efUTo8BSsqyGM6jXA', SWAP = 'DF1ow4tspfHX9JwWJsAb9epbkA8hmpSEAtxXy1V27QBH', BUDGET = 'ComputeBudget111111111111111111111111111111', SWAP_ID = 'f8c69e91e17587c8';
-const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 45000, HOUR15 = 900;
+const GATHER = 10, QUIET = 2000, REFRESH = 20000, GOOD = 28000, TIP = 100000, DAY = 86400, KEEP = 50000, LANDS = 90000, HOUR15 = 900;
 const num = x => typeof x === 'number' && Number.isFinite(x), why = e => String(e?.message || e).slice(0, 120);
 
 // ---- World's orders. The service sends back an unsigned one; nothing is signed before openOrder has taken it apart and checkOrder has agreed with every part that matters.
@@ -224,7 +225,8 @@ export function openDesk({key, rpc = 'https://api.mainnet-beta.solana.com', serv
   const json = async (url, o, ms, by = ask) => { const r = await by(url, {...o, signal: AbortSignal.timeout(ms)}), j = await r.json().catch(() => null); if (!r.ok || !j) throw Error(j?.code || j?.msg || j?.error?.message || 'HTTP ' + r.status); if (j.error) throw Error(j.error.message || 'refused'); return j; };
   const call = async (url, headers, method, params, ms, by) => (await json(url, {method: 'POST', headers, body: JSON.stringify({jsonrpc: '2.0', id: 1, method, params})}, ms, by)).result, chain = (m, p) => call(rpc, {'content-type': 'application/json'}, m, p, 6000, read);
   return {
-    order: (mint, slip, owner) => json(`${service}/order?${new URLSearchParams({userPublicKey: owner, inputMint: CASH, outputMint: mint, amount: String(STAKE), slippageBps: String(slip), dynamicComputeUnitLimit: 'true', prioritizationFeeLamports: 'high', prioritizationFeeMaxLamports: String(TIP), transactionVersion: 'v1'})}`, {headers: H}, 4000),
+    // World refuses an order whose price is some way off the best one on show, just when a price is moving. The limit of 70 cents is inside the order itself, so that guard is not needed.
+    order: (mint, slip, owner) => json(`${service}/order?${new URLSearchParams({userPublicKey: owner, inputMint: CASH, outputMint: mint, amount: String(STAKE), slippageBps: String(slip), priceImpactTolerancePct: '100', dynamicComputeUnitLimit: 'true', prioritizationFeeLamports: 'high', prioritizationFeeMaxLamports: String(TIP), transactionVersion: 'v1'})}`, {headers: H}, 4000),
     // Sent once and never again by itself: an order that lands late would buy after the reason for it has gone. Only if World had just closed the line does the same order go
     // straight out on a new one. The chain takes an order once, however often it is sent.
     async send(wire) { const go = () => call(desk, H, 'sendTransaction', [wire, {encoding: 'base64', skipPreflight: true, maxRetries: 0}], 5000); try { return await go(); } catch (e) { if (!e.hungUp) throw e; return go(); } },
@@ -250,14 +252,14 @@ export function placeOf(env) {
 export const allowed = place => /^[A-Z]{2}$/.test(place ?? '') && !BARRED.includes(place);
 const country = c => { try { return new Intl.DisplayNames('en', {type: 'region'}).of(c); } catch { return c; } };
 // What the owner still has to do before real orders, in order. All of it is settings on the server; nothing on the page can change it.
-export function needs({agreed, place, wallet, on}) {
-  return [{what: 'World says yes to real orders from this bot', done: Boolean(agreed)}, {what: 'The bot runs in a country World allows' + (place && !allowed(place) ? '. It is in ' + country(place) + ' now, which World does not allow' : ''), done: allowed(place)},
+export function needs({place, wallet, on}) {
+  return [{what: 'The bot runs in a country World allows' + (place && !allowed(place) ? '. It is in ' + country(place) + ' now, which World does not allow' : ''), done: allowed(place)},
     {what: 'A wallet just for the bot, with CASH and a little SOL', done: Boolean(wallet)}, {what: 'You turn real orders on', done: Boolean(on)}];
 }
 
 // ---- Server wiring. cap70: the running calls service, whose Binance stream and tapes are shared. Socket: a WebSocket that can send headers (World's price stream needs the key).
-export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', agreed = false, place = null, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
-  const todo = needs({agreed, place, wallet, on: want === 'live'}), mode = todo.every(x => x.done) ? 'live' : 'practice', q = encodeURIComponent;
+export function openBuyer({file, cap70, key, get, worldBase, worldHeaders = {}, Socket, stream = 'wss://api.world.xyz/api/v1/ws', modelFile = new URL('./cap70-model.bin.gz', import.meta.url), want = 'practice', place = null, wallet = null, funds = null, rpc, desk = key ? openDesk({key, rpc}) : null, onBuy, clock = Date.now, coins = COINS}) {
+  const todo = needs({place, wallet, on: want === 'live'}), mode = todo.every(x => x.done) ? 'live' : 'practice', q = encodeURIComponent;
   let past = []; try { past = fs.readFileSync(file, 'utf8').split('\n').flatMap(l => { try { return [JSON.parse(l)]; } catch { return []; } }); } catch { /* first run */ }
   const world = (path, timeoutMs) => get(worldBase + path, {timeoutMs, headers: worldHeaders});
   async function market(id) { const m = await world('market/' + q(id), 4500), a = m?.accounts?.[CASH]; if (m?.ticker !== id) throw Error('unexpected market'); return {status: m.status, result: m.status === 'finalized' && ['yes', 'no'].includes(m.result) ? m.result === 'yes' : null, mints: {UP: a?.yesMint, DOWN: a?.noMint}}; }

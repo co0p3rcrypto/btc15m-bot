@@ -43,10 +43,9 @@ Each rule was fixed first and scored once. Most of these prices last under a sec
 
 The page shows a practice account. It opened with a pretend $20 the first time this version ran, and nothing from before then is ever put in. Each stake is a quarter of the Kelly amount on the chance less 5 points, at most 10% of the balance on one pick, 30% in open markets and $10 (the size World shows its price for), and nothing under $1. That rule was fixed before any result was worked out. With the calls of the final tests (18 November to 21 December 2026) it turned $20 into $1,462 with 278 buys, 84.9% of them right, if every price still there after 0.4 seconds could really be bought. With a flat $1 on each it made $174. Buying by hand five seconds after the call ended at $26, with a better than even chance of losing money.
 
-Real orders need four things on the server, and nothing on the page can turn them on:
+Real orders need three things on the server, and nothing on the page can turn them on:
 
-- `WORLD_LIVE_OK=yes`, set only once World has agreed.
-- A server in a country World allows. [World's list](https://docs.world.xyz/countries) rules out Singapore, the Netherlands and the United States, which are all the regions Railway has, so real orders cannot start there. Anywhere else, set `SERVER_COUNTRY` to the two letters of the country (`NZ`, `CA`).
+- A server in a country World allows. [World's list](https://docs.world.xyz/countries) rules out Singapore, the Netherlands and the United States, which are all the regions Railway has, so real orders cannot start there. Anywhere else, set `SERVER_COUNTRY` to the two letters of the country (`NZ`, `CA`). The bot runs in Montreal since 23 December 2026: World's prices arrive 0.12 seconds sooner there than in Singapore, and the order desk is 9 thousandths of a second away instead of 85.
 - `SOLANA_PRIVATE_KEY` for a wallet used for nothing else, with CASH and a little SOL.
 - `CAP70_BUYER=live`.
 
